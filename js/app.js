@@ -4518,7 +4518,13 @@ harfLastPick=null;
 
 let harfTuru=(vowelsAfterRemoval<2) ? "sesli" : ((consonantsAfterRemoval<3) ? "sessiz" : "serbest");
 
-if(harfTuru==="sesli"){
+// Kelime Serüveni – Hedef Kelimeler: gizli yardım (hedefin eksik harfi gelebilir)
+let yardimHarfi=seruvenOyunu ? seruvenYardimHarfi(harfTuru,idx) : null;
+if(yardimHarfi){
+newLetter=yardimHarfi;
+harfReason="serüven yardım";
+}
+else if(harfTuru==="sesli"){
 newLetter=pickWeightedLetter(VOWELS);
 harfReason="sesli zorunlu";
 }
