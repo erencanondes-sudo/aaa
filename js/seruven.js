@@ -50,33 +50,32 @@ seruvenYayilan({gri:1,saniye:12,kilit:true,toplam:4,sure:90}),seruvenYayilan({gr
 ];
 
 /* Hedef Kelimeler: tur = tek (tek hedef) | zincir (hedefler sırayla açılır) | hizli (kısa süre),
-   kelimeler = hedeflerin harf sayıları, eksik = hedef seçilirken tahtada eksik olan harf sayısı (joker 5+ harfte bir eksiği karşılar),
+   kelimeler = hedeflerin harf sayıları (hedef havuzdan rastgele seçilir),
    artis = gizli yardım: her yeni harfte eksik harfin gelme şansı bu kadar artar (eksik harf gelince başa döner) */
-function seruvenHedef(a){ return Object.assign({tur:"tek",kelimeler:[3],eksik:1,artis:0.06,sure:120},a); }
+function seruvenHedef(a){ return Object.assign({tur:"tek",kelimeler:[3],artis:0.06,sure:120},a); }
 const SERUVEN_HEDEF_SEVIYELERI=[
-seruvenHedef({kelimeler:[3],eksik:1,artis:0.2,sure:90}),
-seruvenHedef({kelimeler:[4],eksik:1,artis:0.2,sure:100}),
-seruvenHedef({tur:"zincir",kelimeler:[3,4],eksik:1,artis:0.25,sure:150}),
-seruvenHedef({kelimeler:[5],eksik:1,artis:0.2,sure:90}),
-seruvenHedef({tur:"zincir",kelimeler:[4,4],eksik:1,artis:0.25,sure:180}),
-seruvenHedef({tur:"hizli",kelimeler:[4],eksik:1,artis:0.2,sure:75}),
-seruvenHedef({kelimeler:[5],eksik:2,artis:0.2,sure:120}),
-seruvenHedef({tur:"zincir",kelimeler:[4,5],eksik:1,artis:0.2,sure:180}),
-seruvenHedef({tur:"hizli",kelimeler:[5],eksik:1,artis:0.2,sure:75}),
-seruvenHedef({kelimeler:[6],eksik:2,artis:0.15,sure:150}),
-seruvenHedef({tur:"zincir",kelimeler:[5,6],eksik:1,artis:0.15,sure:200}),
-seruvenHedef({tur:"zincir",kelimeler:[3,4,5],eksik:1,artis:0.15,sure:240}),
-seruvenHedef({tur:"hizli",kelimeler:[6],eksik:1,artis:0.15,sure:90}),
-seruvenHedef({tur:"hizli",kelimeler:[4],eksik:1,artis:0.15,sure:60}),
-seruvenHedef({kelimeler:[7],eksik:1,artis:0.15,sure:240}),
-seruvenHedef({kelimeler:[6],eksik:2,artis:0.12,sure:150}),
-seruvenHedef({tur:"zincir",kelimeler:[5,6],eksik:2,artis:0.12,sure:270}),
-seruvenHedef({tur:"hizli",kelimeler:[5],eksik:2,artis:0.12,sure:90}),
-seruvenHedef({kelimeler:[8],eksik:1,artis:0.15,sure:300}),
-seruvenHedef({tur:"zincir",kelimeler:[5,6,7],eksik:1,artis:0.15,sure:360})
+seruvenHedef({kelimeler:[3],artis:0.35,sure:90}),
+seruvenHedef({kelimeler:[4],artis:0.35,sure:120}),
+seruvenHedef({tur:"zincir",kelimeler:[3,4],artis:0.35,sure:180}),
+seruvenHedef({kelimeler:[5],artis:0.3,sure:120}),
+seruvenHedef({tur:"zincir",kelimeler:[4,4],artis:0.35,sure:210}),
+seruvenHedef({tur:"hizli",kelimeler:[4],artis:0.35,sure:90}),
+seruvenHedef({kelimeler:[5],artis:0.25,sure:150}),
+seruvenHedef({tur:"zincir",kelimeler:[4,5],artis:0.3,sure:210}),
+seruvenHedef({tur:"hizli",kelimeler:[5],artis:0.3,sure:90}),
+seruvenHedef({kelimeler:[6],artis:0.25,sure:180}),
+seruvenHedef({tur:"zincir",kelimeler:[5,6],artis:0.25,sure:240}),
+seruvenHedef({tur:"zincir",kelimeler:[3,4,5],artis:0.25,sure:270}),
+seruvenHedef({tur:"hizli",kelimeler:[6],artis:0.25,sure:120}),
+seruvenHedef({tur:"hizli",kelimeler:[4],artis:0.25,sure:75}),
+seruvenHedef({kelimeler:[7],artis:0.2,sure:240}),
+seruvenHedef({kelimeler:[6],artis:0.2,sure:180}),
+seruvenHedef({tur:"zincir",kelimeler:[5,6],artis:0.2,sure:270}),
+seruvenHedef({tur:"hizli",kelimeler:[5],artis:0.2,sure:100}),
+seruvenHedef({kelimeler:[8],artis:0.2,sure:300}),
+seruvenHedef({tur:"zincir",kelimeler:[5,6,7],artis:0.2,sure:360})
 ];
 const SERUVEN_YARDIM_BASLANGIC=0.04;
-const SERUVEN_YAYGIN_HARFLER=["A","E","L","K","S"];   // eksik harf olarak seçilmez (yığılma artmasın)
 
 const SERUVEN_KISIMLARI=[
 {ad:"Hedef Kelimeler",tur:"hedef",ikon:"🎯",renk:"#4fa3f7,#1f6fd1",seviyeler:SERUVEN_HEDEF_SEVIYELERI},
@@ -248,7 +247,7 @@ if(s===SERUVEN_RASTGELE_SEVIYE){
 // Kısım bitince: Hedef Kelimeler'de 4-6 harfli rastgele 2 kelimelik zincir, diğerlerinde rastgele bir seviye
 if(kisim.tur==="hedef"){
 let n=function(){ return 4+Math.floor(Math.random()*3); };
-ayar=seruvenHedef({tur:"zincir",kelimeler:[n(),n()],eksik:2,artis:0.05,sure:SERUVEN_RASTGELE_SURE});
+ayar=seruvenHedef({tur:"zincir",kelimeler:[n(),n()],artis:0.05,sure:SERUVEN_RASTGELE_SURE});
 }
 else ayar=kisim.seviyeler[Math.floor(Math.random()*kisim.seviyeler.length)];
 }
@@ -325,27 +324,16 @@ let w=o.hedefler[o.hedefler.length-1];
 return (w && !o.bulunan.has(w)) ? w : null;
 }
 
-/* Sıradaki hedef havuzdan, tahtada istenen sayıda harfi eksik olan kelimelerden seçilir.
-   Eksik harfler A/E/L/K/S olmaz; uygun kelime yoksa eksik sayısı en yakın olan seçilir. */
+/* Sıradaki hedef havuzdan rastgele seçilir; tek koşul, o an tahtada hemen yazılabilir olmaması */
 function seruvenHedefSec(){
 let o=seruvenOyunu;
 let n=o.ayar.kelimeler[o.hedefler.length];
 let harfler=seruvenTahtaHarfleri(-1);
-let joker=wordTiles.some(function(t){ return t.letter==='★'; });
-let enIyi=[];
-let enFark=99;
-(SERUVEN_KELIMELER[n]||[]).forEach(function(w){
-if(o.hedefler.includes(w))return;
-let eksik=seruvenEksikHarfler(w,harfler);
-if(eksik.some(function(h){ return SERUVEN_YAYGIN_HARFLER.includes(h); }))return;
-let etkin=eksik.length-((joker && w.length>=5 && eksik.length) ? 1 : 0);
-if(etkin<1)return;   // hemen yazılabilen kelime hedef olmaz
-let fark=Math.abs(etkin-o.ayar.eksik);
-if(fark<enFark){ enFark=fark; enIyi=[w]; }
-else if(fark===enFark)enIyi.push(w);
-});
-if(!enIyi.length)enIyi=(SERUVEN_KELIMELER[n]||[]).filter(function(w){ return !o.hedefler.includes(w); });
-o.hedefler.push(enIyi[Math.floor(Math.random()*enIyi.length)]);
+let joker=wordTiles.some(function(t){ return t.letter==='★'; }) ? 1 : 0;
+let adaylar=(SERUVEN_KELIMELER[n]||[]).filter(function(w){ return !o.hedefler.includes(w); });
+let uygun=adaylar.filter(function(w){ return !window.KonfetiOyun.kurulabilir(w,harfler,joker); });
+let liste=uygun.length ? uygun : adaylar;
+o.hedefler.push(liste[Math.floor(Math.random()*liste.length)]);
 o.yardimSans=SERUVEN_YARDIM_BASLANGIC;
 }
 
