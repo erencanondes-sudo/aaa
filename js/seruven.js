@@ -59,7 +59,8 @@ seruvenYayilan({gri:4,kenet:true,aralik:1,sure:130}),seruvenYayilan({gri:4,kenet
 ];
 const SERUVEN_BUZ_KELIME=30;   // gizli buz yardımı: buzun yanındaki taşlarla en az bu kadar kelime kurulabilsin
 
-/* Harf Defteri: tahtaya işaret konmaz, yazılan kelimelerin harfleri deftere yazılır (jokerin yerine geçtiği harf de sayılır).
+/* Harf Defteri: tahtaya işaret konmaz, 5+ harfli kelimelerin harfleri deftere yazılır (jokerin yerine geçtiği harf de sayılır);
+   kısa kelimeler yalnız harfleri yeniler, deftere hiç dokunmaz.
    kural = defter (her yeni harf yazılır) | yigin (kelime k yeni harf getirirse k·(k+1)/2 puan) |
    cift (harf ancak art arda iki kelimede kullanılınca yazılır) | unut (kullanılan harfler sona geçer, her kelimeden sonra baştaki düşer),
    hedef = defterde olması gereken farklı harf sayısı (yigin'de puan) */
@@ -627,7 +628,7 @@ function seruvenEngel(yerler,kelime){
 let o=seruvenOyunu;
 if(!o)return null;
 if(o.tur==="hedef")return (seruvenZorAcik() && kelime.length<4) ? "Son hedef açıkken 2–3 harfli kelime yazılamaz." : null;
-if(kelime.length<5)return "Bu kısımda 5 harften kısa kelime yazılamaz.";
+if(o.tur!=="defter" && kelime.length<5)return "Bu kısımda 5 harften kısa kelime yazılamaz.";
 if(yerler.some(function(i){ return wordTiles[i].buz; }))return "Buzlu taş kullanılamaz; yanındaki taşı kullanarak kır.";
 return null;
 }
@@ -745,6 +746,8 @@ mesaj+=" Sıradaki hedef: "+seruvenAcikHedefler()[0];
 }
 }
 else if(o.tur==="defter"){
+// Kısa kelime yalnız harfleri yeniler, deftere dokunmaz
+if(kelime.length<5){ document.getElementById("wordMessage").innerHTML=kelime+" geçerli, harfler yenilendi. Deftere yalnız 5+ harfli kelimeler yazılır."; seruvenGorevCiz(); return; }
 mesaj=seruvenDefterYaz(kelime);
 if((a.kural==="yigin" ? o.puan : o.defter.length)>=a.hedef){ seruvenGorevCiz(); seruvenBitti(true); return; }
 if(a.kural==="unut" && o.defter.length){
