@@ -4413,12 +4413,10 @@ setTimeout(function(){ renderWordCards(); updateWordOperationText(); },250);
 return;
 }
 
-// Kelime Serüveni: kilitli gri taş kullanılamaz; işaretli taşlar (avlanacak, bombalı, gri) yalnızca 5 harf ve üstü kelimelerde
-let seruvenEngel=null;
-if(seruvenOyunu && usedIndices.some(function(i){ return seruvenGriKilitli(wordTiles[i]); }))seruvenEngel="Gri taşlar kilitli; yanındaki taşları kullanarak temizle.";
-else if(seruvenOyunu && guess.length<5 && usedIndices.some(function(i){ return seruvenIsaretli(wordTiles[i]); }))seruvenEngel="İşaretli taşlar yalnızca 5 harf ve üstü kelimelerde kullanılabilir.";
-if(seruvenEngel){
-document.getElementById("wordMessage").innerHTML=seruvenEngel;
+// Kelime Serüveni: kısa kelime ve buzlu taş engeli
+let seruvenEngelMesaji=seruvenOyunu ? seruvenEngel(usedIndices,guess) : null;
+if(seruvenEngelMesaji){
+document.getElementById("wordMessage").innerHTML=seruvenEngelMesaji;
 playErrorSound();
 flashWordCards(usedIndices,"error",250);
 flashWordOperation("error",250);
