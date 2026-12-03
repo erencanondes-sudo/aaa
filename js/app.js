@@ -4413,8 +4413,8 @@ setTimeout(function(){ renderWordCards(); updateWordOperationText(); },250);
 return;
 }
 
-// Kelime Serüveni: kısa kelime ve buzlu taş engeli
-let seruvenEngelMesaji=seruvenOyunu ? seruvenEngel(usedIndices,guess) : null;
+// Kelime Serüveni: buzlu taş kullanılamaz
+let seruvenEngelMesaji=seruvenOyunu ? seruvenEngel(usedIndices) : null;
 if(seruvenEngelMesaji){
 document.getElementById("wordMessage").innerHTML=seruvenEngelMesaji;
 playErrorSound();

@@ -1,7 +1,7 @@
 /* Kelime Serüveni: kısımlar, seviyeler, ilerleme (yalnızca bu telefonda) ve seviye oyunu.
    Seviyeler Çetrefilli oyun ekranında oynanır; hedef kelimeler js/seruven-kelimeler.js içinde. */
 
-/* Harf Avı, Bomba Taşları, Yayılan Taş: 5 harften kısa kelime yazılamaz.
+/* Harf Avı, Bomba Taşları, Yayılan Taş: 2-4 harfli kelime yazılabilir ama yalnız harfleri yeniler, işaretli taşlara etki etmez.
    İşaretler tahtadaki harflere konur, harfler değişmez. Her kısımda 5 seviyede bir yeni kural gelir. sure: saniye */
 
 /* Harf Avı: hedef = tahtadaki av sayısı, toplam = avlanacak toplam (avlandıkça yenisi gelir), can = avın canı,
@@ -77,7 +77,7 @@ seruvenDefter({kural:"unut",hedef:10,sure:73}),seruvenDefter({kural:"unut",hedef
 ];
 
 /* Hedef Kelimeler: tur = tek (tek hedef) | zincir (hedefler sırayla açılır) | secmeli (hepsi baştan açık, istediğin sırayla)
-   | zor (zincir; son hedef açıkken 4 harften kısa kelime geçmez),
+   | zor (zincir; son hedef en uzunu),
    kelimeler = hedeflerin harf sayıları (hedef havuzdan rastgele, en az 1 harfi tahtada eksik),
    artis = gizli yardım: 5+ harfli kelimeden sonra gelen her yeni harfte eksik harfin gelme şansı bu kadar artar
    (eksik harf gelince başa döner; bir kelimede en fazla 1 yardım harfi, kısa kelimede hiç) */
@@ -366,12 +366,6 @@ o.hedefler.push(liste[Math.floor(Math.random()*liste.length)]);
 o.yardimSans=SERUVEN_YARDIM_BASLANGIC;
 }
 
-/* Zor kelime bölümünde son hedef açık mı */
-function seruvenZorAcik(){
-let o=seruvenOyunu;
-return o.ayar.tur==="zor" && o.hedefler.length===o.ayar.kelimeler.length && seruvenAcikHedefler().length>0;
-}
-
 /* Gizli yardım: canı biten taşın yerine, hedefin eksik harflerinden biri gelebilir.
    Yalnız 5+ harfli kelimeden sonra ve kelime başına en fazla 1 kez. Şans başta düşük,
    eksik harf gelmedikçe bu kelimelerde gelen her yeni harfte artar, gelince başa döner.
@@ -508,7 +502,7 @@ let a=o.ayar;
 if(o.tur==="hedef"){
 if(a.tur==="zincir")return "Hedefler birbiri ardına gelir: biri bulununca yenisi açılır!";
 if(a.tur==="secmeli")return (a.kelimeler.length>2 ? "Hedefler birden açık" : "İki hedef birden açık")+": hangisini önce yazacağına sen karar ver!";
-if(a.tur==="zor")return "Son hedef zor kelime: o açıkken 2–3 harfli kelime geçmez!";
+if(a.tur==="zor")return "Hedefler birbiri ardına gelir, sonuncusu en zoru!";
 return "Başka kelimeler yazıp harfleri yenile, hedef kelimeyi yaz!";
 }
 if(o.tur==="defter"){
@@ -623,12 +617,10 @@ document.getElementById("wordTargetBar").style.width=Math.round(oran*100)+"%";
 
 }
 
-/* Kelime yazılmadan önce: kısa kelime ve buzlu taş engeli (engel yoksa null) */
-function seruvenEngel(yerler,kelime){
+/* Kelime yazılmadan önce: buzlu taş engeli (engel yoksa null) */
+function seruvenEngel(yerler){
 let o=seruvenOyunu;
 if(!o)return null;
-if(o.tur==="hedef")return (seruvenZorAcik() && kelime.length<4) ? "Son hedef açıkken 2–3 harfli kelime yazılamaz." : null;
-if(o.tur!=="defter" && kelime.length<5)return "Bu kısımda 5 harften kısa kelime yazılamaz.";
 if(yerler.some(function(i){ return wordTiles[i].buz; }))return "Buzlu taş kullanılamaz; yanındaki taşı kullanarak kır.";
 return null;
 }
@@ -645,6 +637,13 @@ let a=o.ayar;
 o.kullanilan=yerler.map(function(i){ return wordTiles[i]; });
 o.olay=[];
 o.yardimHakki=o.tur==="hedef" && kelime.length>=5;
+
+// 2-4 harfli kelime işaretli taşlara etki etmez (avın canı da düşmez)
+if(kelime.length<5 && o.tur!=="hedef" && o.tur!=="defter"){
+if(o.kullanilan.some(seruvenIsaretli))o.olay.push("Kısa kelime işaretli taşları etkilemez.");
+if(o.tur==="av")o.kullanilan.forEach(function(t){ if(t.av)t.life++; });
+return;
+}
 
 if(o.tur==="av"){
 let vurus=a.vurus ? kelime.length-4 : 1;
@@ -763,7 +762,7 @@ else if(o.tur==="bomba"){
 let patladi=o.patladi;
 if(!a.saniyeli){
 seruvenBombalar().forEach(function(t){
-if(o.kullanilan.includes(t))return;
+if(kelime.length>=5 && o.kullanilan.includes(t))return;
 t.bomba--;
 if(t.bomba<=0)patladi=true;
 });
