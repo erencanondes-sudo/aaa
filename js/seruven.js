@@ -59,31 +59,36 @@ seruvenYayilan({gri:4,kenet:true,aralik:1,sure:130}),seruvenYayilan({gri:4,kenet
 ];
 const SERUVEN_BUZ_KELIME=30;   // gizli buz yardımı: buzun yanındaki taşlarla en az bu kadar kelime kurulabilsin
 
-/* Hedef Kelimeler: tur = tek (tek hedef) | zincir (hedefler sırayla açılır) | hizli (kısa süre),
-   kelimeler = hedeflerin harf sayıları (hedef havuzdan rastgele seçilir),
+/* Harf Defteri: tahtaya işaret konmaz, yazılan kelimelerin harfleri deftere yazılır (jokerin yerine geçtiği harf de sayılır).
+   kural = defter (her yeni harf yazılır) | yigin (kelime k yeni harf getirirse k·(k+1)/2 puan) |
+   cift (harf ancak art arda iki kelimede kullanılınca yazılır) | unut (kullanılan harfler sona geçer, her kelimeden sonra baştaki düşer),
+   hedef = defterde olması gereken farklı harf sayısı (yigin'de puan) */
+function seruvenDefter(a){ return Object.assign({kural:"defter",hedef:10,sure:60},a); }
+const SERUVEN_DEFTER_SEVIYELERI=[
+// 1-5: defter
+seruvenDefter({hedef:9,sure:60}),seruvenDefter({hedef:10,sure:75}),seruvenDefter({hedef:11,sure:83}),seruvenDefter({hedef:9,sure:59}),seruvenDefter({hedef:10,sure:71}),
+// 6-10: toplu kayıt
+seruvenDefter({kural:"yigin",hedef:24,sure:78}),seruvenDefter({kural:"yigin",hedef:26,sure:88}),seruvenDefter({kural:"yigin",hedef:28,sure:90}),seruvenDefter({kural:"yigin",hedef:30,sure:100}),seruvenDefter({kural:"yigin",hedef:32,sure:119}),
+// 11-15: çift kayıt
+seruvenDefter({kural:"cift",hedef:4,sure:48}),seruvenDefter({kural:"cift",hedef:5,sure:66}),seruvenDefter({kural:"cift",hedef:6,sure:79}),seruvenDefter({kural:"cift",hedef:5,sure:60}),seruvenDefter({kural:"cift",hedef:5,sure:58}),
+// 16-20: unutkan defter
+seruvenDefter({kural:"unut",hedef:10,sure:73}),seruvenDefter({kural:"unut",hedef:11,sure:90}),seruvenDefter({kural:"unut",hedef:11,sure:83}),seruvenDefter({kural:"unut",hedef:11,sure:79}),seruvenDefter({kural:"unut",hedef:12,sure:99})
+];
+
+/* Hedef Kelimeler: tur = tek (tek hedef) | zincir (hedefler sırayla açılır) | secmeli (hepsi baştan açık, istediğin sırayla)
+   | zor (zincir; son hedef açıkken 4 harften kısa kelime geçmez),
+   kelimeler = hedeflerin harf sayıları (hedef havuzdan rastgele, en az 1 harfi tahtada eksik),
    artis = gizli yardım: her yeni harfte eksik harfin gelme şansı bu kadar artar (eksik harf gelince başa döner) */
-function seruvenHedef(a){ return Object.assign({tur:"tek",kelimeler:[3],artis:0.06,sure:120},a); }
+function seruvenHedef(a){ return Object.assign({tur:"tek",kelimeler:[3],artis:0.3,sure:120},a); }
 const SERUVEN_HEDEF_SEVIYELERI=[
-seruvenHedef({kelimeler:[3],artis:0.35,sure:90}),
-seruvenHedef({kelimeler:[4],artis:0.35,sure:120}),
-seruvenHedef({tur:"zincir",kelimeler:[3,4],artis:0.35,sure:180}),
-seruvenHedef({kelimeler:[5],artis:0.3,sure:120}),
-seruvenHedef({tur:"zincir",kelimeler:[4,4],artis:0.35,sure:210}),
-seruvenHedef({tur:"hizli",kelimeler:[4],artis:0.35,sure:90}),
-seruvenHedef({kelimeler:[5],artis:0.25,sure:150}),
-seruvenHedef({tur:"zincir",kelimeler:[4,5],artis:0.3,sure:210}),
-seruvenHedef({tur:"hizli",kelimeler:[5],artis:0.3,sure:90}),
-seruvenHedef({kelimeler:[6],artis:0.25,sure:180}),
-seruvenHedef({tur:"zincir",kelimeler:[5,6],artis:0.25,sure:240}),
-seruvenHedef({tur:"zincir",kelimeler:[3,4,5],artis:0.25,sure:270}),
-seruvenHedef({tur:"hizli",kelimeler:[6],artis:0.25,sure:120}),
-seruvenHedef({tur:"hizli",kelimeler:[4],artis:0.25,sure:75}),
-seruvenHedef({kelimeler:[7],artis:0.2,sure:240}),
-seruvenHedef({kelimeler:[6],artis:0.2,sure:180}),
-seruvenHedef({tur:"zincir",kelimeler:[5,6],artis:0.2,sure:270}),
-seruvenHedef({tur:"hizli",kelimeler:[5],artis:0.2,sure:100}),
-seruvenHedef({kelimeler:[8],artis:0.2,sure:300}),
-seruvenHedef({tur:"zincir",kelimeler:[5,6,7],artis:0.2,sure:360})
+// 1-5: tek hedef
+seruvenHedef({kelimeler:[3],artis:0.4,sure:105}),seruvenHedef({kelimeler:[3],artis:0.4,sure:95}),seruvenHedef({kelimeler:[4],artis:0.4,sure:130}),seruvenHedef({kelimeler:[4],artis:0.4,sure:125}),seruvenHedef({kelimeler:[5],artis:0.4,sure:130}),
+// 6-10: hedef zinciri
+seruvenHedef({tur:"zincir",kelimeler:[3,4],artis:0.35,sure:195}),seruvenHedef({tur:"zincir",kelimeler:[4,4],artis:0.35,sure:230}),seruvenHedef({tur:"zincir",kelimeler:[4,5],artis:0.35,sure:230}),seruvenHedef({tur:"zincir",kelimeler:[5,5],artis:0.35,sure:215}),seruvenHedef({tur:"zincir",kelimeler:[5,6],artis:0.35,sure:300}),
+// 11-15: seçmeli hedef
+seruvenHedef({tur:"secmeli",kelimeler:[4,4],artis:0.35,sure:265}),seruvenHedef({tur:"secmeli",kelimeler:[4,5],artis:0.35,sure:195}),seruvenHedef({tur:"secmeli",kelimeler:[5,5],artis:0.35,sure:230}),seruvenHedef({tur:"secmeli",kelimeler:[5,6],artis:0.35,sure:365}),seruvenHedef({tur:"secmeli",kelimeler:[4,4,5],artis:0.35,sure:375}),
+// 16-20: zor kelime
+seruvenHedef({tur:"zor",kelimeler:[4,5],artis:0.3,sure:215}),seruvenHedef({tur:"zor",kelimeler:[4,6],artis:0.3,sure:285}),seruvenHedef({tur:"zor",kelimeler:[5,6],artis:0.3,sure:265}),seruvenHedef({tur:"zor",kelimeler:[3,4,6],artis:0.3,sure:330}),seruvenHedef({tur:"zor",kelimeler:[4,5,6],artis:0.3,sure:385})
 ];
 const SERUVEN_YARDIM_BASLANGIC=0.04;
 
@@ -92,7 +97,7 @@ const SERUVEN_KISIMLARI=[
 {ad:"Harf Avı",tur:"av",ikon:"🔍",renk:"#5fd3a0,#1f9e6b",seviyeler:SERUVEN_AV_SEVIYELERI},
 {ad:"Bomba Taşları",tur:"bomba",ikon:"💣",renk:"#ff9a6b,#e0532f",seviyeler:SERUVEN_BOMBA_SEVIYELERI},
 {ad:"Yayılan Taş",tur:"yayilan",ikon:"🪨",renk:"#b28cf0,#7a4fd1",seviyeler:SERUVEN_YAYILAN_SEVIYELERI},
-{ad:"Yakında",ikon:"✨",renk:"#c3cede,#94a3b8",seviyeler:null}
+{ad:"Harf Defteri",tur:"defter",ikon:"📒",renk:"#f5c451,#d99a1c",seviyeler:SERUVEN_DEFTER_SEVIYELERI}
 ];
 const SERUVEN_SEVIYE_SAYISI=20;
 const SERUVEN_RASTGELE_SEVIYE=20;   // kısım bitince oynanan rastgele oyun (21. oyun)
@@ -275,7 +280,7 @@ hideAllScreens();
 playAreaEl.style.display="block";
 }
 
-seruvenOyunu={kisim:k,seviye:s,tur:kisim.tur,ayar:ayar,hedefler:[],bulunan:new Set(),yardimSans:SERUVEN_YARDIM_BASLANGIC,toplam:0,tamam:0,kelimeSayaci:0,gecen:0,kullanilan:[],olay:[],avDenge:0,bombaNo:0,sonBomba:0,griSira:0,patladi:false};
+seruvenOyunu={kisim:k,seviye:s,tur:kisim.tur,ayar:ayar,hedefler:[],bulunan:new Set(),yardimSans:SERUVEN_YARDIM_BASLANGIC,toplam:0,tamam:0,kelimeSayaci:0,gecen:0,kullanilan:[],olay:[],avDenge:0,bombaNo:0,sonBomba:0,griSira:0,patladi:false,defter:[],yarim:[],puan:0};
 
 newGame({seruven:true,sure:ayar.sure});
 
@@ -293,7 +298,11 @@ function seruvenTahtaHazirla(){
 let o=seruvenOyunu;
 let a=o.ayar;
 
-if(o.tur==="hedef")seruvenHedefSec();
+if(o.tur==="hedef"){
+// Seçmelide bütün hedefler baştan açılır
+let n=o.ayar.tur==="secmeli" ? o.ayar.kelimeler.length : 1;
+for(let i=0;i<n;i++)seruvenHedefSec();
+}
 else if(o.tur==="av"){
 // Gizli denge: tahtada yazılabilen 5+ harfli kelime azsa avların canı azalır
 if(a.denge){
@@ -335,10 +344,11 @@ function seruvenTahtaHarfleri(haric){
 return wordTiles.filter(function(t,i){ return i!==haric && t.letter && t.letter!=='★'; }).map(function(t){ return t.letter; });
 }
 
-function seruvenSuankiHedef(){
+/* Açık (bulunmamış) hedefler: seçmelide hepsi, öteki türlerde yalnız sonuncusu */
+function seruvenAcikHedefler(){
 let o=seruvenOyunu;
-let w=o.hedefler[o.hedefler.length-1];
-return (w && !o.bulunan.has(w)) ? w : null;
+let l=o.ayar.tur==="secmeli" ? o.hedefler : o.hedefler.slice(-1);
+return l.filter(function(w){ return !o.bulunan.has(w); });
 }
 
 /* Sıradaki hedef havuzdan rastgele seçilir; tek koşul, o an tahtada hemen yazılabilir olmaması */
@@ -346,12 +356,18 @@ function seruvenHedefSec(){
 let o=seruvenOyunu;
 let n=o.ayar.kelimeler[o.hedefler.length];
 let harfler=seruvenTahtaHarfleri(-1);
-let joker=wordTiles.some(function(t){ return t.letter==='★'; }) ? 1 : 0;
+let joker=seruvenJokerSayisi();
 let adaylar=(SERUVEN_KELIMELER[n]||[]).filter(function(w){ return !o.hedefler.includes(w); });
 let uygun=adaylar.filter(function(w){ return !window.KonfetiOyun.kurulabilir(w,harfler,joker); });
 let liste=uygun.length ? uygun : adaylar;
 o.hedefler.push(liste[Math.floor(Math.random()*liste.length)]);
 o.yardimSans=SERUVEN_YARDIM_BASLANGIC;
+}
+
+/* Zor kelime bölümünde son hedef açık mı */
+function seruvenZorAcik(){
+let o=seruvenOyunu;
+return o.ayar.tur==="zor" && o.hedefler.length===o.ayar.kelimeler.length && seruvenAcikHedefler().length>0;
 }
 
 /* Gizli yardım: canı biten taşın yerine, hedefin eksik harflerinden biri gelebilir.
@@ -360,9 +376,9 @@ o.yardimSans=SERUVEN_YARDIM_BASLANGIC;
 function seruvenYardimHarfi(tur,haric){
 let o=seruvenOyunu;
 if(!o || o.tur!=="hedef")return null;
-let hedef=seruvenSuankiHedef();
-if(!hedef)return null;
-let eksik=seruvenEksikHarfler(hedef,seruvenTahtaHarfleri(haric));
+let harfler=seruvenTahtaHarfleri(haric);
+let eksik=[];
+seruvenAcikHedefler().forEach(function(w){ eksik=eksik.concat(seruvenEksikHarfler(w,harfler)); });
 if(tur==="sesli")eksik=eksik.filter(function(h){ return VOWELS.includes(h); });
 else if(tur==="sessiz")eksik=eksik.filter(function(h){ return !VOWELS.includes(h); });
 if(!eksik.length)return null;
@@ -432,8 +448,7 @@ seruvenOyunu=null;
 
 /* Harf, henüz bulunmamış bir hedef kelimede geçiyor mu (taş turuncu görünür) */
 function seruvenHedefHarfi(harf){
-let hedef=seruvenOyunu ? seruvenSuankiHedef() : null;
-return !!hedef && hedef.includes(harf);
+return !!seruvenOyunu && seruvenAcikHedefler().some(function(w){ return w.includes(harf); });
 }
 
 function seruvenTasSinifi(t){
@@ -486,7 +501,18 @@ if(ek)el.insertAdjacentHTML("beforeend",ek);
 function seruvenKuralMetni(){
 let o=seruvenOyunu;
 let a=o.ayar;
-if(o.tur==="hedef")return a.tur==="zincir" ? "Hedef kelimeyi yaz! Bulunca sıradaki açılır." : (a.tur==="hizli" ? "Çabuk ol! Hedef kelimeyi yaz." : "Hedef kelimeyi yaz!");
+if(o.tur==="hedef"){
+if(a.tur==="zincir")return "Hedefler birbiri ardına gelir: biri bulununca yenisi açılır!";
+if(a.tur==="secmeli")return (a.kelimeler.length>2 ? "Hedefler birden açık" : "İki hedef birden açık")+": hangisini önce yazacağına sen karar ver!";
+if(a.tur==="zor")return "Son hedef zor kelime: o açıkken 2–3 harfli kelime geçmez!";
+return "Başka kelimeler yazıp harfleri yenile, hedef kelimeyi yaz!";
+}
+if(o.tur==="defter"){
+if(a.kural==="yigin")return "Bir kelimede ne kadar çok yeni harf, o kadar çok puan: "+a.hedef+" puan topla!";
+if(a.kural==="cift")return "Bir harf ancak art arda iki kelimede kullanılınca deftere yazılır: "+a.hedef+" harf topla!";
+if(a.kural==="unut")return "Kullandığın harfler defterin sonuna geçer, her kelimeden sonra en baştaki harf düşer: "+a.hedef+" harf topla!";
+return "Kelimelerindeki her yeni harf deftere yazılır: "+a.hedef+" farklı harf topla!";
+}
 if(o.tur==="av"){
 if(a.dev)return "Dev av: canı yüksek kırmızı taş her vuruşta kaçar, uzun kelimeyle vurursan daha çok can götürür!";
 if(a.bas)return "İlk harf avı: kırmızı taş kelimenin ilk harfi olursa tek vuruşta avlanır!";
@@ -522,9 +548,10 @@ let baslik, liste, etiket, deger, oran;
 if(o.tur==="hedef"){
 let toplamHedef=a.kelimeler.length;
 baslik=toplamHedef>1 ? "HEDEF KELİMELER" : "HEDEF KELİME";
-liste=o.hedefler.map(function(w){
+liste=o.hedefler.map(function(w,i){
 let bulundu=o.bulunan.has(w);
-return "<div class=\"seruven-hedef"+(bulundu ? " bulundu" : "")+"\">"+(bulundu ? "✓ " : "")+w+"</div>";
+let zor=a.tur==="zor" && i===toplamHedef-1;
+return "<div class=\"seruven-hedef"+(bulundu ? " bulundu" : "")+"\">"+(bulundu ? "✓ " : "")+w+(zor && !bulundu ? " (zor)" : "")+"</div>";
 }).join("");
 let sirada=toplamHedef-o.hedefler.length;
 if(sirada>0)liste+=satir("Sırada "+sirada+" kelime");
@@ -552,6 +579,24 @@ etiket="ÇÖZÜLEN";
 deger=o.tamam+"/"+o.toplam;
 oran=o.toplam ? o.tamam/o.toplam : 1;
 }
+else if(o.tur==="defter"){
+baslik="DEFTER";
+liste="<div class=\"seruven-defter\">"+(o.defter.length ? o.defter.map(function(h,i){
+return "<span"+(a.kural==="unut" && i===0 ? " class=\"dusecek\"" : "")+">"+h+"</span>";
+}).join("") : "<small>Henüz harf yok</small>")+"</div>";
+if(a.kural==="cift" && o.yarim.length)liste+=satir("Yarım: "+o.yarim.join(" "));
+if(a.kural==="yigin"){
+liste+=satir("Yeni harf: 1→1 · 2→3 · 3→6 · 4→10 puan");
+etiket="PUAN";
+deger=Math.min(o.puan,a.hedef)+"/"+a.hedef;
+oran=Math.min(1,o.puan/a.hedef);
+}
+else{
+etiket="HARF";
+deger=o.defter.length+"/"+a.hedef;
+oran=Math.min(1,o.defter.length/a.hedef);
+}
+}
 else{
 let gri=seruvenTahtadaki(function(t){ return t.gri; });
 let buz=seruvenTahtadaki(function(t){ return t.buz; });
@@ -577,7 +622,8 @@ document.getElementById("wordTargetBar").style.width=Math.round(oran*100)+"%";
 /* Kelime yazılmadan önce: kısa kelime ve buzlu taş engeli (engel yoksa null) */
 function seruvenEngel(yerler,kelime){
 let o=seruvenOyunu;
-if(!o || o.tur==="hedef")return null;
+if(!o)return null;
+if(o.tur==="hedef")return (seruvenZorAcik() && kelime.length<4) ? "Son hedef açıkken 2–3 harfli kelime yazılamaz." : null;
 if(kelime.length<5)return "Bu kısımda 5 harften kısa kelime yazılamaz.";
 if(yerler.some(function(i){ return wordTiles[i].buz; }))return "Buzlu taş kullanılamaz; yanındaki taşı kullanarak kır.";
 return null;
@@ -684,12 +730,21 @@ let a=o.ayar;
 let mesaj=o.olay.length ? o.olay.join(" ") : kelime+" geçerli, harfler yenilendi.";
 
 if(o.tur==="hedef"){
-if(kelime===seruvenSuankiHedef()){
+if(seruvenAcikHedefler().includes(kelime)){
 o.bulunan.add(kelime);
 mesaj="🎯 "+kelime+" bulundu!";
 if(o.bulunan.size>=a.kelimeler.length){ seruvenGorevCiz(); seruvenBitti(true); return; }
+if(a.tur!=="secmeli"){
 seruvenHedefSec();
-mesaj+=" Sıradaki hedef: "+seruvenSuankiHedef();
+mesaj+=" Sıradaki hedef: "+seruvenAcikHedefler()[0];
+}
+}
+}
+else if(o.tur==="defter"){
+mesaj=seruvenDefterYaz(kelime);
+if((a.kural==="yigin" ? o.puan : o.defter.length)>=a.hedef){ seruvenGorevCiz(); seruvenBitti(true); return; }
+if(a.kural==="unut" && o.defter.length){
+mesaj+=" "+o.defter.shift()+" düştü.";
 }
 }
 else if(o.tur==="av"){
@@ -780,6 +835,44 @@ seruvenTaslariGuncelle();
 seruvenGorevCiz();
 }
 
+}
+
+/* ---------- Harf Defteri ---------- */
+
+/* Kelimenin harfleri deftere işlenir; ekranda gösterilecek mesaj döner */
+function seruvenDefterYaz(kelime){
+let o=seruvenOyunu;
+let a=o.ayar;
+let harfler=Array.from(new Set(kelime.split("")));
+let yeni=[];
+if(a.kural==="cift"){
+let yarim=[];
+harfler.forEach(function(h){
+if(o.defter.includes(h))return;
+if(o.yarim.includes(h)){ o.defter.push(h); yeni.push(h); }
+else yarim.push(h);
+});
+o.yarim=yarim;
+}
+else if(a.kural==="unut"){
+harfler.forEach(function(h){
+let i=o.defter.indexOf(h);
+if(i>=0)o.defter.splice(i,1);
+else yeni.push(h);
+o.defter.push(h);
+});
+}
+else{
+harfler.forEach(function(h){
+if(!o.defter.includes(h)){ o.defter.push(h); yeni.push(h); }
+});
+if(a.kural==="yigin"){
+let k=yeni.length;
+o.puan+=k*(k+1)/2;
+if(k)return "📒 "+k+" yeni harf: +"+(k*(k+1)/2)+" puan";
+}
+}
+return yeni.length ? "📒 Deftere yazıldı: "+yeni.join(" ") : kelime+" geçerli, deftere yeni harf gelmedi.";
 }
 
 /* ---------- Yayılan Taş ---------- */

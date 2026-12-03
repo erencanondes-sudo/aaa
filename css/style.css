@@ -2793,6 +2793,11 @@ body.geri-gidiyor .tam-sayfa:not(.sayfa-kapaniyor){animation:none;}
     box-shadow:0 0.1em 0.25em rgba(0,0,0,.12);
 }
 .seruven-hedef.bulundu{background:#22a822;color:#ffffff;}
+/* Harf Defteri: toplanan harfler, en çok 2 satır; Unutkan Defter'de düşecek harf soluk */
+.seruven-defter{display:flex;flex-wrap:wrap;justify-content:center;gap:0.2em;max-height:3.4em;overflow:hidden;}
+.seruven-defter span{background:#ffffff;color:#1e2d46;border-radius:0.35em;padding:0.05em 0.3em;font-weight:900;font-size:max(9px, calc(8px / var(--k)));box-shadow:0 0.1em 0.25em rgba(0,0,0,.12);}
+.seruven-defter span.dusecek{opacity:0.4;}
+.seruven-defter small{opacity:0.7;}
 /* Taş, bulunmamış bir hedef kelimenin harfiyse turuncu (seçilince yine mor olur) */
 .word-cards .card.hedef-harf:not(.used){background:linear-gradient(145deg,#ffa43a,#f07a12);box-shadow:0 6px 0 #b8560a,0 9px 16px rgba(0,0,0,.25);}
 /* Harf Avı: avlanacak taş kırmızı */
