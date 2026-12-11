@@ -1783,7 +1783,13 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 }
 #homeScreen .menu-card.purple, #profileScreen .menu-card.purple{background:linear-gradient(105deg,#7f3dc2,#682bb1);margin-bottom:8px;}
 /* Kelime Serüveni: Yeni Oyun gibi düz (3B gölge yok), açık renk kenarlı; boyu Yeni Oyun resmiyle aynı */
-#homeScreen #seruvenDugme{width:103.4%;aspect-ratio:1464/347;box-sizing:border-box;margin:0.9em -1.7% 1.4%;border:0.18em solid #a77be0;box-shadow:none;}
+#homeScreen #seruvenDugme{width:103.4%;aspect-ratio:1464/347;box-sizing:border-box;margin:0.9em -1.7% 1.4%;padding:0 0 0 4.9cqw;border:0.18em solid #a77be0;box-shadow:none;container-type:inline-size;}
+/* Simge ve yazılar Yeni Oyun resmindekiyle aynı oranda (düğme genişliğine göre) */
+#homeScreen #seruvenDugme .icon-circle{width:14.2cqw;height:14.2cqw;margin-right:3.6cqw;background:#ffffff;font-size:7.5cqw;box-shadow:0 0 0 1.9cqw rgba(0,0,0,.13);}
+#homeScreen #seruvenDugme .menu-copy b{font-family:'Nunito',sans-serif;font-weight:900;font-size:6.5cqw;line-height:1.1;text-shadow:0 0.04em 0.1em rgba(0,0,0,.25);}
+#homeScreen #seruvenDugme .menu-copy span{font-family:'Nunito',sans-serif;font-weight:800;font-size:3.6cqw;margin-top:0.2em;}
+/* Sürüm adı (önbellek adı), ana sayfanın en altında */
+.surum-adi{margin:1.5em 0 0.5em;font-size:0.7em;color:#9aa6b8;text-align:center;}
 #gameTypeScreen .menu-card.purple, #challengeTypeScreen .menu-card.purple{min-height:78px;background:linear-gradient(105deg,#7f3dc2,#682bb1)}
 #challengeFriendScreen .menu-card.white,
 #randomWaitScreen .menu-card.white{
