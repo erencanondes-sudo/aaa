@@ -245,7 +245,9 @@ let bottomNavEl=document.getElementById("bottomNav");
 
 if(anyMenuVisible){
 
-spacerEl.style.display="block";
+/* Ana sayfada boşluk yok: profil kartı reklam şeridinin hemen altında başlar */
+let anaSayfa=document.getElementById("homeScreen");
+spacerEl.style.display=(anaSayfa.style.display!=="none" && anaSayfa.style.display!=="") ? "none" : "block";
 
 if(!hasSystemNavBar){
 bottomNavEl.classList.add("bn-visible");

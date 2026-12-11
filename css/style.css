@@ -925,14 +925,25 @@ button{
     transform:translateY(3px);
 }
 
+/* Oyun ekranı oransal ölçüler: --oyun-g = oyun alanının genişliği (ekran genişliğine göre).
+   Yatay ölçüler ve yazılar buna bağlı; boş kalan yükseklik taşların üstüne ve altına paylaştırılır. */
+#wordGameContent{--oyun-g:min(calc(100vw / var(--k) - 40px), 520px);}
+#wordGameContent:not([style*="none"]){
+    display:flex !important;flex-direction:column;
+    min-height:calc((100dvh - var(--ust-alan)) / var(--k) - 35px - env(safe-area-inset-bottom, 0px) / var(--k));
+}
+#wordGameContent::after{content:"";margin-top:auto;}
+#wordGameContent > .word-info{margin-bottom:calc(var(--oyun-g) * 0.046);}
+
 .word-cards{
     grid-template-columns:repeat(4,1fr);
+    gap:calc(var(--oyun-g) * 0.037);
     perspective:700px;
 }
 
 .word-cards .card{
     font-weight:800;
-    font-size:34px;
+    font-size:calc(var(--oyun-g) * 0.104);
     aspect-ratio:1/1;
     padding:0;
     display:flex;
@@ -943,16 +954,16 @@ button{
     -webkit-user-select:none;
     -webkit-touch-callout:none;
     background:linear-gradient(145deg,#13aef2,#0789d7);
-    border-radius:22px;
-    box-shadow:0 6px 0 #0565aa,0 9px 16px rgba(0,0,0,.25);
+    border-radius:0.65em;
+    box-shadow:0 0.18em 0 #0565aa,0 0.26em 0.47em rgba(0,0,0,.25);
     transition:transform .1s,box-shadow .1s;
 }
 
 .word-cards .card.used{
     background:linear-gradient(145deg,#8e43df,#6824b8);
-    box-shadow:0 2px 0 #4b1787;
+    box-shadow:0 0.06em 0 #4b1787;
     cursor:default;
-    transform:translateY(4px);
+    transform:translateY(0.12em);
 }
 
 .word-cards .card.used:active{
@@ -962,42 +973,47 @@ button{
 .word-cards .card.joker{
     background:linear-gradient(145deg,#ffe044,#f5bd00);
     color:#563900;
-    box-shadow:0 6px 0 #bb8a00,0 9px 16px rgba(0,0,0,.25);
+    box-shadow:0 0.18em 0 #bb8a00,0 0.26em 0.47em rgba(0,0,0,.25);
 }
 
 .word-cards .card.joker.used{
     background:linear-gradient(145deg,#ff9d22,#e36a08);
     color:#fff;
-    box-shadow:0 2px 0 #a94900;
-    transform:translateY(4px);
+    box-shadow:0 0.06em 0 #a94900;
+    transform:translateY(0.12em);
 }
 
 .word-cards .card:active{
-    transform:translateY(4px);
-    box-shadow:0 2px 0 #0565aa;
+    transform:translateY(0.12em);
+    box-shadow:0 0.06em 0 #0565aa;
 }
 
 .word-cards .card.used:active{
-    box-shadow:0 2px 0 #4b1787;
+    box-shadow:0 0.06em 0 #4b1787;
 }
 .word-cards .card.joker:active{
-    box-shadow:0 2px 0 #bb8a00;
+    box-shadow:0 0.06em 0 #bb8a00;
 }
 .word-cards .card.joker.used:active{
-    box-shadow:0 2px 0 #a94900;
+    box-shadow:0 0.06em 0 #a94900;
+}
+/* Taşın can rozeti taşın yazı boyuna göre */
+.word-cards .tile-life{
+    font-size:0.32em;width:1.55em;height:1.55em;bottom:-0.36em;right:-0.36em;
+    border-width:0.14em;box-shadow:0 0.09em 0.27em rgba(0,0,0,0.3);
 }
 
 #wordOperation{
-    min-height:35px;
-    font-size:27.6px;
+    min-height:1.27em;
+    font-size:calc(var(--oyun-g) * 0.0845);
     font-weight:800;
     color:#203567;
     background:#edf3ff;
-    border:4px solid #079fe8;
-    border-radius:22px;
-    padding:12px 10px;
-    margin:15px 0;
-    letter-spacing:4px;
+    border:0.145em solid #079fe8;
+    border-radius:0.8em;
+    padding:0.43em 0.36em;
+    margin:auto 0 0.54em 0;
+    letter-spacing:0.145em;
     display:flex;align-items:center;justify-content:center;
     box-shadow:0 0 0 2px #075ba0,0 0 22px #00aaff66;
     pointer-events:none;
@@ -1010,32 +1026,45 @@ button{
     color:#c49a12;
 }
 
+/* Alt düğmeler (geri al, Kontrol Et, karıştır): 1 / 2 / 1 pay, boyları ve yazıları oyun alanı genişliğine göre */
+#wordGameContent .bottom-buttons{
+    display:grid;grid-template-columns:1fr 2fr 1fr;
+    gap:calc(var(--oyun-g) * 0.06);margin-top:calc(var(--oyun-g) * 0.03);
+}
+#wordGameContent .bottom-buttons button{
+    width:100%;height:calc(var(--oyun-g) * 0.2);border-radius:calc(var(--oyun-g) * 0.046);
+}
+#wordGameContent .bottom-buttons button:active{transform:translateY(calc(var(--oyun-g) * 0.009));}
 .word-check-btn, .equal.word-check-btn{
-    font-size:22px;
+    font-size:calc(var(--oyun-g) * 0.067);
     background:#44bd32;
-    box-shadow:0 4px 0 #2f8a22;
+    box-shadow:0 calc(var(--oyun-g) * 0.012) 0 #2f8a22;
     white-space:nowrap;
-    width:200px;
-    padding:0 8px;
+    padding:0 0.36em;
 }
 
 .word-check-btn:active{
-    box-shadow:0 1px 0 #2f8a22;
+    box-shadow:0 calc(var(--oyun-g) * 0.003) 0 #2f8a22;
 }
 
 .word-undo-btn, .undo.word-undo-btn{
-    width:100px;
+    font-size:calc(var(--oyun-g) * 0.104);
+    box-shadow:0 calc(var(--oyun-g) * 0.012) 0 #6c3483;
+}
+
+.word-undo-btn:active{
+    box-shadow:0 calc(var(--oyun-g) * 0.003) 0 #6c3483;
 }
 
 .word-shuffle-btn, .shuffle-icon.word-shuffle-btn{
     background:#e67e22;
     color:#ffffff;
-    width:100px;
-    box-shadow:0 4px 0 #b3641b;
+    font-size:calc(var(--oyun-g) * 0.08);
+    box-shadow:0 calc(var(--oyun-g) * 0.012) 0 #b3641b;
 }
 
 .word-shuffle-btn:active{
-    box-shadow:0 1px 0 #b3641b;
+    box-shadow:0 calc(var(--oyun-g) * 0.003) 0 #b3641b;
 }
 
 .word-info{
