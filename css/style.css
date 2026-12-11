@@ -1781,8 +1781,8 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
     font-size:11.5px;
 }
 #homeScreen .menu-card.purple, #profileScreen .menu-card.purple{background:linear-gradient(105deg,#7f3dc2,#682bb1);margin-bottom:8px;}
-/* Kelime Serüveni: Yeni Oyun gibi düz (3B gölge yok), açık renk kenarlı; genişliği alttaki 3 kartla aynı */
-#homeScreen #seruvenDugme{width:calc(100% + 12px);margin:0.9em -6px 1.1em;border:0.18em solid #a77be0;box-shadow:none;}
+/* Kelime Serüveni: Yeni Oyun gibi düz (3B gölge yok), açık renk kenarlı; genişliği alttaki 3 kartla, boyu Yeni Oyun resmiyle aynı, altındaki boşluk Yeni Oyun'unkiyle aynı */
+#homeScreen #seruvenDugme{width:calc(100% + 12px);aspect-ratio:1464/347;box-sizing:border-box;margin:0.9em -6px 5px;border:0.18em solid #a77be0;box-shadow:none;}
 #gameTypeScreen .menu-card.purple, #challengeTypeScreen .menu-card.purple{min-height:78px;background:linear-gradient(105deg,#7f3dc2,#682bb1)}
 #challengeFriendScreen .menu-card.white,
 #randomWaitScreen .menu-card.white{
