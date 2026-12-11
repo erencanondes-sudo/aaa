@@ -2741,6 +2741,8 @@ body:not(.dark-mode) #tournamentDetailScreen .td-score-number{color:#192a56;}
 .bn-exit>i{font-size:calc(var(--bn-icon-size) * 1.3);}
 
 /* Sayfa geçişleri: yeni sayfa alttan gelir, geri dönüşte kapanan sayfa aşağı iner */
+/* Bütün sayfalar aynı yükseklikten başlar (ana sayfadaki profil kartının üst kenarı): ilk öğenin üst boşluğu yok */
+.tam-sayfa > :first-child{margin-top:0 !important;}
 .tam-sayfa{animation:sayfaAc .28s ease;}
 .tam-sayfa.sayfa-kapaniyor{animation:sayfaKapan .28s ease forwards;}
 /* Sayfa öncekinin üstüne açılır/kapanır: önceki sayfa kayma bitene kadar yerinde akış dışı görünür kalır */

@@ -240,14 +240,9 @@ let el=document.getElementById(id);
 return el.style.display!=="none" && el.style.display!=="";
 });
 
-let spacerEl=document.getElementById("adBannerSpacer");
 let bottomNavEl=document.getElementById("bottomNav");
 
 if(anyMenuVisible){
-
-/* Ana sayfada boşluk yok: profil kartı reklam şeridinin hemen altında başlar */
-let anaSayfa=document.getElementById("homeScreen");
-spacerEl.style.display=(anaSayfa.style.display!=="none" && anaSayfa.style.display!=="") ? "none" : "block";
 
 if(!hasSystemNavBar){
 bottomNavEl.classList.add("bn-visible");
@@ -256,7 +251,6 @@ bottomNavEl.classList.add("bn-visible");
 }
 else{
 
-spacerEl.style.display="none";
 bottomNavEl.classList.remove("bn-visible");
 
 }
