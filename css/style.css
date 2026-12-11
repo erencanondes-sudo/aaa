@@ -2750,8 +2750,9 @@ body:not(.dark-mode) #tournamentDetailScreen .td-score-number{color:#192a56;}
     margin:0 !important;pointer-events:none;animation:none;z-index:0;
 }
 .sayfa-alt.sayfa-kapaniyor{animation:sayfaKapan .28s ease forwards;z-index:2;}
-/* Alttaki sayfa, kayan sayfanın üst kenarından aşağısı görünmeyecek şekilde aynı hızda kırpılır (zemin gerekmez) */
-@keyframes sayfaKirp{from{clip-path:inset(0 0 var(--kirp-bas) 0);}to{clip-path:inset(0 0 var(--kirp-son) 0);}}
+/* Alttaki sayfa, kayan sayfanın üst kenarından aşağısı görünmeyecek şekilde aynı hızda kırpılır (zemin gerekmez).
+   Yalnız alt kenar kırpılır; sayfa kutusundan taşan kısımlar (yanlara taşan kartlar vb.) kesilmesin diye diğer kenarlar dışarı açık. */
+@keyframes sayfaKirp{from{clip-path:inset(-100vh -100vw var(--kirp-bas) -100vw);}to{clip-path:inset(-100vh -100vw var(--kirp-son) -100vw);}}
 .sayfa-kirp{animation:sayfaKirp .28s ease forwards !important;}
 body.geri-gidiyor .tam-sayfa:not(.sayfa-kapaniyor){animation:none;}
 @keyframes sayfaAc{from{transform:translateY(calc(100dvh / var(--k)));}}
