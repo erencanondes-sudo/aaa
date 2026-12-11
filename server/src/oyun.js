@@ -60,6 +60,8 @@ export async function acilis({ env, uid, govde, simdi, firebaseIle }) {
     profilGetir({ env, uid }), kullaniciOdasi(env, uid).getir(simdi, uid), arkadasListesi({ env, uid, simdi }),
   ]);
   const bilinen = govde.bilinen || {};
+  // Telefon haftada bir (perşembe ya da sonra girilen ilk gün) "görüldü" der: düello listesi için son görülme yazılır
+  if (govde.gorundu && p.profil) await env.DB.prepare("UPDATE users SET last_seen = ? WHERE uid = ?").bind(simdi, uid).run();
 
   const istenecek = Object.entries(liste)
     .filter(([id, k]) => (k.kind === "duello" || k.kind === "turnuva") && bilinen[id] !== k.surum)

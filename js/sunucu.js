@@ -138,6 +138,13 @@ function hafizaYaz(h){
 try{ localStorage.setItem(hafizaAnahtari(),JSON.stringify(h)); }catch(e){}
 }
 
+/* Son perşembenin tarihi (bugün perşembeyse bugün): haftalık "görüldü" bilgisinin anahtarı */
+function gorulmeHaftasi(){
+let d=new Date();
+d.setDate(d.getDate()-((d.getDay()+3)%7));
+return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+}
+
 /* Açılış: profil, oyun listesi (değişen oyunların ayrıntısıyla), giden davetler, düello oyuncu listesi.
    Bir oyun açılamazsa ya da liste hafızayla uyuşmazsa bütün oyunlar baştan istenir. */
 async function acilis(hepsi){
@@ -145,8 +152,15 @@ let h=hepsi ? {surum:HAFIZA_SURUMU,oyunlar:{}} : hafizaOku();
 let bilinen={};
 Object.keys(h.oyunlar).forEach(function(id){ bilinen[id]=h.oyunlar[id].oyun.surum; });
 
-let v=await sunucu("acilis",{bilinen:bilinen});
+// Haftada bir (perşembe ya da sonra girilen ilk gün) sunucuya "görüldü" bilgisi gider
+let hafta=gorulmeHaftasi();
+let gorulmeAnahtari="konfetiGorulme_"+hafizaUid();
+let gorundu=false;
+try{ gorundu=localStorage.getItem(gorulmeAnahtari)!==hafta; }catch(e){}
+
+let v=await sunucu("acilis",{bilinen:bilinen,gorundu:gorundu});
 if(v.oturum)belgeKaydet(v.oturum);
+if(gorundu && v.profil){ try{ localStorage.setItem(gorulmeAnahtari,hafta); }catch(e){} }
 
 v.oyunlar.forEach(function(d){ h.oyunlar[d.oyun.id]=d; });
 
