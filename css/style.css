@@ -2724,8 +2724,19 @@ body:not(.dark-mode) #tournamentDetailScreen .td-score-number{color:#192a56;}
 .bn-exit>i{font-size:calc(var(--bn-icon-size) * 1.3);}
 
 /* Sayfa geçişleri: yeni sayfa alttan gelir, geri dönüşte kapanan sayfa aşağı iner */
-.tam-sayfa{animation:sayfaAc .18s cubic-bezier(.2,.9,.3,1);}
-.tam-sayfa.sayfa-kapaniyor{animation:sayfaKapan .18s cubic-bezier(.7,0,.8,.1) forwards;}
+.tam-sayfa{animation:sayfaAc .28s ease;}
+.tam-sayfa.sayfa-kapaniyor{animation:sayfaKapan .28s ease forwards;}
+/* Sayfa öncekinin üstüne açılır/kapanır: altta önceki sayfanın donmuş kopyası durur, kayan sayfanın zemini onu örter */
+.sayfa-kopya{position:absolute !important;margin:0 !important;pointer-events:none;animation:none;z-index:0;}
+.sayfa-kopya.sayfa-kapaniyor{animation:sayfaKapan .28s ease forwards;}
+.sayfa-ustte{position:relative;z-index:1;}
+.sayfa-kopya.sayfa-ustte{z-index:2;}
+.sayfa-ustte::before{
+    content:"";position:absolute;z-index:-1;pointer-events:none;
+    top:-15px;left:-20px;right:-20px;
+    height:max(calc(100% + 35px), calc((100dvh - var(--ust-alan)) / var(--k)));
+    background:var(--sayfa-zemin, #ebeef5);
+}
 body.geri-gidiyor .tam-sayfa:not(.sayfa-kapaniyor){animation:none;}
 @keyframes sayfaAc{from{transform:translateY(calc(100dvh / var(--k)));}}
 @keyframes sayfaKapan{to{transform:translateY(calc(100dvh / var(--k)));}}

@@ -1113,7 +1113,88 @@ resultRecorded=true;
 }
 
 
+/* Sayfa geçişi: yeni sayfa öncekinin üstüne alttan kayarak açılır.
+   Önceki sayfanın donmuş kopyası (tıklanmaz) kayma bitene kadar altta durur. Kopya sayfanın en sonuna eklenir:
+   aynı kimlikler kopyada da olduğu için görünüm bozulmaz, getElementById ise hep asıl sayfayı bulur. */
+let sayfaKopyasiEl=null;
+
+function gorunenEkran(){
+for(let i=0;i<SCREEN_IDS.length;i++){
+let el=document.getElementById(SCREEN_IDS[i]);
+if(el.style.display && el.style.display!=="none")return el;
+}
+return null;
+}
+
+function sayfaKopyasiYap(el,ustte){
+let game=document.querySelector(".game");
+let kopya=el.cloneNode(true);
+kopya.classList.add("sayfa-kopya");
+if(ustte)kopya.classList.add("sayfa-ustte","sayfa-kapaniyor");
+kopya.style.top=el.offsetTop+"px";
+kopya.style.left=el.offsetLeft+"px";
+kopya.style.width=el.offsetWidth+"px";
+document.body.style.setProperty("--sayfa-zemin",getComputedStyle(game).backgroundColor);
+game.appendChild(kopya);
+// İç listelerin kaydırma yeri kopyada da aynı kalsın
+let a=el.querySelectorAll("*"),b=kopya.querySelectorAll("*");
+for(let i=0;i<a.length && i<b.length;i++){
+if(a[i].scrollTop)b[i].scrollTop=a[i].scrollTop;
+if(a[i].scrollLeft)b[i].scrollLeft=a[i].scrollLeft;
+}
+return {kopya:kopya,ust:el.offsetTop,kaydirma:game.scrollTop};
+}
+
+// Sayfa kaydırması değiştiyse kopya ekranda aynı yerde kalsın
+function sayfaKopyasiYerlestir(k){
+let game=document.querySelector(".game");
+k.kopya.style.top=(k.ust-k.kaydirma+game.scrollTop)+"px";
+}
+
+function sayfaAltKopyasi(){
+
+if(sayfaKopyasiEl){ sayfaKopyasiEl.remove(); sayfaKopyasiEl=null; }
+if(document.body.classList.contains("geri-gidiyor"))return;
+
+let onceki=gorunenEkran();
+if(!onceki || onceki.id==="playArea" || onceki.id==="authScreen")return;
+
+let k=sayfaKopyasiYap(onceki,false);
+sayfaKopyasiEl=k.kopya;
+
+let deneme=0;
+let bekle=function(){
+if(sayfaKopyasiEl!==k.kopya)return;
+let yeni=gorunenEkran();
+if(!yeni){
+// Yeni sayfa biraz geç gösterilebilir (kod yükleniyor vb.)
+if(++deneme<20){ requestAnimationFrame(bekle); return; }
+k.kopya.remove(); sayfaKopyasiEl=null; return;
+}
+if(!yeni.classList.contains("tam-sayfa") || yeni===onceki){
+k.kopya.remove(); sayfaKopyasiEl=null; return;
+}
+sayfaKopyasiYerlestir(k);
+yeni.classList.add("sayfa-ustte");
+let bitti=false;
+let bitir=function(e){
+if(bitti || (e && e.target!==yeni))return;
+bitti=true;
+yeni.removeEventListener("animationend",bitir);
+yeni.classList.remove("sayfa-ustte");
+k.kopya.remove();
+if(sayfaKopyasiEl===k.kopya)sayfaKopyasiEl=null;
+};
+yeni.addEventListener("animationend",bitir);
+setTimeout(function(){ bitir(); },450);
+};
+requestAnimationFrame(bekle);
+
+}
+
 function hideAllScreens(){
+
+sayfaAltKopyasi();
 
 let playAreaEl=document.getElementById("playArea");
 
@@ -1183,8 +1264,8 @@ if(ekKodYuklendi)sohbetKapat();
 }
 
 
-/* Geri dönüş: kapanan tam sayfa 0,25 saniyede aşağı kayar, sonra önceki sayfa açılır.
-   "geri-gidiyor" önceki sayfa ekrana çizildikten sonraki karede kalkar; yoksa o da alttan gelir. */
+/* Geri dönüş: önceki sayfa hemen altta açılır, kapanan sayfanın kopyası onun üstünden aşağı kayarak gider.
+   "geri-gidiyor" kayma bitince kalkar; yoksa önceki sayfa da alttan gelir. */
 let geriSuruyor=false;
 let geriBekleyen=[];
 
@@ -1208,15 +1289,18 @@ return;
 
 geriSuruyor=true;
 document.body.classList.add("geri-gidiyor");
-kapanan.classList.add("sayfa-kapaniyor");
+if(sayfaKopyasiEl){ sayfaKopyasiEl.remove(); sayfaKopyasiEl=null; }
+
+let k=sayfaKopyasiYap(kapanan,true);
+devam();
+sayfaKopyasiYerlestir(k);
 
 let bitti=false;
 let bitir=function(e){
-if(bitti || (e && e.target!==kapanan))return;
+if(bitti || (e && e.target!==k.kopya))return;
 bitti=true;
-kapanan.removeEventListener("animationend",bitir);
-kapanan.classList.remove("sayfa-kapaniyor");
-devam();
+k.kopya.removeEventListener("animationend",bitir);
+k.kopya.remove();
 requestAnimationFrame(function(){
 requestAnimationFrame(function(){
 document.body.classList.remove("geri-gidiyor");
@@ -1226,9 +1310,9 @@ geriBekleyen.splice(0).forEach(function(f){ f(); });
 });
 };
 
-kapanan.addEventListener("animationend",bitir);
-// Animasyon çalışmazsa da geri dönüş yapılır
-setTimeout(function(){ bitir(); },400);
+k.kopya.addEventListener("animationend",bitir);
+// Animasyon çalışmazsa da kopya kaldırılır
+setTimeout(function(){ bitir(); },450);
 
 }
 
