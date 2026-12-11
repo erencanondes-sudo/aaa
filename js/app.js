@@ -459,7 +459,7 @@ seruvenYukleniyor=betikYukle("js/seruven-kelimeler.js").then(function(){
 return betikYukle("js/seruven.js");
 });
 }
-seruvenYukleniyor.then(seruvenSayfasi).catch(function(e){
+seruvenYukleniyor.then(function(){ seruvenSayfasi(); }).catch(function(e){
 console.error(e);
 seruvenYukleniyor=null;
 showTopNotification("Kelime Serüveni yüklenemedi. İnternet bağlantını kontrol et.");
