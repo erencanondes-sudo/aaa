@@ -2728,11 +2728,14 @@ body:not(.dark-mode) #tournamentDetailScreen .td-score-number{color:#192a56;}
 /* Sayfa geçişleri: yeni sayfa alttan gelir, geri dönüşte kapanan sayfa aşağı iner */
 .tam-sayfa{animation:sayfaAc .28s ease;}
 .tam-sayfa.sayfa-kapaniyor{animation:sayfaKapan .28s ease forwards;}
-/* Sayfa öncekinin üstüne açılır/kapanır: altta önceki sayfanın donmuş kopyası durur, kayan sayfanın zemini onu örter */
-.sayfa-kopya{position:absolute !important;margin:0 !important;pointer-events:none;animation:none;z-index:0;}
-.sayfa-kopya.sayfa-kapaniyor{animation:sayfaKapan .28s ease forwards;}
+/* Sayfa öncekinin üstüne açılır/kapanır: önceki sayfa kayma bitene kadar yerinde akış dışı görünür kalır, kayan sayfanın zemini onu örter */
+.sayfa-alt{
+    display:var(--alt-display) !important;position:absolute !important;top:var(--alt-top);left:var(--alt-left);width:var(--alt-width);
+    margin:0 !important;pointer-events:none;animation:none;z-index:0;
+}
+.sayfa-alt.sayfa-kapaniyor{animation:sayfaKapan .28s ease forwards;}
 .sayfa-ustte{position:relative;z-index:1;}
-.sayfa-kopya.sayfa-ustte{z-index:2;}
+.sayfa-alt.sayfa-ustte{z-index:2;}
 .sayfa-ustte::before{
     content:"";position:absolute;z-index:-1;pointer-events:none;
     top:-15px;left:-20px;right:-20px;
