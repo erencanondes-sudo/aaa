@@ -1,4 +1,4 @@
-const CACHE_NAME = "konfeti-v48";
+const CACHE_NAME = "konfeti-v49";
 
 const APP_SHELL = [
   "./index.html",
@@ -10,7 +10,7 @@ const APP_SHELL = [
 self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(CACHE_NAME).then(function (cache) {
-      return cache.addAll(APP_SHELL);
+      return cache.addAll(APP_SHELL.map(function (u) { return new Request(u, { cache: "no-cache" }); }));
     })
   );
   self.skipWaiting();
@@ -52,7 +52,9 @@ self.addEventListener("fetch", function (event) {
     caches.open(CACHE_NAME).then(function (cache) {
       return cache.match(anahtar).then(function (kopya) {
         function indir() {
-          return fetch(event.request).then(function (yanit) {
+          // "no-cache": tarayıcının ara belleğindeki kopya (GitHub Pages 10 dk saklatıyor) sunucuya sorulmadan kullanılmaz;
+          // dosya değişmemişse sunucu yalnız "değişmedi" der, yeniden inmez
+          return fetch(sayfa ? "./index.html" : event.request, { cache: "no-cache" }).then(function (yanit) {
             if (yanit.ok && !yanit.redirected) cache.put(anahtar, yanit.clone());
             return yanit;
           });
