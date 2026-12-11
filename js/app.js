@@ -1114,8 +1114,9 @@ resultRecorded=true;
 
 
 /* Sayfa geçişi: yeni sayfa öncekinin üstüne alttan kayarak açılır.
-   Önceki sayfanın kendisi (kopya değil: resimler yeniden yüklenmez, titreme olmaz) kayma bitene kadar
-   yerinde, akış dışında görünür kalır; kodun gözünde gizlidir (satır içi display:none). */
+   Önceki sayfanın kendisi kayma bitene kadar yerinde, akış dışında görünür kalır (kodun gözünde gizlidir: satır içi display:none).
+   Sayfaların zemini yok (arka plan süsleri hep görünsün); alttaki sayfa, kayan sayfanın üst kenarından aşağısı görünmeyecek
+   şekilde aynı hızda kırpılır. */
 let sayfaAltTemizle=null;
 
 function gorunenEkran(){
@@ -1133,17 +1134,31 @@ el.style.setProperty("--alt-top",ust+"px");
 el.style.setProperty("--alt-left",el.offsetLeft+"px");
 el.style.setProperty("--alt-width",el.offsetWidth+"px");
 el.style.setProperty("--alt-display",el.style.display||"block");
-document.body.style.setProperty("--sayfa-zemin",getComputedStyle(game).backgroundColor);
 el.classList.add("sayfa-alt");
-if(ustte)el.classList.add("sayfa-ustte","sayfa-kapaniyor");
+if(ustte)el.classList.add("sayfa-kapaniyor");
 return {
 el:el,
 // Sayfa kaydırması değiştiyse ekranda aynı yerde kalsın
-yerlestir:function(){ el.style.setProperty("--alt-top",(ust-kaydirma+game.scrollTop)+"px"); },
+yerlestir:function(){ el.style.setProperty("--alt-top",(ust-kaydirma+game.scrollTop)+"px"); return ust-kaydirma+game.scrollTop; },
 temizle:function(){
-el.classList.remove("sayfa-alt","sayfa-ustte","sayfa-kapaniyor");
+el.classList.remove("sayfa-alt","sayfa-kapaniyor");
 ["--alt-top","--alt-left","--alt-width","--alt-display"].forEach(function(d){ el.style.removeProperty(d); });
 }
+};
+}
+
+/* Alttaki sayfayı, üstünden kayan sayfanın üst kenarına göre kırpar (kayma ile aynı süre ve hızda).
+   fark: kayan sayfanın üst kenarı ile alttaki sayfanın üst kenarı arası (kayma yokken); aciliyor: kayan sayfa yukarı geliyor */
+function sayfaKirp(el,fark,aciliyor){
+let yol=window.innerHeight/uiK, h=el.offsetHeight;
+let acik=h-fark-yol, kapali=h-fark;
+el.style.setProperty("--kirp-bas",(aciliyor ? acik : kapali)+"px");
+el.style.setProperty("--kirp-son",(aciliyor ? kapali : acik)+"px");
+el.classList.add("sayfa-kirp");
+return function(){
+el.classList.remove("sayfa-kirp");
+el.style.removeProperty("--kirp-bas");
+el.style.removeProperty("--kirp-son");
 };
 }
 
@@ -1156,11 +1171,12 @@ let onceki=gorunenEkran();
 if(!onceki || onceki.id==="playArea" || onceki.id==="authScreen")return;
 
 let a=sayfayiAltaAl(onceki,false);
-let yeni=null,bitti=false;
+let yeni=null,bitti=false,kirpTemizle=null;
 let bitir=function(e){
 if(bitti || (e && e.target!==yeni))return;
 bitti=true;
-if(yeni){ yeni.removeEventListener("animationend",bitir); yeni.classList.remove("sayfa-ustte"); }
+if(yeni)yeni.removeEventListener("animationend",bitir);
+if(kirpTemizle)kirpTemizle();
 a.temizle();
 if(sayfaAltTemizle===bitir)sayfaAltTemizle=null;
 };
@@ -1176,8 +1192,8 @@ if(++deneme<20){ requestAnimationFrame(bekle); return; }
 bitir(); return;
 }
 if(!yeni.classList.contains("tam-sayfa") || yeni===onceki){ yeni=null; bitir(); return; }
-a.yerlestir();
-yeni.classList.add("sayfa-ustte");
+let ust=a.yerlestir();
+kirpTemizle=sayfaKirp(onceki,yeni.offsetTop-ust,true);
 yeni.addEventListener("animationend",bitir);
 setTimeout(function(){ bitir(); },450);
 };
@@ -1286,13 +1302,16 @@ if(sayfaAltTemizle){ sayfaAltTemizle(); sayfaAltTemizle=null; }
 
 let k=sayfayiAltaAl(kapanan,true);
 devam();
-k.yerlestir();
+let ust=k.yerlestir();
+let acilan=gorunenEkran();
+let kirpTemizle=acilan ? sayfaKirp(acilan,ust-acilan.offsetTop,false) : null;
 
 let bitti=false;
 let bitir=function(e){
 if(bitti || (e && e.target!==kapanan))return;
 bitti=true;
 kapanan.removeEventListener("animationend",bitir);
+if(kirpTemizle)kirpTemizle();
 k.temizle();
 requestAnimationFrame(function(){
 requestAnimationFrame(function(){
