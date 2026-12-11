@@ -283,10 +283,12 @@ let auth=null;
 let firebaseHatali=false;
 
 /* Firebase kütüphaneleri uygulamanın içinden (lib/firebase), sayfa çizildikten sonra yüklenir; ilk çizimi bekletmez */
-function betikYukle(src){
+// sirali: aynı anda iner ama eklendiği sırayla çalışır
+function betikYukle(src,sirali){
 return new Promise(function(tamam,hata){
 let b=document.createElement("script");
 b.src=src;
+if(sirali)b.async=false;
 b.onload=tamam;
 b.onerror=function(){ hata(new Error(src+" yüklenemedi")); };
 document.head.appendChild(b);
@@ -470,16 +472,22 @@ showTopNotification(hataMetni(e));
 }
 
 /* ---------- Kelime Serüveni ----------
-   Kodu ve kelimeleri ilk açılışta yüklenir (js/seruven-kelimeler.js, js/seruven.js) */
+   Kodu ve kelimeleri (js/seruven-kelimeler.js, js/seruven.js) uygulama açıldıktan sonra telefon boşta kalınca
+   arka planda yüklenir; ilk tıklamada beklenmez. İkisi aynı anda iner, sırayla çalışır (önce kelimeler). */
 let seruvenYukleniyor=null;
 
-function seruvenAc(){
+function seruvenKoduYukle(){
 if(!seruvenYukleniyor){
-seruvenYukleniyor=betikYukle("js/seruven-kelimeler.js").then(function(){
-return betikYukle("js/seruven.js");
-});
+seruvenYukleniyor=Promise.all([betikYukle("js/seruven-kelimeler.js",true),betikYukle("js/seruven.js",true)]);
+seruvenYukleniyor.catch(function(){ seruvenYukleniyor=null; });
 }
-seruvenYukleniyor.then(function(){ seruvenSayfasi(); }).catch(function(e){
+return seruvenYukleniyor;
+}
+
+(window.requestIdleCallback || function(f){ setTimeout(f,1500); })(function(){ seruvenKoduYukle(); },{timeout:4000});
+
+function seruvenAc(){
+seruvenKoduYukle().then(function(){ seruvenSayfasi(); }).catch(function(e){
 console.error(e);
 seruvenYukleniyor=null;
 showTopNotification("Kelime Serüveni yüklenemedi. İnternet bağlantını kontrol et.");
