@@ -728,19 +728,20 @@ listEl.innerHTML=kisiler.length ? kisiler.map(buildChallengeListUserHtml).join("
 /* Ana sayfadaki kaydırmalı liste: ilk 15 kişi, sonunda "Devamını gör" */
 function renderHomeChallengeListCarousel(){
 
-let containerEl=document.getElementById("homeChallengeListCarousel");
 let scrollEl=document.getElementById("homeClcScroll");
-if(!containerEl || !scrollEl)return;
+if(!scrollEl)return;
+
+// Sunucu bilgisi gelene kadar index.html'deki gri kartlar kalır
+if(!sunucuDurumu)return;
 
 let kisiler=acikOyuncular().slice(0,15);
 
 if(!kisiler.length){
-containerEl.style.display="none";
-scrollEl.innerHTML="";
+scrollEl.innerHTML="<p class=\"clc-bos\">Listede henüz kimse yok.</p>";
+updateHomeClcArrow();
 return;
 }
 
-containerEl.style.display="block";
 scrollEl.innerHTML=kisiler.map(function(u,i){ return buildHomeClcCardHtml(u,clcPalette[i%clcPalette.length]); }).join("")
 +"<div class=\"clc-more-card\" onclick=\"openChallengeRandom()\"><span>Devamını gör<br>&gt;&gt;</span></div>";
 

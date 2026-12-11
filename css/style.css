@@ -2015,6 +2015,14 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
     transition:opacity .2s;
 }
 .clc-scroll-arrow.clc-arrow-hidden{opacity:0;pointer-events:none;}
+/* Düello listesi: bilgi gelene kadar gri kartlar */
+.clc-iskelet{background:#f1f5f9;--clc-bg:#f1f5f9;cursor:default;animation:clcIskelet 1.2s ease-in-out infinite alternate;}
+.clc-iskelet .clc-avatar{background:#e2e8f0;border-color:#e2e8f0;box-shadow:none;}
+.clc-iskelet-ad{width:60%;height:0.8em;border-radius:1em;background:#e2e8f0;margin:0.25em 0;}
+.clc-iskelet-oran{width:28%;height:0.7em;border-radius:1em;background:#e2e8f0;margin-bottom:0.45em;}
+.clc-iskelet .clc-challenge-btn{background:#e2e8f0;min-height:2.6em;}
+@keyframes clcIskelet{from{opacity:1;}to{opacity:.55;}}
+.clc-bos{color:#7b8fae;font-size:0.85em;margin:1.2em 0.5em;}
 
 #homeScreen .settings-info-section, #detailModalContent .settings-info-section{
     display:grid;
