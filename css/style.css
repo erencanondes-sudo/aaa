@@ -73,6 +73,17 @@ button{
     position:fixed;top:env(safe-area-inset-top, 0px);left:0;right:0;z-index:100000;
     height:var(--ad-h);overflow:hidden;background:#0984e3;
 }
+/* Yapay reklam (deneme): yazılar reklam alanının boyuna göre büyür */
+.yapay-reklam{
+    position:relative;height:100%;box-sizing:border-box;display:flex;align-items:center;gap:0.6em;
+    padding:0 0.8em;color:#ffffff;font-family:Arial,sans-serif;font-size:calc(var(--ad-h) * 0.26);
+}
+.yapay-reklam-etiket{position:absolute;top:0;left:0;font-size:0.5em;font-weight:bold;background:#fbc531;color:#192a56;padding:0.1em 0.5em;border-radius:0 0 0.5em 0;}
+.yapay-reklam-ikon{font-size:1.6em;line-height:1;}
+.yapay-reklam-yazi{flex:1;min-width:0;display:flex;flex-direction:column;text-align:left;}
+.yapay-reklam-yazi b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.yapay-reklam-yazi small{font-size:0.75em;opacity:0.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.yapay-reklam-dugme{flex:none;background:#ffffff;color:#192a56;font-weight:bold;font-size:0.75em;padding:0.45em 0.9em;border-radius:1em;}
 #reklamSerit{
     position:fixed;top:calc(env(safe-area-inset-top, 0px) + var(--ad-h));left:0;right:0;z-index:100000;
     height:2rem;box-sizing:border-box;display:flex;align-items:center;justify-content:center;

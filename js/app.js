@@ -209,6 +209,30 @@ setTimeout(applyUiScale,350);
 applyUiScale();
 
 
+/* Yapay reklam (deneme, gerçek AdMob gelene kadar): reklam alanına gerçekteki gibi biraz geç yüklenir
+   (o sırada alan ana renkte boş durur) ve AdMob'daki gibi 60 saniyede bir yenilenir. Markalar uydurmadır. */
+const yapayReklamlar=[
+{renk:"linear-gradient(135deg,#e17055,#d63031)",ikon:"🍕",baslik:"Pizzacı Dede",alt:"İlk siparişe %20 indirim",dugme:"Sipariş ver"},
+{renk:"linear-gradient(135deg,#00b894,#00876a)",ikon:"📚",baslik:"Kitap Kurdu",alt:"Haftanın kitapları burada",dugme:"İncele"},
+{renk:"linear-gradient(135deg,#6c5ce7,#4834d4)",ikon:"🏨",baslik:"Bulut Oteller",alt:"Hafta sonu kaçamağı",dugme:"Yer ayırt"}
+];
+let yapayReklamSira=Math.floor(Math.random()*yapayReklamlar.length);
+
+function yapayReklamGoster(){
+let r=yapayReklamlar[yapayReklamSira];
+yapayReklamSira=(yapayReklamSira+1)%yapayReklamlar.length;
+document.getElementById("reklamAlani").innerHTML=
+'<div class="yapay-reklam" style="background:'+r.renk+';">'+
+'<span class="yapay-reklam-etiket">Reklam</span>'+
+'<span class="yapay-reklam-ikon">'+r.ikon+'</span>'+
+'<span class="yapay-reklam-yazi"><b>'+r.baslik+'</b><small>'+r.alt+'</small></span>'+
+'<span class="yapay-reklam-dugme">'+r.dugme+'</span>'+
+'</div>';
+}
+
+setTimeout(yapayReklamGoster,800);
+setInterval(yapayReklamGoster,60000);
+
 function syncAdBanner(){
 
 let anyMenuVisible=adMenuScreenIds.some(function(id){
