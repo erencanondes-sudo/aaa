@@ -2030,7 +2030,6 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 .clc-iskelet-oran{width:28%;height:0.7em;border-radius:1em;background:#e2e8f0;margin-bottom:0.45em;}
 .clc-iskelet-resim,.clc-iskelet-ad,.clc-iskelet-oran{animation:clcIskelet 1.2s ease-in-out infinite alternate;}
 @keyframes clcIskelet{from{opacity:1;}to{opacity:.55;}}
-.clc-bos{color:#7b8fae;font-size:0.85em;margin:1.2em 0.5em;}
 
 #homeScreen .settings-info-section, #detailModalContent .settings-info-section{
     display:grid;
