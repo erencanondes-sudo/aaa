@@ -4312,8 +4312,8 @@ setTimeout(function(){ renderWordCards(); updateWordOperationText(); },250);
 return;
 }
 
-// Kelime Serüveni: buzlu taş kullanılamaz
-let seruvenEngelMesaji=seruvenOyunu ? seruvenEngel(usedIndices) : null;
+// Kelime Serüveni: buzlu taş 5+ harfli kelimede kullanılamaz
+let seruvenEngelMesaji=seruvenOyunu ? seruvenEngel(usedIndices,guess) : null;
 if(seruvenEngelMesaji){
 document.getElementById("wordMessage").innerHTML=seruvenEngelMesaji;
 playErrorSound();

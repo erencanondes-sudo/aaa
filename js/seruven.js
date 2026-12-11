@@ -554,7 +554,7 @@ if(a.aktar)return "Bombayı çözünce kalan saniyesi öteki bombalara geçer: �
 return "Bombanın saati işliyor: patlamadan önce bombalı taşı en az 5 harfli bir kelimede kullan!";
 }
 let temizle="tahtayı "+a.dalga+" kez temizle!";
-if(a.buz)return "Buzlu taş kullanılamaz, yanındaki taşı 5+ harfli kelimede kullanınca kırılır; buz "+a.saniye+" saniyede bir yayılır ama en çok "+a.tavan+" olur, "+temizle;
+if(a.buz)return "Buzlu taş 5+ harfli kelimede kullanılamaz, yanındaki taşı 5+ harfli kelimede kullanınca kırılır; buz "+a.saniye+" saniyede bir yayılır ama en çok "+a.tavan+" olur, "+temizle;
 if(a.bulas && a.saniye)return "Grinin yanındaki taşı griyle aynı kelimede kullanmazsan gri ona bulaşır, ayrıca gri "+a.saniye+" saniyede bir yayılır; "+temizle;
 if(a.bulas)return "Grinin yanındaki taşı kullanırsan griyi de aynı kelimede kullan, yoksa gri o taşa bulaşır; "+temizle;
 if(a.dondur)return "Gri "+a.saniye+" saniyede bir yayılır ve en eski gri buza döner; en çok "+a.tavan+" buz olur, fazlası yeniden griye döner, "+temizle;
@@ -649,11 +649,11 @@ document.getElementById("wordTargetBar").style.width=Math.round(oran*100)+"%";
 
 }
 
-/* Kelime yazılmadan önce: buzlu taş engeli (engel yoksa null) */
-function seruvenEngel(yerler){
+/* Kelime yazılmadan önce: buzlu taş 5+ harfli kelimede kullanılamaz (kısa kelimede kullanılabilir, etkisi olmaz) */
+function seruvenEngel(yerler,kelime){
 let o=seruvenOyunu;
-if(!o)return null;
-if(yerler.some(function(i){ return wordTiles[i].buz; }))return "Buzlu taş kullanılamaz; yanındaki taşı kullanarak kır.";
+if(!o || kelime.length<5)return null;
+if(yerler.some(function(i){ return wordTiles[i].buz; }))return "Buzlu taş 5+ harfli kelimede kullanılamaz; yanındaki taşı kullanarak kır.";
 return null;
 }
 
