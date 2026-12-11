@@ -59,7 +59,6 @@ syncPlayingClass();
 
 new MutationObserver(syncPlayingClass).observe(playAreaEl,{attributes:true,attributeFilter:["style"]});
 
-let adBannerEl=document.getElementById("fakeAdBanner");
 let adMenuScreenIds=["homeScreen","seruvenScreen","seruvenSeviyeScreen","historyScreen","profileScreen","friendsScreen","settingsScreen","infoScreen","gameTypeScreen","tournamentDetailScreen","challengeTypeScreen","randomWaitScreen","challengeFriendScreen","challengeFormatScreen","challengeDoneScreen","challengeDetailScreen"];
 
 function deviceHasSystemNavBar(){
@@ -136,73 +135,15 @@ renderChallengesList();
 window.addEventListener("online",refreshOnlineDependentScreens);
 window.addEventListener("offline",refreshOnlineDependentScreens);
 
-let adVariants=[
-
-function(){
-return '<div style="width:100%;height:100%;background:linear-gradient(135deg,#192a56,#0c2461);box-sizing:border-box;padding:12px;color:white;position:relative;">'+
-'<div style="font-size:10px;opacity:0.75;letter-spacing:1px;">REKLAM</div>'+
-'<div style="font-size:19px;font-weight:bold;margin-top:22px;">🏦 Güvenli Bankacılık</div>'+
-'<div style="font-size:13px;margin-top:6px;opacity:0.9;">%0 faizle hesap aç, hediye kazan.</div>'+
-'<div style="position:absolute;bottom:12px;right:16px;background:#fbc531;color:#192a56;font-weight:bold;font-size:12px;padding:6px 14px;border-radius:20px;">HESAP AÇ</div>'+
-'</div>';
-},
-
-function(){
-return '<div style="width:100%;height:100%;position:relative;background:linear-gradient(135deg,#0097e6,#00a8ff);">'+
-'<video src="ad-video.mp4" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.style.display=\'none\';document.getElementById(\'adVideoFallback\').style.display=\'flex\';"></video>'+
-'<div id="adVideoFallback" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;flex-direction:column;color:white;text-align:center;position:absolute;top:0;left:0;">'+
-'<div style="font-size:32px;">🏖️</div>'+
-'<div style="font-size:16px;font-weight:bold;margin-top:6px;">Tatil Fırsatı</div>'+
-'<div style="font-size:12px;opacity:0.9;margin-top:4px;">Deniz Manzaralı Odalar</div>'+
-'</div>'+
-'<div style="position:absolute;bottom:10px;right:14px;background:rgba(0,0,0,0.5);color:white;font-size:10px;padding:3px 8px;border-radius:10px;">REKLAM</div>'+
-'</div>';
-},
-
-function(){
-return '<div class="ad-anim-bg" style="width:100%;height:100%;background:linear-gradient(120deg,#f39c12,#e67e22,#2ecc71,#f39c12);box-sizing:border-box;padding:12px;color:white;position:relative;overflow:hidden;">'+
-'<div style="font-size:10px;opacity:0.8;letter-spacing:1px;">REKLAM</div>'+
-'<div class="ad-anim-float" style="position:absolute;top:22px;right:60px;font-size:30px;">₿</div>'+
-'<div class="ad-anim-float2" style="position:absolute;top:15px;right:16px;font-size:26px;">💰</div>'+
-'<div class="ad-anim-float" style="position:absolute;bottom:14px;left:14px;font-size:24px;">📈</div>'+
-'<div class="ad-anim-float2" style="position:absolute;top:8px;left:110px;font-size:22px;">🚀</div>'+
-'<div class="ad-anim-shake" style="position:absolute;top:34px;left:50px;font-size:18px;font-weight:bold;white-space:nowrap;text-align:left;">Kripto ile Kazan!</div>'+
-'<div class="ad-anim-pulse" style="position:absolute;bottom:12px;right:16px;background:white;color:#e67e22;font-weight:bold;font-size:13px;padding:7px 16px;border-radius:20px;">YATIRIM YAP</div>'+
-'</div>';
-}
-
-];
-
-let adChosenIndex=null;
-
-function fillRandomAd(){
-
-if(adChosenIndex===null){
-adChosenIndex=Math.floor(Math.random()*adVariants.length);
-}
-
-let contentEl=document.getElementById("fakeAdBannerContent");
-contentEl.innerHTML=adVariants[adChosenIndex]();
-
-let videoEl=contentEl.querySelector("video");
-if(videoEl){
-videoEl.load();
-videoEl.play().catch(function(){});
-}
-
-}
-
 /* ===== EKRAN ÖLÇEĞİ (zoom) =====
-   Referans: kullanılabilir yükseklik 806.2 px (oran 8.062).
-   B1 (100 px) sabit; geri kalan her şey aynı çarpanla ölçeklenir.
-   Çarpan = (kullanılabilir yükseklik - 100) / referanstaki ölçeklenen toplam */
+   Referans: kullanılabilir yükseklik 806.2 px (oran 8.062), o zamanki reklam payı 100 px.
+   Reklam alanı (--ad-h) ve altındaki şerit sabit; geri kalan her şey aynı çarpanla ölçeklenir.
+   Çarpan = (kullanılabilir yükseklik - reklam alanı - şerit) / referanstaki ölçeklenen toplam */
 const UI_REF_SCALABLE=706.2;
 const UI_REF_NAV=56;
-const UI_AD_HEIGHT=100;
 const UI_K_MIN=0.7;
 const UI_K_MAX=1.35;
 const UI_ZOOM_IDS=["detailModalOverlay","wordScoreBanner","bottomNav"];
-const UI_FIXED_AD_IDS=["fakeAdBanner","wordTopAdBanner"];
 
 window.uiK=1; // global: oyun içi kodlar da kullanıyor
 let uiScaleWidth=0;
@@ -224,7 +165,8 @@ function applyUiScale(){
 let usable=measureUsableHeight();
 let total=hasSystemNavBar ? (UI_REF_SCALABLE-UI_REF_NAV) : UI_REF_SCALABLE;
 
-let k=(usable-UI_AD_HEIGHT)/total;
+let reklamPayi=document.getElementById("reklamAlani").offsetHeight+document.getElementById("reklamSerit").offsetHeight;
+let k=(usable-reklamPayi)/total;
 k=Math.min(UI_K_MAX,Math.max(UI_K_MIN,k));
 k=Math.round(k*1000)/1000;
 
@@ -238,11 +180,6 @@ if(gameEl)gameEl.style.zoom=k;
 UI_ZOOM_IDS.forEach(function(id){
 let el=document.getElementById(id);
 if(el)el.style.zoom=k;
-});
-
-UI_FIXED_AD_IDS.forEach(function(id){
-let el=document.getElementById(id);
-if(el)el.style.zoom=1/k;
 });
 
 uiK=k;
@@ -284,11 +221,6 @@ let bottomNavEl=document.getElementById("bottomNav");
 
 if(anyMenuVisible){
 
-if(adBannerEl.style.display==="none"){
-fillRandomAd();
-adBannerEl.style.display="block";
-}
-
 spacerEl.style.display="block";
 
 if(!hasSystemNavBar){
@@ -298,7 +230,6 @@ bottomNavEl.classList.add("bn-visible");
 }
 else{
 
-adBannerEl.style.display="none";
 spacerEl.style.display="none";
 bottomNavEl.classList.remove("bn-visible");
 
@@ -313,62 +244,6 @@ new MutationObserver(syncAdBanner).observe(el,{attributes:true,attributeFilter:[
 
 })();
 
-
-const wordTopAdVariants=[
-function(){
-return "<div style=\"width:100%;height:100%;display:flex;align-items:center;justify-content:space-between;padding:0 12px;box-sizing:border-box;background:linear-gradient(135deg,#0984e3,#00cec9);color:#fff;font-weight:bold;font-size:13px;\"><span>📱 Uygulamayı Değerlendir</span><span style=\"background:#fff;color:#0984e3;padding:5px 10px;border-radius:8px;font-size:12px;\">Puan Ver</span></div>";
-},
-function(){
-return "<div style=\"width:100%;height:100%;display:flex;align-items:center;justify-content:space-between;padding:0 12px;box-sizing:border-box;background:linear-gradient(135deg,#e17055,#fdcb6e);color:#fff;font-weight:bold;font-size:13px;\"><span>🎁 Arkadaşını Davet Et</span><span style=\"background:#fff;color:#e17055;padding:5px 10px;border-radius:8px;font-size:12px;\">Davet Et</span></div>";
-},
-function(){
-return "<div style=\"width:100%;height:100%;display:flex;align-items:center;justify-content:space-between;padding:0 12px;box-sizing:border-box;background:linear-gradient(135deg,#6c5ce7,#a29bfe);color:#fff;font-weight:bold;font-size:13px;\"><span>🏆 Turnuvalara Katıl</span><span style=\"background:#fff;color:#6c5ce7;padding:5px 10px;border-radius:8px;font-size:12px;\">Katıl</span></div>";
-}
-];
-
-let wordTopAdChosenIndex=null;
-
-function fillWordTopAd(){
-
-if(wordTopAdChosenIndex===null){
-wordTopAdChosenIndex=Math.floor(Math.random()*wordTopAdVariants.length);
-}
-
-let icerikEl=document.getElementById("wordTopAdBannerContent");
-icerikEl.innerHTML=wordTopAdVariants[wordTopAdChosenIndex]();
-
-// TEST (geçici): sağ altta reklamın ekranda çıkan yüksekliği. Sonra tamamen kaldırılacak.
-let testEtiket=document.createElement("span");
-testEtiket.style.cssText="position:absolute;right:4px;bottom:2px;font-size:0.6em;font-weight:bold;color:#fff;background:rgba(0,0,0,0.55);padding:1px 4px;border-radius:4px;pointer-events:none;";
-icerikEl.appendChild(testEtiket);
-requestAnimationFrame(function(){ testEtiket.textContent=Math.round(icerikEl.getBoundingClientRect().height); });
-
-}
-
-
-/* Oyun ekranı reklamı: oyun ekranı (playArea) görünürken üstte 320×50.
-   APK'da gerçek reklamda da standart 320×50 kullanılacak (büyük ya da açılır kapanır reklam değil);
-   reklam gelmezse alan daraltılmaz, içinde kendi tanıtımlarımız görünür. */
-function syncWordTopAdBanner(){
-
-let bannerEl=document.getElementById("wordTopAdBanner");
-let spacerEl=document.getElementById("wordTopAdBannerSpacer");
-let playAreaEl=document.getElementById("playArea");
-let oyunda=playAreaEl.style.display!=="none" && playAreaEl.style.display!=="";
-
-if(oyunda){
-if(bannerEl.style.display==="none")fillWordTopAd();
-bannerEl.style.display="block";
-spacerEl.style.display="block";
-}
-else{
-bannerEl.style.display="none";
-spacerEl.style.display="none";
-}
-
-}
-
-new MutationObserver(syncWordTopAdBanner).observe(document.getElementById("playArea"),{attributes:true,attributeFilter:["style"]});
 
 const firebaseConfig={
 apiKey:"AIzaSyD9IQO8387frW2ujk5QPAEiwicHaGongS8",

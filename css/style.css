@@ -33,7 +33,7 @@ button{
 }
 .top-notif-container{
     position:fixed;
-    top:0;left:0;right:0;
+    top:calc(var(--ust-alan) / var(--k));left:0;right:0;
     height:60px;
     z-index:99999;
     pointer-events:none;
@@ -65,7 +65,19 @@ button{
     transform:translateY(-100%);
     opacity:0;
 }
-:root{--k:1;}
+:root{--k:1;--ad-h:50px;--ust-alan:calc(env(safe-area-inset-top, 0px) + var(--ad-h) + 2rem);}
+
+/* Reklam alanı (AdMob uyarlanabilir sabit banner): en üstte, tam genişlik, kaymaz; reklam yokken ana renkle dolu.
+   Boyu px (AdMob px ister), <head>'deki betik --ad-h olarak yazar. Altında tıklanamayan sabit şerit: hiçbir düğme reklama bundan çok yaklaşmaz. */
+#reklamAlani{
+    position:fixed;top:env(safe-area-inset-top, 0px);left:0;right:0;z-index:100000;
+    height:var(--ad-h);overflow:hidden;background:#0984e3;
+}
+#reklamSerit{
+    position:fixed;top:calc(env(safe-area-inset-top, 0px) + var(--ad-h));left:0;right:0;z-index:100000;
+    height:2rem;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+    background:#1a2b52;color:rgba(255,255,255,.55);font-family:Arial,sans-serif;font-weight:bold;font-size:0.75rem;letter-spacing:0.15em;text-transform:uppercase;
+}
 
 .av-img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;}
 #homeAvatarIcon{display:contents;}
@@ -81,7 +93,7 @@ body{
     height:100vh;
     height:100dvh;
     overflow:hidden;
-    padding-top:0;
+    padding-top:var(--ust-alan);
     padding-right:0;
     padding-bottom:0;
     padding-left:0;
@@ -104,7 +116,7 @@ input,textarea{
     margin:auto;
     background:#ebeef5;
     border-radius:0;
-    padding-top:calc(15px + env(safe-area-inset-top, 0px) / var(--k));
+    padding-top:15px;
     padding-right:calc(20px + env(safe-area-inset-right, 0px) / var(--k));
     padding-bottom:calc(20px + env(safe-area-inset-bottom, 0px) / var(--k));
     padding-left:calc(20px + env(safe-area-inset-left, 0px) / var(--k));
@@ -113,10 +125,10 @@ input,textarea{
     z-index:0;
     overflow-y:auto;
     overflow-x:hidden;
-    min-height:calc(100vh / var(--k));
-    min-height:calc(100dvh / var(--k));
-    max-height:calc(100vh / var(--k));
-    max-height:calc(100dvh / var(--k));
+    min-height:calc((100vh - var(--ust-alan)) / var(--k));
+    min-height:calc((100dvh - var(--ust-alan)) / var(--k));
+    max-height:calc((100vh - var(--ust-alan)) / var(--k));
+    max-height:calc((100dvh - var(--ust-alan)) / var(--k));
     box-sizing:border-box;
 }
 
@@ -185,58 +197,6 @@ input,textarea{
     bottom:-25vh;
     background:rgba(30,65,110,0.15);
     transform:rotate(12deg);
-}
-
-@keyframes adFloatBounce{
-    0%{transform:translate(0,0) rotate(-15deg) scale(1);}
-    25%{transform:translate(6px,-16px) rotate(20deg) scale(1.25);}
-    50%{transform:translate(-4px,-24px) rotate(-10deg) scale(0.9);}
-    75%{transform:translate(-8px,-8px) rotate(15deg) scale(1.15);}
-    100%{transform:translate(0,0) rotate(-15deg) scale(1);}
-}
-
-@keyframes adPulseText{
-    0%,100%{transform:scale(1);}
-    50%{transform:scale(1.08);}
-}
-
-@keyframes adShake{
-    0%,100%{transform:translateX(0) rotate(0);}
-    20%{transform:translateX(-3px) rotate(-3deg);}
-    40%{transform:translateX(3px) rotate(3deg);}
-    60%{transform:translateX(-3px) rotate(-2deg);}
-    80%{transform:translateX(3px) rotate(2deg);}
-}
-
-@keyframes adBgShift{
-    0%{background-position:0% 50%;}
-    50%{background-position:100% 50%;}
-    100%{background-position:0% 50%;}
-}
-
-.ad-anim-bg{
-    background-size:300% 300%;
-    animation:adBgShift 1.4s ease infinite;
-}
-
-.ad-anim-float{
-    animation:adFloatBounce 0.9s ease-in-out infinite;
-    display:inline-block;
-}
-
-.ad-anim-float2{
-    animation:adFloatBounce 1.1s ease-in-out infinite reverse;
-    display:inline-block;
-}
-
-.ad-anim-pulse{
-    animation:adPulseText 0.6s ease-in-out infinite;
-    display:inline-block;
-}
-
-.ad-anim-shake{
-    animation:adShake 0.5s ease-in-out infinite;
-    display:inline-block;
 }
 
 #playArea{
@@ -441,10 +401,10 @@ button{
 .modal-overlay{
     display:none;
     position:fixed;
-    top:0;
+    top:calc(var(--ust-alan) / var(--k));
     left:0;
     width:100%;
-    height:100%;
+    bottom:0;
     background:rgba(0,0,0,0.6);
     align-items:center;
     justify-content:center;
@@ -474,7 +434,7 @@ button{
 
 .detail-modal-overlay{
     position:fixed;
-    top:0;
+    top:calc(var(--ust-alan) / var(--k));
     left:0;
     right:0;
     bottom:0;
@@ -494,7 +454,7 @@ button{
     max-width:480px;
     width:100%;
     height:430px;
-    max-height:calc(85vh / var(--k));
+    max-height:calc((100dvh - var(--ust-alan)) * 0.9 / var(--k));
     overflow-y:auto;
     position:relative;
     text-align:left;
@@ -2784,32 +2744,125 @@ body.geri-gidiyor .tam-sayfa:not(.sayfa-kapaniyor){animation:none;}
 .seruven-seviye.gecildi{background:linear-gradient(180deg,#5ee65e,#22a822);box-shadow:0 0.28em 0 #178017;}
 .seruven-seviye.kilitli{background:#d3dbe6;color:#8d9bb0;box-shadow:0 0.28em 0 #b4c0cf;}
 .seruven-seviye:not(.kilitli):active{transform:translateY(0.15em);box-shadow:0 0.1em 0 rgba(0,0,0,.25);}
+/* Seviye ekranının altındaki düğmeler: Rastgele Oyun (yeşil) ve Sıfırla (ikincil, sade) */
+#seruvenSeviyeScreen .menu-card.full-card{
+    width:100%;box-sizing:border-box;display:flex;align-items:center;gap:0.9em;
+    padding:0.6em 1em;border-radius:1.1em;text-align:left;font-family:inherit;font-size:inherit;cursor:pointer;
+    transition:transform .2s,filter .2s;
+}
+#seruvenSeviyeScreen .menu-card.full-card:active{transform:translateY(0.15em);filter:brightness(.96);}
+#seruvenSeviyeScreen .menu-card.full-card .icon-circle{
+    flex:none;width:1.9em;height:1.9em;border-radius:50%;font-size:1.25em;
+    display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.22);
+}
+#seruvenSeviyeScreen .menu-card.full-card .menu-copy{flex:1;min-width:0;display:flex;flex-direction:column;}
+#seruvenSeviyeScreen .menu-card.full-card .menu-copy b{font-size:1.05em;font-weight:800;}
+#seruvenSeviyeScreen .menu-card.full-card .menu-copy span{font-size:0.78em;margin-top:0.15em;}
+#seruvenSeviyeScreen .menu-card.full-card .arrow{flex:none;margin-left:auto;font-size:1.4em;font-weight:300;line-height:1;}
+#seruvenSeviyeScreen .menu-card.full-card.new{
+    min-height:3.8em;color:#ffffff;background:linear-gradient(105deg,#35b233,#209c2b);
+    box-shadow:0 0.3em 0 #178017,0 0.4em 0.8em rgba(25,40,60,.1);
+}
+#seruvenSeviyeScreen .menu-card.full-card.white{
+    min-height:3em;padding:0.45em 1em;color:#4a5b78;
+    background:rgba(255,255,255,.55);border:0.08em solid #d6dfeb;box-shadow:none;
+}
+#seruvenSeviyeScreen .menu-card.full-card.white .icon-circle{font-size:1em;background:#eef2f9;}
+#seruvenSeviyeScreen .menu-card.full-card.white .menu-copy b{font-size:0.95em;}
+#seruvenSeviyeScreen .menu-card.full-card.white .menu-copy span{color:#7d8ba1;}
+#seruvenSeviyeScreen .menu-card.full-card.white .arrow{color:#b3bfd0;}
+/* Pencerelerdeki beyaz düğmeler (Seviyeler, Vazgeç): beyaz zemin, koyu yazı */
+#detailModalContent .menu-card.full-card.white{background:#ffffff;color:#1e2d46;border:0.06em solid #e1e8f1;box-shadow:0 0.25em 0 rgba(20,30,50,.08),0 0.35em 0.7em rgba(25,40,60,.06);}
+#detailModalContent .menu-card.full-card.white .icon-circle{background:#eef2f9;}
+#detailModalContent .menu-card.full-card.white .arrow{color:#b3bfd0;}
 
-/* Oyun ekranı: hedef kelimeler */
-#seruvenHedefler{display:flex;flex-direction:column;gap:0.25em;margin-top:0.3em;width:100%;}
-.seruven-hedef{
+/* Oyun ekranı: görev paneli. Yükseklik 3 satıra sabit (oyun sırasında zıplamaz); kısa satırlar yan yana dizilir, uzun satır en çok 2 satıra kırılır */
+#seruvenHedefler{
+    display:flex;flex-direction:row;flex-wrap:wrap;align-content:flex-start;gap:0.25em;margin-top:0.3em;width:100%;
+    font-size:max(9px, calc(8px / var(--k)));height:5.15em;overflow:hidden;
+}
+#seruvenHedefler .seruven-hedef{
+    flex:1 1 auto;min-width:0;max-width:100%;box-sizing:border-box;
     background:#ffffff;color:#1e2d46;border-radius:0.5em;padding:0.15em 0.4em;
-    font-weight:900;letter-spacing:0.08em;font-size:max(9px, calc(8px / var(--k)));text-align:center;
+    font-weight:900;letter-spacing:0.04em;line-height:1.25;text-align:center;
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
     box-shadow:0 0.1em 0.25em rgba(0,0,0,.12);
 }
-.seruven-hedef.bulundu{background:#22a822;color:#ffffff;}
-/* Harf Defteri: toplanan harfler, en çok 2 satır; Unutkan Defter'de düşecek harf soluk */
-.seruven-defter{display:flex;flex-wrap:wrap;justify-content:center;gap:0.2em;max-height:3.4em;overflow:hidden;}
-.seruven-defter span{background:#ffffff;color:#1e2d46;border-radius:0.35em;padding:0.05em 0.3em;font-weight:900;font-size:max(9px, calc(8px / var(--k)));box-shadow:0 0.1em 0.25em rgba(0,0,0,.12);}
-.seruven-defter span.dusecek{opacity:0.4;}
-.seruven-defter small{opacity:0.7;}
-/* Taş, bulunmamış bir hedef kelimenin harfiyse turuncu (seçilince yine mor olur) */
-.word-cards .card.hedef-harf:not(.used){background:linear-gradient(145deg,#ffa43a,#f07a12);box-shadow:0 6px 0 #b8560a,0 9px 16px rgba(0,0,0,.25);}
-/* Harf Avı: avlanacak taş kırmızı */
-.word-cards .card.av-tasi:not(.used){background:linear-gradient(145deg,#ff6b6b,#d62f3a);box-shadow:0 6px 0 #9c1c26,0 9px 16px rgba(0,0,0,.25);}
-/* Bomba Taşları: bombalı taş koyu, sol üstte sayaç */
-.word-cards .card.bomba-tasi:not(.used){background:linear-gradient(145deg,#4a5568,#1f2733);box-shadow:0 6px 0 #10151c,0 9px 16px rgba(0,0,0,.3);}
-.bomba-sayac{position:absolute;top:-0.35em;left:-0.35em;font-size:0.38em;font-weight:900;background:#ffcf3a;color:#1f2733;border-radius:1em;padding:0.1em 0.35em;box-shadow:0 0.1em 0.2em rgba(0,0,0,.3);line-height:1.2;}
-/* Yayılan Taş: gri taş */
-.word-cards .card.gri-tas:not(.used){background:linear-gradient(145deg,#a0a8b4,#6b7480);box-shadow:0 6px 0 #4d545e,0 9px 16px rgba(0,0,0,.25);}
-.word-cards .card.buz-tas:not(.used){background:linear-gradient(145deg,#d4f0ff,#7cc4f0);color:#1d5a85;box-shadow:0 0.375em 0 #4a93c7,0 0.56em 1em rgba(0,0,0,.25);}
-.word-cards .card.donacak:not(.used){outline:0.12em dashed #e8f6ff;outline-offset:-0.3em;}
-.word-cards .card.gri-komsu:not(.used){outline:0.12em solid #8a929e;outline-offset:-0.2em;}
+#seruvenHedefler .seruven-hedef.bulundu{background:#22a822;color:#ffffff;}
+/* Harf Defteri: krem kâğıt, solda kırmızı kenar çizgisi; harfler en çok 2 satır (altında bilgi satırı varsa 1 satır) */
+#seruvenHedefler .seruven-defter{
+    flex:1 1 100%;box-sizing:border-box;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:0.1em 0.3em;
+    max-height:3.15em;overflow:hidden;padding:0.15em 0.35em 0.15em 0.55em;
+    background:#fffaf0;border-left:0.18em solid #f09a9a;border-radius:0.2em 0.5em 0.5em 0.2em;
+    box-shadow:0 0.1em 0.25em rgba(0,0,0,.12);
+}
+#seruvenHedefler .seruven-defter:has(~ .seruven-hedef){max-height:1.65em;}
+.seruven-defter span{color:#24407a;font-size:1em;font-weight:900;line-height:1.35;white-space:normal;}
+.seruven-defter span.dusecek{opacity:0.45;text-decoration:line-through;text-decoration-color:#d64545;}
+.seruven-defter small{color:#8a95a8;font-weight:700;line-height:1.35;}
+
+/* İşaretli taşlar (taşın yazı boyutuna göre em) */
+.word-cards .card.hedef-harf:not(.used){background:linear-gradient(145deg,#ffa43a,#f07a12);box-shadow:0 0.18em 0 #b8560a,0 0.26em 0.47em rgba(0,0,0,.25);}
+/* Harf Avı: kırmızı taş, içinde nişan halkası */
+.word-cards .card.av-tasi:not(.used){background:linear-gradient(145deg,#ff6b6b,#d62f3a);box-shadow:0 0.18em 0 #9c1c26,0 0.26em 0.47em rgba(0,0,0,.25);}
+.word-cards .card.av-tasi:not(.used)::before{
+    content:"";position:absolute;inset:13%;border-radius:50%;pointer-events:none;
+    border:0.05em solid rgba(255,255,255,.6);box-shadow:inset 0 0 0 0.09em rgba(255,255,255,.12);
+}
+/* Bomba Taşları: koyu taş, altta uyarı şeridi, sayaç üst ortada taşın içinde (can rozetiyle çakışmaz) */
+.word-cards .card.bomba-tasi:not(.used){background:linear-gradient(145deg,#4a5568,#1f2733);box-shadow:0 0.18em 0 #10151c,0 0.26em 0.47em rgba(0,0,0,.3);}
+.word-cards .card.bomba-tasi:not(.used)::before{
+    content:"";position:absolute;left:18%;right:18%;bottom:0.14em;height:0.09em;border-radius:0.1em;pointer-events:none;
+    background:repeating-linear-gradient(-45deg,#ffcf3a 0 0.08em,#1f2733 0.08em 0.16em);opacity:0.9;
+}
+.bomba-sayac{
+    position:absolute;top:0.5em;left:50%;transform:translateX(-50%);z-index:1;pointer-events:none;
+    font-size:0.3em;font-weight:900;line-height:1.15;white-space:nowrap;max-width:7em;overflow:hidden;
+    background:#ffcf3a;color:#1f2733;border-radius:1em;padding:0.12em 0.45em;box-shadow:0 0.1em 0.2em rgba(0,0,0,.35);
+}
+/* Yayılan Taş: gri mat taş (hafif benekli) */
+.word-cards .card.gri-tas:not(.used){
+    color:#f1f3f6;
+    background:
+        radial-gradient(circle at 24% 30%,rgba(255,255,255,.16) 0 0.05em,transparent 0.06em),
+        radial-gradient(circle at 70% 66%,rgba(0,0,0,.13) 0 0.06em,transparent 0.07em),
+        radial-gradient(circle at 62% 22%,rgba(0,0,0,.1) 0 0.04em,transparent 0.05em),
+        radial-gradient(circle at 30% 78%,rgba(255,255,255,.12) 0 0.05em,transparent 0.06em),
+        linear-gradient(145deg,#9aa2ad,#6e7782);
+    box-shadow:0 0.18em 0 #4d545e,0 0.26em 0.47em rgba(0,0,0,.25),inset 0 0.05em 0 rgba(255,255,255,.22);
+}
+/* Sıradaki donacak gri: beyaz çatlaklar ve yavaşça yanıp sönen buz ışıltısı */
+@keyframes seruvenDonacak{
+    from{box-shadow:0 0.18em 0 #4d545e,0 0.26em 0.47em rgba(0,0,0,.25),inset 0 0 0.2em 0.03em rgba(170,220,255,.55);}
+    to{box-shadow:0 0.18em 0 #4d545e,0 0.26em 0.47em rgba(0,0,0,.25),inset 0 0 0.38em 0.08em rgba(190,232,255,.95);}
+}
+.word-cards .card.gri-tas.donacak:not(.used){
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M5 24 L19 31 L15 45 L28 53 M19 31 L32 26 M70 5 L65 20 L79 30 L95 27 M79 30 L82 43 M88 95 L83 81 L92 70' fill='none' stroke='%23ffffff' stroke-opacity='.85' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat,linear-gradient(145deg,#9fb0c0,#6f7f8f);
+    animation:seruvenDonacak 1.2s ease-in-out infinite alternate;
+}
+/* Buzlu taş (kullanılamaz): buz mavisi, parlama çizgileri, beyaz iç kenar, köşede kar tanesi */
+.word-cards .card.buz-tas:not(.used){
+    color:rgba(29,90,133,.8);text-shadow:0 0.03em 0 rgba(255,255,255,.7);
+    background:
+        linear-gradient(135deg,transparent 22%,rgba(255,255,255,.6) 23% 29%,transparent 30% 44%,rgba(255,255,255,.4) 45% 48%,transparent 49%),
+        linear-gradient(160deg,#eaf8ff,#b4e1f8 50%,#7cc4f0);
+    box-shadow:0 0.18em 0 #4a93c7,0 0.26em 0.47em rgba(0,0,0,.2),inset 0 0 0 0.06em rgba(255,255,255,.9),inset 0 -0.12em 0.25em rgba(74,147,199,.35);
+}
+.word-cards .card.buz-tas:not(.used)::after{
+    content:"\2744\FE0E";position:absolute;top:0.28em;right:0.38em;pointer-events:none;
+    font-size:0.3em;line-height:1;color:#4a93c7;text-shadow:none;
+}
+/* Grinin komşusu: yalnız çok hafif gri iç çerçeve */
+.word-cards .card.gri-komsu:not(.used){box-shadow:0 0.18em 0 #0565aa,0 0.26em 0.47em rgba(0,0,0,.25),inset 0 0 0 0.07em rgba(150,160,175,.85);}
+.word-cards .card.gri-komsu:not(.used):active{box-shadow:0 0.06em 0 #0565aa,inset 0 0 0 0.07em rgba(150,160,175,.85);}
+
+/* Kural ve oyun mesajı (yalnız Serüven): akıştan çıkar, taşları aşağı itmez; PUAN'ın sağındaki alanda ortalanır */
+#wordGameContent:has(#seruvenHedefBolumu:not([style*="none"])) .word-info-bottom{position:relative;width:100%;}
+#wordGameContent:has(#seruvenHedefBolumu:not([style*="none"])) #wordMessage{
+    position:absolute !important;grid-column:1 / -1 !important;top:0 !important;bottom:-1em;right:-0.9em;left:calc(50% + 4.6em);margin:0 !important;padding:0 !important;align-self:stretch;justify-self:stretch !important;
+    display:flex;align-items:center;align-items:safe center;justify-content:center;overflow:hidden;
+    font-size:max(9px, calc(8px / var(--k)));line-height:1.18;
+}
 .seruven-sonuc-yildiz{text-align:center;font-size:2.4em;color:#ffc52e;letter-spacing:0.1em;margin:0.2em 0;}
 
 body.dark-mode #seruvenScreen h2,body.dark-mode #seruvenSeviyeScreen h2{color:#ffffff;}
@@ -2817,3 +2870,7 @@ body.dark-mode .seruven-kart,body.dark-mode .seruven-ozet{background:#2e4570;bor
 body.dark-mode .seruven-kart-ad,body.dark-mode .seruven-ozet-govde b{color:#ffffff;}
 body.dark-mode .seruven-kart-ilerleme span,body.dark-mode .seruven-madalya small{color:#c9d6ea;}
 body.dark-mode .seruven-bar{background:#1c2f50;}
+body.dark-mode #seruvenSeviyeScreen .menu-card.full-card.white{background:rgba(30,47,80,.6);border-color:#3a5482;color:#c9d6ea;}
+body.dark-mode #seruvenSeviyeScreen .menu-card.full-card.white .icon-circle{background:rgba(255,255,255,.08);}
+body.dark-mode #seruvenSeviyeScreen .menu-card.full-card.white .menu-copy span{color:#93a5c2;}
+body.dark-mode #seruvenSeviyeScreen .menu-card.full-card.white .arrow{color:#5f7aa6;}
