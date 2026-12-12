@@ -1923,6 +1923,7 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
     box-sizing:border-box;
 }
 #homeClcPanel{
+    background:#e3f2fc;
     border-radius:18px 18px 8px 8px;
     padding-bottom:2px;
 }
