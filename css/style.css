@@ -478,7 +478,7 @@ button{
 /* Oyuncu profili penceresi (düello listesinden): biraz yukarıda, büyüyerek açılır */
 .detail-modal-box.profile-modal{
     height:395px;
-    top:-3%;
+    top:-9%;
     animation:profilPencereAc .22s ease-out;
 }
 @keyframes profilPencereAc{from{opacity:0;transform:translateY(4%) scale(.92);}to{opacity:1;transform:none;}}
@@ -2768,7 +2768,7 @@ body.geri-gidiyor .tam-sayfa:not(.sayfa-kapaniyor){animation:none;}
 
 .seruven-kart{
     display:grid;grid-template-columns:4.4em 1fr auto;align-items:center;gap:0.8em;
-    margin-top:0.75em;padding:0.55em 0.75em 0.55em 0.55em;box-sizing:border-box;
+    margin-top:0.69em;padding:0.55em 0.75em 0.55em 0.55em;box-sizing:border-box;
     background:linear-gradient(180deg,#ffffff,#eaf2fc);border:0.12em solid #ffffff;border-radius:1.2em;
     box-shadow:0 0.35em 0.9em rgba(30,45,70,.12);cursor:pointer;text-align:left;
 }
