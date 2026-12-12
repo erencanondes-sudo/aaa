@@ -1,4 +1,4 @@
-const CACHE_NAME = "konfeti-v56";
+const CACHE_NAME = "konfeti-v57";
 
 const APP_SHELL = [
   "./index.html",
@@ -33,8 +33,8 @@ self.addEventListener("activate", function (event) {
   self.clients.claim();
 });
 
-/* Sayfa ve kod/tasarım dosyaları önce telefondaki kopyadan gelir (açılış internet beklemez);
-   aynı anda yenisi indirilip saklanır, değişiklikler bir sonraki açılışta görünür.
+/* Sayfa ve kod/tasarım dosyaları her açılışta önce internetten istenir (değişiklikler hemen görünür);
+   internet yoksa telefondaki kopya açılır.
    Resimler ve kelime listesi seyrek değiştiği için yalnızca telefonda yoksa indirilir. */
 self.addEventListener("fetch", function (event) {
   const url = new URL(event.request.url);
@@ -59,10 +59,12 @@ self.addEventListener("fetch", function (event) {
             return yanit;
           });
         }
-        if (kopya) {
-          if (yenilenir) event.waitUntil(indir().catch(function () {}));
-          return kopya;
+        if (yenilenir) {
+          return indir().catch(function () {
+            return kopya || Response.error();
+          });
         }
+        if (kopya) return kopya;
         return indir().catch(function () {
           return Response.error();
         });
