@@ -672,7 +672,7 @@ showTopNotification(hataMetni(e));
 function acikOyuncular(){
 
 return (sunucuDurumu ? sunucuDurumu.acikOyuncular : []).map(function(u){
-return {username:u.username,avatarEmoji:u.avatar,country:u.country,successPct:u.basari};
+return {username:u.username,avatarEmoji:u.avatar,country:u.country,successPct:u.basari,avgScore:u.ortalama,foundWords:u.kelime};
 });
 
 }

@@ -2375,14 +2375,41 @@ document.getElementById("profileFoundWordsCount").innerHTML=currentUser.foundWor
 
 function viewUserProfile(username,from){
 
+let isFromChallengeList=(from==="home" || from==="challengeList");
+
+// Düello listesinden açılınca bilgiler listeden gelir, sunucuya sorulmaz
+// (gece listesinde kelime sayısı yoksa, yani eski listeyse, sunucuya sorulur)
+if(isFromChallengeList && typeof acikOyuncular==="function"){
+let u=acikOyuncular().find(function(k){ return k.username===username; });
+if(u && typeof u.foundWords==="number"){
+openDetailModal("","profile-modal");
+profilPenceresiCiz({username:u.username,country:u.country,avatar:u.avatarEmoji,successPct:u.successPct,avgScoreWord:u.avgScore,foundWordsCount:u.foundWords},from);
+return;
+}
+}
+
 openDetailModal("<p>Yükleniyor...</p>","profile-modal");
 
 sunucu("kullanici/getir",{username:username}).then(function(v){
 
-let profile=v.kullanici;
+let k=v.kullanici;
+profilPenceresiCiz({
+username:k.username,country:k.country,avatar:k.avatar,arkadaslik:k.arkadaslik,
+successPct:k.challengeCount ? Math.round((k.challengeWins/k.challengeCount)*100) : 0,
+avgScoreWord:k.wordScoreCount ? Math.round(k.wordScoreSum/k.wordScoreCount) : 0,
+foundWordsCount:k.foundWordsCount||0
+},from);
 
-let successPct=profile.challengeCount? Math.round((profile.challengeWins/profile.challengeCount)*100) : 0;
-let avgScoreWord=profile.wordScoreCount? Math.round(profile.wordScoreSum/profile.wordScoreCount) : 0;
+}).catch(function(e){
+
+document.getElementById("detailModalContent").innerHTML="<p>"+hataMetni(e)+"</p>";
+
+});
+
+}
+
+/* Profil penceresinin içi (bilgiler listeden ya da sunucudan) */
+function profilPenceresiCiz(profile,from){
 
 let isFromChallengeList=(from==="home" || from==="challengeList");
 let isMe=profile.username===currentUser.username;
@@ -2413,20 +2440,14 @@ document.getElementById("detailModalContent").innerHTML=
 "<div class=\"profile-info-card\" style=\"margin-top:8px;\">"+
 "<div class=\"profile-info-row\"><div class=\"profile-info-icon\" style=\"background:#8b5cf6;\">👤</div><div class=\"profile-info-label\">Kullanıcı Adı</div><div class=\"profile-info-value\">"+profile.username+"</div></div>"+
 countryHtml+
-"<div class=\"profile-info-row\"><div class=\"profile-info-icon\" style=\"background:#22c55e;\">📈</div><div class=\"profile-info-label\">Başarı Yüzdesi</div><div class=\"profile-info-value\">%"+successPct+"</div></div>"+
-"<div class=\"profile-info-row\"><div class=\"profile-info-icon\" style=\"background:#e8342b;\">⭐</div><div class=\"profile-info-label\">Puan Ortalaması</div><div class=\"profile-info-value\">"+avgScoreWord+"</div></div>"+
+"<div class=\"profile-info-row\"><div class=\"profile-info-icon\" style=\"background:#22c55e;\">📈</div><div class=\"profile-info-label\">Başarı Yüzdesi</div><div class=\"profile-info-value\">%"+profile.successPct+"</div></div>"+
+"<div class=\"profile-info-row\"><div class=\"profile-info-icon\" style=\"background:#e8342b;\">⭐</div><div class=\"profile-info-label\">Puan Ortalaması</div><div class=\"profile-info-value\">"+profile.avgScoreWord+"</div></div>"+
 "<div class=\"profile-info-row\"><div class=\"profile-info-icon\" style=\"background:#eab308;\">🔤</div><div class=\"profile-info-label\">Bulunan Benzersiz Kelime Sayısı</div><div class=\"profile-info-value\">"+(profile.foundWordsCount||0)+"</div></div>"+
 "</div>"+
 "<div class=\"settings-info-section\" style=\"grid-template-columns:"+(hasSecondCard ? "1fr 1fr" : "1fr")+";margin-top:0;\" onclick=\"event.stopPropagation();\">"+
 (isMe ? "" : "<div class=\"friends-card\" style=\"background:#16a34a;margin-bottom:22px;width:160px;padding:1px 6px;min-height:42px;justify-self:center;justify-content:center;padding-right:14px;\" onclick=\"challengeFromProfile('"+profile.username+"','"+(from||"profile")+"')\"><div class=\"card-icon\" style=\"background:transparent;width:auto;margin-right:1px;\">⚔️</div><div class=\"card-content\" style=\"flex:none;\"><div class=\"card-title\" style=\"color:#fff;font-size:13px;\">Meydan Oku</div></div></div>")+
 friendCardHtml+
 "</div>";
-
-}).catch(function(e){
-
-document.getElementById("detailModalContent").innerHTML="<p>"+hataMetni(e)+"</p>";
-
-});
 
 }
 
