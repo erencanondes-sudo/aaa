@@ -3022,6 +3022,8 @@ return false;
 }
 
 
+let profilAnimSayac=0;
+
 function openDetailModal(html,boxClass){
 
 pauseHomeClcForModal();
@@ -3035,9 +3037,9 @@ if(boxClass)boxEl.classList.add(boxClass);
 let overlayEl=document.getElementById("detailModalOverlay");
 let alreadyOpen=overlayEl.style.display==="flex";
 
-// Oyuncu profili penceresi her açılışta 3 animasyondan rastgele biriyle açılır (CSS'te data-anim)
+// Oyuncu profili penceresi 2 animasyonla açılır, her biri 5 kez üst üste (CSS'te data-anim)
 if(boxEl && !alreadyOpen){
-if(boxClass==="profile-modal")boxEl.dataset.anim=1+Math.floor(Math.random()*3);
+if(boxClass==="profile-modal")boxEl.dataset.anim=Math.floor(profilAnimSayac++/5)%2+1;
 else delete boxEl.dataset.anim;
 }
 
