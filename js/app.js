@@ -3035,6 +3035,12 @@ if(boxClass)boxEl.classList.add(boxClass);
 let overlayEl=document.getElementById("detailModalOverlay");
 let alreadyOpen=overlayEl.style.display==="flex";
 
+// Oyuncu profili penceresi her açılışta 3 animasyondan rastgele biriyle açılır (CSS'te data-anim)
+if(boxEl && !alreadyOpen){
+if(boxClass==="profile-modal")boxEl.dataset.anim=1+Math.floor(Math.random()*3);
+else delete boxEl.dataset.anim;
+}
+
 document.getElementById("detailModalContent").innerHTML=html;
 overlayEl.style.display="flex";
 
