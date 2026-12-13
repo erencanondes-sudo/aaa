@@ -40,13 +40,15 @@ localStorage.setItem("konfetiBelge",JSON.stringify({uid:p[1],belge:belge,bitis:N
 }catch(e){}
 }
 
-async function sunucu(islem,govde){
+/* arkada: uygulama arka plana geçerken gönderilen istek (sayfa kapansa da tamamlanır) */
+async function sunucu(islem,govde,arkada){
 let yanit;
 try{
 yanit=await fetch(SUNUCU_ADRESI+"/api/"+islem,{
 method:"POST",
 headers:{"authorization":"Bearer "+(await girisBelgesi()),"content-type":"application/json"},
-body:JSON.stringify(govde||{})
+body:JSON.stringify(govde||{}),
+keepalive:!!arkada
 });
 }
 catch(e){
@@ -92,7 +94,9 @@ const HATA_METINLERI={
 "istek-yok":"Bu istek artık geçerli değil.",
 "format-gecersiz":"Geçersiz oyun biçimi.",
 "sikayet-siniri":"Bugün daha fazla şikâyet gönderemezsin.",
-"profil-yok":"Profil bulunamadı."
+"profil-yok":"Profil bulunamadı.",
+"tur-durdu":"Bu oyun duraklatıldı, Oyunlarım'dan devam edebilirsin.",
+"oyun-bitmedi":"Süren bir düello silinemez."
 };
 
 function hataMetni(e){
@@ -145,12 +149,53 @@ d.setDate(d.getDate()-((d.getDay()+3)%7));
 return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
 }
 
-/* Açılış: profil, oyun listesi (değişen oyunların ayrıntısıyla), giden davetler, düello oyuncu listesi.
+/* ---------- Telefonda tutulan düellolar ----------
+   Her düellonun son bilinen ayrıntısı (sunucunun süzülmüş görünümü, sürüm numarasıyla), okunan son mesaj zamanı,
+   sohbetin son mesajları ve gönderilmeyi bekleyen oyun sonucu. Eski bilgi yenisinin üstüne yazılmaz. */
+
+function duelloAnahtari(ad){ return "konfetiDuello"+ad+"_"+hafizaUid(); }
+
+function duelloOku(ad){
+try{ return JSON.parse(localStorage.getItem(duelloAnahtari(ad))||"{}")||{}; }catch(e){ return {}; }
+}
+
+function duelloYaz(ad,v){
+try{ localStorage.setItem(duelloAnahtari(ad),JSON.stringify(v)); }catch(e){}
+}
+
+/* Sürümü büyük olan kazanır */
+function duelloAyrintisiKoy(g){
+if(!g)return;
+let a=duelloOku("Ayrinti");
+if(a[g.id] && a[g.id].surum>g.surum)return;
+a[g.id]=g;
+duelloYaz("Ayrinti",a);
+}
+
+function duelloAyrintisi(id){
+return duelloOku("Ayrinti")[id]||null;
+}
+
+/* Bitmiş oyunun sunucuya henüz gitmemiş sonucu (uygulama kapanırsa açılışta gönderilir) */
+function duelloBekleyenSonuc(){
+return duelloOku("Bekleyen").id ? duelloOku("Bekleyen") : null;
+}
+
+/* Açılış: profil, oyun listesi (değişen oyunların ayrıntısıyla), giden davetler, düellolar, düello oyuncu listesi.
    Bir oyun açılamazsa ya da liste hafızayla uyuşmazsa bütün oyunlar baştan istenir. */
 async function acilis(hepsi){
 let h=hepsi ? {surum:HAFIZA_SURUMU,oyunlar:{}} : hafizaOku();
 let bilinen={};
 Object.keys(h.oyunlar).forEach(function(id){ bilinen[id]=h.oyunlar[id].oyun.surum; });
+
+// Gönderilememiş oyun sonucu önce gider
+if(duelloBekleyenSonuc() && typeof duelloBekleyeniGonder==="function"){
+try{ await duelloBekleyeniGonder(); }catch(e){}
+}
+
+let ayrinti=duelloOku("Ayrinti");
+let duelloBilinen={};
+Object.keys(ayrinti).forEach(function(id){ duelloBilinen[id]=ayrinti[id].surum; });
 
 // Haftada bir (perşembe ya da sonra girilen ilk gün) sunucuya "görüldü" bilgisi gider
 let hafta=gorulmeHaftasi();
@@ -158,7 +203,7 @@ let gorulmeAnahtari="konfetiGorulme_"+hafizaUid();
 let gorundu=false;
 try{ gorundu=localStorage.getItem(gorulmeAnahtari)!==hafta; }catch(e){}
 
-let v=await sunucu("acilis",{bilinen:bilinen,gorundu:gorundu});
+let v=await sunucu("acilis",{bilinen:bilinen,duelloBilinen:duelloBilinen,gorundu:gorundu});
 if(v.oturum)belgeKaydet(v.oturum);
 if(gorundu && v.profil){ try{ localStorage.setItem(gorulmeAnahtari,hafta); }catch(e){} }
 
@@ -169,14 +214,31 @@ let listede={};
 v.liste.forEach(function(k){ listede[k.id]=true; });
 Object.keys(h.oyunlar).forEach(function(id){ if(!listede[id])delete h.oyunlar[id]; });
 
-// Listede olup ayrıntısı olmayan düello varsa hafıza bozulmuş demektir: bir kez baştan iste
-let eksik=v.liste.some(function(k){ return k.kind==="duello" && !h.oyunlar[k.id]; });
+// Listede olup ayrıntısı olmayan turnuva varsa hafıza bozulmuş demektir: bir kez baştan iste
+let eksik=v.liste.some(function(k){ return k.kind==="turnuva" && !h.oyunlar[k.id]; });
 if(eksik && !hepsi)return acilis(true);
 
 hafizaYaz(h);
-try{ localStorage.setItem("konfetiDurum_"+hafizaUid(),JSON.stringify(Object.assign({},v,{oyunlar:undefined}))); }catch(e){}
+
+// Düello ayrıntıları: yenisi gelenler konur, listede olmayanlar atılır
+let listedeD={};
+v.duellolar.forEach(function(e){ listedeD[e.id]=true; });
+Object.keys(v.duelloAyrinti).forEach(function(id){
+let g=v.duelloAyrinti[id];
+if(!ayrinti[id] || ayrinti[id].surum<=g.surum)ayrinti[id]=g;
+});
+Object.keys(ayrinti).forEach(function(id){ if(!listedeD[id])delete ayrinti[id]; });
+duelloYaz("Ayrinti",ayrinti);
+delete v.duelloAyrinti;
+
 v.oyunlar=h.oyunlar;
+durumKaydet(v);
 return v;
+}
+
+/* Açılış bilgisi telefonda saklanır (oyunlar hariç); düellodaki kendi işlemlerimden sonra da güncellenir */
+function durumKaydet(v){
+try{ localStorage.setItem("konfetiDurum_"+hafizaUid(),JSON.stringify(Object.assign({},v,{oyunlar:undefined}))); }catch(e){}
 }
 
 /* Tek oyunun güncel ayrıntısı (oyuna girildiğinde) */
@@ -189,42 +251,12 @@ if(typeof sunucuDurumu!=="undefined" && sunucuDurumu)sunucuDurumu.oyunlar[id]=v.
 return v.oyun;
 }
 
-/* ---------- Oyun listemin canlı bağlantısı ----------
-   Rakip oynayınca, davet gelince ya da cevaplanınca sunucu haber verir; telefon yalnızca değişeni ister.
-   Bağlantı koparsa birkaç saniye sonra yeniden kurulur. */
-let listeBaglantisi=null;
-let listeYenidenDene=null;
-
-async function listeyeBaglan(degisti){
-listedenKop();
-let adres=SUNUCU_ADRESI.replace(/^http/,"ws")+"/api/baglan?liste=1&belge="+encodeURIComponent(await girisBelgesi());
-let ws=new WebSocket(adres);
-listeBaglantisi=ws;
-ws.onmessage=function(e){
-try{ if(JSON.parse(e.data).t==="degisti")degisti(); }catch(err){}
-};
-ws.onclose=function(){
-if(listeBaglantisi!==ws)return;
-listeBaglantisi=null;
-// Açılmadan koparsa da kendiliğinden yeniden kurulur
-listeYenidenDene=setTimeout(function(){ if(currentUser && !currentUser.isGuest)listeyeBaglan(degisti).then(degisti); },5000);
-};
-}
-
-function listedenKop(){
-clearTimeout(listeYenidenDene);
-if(listeBaglantisi){
-let ws=listeBaglantisi;
-listeBaglantisi=null;
-try{ ws.close(); }catch(e){}
-}
-}
-
 /* ---------- Anlık bağlantı (sohbet ve turnuvada kelimeler) ----------
-   gelen: sunucudan her mesajda çağrılır ({t:"gecmis"|"mesaj"|"kelime"|"degisti"|"hata", ...})
-   koptu: bağlantı kapanınca çağrılır (isteğe bağlı) */
-async function oyunaBaglan(oyunId,gelen,koptu){
-let adres=SUNUCU_ADRESI.replace(/^http/,"ws")+"/api/baglan?oyun="+encodeURIComponent(oyunId)+"&belge="+encodeURIComponent(await girisBelgesi());
+   gelen: sunucudan her mesajda çağrılır ({t:"gecmis"|"durum"|"mesaj"|"kelime"|"degisti"|"hata", ...})
+   koptu: bağlantı kapanınca çağrılır (isteğe bağlı)
+   adresEki: düello sohbetinde "duello=<id>&son=<telefondaki son mesaj numarası>" */
+async function oyunaBaglan(oyunId,gelen,koptu,adresEki){
+let adres=SUNUCU_ADRESI.replace(/^http/,"ws")+"/api/baglan?"+(adresEki||("oyun="+encodeURIComponent(oyunId)))+"&belge="+encodeURIComponent(await girisBelgesi());
 let ws=new WebSocket(adres);
 let bekleyen=[];
 ws.onopen=function(){

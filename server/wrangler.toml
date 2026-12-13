@@ -26,9 +26,29 @@ class_name = "OyunOdasi"
 name = "KULLANICI_ODASI"
 class_name = "KullaniciOdasi"
 
+[[durable_objects.bindings]]
+name = "DUELLO_ODASI"
+class_name = "DuelloOdasi"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["OyunOdasi", "KullaniciOdasi"]
+
+# Düello odaları: her düelloya bir oda (ilk oyun başlatılınca kurulur)
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["DuelloOdasi"]
+
+# Hız sınırları (kullanıcı kimliğine göre; süre yalnız 10 ya da 60 saniye olabilir)
+[[ratelimits]]
+name = "GENEL_SINIR"
+namespace_id = "1001"
+simple = { limit = 60, period = 60 }
+
+[[ratelimits]]
+name = "DAVET_SINIRI"
+namespace_id = "1002"
+simple = { limit = 10, period = 60 }
 
 # Günlük temizlik: her gece 03:07 (Türkiye saati; cron UTC ile yazılır)
 [triggers]

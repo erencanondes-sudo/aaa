@@ -1,4 +1,4 @@
-const CACHE_NAME = "konfeti-v59";
+const CACHE_NAME = "konfeti-v60";
 
 const APP_SHELL = [
   "./index.html",
@@ -78,12 +78,16 @@ self.addEventListener("push", function (event) {
   let veri = {};
   try { veri = event.data.json(); } catch (e) {}
   const n = veri.notification || {};
-  event.waitUntil(
+  event.waitUntil(Promise.all([
     self.registration.showNotification(n.title || "Konfeti", {
       body: n.body || "",
       icon: "./icon-192.png"
+    }),
+    // Açık uygulama listesini yeniler (düello listesi yalnız açılışta ve bildirim gelince sunucudan alınır)
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (pencereler) {
+      pencereler.forEach(function (p) { p.postMessage("yenile"); });
     })
-  );
+  ]));
 });
 
 self.addEventListener("notificationclick", function (event) {

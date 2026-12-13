@@ -1,13 +1,19 @@
 /* Kullanıcı odası: her oyuncunun oyun listesi, sınır sayaçları ve bulduğu kelimeler.
-   Oyunların asıl bilgisi oyun odalarındadır; burada yalnızca "hangi oyun, hangi sürümde" tutulur. */
+   Turnuvalar "liste" ve "giden" kayıtlarında; düellolar tek satırda ("d", aşağıda).
+   Oyunların asıl bilgisi oyun ve düello odalarındadır. */
 
 import { DurableObject } from "cloudflare:workers";
+import { GUN } from "./ortak.js";
+import { FORMATLAR, DAVET_SURESI, duelloBildirimi } from "./duelloOdasi.js";
 
 const EN_FAZLA_BITEN = 20;
 const EN_FAZLA_DEVAM_EDEN = 20;
 const EN_FAZLA_GIDEN_DAVET = 50;
 const EN_FAZLA_GELEN_DAVET = 100;
 const PARCA = 8000; // bir kayıtta en fazla kaç kelime
+const DUELLO_ISTEK_GORUNUR = 7 * GUN;   // cevaplanan ya da düşen istek bitişten sonra 7 gün görünür
+const DUELLO_SAKLAMA = 90 * GUN;
+const BILDIRIM_ARASI = 10 * 60000;      // aynı düellodan 10 dakikada en fazla 1 bildirim
 
 /* Liste kaydı: { kind, durum, surum, bitis, bitti, bittiZaman, davetEden }
    durum: 'katildi' | 'davetli' | 'bekliyor' (düello daveti gönderdim, cevap bekliyorum)
@@ -24,6 +30,13 @@ export class KullaniciOdasi extends DurableObject {
     if (!this.liste) {
       this.liste = (await this.ctx.storage.get("liste")) || {};
       this.giden = (await this.ctx.storage.get("giden")) || {};
+      // Eski düzendeki düellolar silinir (düellolar artık "d" satırında); bir kez yapılır
+      const eski = Object.keys(this.liste).filter((id) => this.liste[id].kind === "duello");
+      const eskiGiden = Object.keys(this.giden).filter((k) => this.giden[k].kind === "duello");
+      eski.forEach((id) => delete this.liste[id]);
+      eskiGiden.forEach((k) => delete this.giden[k]);
+      if (eski.length) await this.kaydet();
+      if (eskiGiden.length) await this.gidenKaydet();
     }
     return this.liste;
   }
@@ -31,23 +44,6 @@ export class KullaniciOdasi extends DurableObject {
   async kaydet() {
     await this.ctx.storage.put("liste", this.liste);
   }
-
-  /* Telefonun canlı bağlantısı: listemde bir şey değişince telefona haber gider (gönderim ücretsiz,
-     bekleyen bağlantı uyuduğu için süre ücreti de yok) */
-  async fetch() {
-    const [telefon, oda] = Object.values(new WebSocketPair());
-    this.ctx.acceptWebSocket(oda);
-    return new Response(null, { status: 101, webSocket: telefon });
-  }
-
-  haberYay(veri) {
-    const metin = JSON.stringify(veri);
-    for (const ws of this.ctx.getWebSockets()) {
-      try { ws.send(metin); } catch (e) {}
-    }
-  }
-
-  async webSocketMessage() {}
 
   async gidenKaydet() {
     await this.ctx.storage.put("giden", this.giden);
@@ -80,7 +76,6 @@ export class KullaniciOdasi extends DurableObject {
     if (!d || d.durum !== "bekliyor") return;
     d.durum = durum;
     await this.gidenKaydet();
-    this.haberYay({ t: "degisti", id: oyunId });
   }
 
   /* Biten oyunlardan yalnızca son 20'si kalır; cevaplanmadan süresi dolan davetler düşer */
@@ -129,7 +124,7 @@ export class KullaniciOdasi extends DurableObject {
   /* sinirlar: { devam, gelen, ayniKisi } — hangileri kontrol edilecek */
   async kontrol(kayit, sinirlar, simdi) {
     const l = await this.ayikla(simdi);
-    const aktif = Object.values(l).filter((k) => !bittiMi(k, simdi) && (k.kind === "duello" || k.kind === "turnuva"));
+    const aktif = Object.values(l).filter((k) => !bittiMi(k, simdi) && k.kind === "turnuva");
     if (sinirlar) {
       if (sinirlar.devam && aktif.filter((k) => k.durum === "katildi" || k.durum === "bekliyor").length >= EN_FAZLA_DEVAM_EDEN) return { hata: "devam-eden-siniri" };
       if (sinirlar.gelen && aktif.filter((k) => k.durum === "davetli").length >= EN_FAZLA_GELEN_DAVET) return { hata: "karsi-davet-siniri" };
@@ -145,7 +140,6 @@ export class KullaniciOdasi extends DurableObject {
     if (l[id]) return { hata: "zaten-var" };
     l[id] = kayit;
     await this.kaydet();
-    this.haberYay({ t: "degisti", id });
     return { tamam: true };
   }
 
@@ -157,7 +151,6 @@ export class KullaniciOdasi extends DurableObject {
     if (bilgi.surum !== undefined && bilgi.surum < (k.surum || 0)) return;
     Object.assign(k, bilgi);
     await this.kaydet();
-    this.haberYay({ t: "degisti", id });
   }
 
   async cikar(id) {
@@ -197,15 +190,215 @@ export class KullaniciOdasi extends DurableObject {
     return this.kelimeler.size;
   }
 
-  /* Hesap silme: oyun numaraları verilir, oda temizlenir */
+  /* Hesap silme: turnuva numaraları verilir, oda temizlenir.
+     Düellolar kendiliğinden kapanır: davetler düşer, süren düello süresi dolunca sonuçlanır. */
   async sil() {
     const l = await this.yukle();
     const idler = Object.keys(l);
     await this.ctx.storage.deleteAll();
     this.liste = {};
     this.giden = {};
+    this.d = null;
     this.kelimeler = null;
     return idler;
+  }
+
+  /* ---------- Düellolar: tek satır ("d") ----------
+     Kayıt: { r: rakip uid, f: biçim, d: durum, z: zaman, b: bitiş (davet ya da düello), gs: düello odasının sürümü,
+              rd: rakibin bitirdiği oyun sayısı, rp: {oyun: rakibin puanı} (yalnız benim de bitirdiğim oyunlar),
+              sm: son mesaj zamanı, nz: son bildirim zamanı, s: sonuç, bz: bitiş zamanı }
+     durum: gelen | giden | red | dustu | suruyor | bitti | doldu (kimse oynamadan süresi doldu)
+     Sınırlar kayıtlar sayılarak kontrol edilir. Eskiyen kayıtlar ayrı silme işiyle değil, bir sonraki yazmada atılır. */
+
+  async dYukle() {
+    if (!this.d) this.d = (await this.ctx.storage.get("d")) || { k: {} };
+    return this.d.k;
+  }
+
+  async dKaydet(simdi) {
+    const k = this.d.k;
+    for (const [id, e] of Object.entries(k)) {
+      if (e.d === "gelen" && e.b < simdi) delete k[id];
+      else if ((e.d === "giden" || e.d === "red" || e.d === "dustu") && e.b + DUELLO_ISTEK_GORUNUR < simdi) delete k[id];
+      else if ((e.d === "bitti" || e.d === "doldu") && e.bz + DUELLO_SAKLAMA < simdi) delete k[id];
+    }
+    const biten = Object.entries(k).filter(([, e]) => e.d === "bitti" || e.d === "doldu").sort((x, y) => y[1].bz - x[1].bz);
+    for (const [id] of biten.slice(EN_FAZLA_BITEN)) delete k[id];
+    await this.ctx.storage.put("d", this.d);
+  }
+
+  dSay(k, simdi, f) {
+    return Object.values(k).filter((e) => f(e) && e.b > simdi).length;
+  }
+
+  dDevamDolu(k, simdi) {
+    return Object.values(k).filter((e) => e.d === "suruyor").length >= EN_FAZLA_DEVAM_EDEN;
+  }
+
+  /* Telefona giden liste (okuma; yazma yok) */
+  async duelloListesi(simdi) {
+    const k = await this.dYukle();
+    return Object.entries(k)
+      .filter(([, e]) => !(e.d === "gelen" && e.b < simdi))
+      .map(([id, e]) => Object.assign({ id }, e, { d: e.d === "giden" && e.b < simdi ? "dustu" : e.d }));
+  }
+
+  async duelloBilgisi(id) {
+    const k = await this.dYukle();
+    return k[id] || null;
+  }
+
+  /* Gönderen: 50 cevapsız istek, aynı kişiye aynı anda 1 istek */
+  async duelloIstekGonder(id, r, f, simdi) {
+    const k = await this.dYukle();
+    if (this.dSay(k, simdi, (e) => e.d === "giden") >= EN_FAZLA_GIDEN_DAVET) return { hata: "giden-davet-siniri" };
+    if (Object.values(k).some((e) => e.r === r && (e.d === "giden" || e.d === "gelen") && e.b > simdi)) return { hata: "zaten-davet-var" };
+    k[id] = { r, f, d: "giden", z: simdi, b: simdi + DAVET_SURESI };
+    await this.dKaydet(simdi);
+    return { tamam: true };
+  }
+
+  /* Alıcı: 100 cevapsız gelen istek, aynı kişiden aynı anda 1 istek */
+  async duelloIstekAl(id, r, f, simdi) {
+    const k = await this.dYukle();
+    if (this.dSay(k, simdi, (e) => e.d === "gelen") >= EN_FAZLA_GELEN_DAVET) return { hata: "karsi-davet-siniri" };
+    if (Object.values(k).some((e) => e.r === r && (e.d === "giden" || e.d === "gelen") && e.b > simdi)) return { hata: "zaten-davet-var" };
+    k[id] = { r, f, d: "gelen", z: simdi, b: simdi + DAVET_SURESI };
+    await this.dKaydet(simdi);
+    return { tamam: true };
+  }
+
+  async duelloIstekDustu(id, simdi) {
+    const k = await this.dYukle();
+    if (!k[id] || k[id].d !== "giden") return;
+    k[id].d = "dustu";
+    await this.dKaydet(simdi);
+  }
+
+  /* Kabul eden: kendi 20 düello sınırına bakar, düello başlar */
+  async duelloKabul(id, simdi) {
+    const k = await this.dYukle();
+    const e = k[id];
+    if (!e || e.d !== "gelen" || e.b < simdi) return { hata: "davet-yok", durum: 404 };
+    if (this.dDevamDolu(k, simdi)) return { hata: "devam-eden-siniri" };
+    Object.assign(e, { d: "suruyor", z: simdi, b: simdi + FORMATLAR[e.f].sure });
+    await this.dKaydet(simdi);
+    return { r: e.r, f: e.f, z: e.z, b: e.b };
+  }
+
+  /* Gönderen: daveti kabul edildi; kendi sınırı dolmuşsa davet düşer */
+  async duelloKabulEdildi(id, z, b, simdi) {
+    const k = await this.dYukle();
+    const e = k[id];
+    if (!e || e.d !== "giden") return { hata: "davet-yok" };
+    if (this.dDevamDolu(k, simdi)) {
+      e.d = "dustu";
+      await this.dKaydet(simdi);
+      return { hata: "davet-yok" };
+    }
+    Object.assign(e, { d: "suruyor", z, b });
+    await this.dKaydet(simdi);
+    return { tamam: true };
+  }
+
+  /* Gönderen tarafı tutmadıysa kabul geri alınır (davet listeden çıkar) */
+  async duelloKabulGeriAl(id, simdi) {
+    const k = await this.dYukle();
+    if (!k[id]) return;
+    delete k[id];
+    await this.dKaydet(simdi);
+  }
+
+  async duelloReddet(id, simdi) {
+    const k = await this.dYukle();
+    const e = k[id];
+    if (!e || e.d !== "gelen") return { hata: "davet-yok", durum: 404 };
+    delete k[id];
+    await this.dKaydet(simdi);
+    return { r: e.r };
+  }
+
+  async duelloReddedildi(id, simdi) {
+    const k = await this.dYukle();
+    if (!k[id] || k[id].d !== "giden") return;
+    k[id].d = "red";
+    await this.dKaydet(simdi);
+  }
+
+  /* Davetsiz başlayan düello (bilgisayar ya da rastgele rakip) */
+  async duelloEkle(id, r, f, simdi) {
+    const k = await this.dYukle();
+    if (this.dDevamDolu(k, simdi)) return { hata: "devam-eden-siniri" };
+    k[id] = { r, f, d: "suruyor", z: simdi, b: simdi + FORMATLAR[f].sure };
+    await this.dKaydet(simdi);
+    return { tamam: true, z: simdi, b: k[id].b };
+  }
+
+  /* Kabulü bu listeye yazılamamış düello ("giden" kaldı): rakibin oyun bilgisi gelince düzelir */
+  kabulDuzelt(e, bilgi) {
+    if (e.d === "giden" || e.d === "dustu") Object.assign(e, { d: "suruyor", z: bilgi.z, b: bilgi.b });
+  }
+
+  /* Düello odasından: rakip oynadı. Aynı düellodan 10 dakikada en fazla 1 bildirim (bilgi aynı kayıtta) */
+  async duelloHaber(id, bilgi, uid, rakipAd, simdi) {
+    const k = await this.dYukle();
+    const e = k[id];
+    if (!e) return;
+    this.kabulDuzelt(e, bilgi);
+    if (e.d !== "suruyor" || bilgi.gs <= (e.gs || 0)) return;
+    Object.assign(e, { gs: bilgi.gs, rd: bilgi.rd, rp: bilgi.rp });
+    const bildir = this.bildirimZamaniGeldi(e, simdi);
+    await this.dKaydet(simdi);
+    if (bildir) this.ctx.waitUntil(duelloBildirimi(this.env, uid, "oyun", rakipAd));
+  }
+
+  /* Düello bitti: sonuç yazılır, bulunan kelimeler eklenir. Daha önce yazıldıysa null döner. */
+  async duelloBitti(id, bilgi, uid, rakipAd, bildir, kelimeler, simdi) {
+    const k = await this.dYukle();
+    const e = k[id];
+    if (!e || e.d === "bitti") return null;
+    this.kabulDuzelt(e, bilgi);
+    Object.assign(e, { d: "bitti", gs: bilgi.gs, rd: bilgi.rd, rp: bilgi.rp, s: bilgi.s, bz: bilgi.bz });
+    const gonder = bildir && rakipAd && this.bildirimZamaniGeldi(e, simdi);
+    await this.dKaydet(simdi);
+    if (gonder) this.ctx.waitUntil(duelloBildirimi(this.env, uid, "oyun", rakipAd));
+    return this.kelimeEkle(kelimeler);
+  }
+
+  /* Kimse oynamadan süresi doldu: istatistiğe sayılmaz */
+  async duelloDoldu(id, simdi) {
+    const k = await this.dYukle();
+    const e = k[id];
+    if (!e || e.d !== "suruyor") return;
+    Object.assign(e, { d: "doldu", bz: simdi });
+    await this.dKaydet(simdi);
+  }
+
+  /* Düello odasından: rakip mesaj gönderdi (ben sohbette değilim) */
+  async duelloMesaj(id, uid, ad, simdi) {
+    const k = await this.dYukle();
+    const e = k[id];
+    if (!e) return;
+    e.sm = simdi;
+    const bildir = this.bildirimZamaniGeldi(e, simdi);
+    await this.dKaydet(simdi);
+    if (bildir) this.ctx.waitUntil(duelloBildirimi(this.env, uid, "mesaj", ad));
+  }
+
+  bildirimZamaniGeldi(e, simdi) {
+    if (e.nz && simdi - e.nz < BILDIRIM_ARASI) return false;
+    e.nz = simdi;
+    return true;
+  }
+
+  /* Oyuncu biten düelloyu ya da sonuçlanmış isteği kendi listesinden siler */
+  async duelloGizle(id, simdi) {
+    const k = await this.dYukle();
+    const e = k[id];
+    if (!e || ["gelen", "giden", "suruyor"].includes(e.d) && !(e.d === "giden" && e.b < simdi)) return { hata: "oyun-bitmedi" };
+    delete k[id];
+    await this.dKaydet(simdi);
+    return { tamam: true };
   }
 
 }

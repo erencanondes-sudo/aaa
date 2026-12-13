@@ -40,3 +40,17 @@ export async function engelliMi(env, uid, karsi) {
   const satir = await env.DB.prepare("SELECT 1 FROM blocks WHERE uid = ? AND blocked_uid = ?").bind(uid, karsi).first();
   return !!satir;
 }
+
+/* Odalar oyuncuları uid ile tutar; telefona kullanıcı adı ve avatar gider, uid gitmez */
+export async function adlar(env, uidler) {
+  const harita = {};
+  const liste = [...new Set(uidler)].filter((u) => u && u !== "bilgisayar");
+  for (let i = 0; i < liste.length; i += 90) {
+    const parca = liste.slice(i, i + 90);
+    const { results } = await env.DB.prepare(
+      `SELECT uid, username, avatar, found_words_count FROM users WHERE uid IN (${parca.map(() => "?").join(",")})`
+    ).bind(...parca).all();
+    for (const r of results) harita[r.uid] = r;
+  }
+  return harita;
+}

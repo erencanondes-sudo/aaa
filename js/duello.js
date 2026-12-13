@@ -5,8 +5,8 @@ let duelloSohbeti=null;   // açık sohbet bağlantısı
 let sohbetOyunu=null;     // açık sohbetin oyunu (bağlantı koparsa yeniden kurulur)
 let sohbetYenidenDene=null;
 
-/* Açılış bilgisini yeniler ve görünen listeleri çizer. Liste canlı bağlantıyla güncel tutulduğu için
-   yalnızca sunucu bir değişiklik bildirince ya da bir işlemden sonra (zorla) sunucuya sorulur. */
+/* Açılış bilgisini yeniler ve görünen listeleri çizer. Sunucuya yalnızca açılışta ve bildirim gelince (zorla) sorulur;
+   kendi düello işlemlerim listeye telefonda işlenir. */
 function oyunlariYenile(zorla){
 
 if(!currentUser || currentUser.isGuest)return Promise.resolve();
@@ -26,16 +26,66 @@ console.error("Oyunlar yenilenemedi:",e);
 
 }
 
-/* Girişten sonra canlı bağlantı açılır; sunucu "değişti" deyince yalnızca değişen oyunlar istenir */
-function canliListeyiBaslat(){
-listeyeBaglan(function(){ oyunlariYenile(true); });
-}
-
 /* Eski adlarla çağrılan yerler için */
 function renderOngoingList(){ oyunlariYenile(); }
 function renderHistoryList(){ oyunListeleriniCiz(); }
 function renderChallengesList(){ oyunListeleriniCiz(); }
 function updateChallengeBadge(){ oyunListeleriniCiz(); }
+
+/* ---------- Düello kayıtları ----------
+   Açılışta kullanıcı odasından gelen liste (sunucuDurumu.duellolar) ve telefonda tutulan ayrıntı birleştirilip
+   eski görünümdeki biçime (oyun + iki oyuncu + turlar) çevrilir; kartlar ve ayrıntı sayfası bu biçimi çizer. */
+
+function duelloKayitlari(){
+if(!sunucuDurumu)return [];
+if(!sunucuDurumu.duellolar)sunucuDurumu.duellolar=[];
+return sunucuDurumu.duellolar;
+}
+
+function duelloKaydi(id){
+return duelloKayitlari().find(function(e){ return e.id===id; })||null;
+}
+
+function duelloD(e){
+
+let g=duelloAyrintisi(e.id);
+let n=g ? g.n : (e.f||3);
+let benT=[],rakipT=[];
+
+for(let i=0;i<n;i++){
+let o=g && g.oyunlar[i];
+if(o && o.ben)benT.push({idx:i,bitti:o.ben.bitti,puan:o.ben.puan,kelimeler:o.ben.kelimeler,harfler:o.ben.harfler});
+// Rakip oyunları sırayla oynar: kullanıcı odasındaki sayı ayrıntıdan yeniyse o geçerli
+let rb=(o && o.rakip && o.rakip.bitti) || i<(e.rd||0) || (e.rakip && e.rakip.bilgisayar);
+if(rb){
+let puan=(o && o.rakip && o.rakip.puan!==null && o.rakip.puan!==undefined) ? o.rakip.puan : (e.rp && e.rp[i]!==undefined ? e.rp[i] : null);
+rakipT.push({idx:i,bitti:true,puan:puan,kelimeler:o && o.rakip ? o.rakip.kelimeler : null});
+}
+}
+
+return {
+oyun:{id:e.id,format:n,status:e.d,endsAt:e.b,createdAt:e.z,acikOyun:g ? g.acik : n,opponent:e.rakip.bilgisayar ? "bilgisayar" : "arkadas"},
+oyuncular:[
+{ben:true,status:"katildi",username:currentUser.username,avatar:currentUser.avatarEmoji,turlar:benT},
+{ben:false,status:"katildi",username:e.rakip.username,avatar:e.rakip.avatar,kelimeSayisi:e.rakip.kelimeSayisi,turlar:rakipT}
+],
+sonuc:e.s || (g && g.sonuc) || null,
+kayit:e
+};
+
+}
+
+/* Okunmamış mesaj: kullanıcı odasındaki son mesaj zamanı, telefonda okunan son zamandan yeni */
+function mesajOkunmadi(e){
+return !!e.sm && e.sm>(duelloOku("Okunan")[e.id]||0);
+}
+
+function mesajOkundu(id,zaman){
+let o=duelloOku("Okunan");
+if((o[id]||0)>=zaman)return;
+o[id]=zaman;
+duelloYaz("Okunan",o);
+}
 
 /* ---------- Yardımcılar ---------- */
 
@@ -147,7 +197,7 @@ if(sira)oyna="<button class=\"oy-btn "+(sira.basladi ? "oy-btn-continue" : "oy-b
 h+="<div class=\"oy-actions\">";
 h+="<button class=\"oy-btn oy-btn-view\" onclick=\"openChallengeDetail('"+d.oyun.id+"',null,null,'ongoing')\"><i class=\"fa-solid fa-eye\"></i> Görüntüle</button>";
 h+=oyna;
-h+="<button class=\"oy-btn oy-btn-msg\" onclick=\"openChallengeDetail('"+d.oyun.id+"',null,null,'ongoing')\"><i class=\"fa-solid fa-comment-dots\"></i> Mesaj<span class=\"badge\" style=\"display:none;\">0</span></button>";
+h+="<button class=\"oy-btn oy-btn-msg\" onclick=\"openChallengeDetail('"+d.oyun.id+"',null,null,'ongoing')\"><i class=\"fa-solid fa-comment-dots\"></i> Mesaj"+mesajRozeti(d)+"</button>";
 h+="</div>";
 h+="</div>";
 h+="</div>";
@@ -155,16 +205,23 @@ return h;
 
 }
 
+function mesajRozeti(d){
+return "<span class=\"badge\""+(d.kayit && mesajOkunmadi(d.kayit) ? "" : " style=\"display:none;\"")+">•</span>";
+}
+
 function gecmisKartiHtml(k,d){
 
 let g=rakipGorunumu(d);
-let t=duelloToplamlari(d);
 let toplam=d.oyun.format;
+let s=d.sonuc||{kazandi:0,benim:0,rakibin:0};
 
+// Kazanan: kazanılan oyun sayısı, eşitlikte toplam puan (sunucu hesaplar)
 let sonuc;
-if(t.benim>t.rakibin)sonuc=toplam===1 ? "🎉 Kazandın" : "🎉 Seri kazanıldı";
-else if(t.benim<t.rakibin)sonuc=toplam===1 ? "😔 Kaybettin" : "😔 Seri kaybedildi";
+if(d.oyun.status==="doldu")sonuc="⌛ Süresi doldu";
+else if(s.kazandi>0)sonuc=toplam===1 ? "🎉 Kazandın" : "🎉 Seri kazanıldı";
+else if(s.kazandi<0)sonuc=toplam===1 ? "😔 Kaybettin" : "😔 Seri kaybedildi";
 else sonuc=toplam===1 ? "🤝 Berabere" : "🤝 Seri berabere";
+let t={benim:s.benim,rakibin:s.rakibin};
 
 let meydanOku=g.bilgisayar ? "challengeComputerFromHistory()" : "challengeFromProfile('"+g.ad+"')";
 let tik=profilTiki(g,"oyunlarim");
@@ -177,12 +234,12 @@ h+="</div>";
 h+="<div class=\"oy-content\">";
 h+="<div class=\"oy-card-header\">";
 h+="<div class=\"oy-user-info\"><span class=\"clickable-name oy-username\""+tik+">"+g.ad+"</span></div>";
-h+="<span class=\"oy-status\">"+sonuc+" · "+t.benim+"-"+t.rakibin+"</span>";
+h+="<span class=\"oy-status\">"+sonuc+(d.oyun.status==="doldu" ? "" : " · "+t.benim+"-"+t.rakibin)+"</span>";
 h+="</div>";
 h+="<div class=\"oy-actions\">";
 h+="<button class=\"oy-btn oy-btn-view\" onclick=\"openChallengeDetail('"+d.oyun.id+"',null,null,'oyunlarim')\"><i class=\"fa-solid fa-eye\"></i> Görüntüle</button>";
 h+="<button class=\"oy-btn oy-btn-brown\" onclick=\""+meydanOku+"\">⚔️ Meydan Oku</button>";
-h+="<button class=\"oy-btn oy-btn-msg\" onclick=\"openChallengeDetail('"+d.oyun.id+"',null,null,'oyunlarim')\"><i class=\"fa-solid fa-comment-dots\"></i> Mesaj<span class=\"badge\" style=\"display:none;\">0</span></button>";
+h+="<button class=\"oy-btn oy-btn-msg\" onclick=\"openChallengeDetail('"+d.oyun.id+"',null,null,'oyunlarim')\"><i class=\"fa-solid fa-comment-dots\"></i> Mesaj"+mesajRozeti(d)+"</button>";
 h+="</div>";
 h+="</div>";
 h+="</div>";
@@ -289,7 +346,8 @@ let tDevam="",tGecmis="",tDavet="";
 let siraBende=0,gelenSayi=0;
 let gecmisSayi=0,tGecmisSayi=0;
 
-let liste=sunucuDurumu.liste.filter(function(k){ return k.kind==="duello" || k.kind==="turnuva"; });
+// Kişisel turnuvalar
+let liste=sunucuDurumu.liste.filter(function(k){ return k.kind==="turnuva"; });
 liste.sort(function(a,b){ return (b.bitis||0)-(a.bitis||0); });
 
 liste.forEach(function(k){
@@ -298,41 +356,55 @@ let d=sunucuDurumu.oyunlar[k.id];
 if(!d)return;
 if(gizli[k.id]){ gizliYeni[k.id]=true; return; }
 
-let turnuva=k.kind==="turnuva";
-
-if(yeniKabul[k.id] && !turnuva){
-let g=rakipGorunumu(d);
-istekler+=istekKartiHtml({id:d.oyun.id,ad:g.ad,avatar:g.avatar,gelen:true,durum:"kabul",saat:0});
-return;
-}
-
 if(k.durum==="davetli"){
 if(k.bitti)return;
 gelenSayi++;
-if(turnuva)tDavet+=turnuvaKartiHtml(k,d,false,true);
-else{
-let g=rakipGorunumu(d);
-istekler+=istekKartiHtml({id:d.oyun.id,ad:g.ad,avatar:g.avatar,gelen:true,durum:"bekliyor",saat:kalanSaat(k.bitis)});
-}
+tDavet+=turnuvaKartiHtml(k,d,false,true);
 return;
 }
 
 if(k.bitti){
-// Reddedilen ve süresi dolan davetler İstekler'de görünür; geçmişte yalnızca oynanmış oyunlar
 if(d.oyun.status!=="bitti")return;
-if(turnuva){ if(tGecmisSayi++<20)tGecmis+=turnuvaKartiHtml(k,d,true,false); }
-else if(gecmisSayi++<20)gecmis+=gecmisKartiHtml(k,d);
+if(tGecmisSayi++<20)tGecmis+=turnuvaKartiHtml(k,d,true,false);
 return;
 }
 
-if(d.oyun.status==="bekliyor")return;   // gönderdiğim davet: İstekler'de
 if(siradakiTurum(d))siraBende++;
-if(turnuva)tDevam+=turnuvaKartiHtml(k,d,false,false);
-else devam+=devamKartiHtml(k,d);
+tDevam+=turnuvaKartiHtml(k,d,false,false);
 
 });
 
-// Gönderdiğim istekler (kabul edilenler Oyunlarım'a geçer)
+// Düellolar (gelen ve giden istekler İstekler'de)
+let istekDurumu={giden:"bekliyor",red:"red",dustu:"dustu"};
+duelloKayitlari().slice().sort(function(a,b){ return (b.bz||b.z||0)-(a.bz||a.z||0); }).forEach(function(e){
+
+if(gizli[e.id]){ gizliYeni[e.id]=true; return; }
+
+if(yeniKabul[e.id]){
+istekler+=istekKartiHtml({id:e.id,ad:e.rakip.username,avatar:e.rakip.avatar,gelen:true,durum:"kabul",saat:0});
+return;
+}
+if(e.d==="gelen"){
+gelenSayi++;
+istekler+=istekKartiHtml({id:e.id,ad:e.rakip.username,avatar:e.rakip.avatar,gelen:true,durum:"bekliyor",saat:kalanSaat(e.b)});
+return;
+}
+if(istekDurumu[e.d]){
+istekler+=istekKartiHtml({id:e.id,ad:e.rakip.username,avatar:e.rakip.avatar,gelen:false,durum:istekDurumu[e.d],saat:kalanSaat(e.b)});
+return;
+}
+
+let d=duelloD(e);
+if(e.d==="bitti" || e.d==="doldu"){
+if(gecmisSayi++<20)gecmis+=gecmisKartiHtml(e,d);
+return;
+}
+if(siradakiTurum(d))siraBende++;
+devam+=devamKartiHtml(e,d);
+
+});
+
+// Gönderdiğim turnuva davetleri (kabul edilenler Oyunlarım'a geçer)
 sunucuDurumu.giden.slice().sort(function(a,b){ return b.zaman-a.zaman; }).forEach(function(g){
 if(g.durum==="kabul" || gizli[g.oyunId+":"+g.username]){ if(gizli[g.oyunId+":"+g.username])gizliYeni[g.oyunId+":"+g.username]=true; return; }
 istekler+=istekKartiHtml({id:g.oyunId+":"+g.username,ad:g.username,avatar:g.avatar,gelen:false,durum:g.durum,saat:kalanSaat(g.zaman+7*86400000)});
@@ -510,9 +582,15 @@ initLongPressHandlers();
 /* Biten oyunu kendi listemden siler (sunucuda) */
 function deleteChallengeItem(id){
 
-sunucu("oyun/gizle",{id:id}).then(function(){
+let duello=!!duelloKaydi(id);
+
+sunucu(duello ? "duello/gizle" : "oyun/gizle",{id:id}).then(function(){
+if(duello)sunucuDurumu.duellolar=sunucuDurumu.duellolar.filter(function(e){ return e.id!==id; });
+else{
 sunucuDurumu.liste=sunucuDurumu.liste.filter(function(k){ return k.id!==id; });
 delete sunucuDurumu.oyunlar[id];
+}
+durumKaydet(sunucuDurumu);
 oyunListeleriniCiz();
 }).catch(function(e){
 showTopNotification(hataMetni(e));
@@ -529,20 +607,43 @@ showModalChallengeStart();
 
 /* ---------- Düello açma ve cevap ---------- */
 
+/* Şimdilik tek biçim: 3 oyun, 48 saat (rastgele rakip de bu biçimde) */
+const DUELLO_BICIMI=3;
+const DUELLO_SURESI=48*3600000;
+
 function createChallenge(gamesCount,inModal){
 
 let rakip=pendingChallenge.type==="computer" ? "bilgisayar" : "arkadas";
 let username=pendingChallenge.opponent;
-if(rakip!=="bilgisayar")bildirimIzniIste();
 
-sunucu("oyun/duello",{rakip:rakip,username:username,format:gamesCount}).then(function(v){
+// Sınırlar telefonda yalnız görünüm için; asıl kontrol sunucuda
+let simdi=Date.now();
+if(duelloKayitlari().filter(function(e){ return e.d==="suruyor"; }).length>=20){
+duelloGonderildiGoster(HATA_METINLERI["devam-eden-siniri"],inModal);
+return;
+}
+if(rakip!=="bilgisayar"){
+if(duelloKayitlari().filter(function(e){ return e.d==="giden" && e.b>simdi; }).length>=50){
+duelloGonderildiGoster(HATA_METINLERI["giden-davet-siniri"],inModal);
+return;
+}
+// Bildirim izni ilk düello isteği gönderilirken istenir
+bildirimIzniIste();
+}
 
-let bicim=gamesCount===1 ? "tek oyunluk" : gamesCount+" oyunluk";
+sunucu("duello/istek",{rakip:rakip,username:username,format:gamesCount}).then(function(v){
+
 let mesaj=rakip==="bilgisayar"
-? "🤖 Bilgisayara karşı "+bicim+" düello başladı!<br>Oyunlarım menüsünden oynayabilirsin."
-: "Düello daveti "+username+" kullanıcısına gönderildi! ("+bicim+")<br>Kabul ettiğinde Oyunlarım'da görünecek.";
+? "🤖 Bilgisayara karşı "+gamesCount+" oyunluk düello başladı!<br>Oyunlarım menüsünden oynayabilirsin."
+: "Düello daveti "+username+" kullanıcısına gönderildi! ("+gamesCount+" oyunluk)<br>Kabul ettiğinde Oyunlarım'da görünecek.";
 
-oyunlariYenile(true);
+// Liste sunucuya sorulmadan telefonda güncellenir
+let arkadas=((sunucuDurumu.arkadaslik && sunucuDurumu.arkadaslik.arkadaslar)||[]).find(function(a){ return a.username===username; });
+duelloKayitlari().push(rakip==="bilgisayar"
+? {id:v.id,f:gamesCount,d:"suruyor",z:simdi,b:simdi+DUELLO_SURESI,gs:0,rd:0,rp:{},sm:0,s:null,bz:null,rakip:{bilgisayar:true,username:"Bilgisayar",avatar:null}}
+: {id:v.id,f:gamesCount,d:"giden",z:simdi,b:simdi+7*86400000,gs:0,rd:0,rp:{},sm:0,s:null,bz:null,rakip:{username:username,avatar:arkadas ? arkadas.avatar : null,kelimeSayisi:0}});
+durumKaydet(sunucuDurumu);
+oyunListeleriniCiz();
 duelloGonderildiGoster(mesaj,inModal);
 
 }).catch(function(e){
@@ -604,11 +705,31 @@ oyunListeleriniCiz();
 },10000);
 }
 
-sunucu("oyun/cevap",{id:id,kabul:accept}).catch(function(e){
+let e=duelloKaydi(id);
+
+// Kişisel turnuva daveti
+if(!e){
+sunucu("oyun/cevap",{id:id,kabul:accept}).catch(function(err){
 delete yeniKabul[id];
-showTopNotification(hataMetni(e));
+showTopNotification(hataMetni(err));
 }).then(function(){
 oyunlariYenile(true);
+});
+return;
+}
+
+// Düello isteği: liste sunucuya sorulmadan telefonda güncellenir
+sunucu("duello/cevap",{id:id,kabul:accept}).then(function(v){
+if(accept)Object.assign(e,{d:"suruyor",z:Date.now(),b:v.bitis});
+else sunucuDurumu.duellolar=sunucuDurumu.duellolar.filter(function(x){ return x.id!==id; });
+}).catch(function(err){
+delete yeniKabul[id];
+showTopNotification(hataMetni(err));
+// İstek artık geçerli değilse listeden çıkar
+if(err && err.kod==="davet-yok")sunucuDurumu.duellolar=sunucuDurumu.duellolar.filter(function(x){ return x.id!==id; });
+}).then(function(){
+durumKaydet(sunucuDurumu);
+oyunListeleriniCiz();
 });
 
 }
@@ -636,7 +757,7 @@ function selectRandomMode(){
 
 if(sunucuDurumu && sunucuDurumu.rastgeleBekliyor){
 // Beklerken basılırsa bekleme iptal edilir
-sunucu("oyun/rastgele-iptal").then(function(){
+sunucu("duello/rastgele-iptal").then(function(){
 sunucuDurumu.rastgeleBekliyor=false;
 resetRandomModeButton();
 });
@@ -646,13 +767,16 @@ return;
 showRandomWaitingState();
 bildirimIzniIste();
 
-sunucu("oyun/rastgele").then(function(v){
+sunucu("duello/rastgele",{format:DUELLO_BICIMI}).then(function(v){
 
 if(v.id){
 sunucuDurumu.rastgeleBekliyor=false;
+let simdi=Date.now();
+duelloKayitlari().push({id:v.id,f:DUELLO_BICIMI,d:"suruyor",z:simdi,b:simdi+DUELLO_SURESI,gs:0,rd:0,rp:{},sm:0,s:null,bz:null,rakip:v.rakip});
+durumKaydet(sunucuDurumu);
+oyunListeleriniCiz();
 resetRandomModeButton();
 showTopNotification("Rakip bulundu! Düellon başladı.");
-oyunlariYenile(true);
 }
 else{
 sunucuDurumu.rastgeleBekliyor=true;
@@ -764,18 +888,12 @@ acikAyrinti=id;
 
 hideAllScreens();
 document.getElementById("challengeDetailScreen").style.display="block";
-document.getElementById("challengeDetailContent").innerHTML="<p style=\"color:#7b8fae;font-size:0.85em;\">Yükleniyor...</p>";
 document.getElementById("challengeDetailBottomSection").innerHTML="";
 
-let kayitli=sunucuDurumu && sunucuDurumu.oyunlar[id];
-if(kayitli)ayrintiCiz(kayitli);
-
-// Kelimeler ve güncel durum için ayrıntı her açılışta yenilenir
-oyunAyrintisi(id).then(function(d){
-if(acikAyrinti===id)ayrintiCiz(d);
-}).catch(function(e){
-document.getElementById("challengeDetailContent").innerHTML="<p style=\"color:#7b8fae;font-size:0.85em;\">"+hataMetni(e)+"</p>";
-});
+// Telefondaki bilgiyle çizilir; sohbet bağlantısı açılınca güncel ayrıntı da gelir (ayrı istek yok)
+let e=duelloKaydi(id);
+if(e)ayrintiCiz(duelloD(e));
+else document.getElementById("challengeDetailContent").innerHTML="<p style=\"color:#7b8fae;font-size:0.85em;\">"+HATA_METINLERI["oyun-yok"]+"</p>";
 
 sohbetAc(id);
 
@@ -1026,8 +1144,76 @@ panel.innerHTML="<div class=\"td-chat-header\">SOHBET</div>"
 +"<div class=\"td-chat-input-container\"><input type=\"text\" id=\"sohbetYazi\" maxlength=\"100\" placeholder=\"Mesajını yaz...\" class=\"td-chat-input\" onkeydown=\"if(event.key==='Enter')sohbetGonder()\"><button class=\"td-chat-send\" onclick=\"sohbetGonder()\">&#10148;</button></div>";
 
 sohbetOyunu=id;
-sohbetBaglan(id);
+if(!panelId && duelloKaydi(id))duelloSohbetBaglan(id);
+else sohbetBaglan(id);
 
+}
+
+/* ---------- Düello sohbeti ----------
+   Bağlantı yalnız sohbet ekranı açıkken kurulur. Telefon son 100 mesajı saklar; bağlanınca yalnız yenileri ister.
+   Bağlantının ilk mesajı düellonun güncel ayrıntısını da getirir. */
+function duelloSohbetBaglan(id){
+
+let b=null;
+let kayitli=duelloOku("Mesaj")[id]||[];
+sohbetCiz(kayitli);
+let son=kayitli.length ? kayitli[kayitli.length-1].n : 0;
+
+oyunaBaglan(id,function(v){
+
+if(sohbetOyunu!==id)return;
+if(v.t==="durum"){
+if(v.oyun){
+duelloAyrintisiKoy(v.oyun);
+let e=duelloKaydi(id);
+if(e && acikAyrinti===id)ayrintiCiz(duelloD(e));
+}
+duelloMesajlariEkle(id,v.mesajlar);
+}
+else if(v.t==="mesaj"){
+duelloMesajlariEkle(id,[v.mesaj]);
+}
+else if(v.t==="hata"){
+showTopNotification(hataMetni({kod:v.hata}));
+}
+
+},function(){
+if(!b || duelloSohbeti!==b)return;
+duelloSohbeti=null;
+if(document.visibilityState==="visible")sohbetYenidenDene=setTimeout(sohbetiYenile,3000);
+},"duello="+encodeURIComponent(id)+"&son="+son).then(function(x){
+if(sohbetOyunu!==id){ x.kapat(); return; }
+b=x;
+duelloSohbeti=x;
+}).catch(function(err){
+let kutu=document.getElementById("sohbetMesajlar");
+if(kutu)kutu.innerHTML="<p style=\"color:#7b8fae;font-size:0.85em;\">"+hataMetni(err)+"</p>";
+});
+
+}
+
+function duelloMesajlariEkle(id,yeni){
+
+let m=duelloOku("Mesaj");
+let l=m[id]||[];
+yeni.forEach(function(x){ if(!l.length || x.n>l[l.length-1].n)l.push(x); });
+if(l.length>100)l=l.slice(-100);
+m[id]=l;
+duelloYaz("Mesaj",m);
+sohbetCiz(l);
+
+// Okundu bilgisi yalnız telefonda (sunucuya yazma yok)
+let e=duelloKaydi(id);
+mesajOkundu(id,Math.max(l.length ? l[l.length-1].zaman : 0,e && e.sm ? e.sm : 0));
+oyunListeleriniCiz();
+
+}
+
+function sohbetCiz(l){
+let kutu=document.getElementById("sohbetMesajlar");
+if(!kutu)return;
+kutu.innerHTML=l.length ? l.map(mesajHtml).join("") : "<p class=\"sohbet-bos\" style=\"color:#7b8fae;font-size:0.85em;\">Henüz mesaj yok, ilk mesajı sen yaz.</p>";
+kutu.scrollTop=kutu.scrollHeight;
 }
 
 /* Sunucu her bağlantıda mesaj geçmişinin tamamını gönderir; yeniden bağlanınca arada gelenler de görünür */
@@ -1049,10 +1235,6 @@ let bos=kutu.querySelector(".sohbet-bos");
 if(bos)bos.remove();
 kutu.insertAdjacentHTML("beforeend",mesajHtml(v.mesaj));
 kutu.scrollTop=kutu.scrollHeight;
-}
-else if(v.t==="degisti" && acikAyrinti===id){
-// Rakip oynadı: ayrıntı yenilenir
-oyunAyrintisi(id).then(function(d){ if(acikAyrinti===id)ayrintiCiz(d); });
 }
 else if(v.t==="degisti" && acikKisiselTurnuva===id){
 oyunAyrintisi(id).then(function(d){ if(acikKisiselTurnuva===id)kisiselTurnuvaCiz(d); });
@@ -1090,15 +1272,29 @@ let eski=duelloSohbeti;
 duelloSohbeti=null;
 eski.kapat();
 }
-sohbetBaglan(id);
 
-if(acikAyrinti===id)oyunAyrintisi(id).then(function(d){ if(acikAyrinti===id)ayrintiCiz(d); });
-else if(acikKisiselTurnuva===id)oyunAyrintisi(id).then(function(d){ if(acikKisiselTurnuva===id)kisiselTurnuvaCiz(d); });
+// Düelloda bağlantının ilk mesajı güncel ayrıntıyı da getirir
+if(acikAyrinti===id && duelloKaydi(id)){
+duelloSohbetBaglan(id);
+return;
+}
+sohbetBaglan(id);
+if(acikKisiselTurnuva===id)oyunAyrintisi(id).then(function(d){ if(acikKisiselTurnuva===id)kisiselTurnuvaCiz(d); });
 
 }
 
+/* Uygulama arka plana geçince düello sohbet bağlantısı hemen kapanır (mesajı kaçırmamak için: alıcı bağlı
+   görünmezse mesaj listesine yazılır ve bildirim gider); öne gelince yeniden kurulur */
 document.addEventListener("visibilitychange",function(){
-if(document.visibilityState==="visible" && sohbetOyunu)sohbetiYenile();
+if(document.visibilityState==="visible"){
+if(sohbetOyunu)sohbetiYenile();
+}
+else if(sohbetOyunu && duelloKaydi(sohbetOyunu) && duelloSohbeti){
+clearTimeout(sohbetYenidenDene);
+let eski=duelloSohbeti;
+duelloSohbeti=null;
+eski.kapat();
+}
 });
 
 function sohbetKapat(){

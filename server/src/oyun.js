@@ -1,11 +1,12 @@
-/* Oyun istekleri: telefondan gelen isteği ilgili oyun odasına ve kullanıcı odasına yönlendirir */
+/* Turnuva istekleri ve açılış: telefondan gelen isteği ilgili oyun odasına ve kullanıcı odasına yönlendirir.
+   Düellolar duello.js'de. */
 
 import { oturumVer } from "./auth.js";
-import { Hata, GUN, kimlikUret, kullaniciBul, cift, engelliMi } from "./ortak.js";
-import { bildirimGonder } from "./bildirim.js";
+import { Hata, GUN, kimlikUret, kullaniciBul, cift, engelliMi, adlar } from "./ortak.js";
 import { getir as profilGetir } from "./profil.js";
 import { liste as arkadasListesi } from "./arkadas.js";
-import { BILGISAYAR, SURELER, DAVET_SURESI, TURKIYE } from "./oyunOdasi.js";
+import { liste as duelloListesi } from "./duello.js";
+import { SURELER, TURKIYE } from "./oyunOdasi.js";
 
 const KUYRUK_SURESI = 2 * GUN;
 const GUNLUK_HAK = 1;          // günlük turnuvada oynama hakkı
@@ -19,22 +20,7 @@ function sonuc(r) {
   return r;
 }
 
-/* Odalar oyuncuları uid ile tutar; telefona kullanıcı adı ve avatar gider, uid gitmez */
-async function adlar(env, uidler) {
-  const harita = {};
-  const liste = [...new Set(uidler)].filter((u) => u !== BILGISAYAR);
-  for (let i = 0; i < liste.length; i += 90) {
-    const parca = liste.slice(i, i + 90);
-    const { results } = await env.DB.prepare(
-      `SELECT uid, username, avatar, found_words_count FROM users WHERE uid IN (${parca.map(() => "?").join(",")})`
-    ).bind(...parca).all();
-    for (const r of results) harita[r.uid] = r;
-  }
-  return harita;
-}
-
 function kisi(harita, uid, ben) {
-  if (uid === BILGISAYAR) return { ben: false, username: "Bilgisayar", avatar: null };
   const u = harita[uid];
   return { ben: uid === ben, username: u ? u.username : "Silinmiş kullanıcı", avatar: u ? u.avatar : null, kelimeSayisi: u ? u.found_words_count || 0 : 0 };
 }
@@ -53,18 +39,19 @@ async function telefonaHazirla(env, detaylar, uid) {
 
 /* ---------- Açılış ---------- */
 
-/* Telefon elindeki oyunların sürüm numaralarını gönderir (bilinen: {oyunId: surum});
+/* Telefon elindeki oyunların sürüm numaralarını gönderir (bilinen: {oyunId: surum}, düellolar için duelloBilinen);
    yalnızca numarası değişen oyunların ayrıntısı gelir. Bilinen boşsa hepsi gelir. */
 export async function acilis({ env, uid, govde, simdi, firebaseIle }) {
-  const [p, { liste, giden }, arkadaslik] = await Promise.all([
+  const [p, { liste, giden }, arkadaslik, duello] = await Promise.all([
     profilGetir({ env, uid }), kullaniciOdasi(env, uid).getir(simdi, uid), arkadasListesi({ env, uid, simdi }),
+    duelloListesi(env, uid, govde.duelloBilinen || {}, simdi),
   ]);
   const bilinen = govde.bilinen || {};
   // Telefon haftada bir (perşembe ya da sonra girilen ilk gün) "görüldü" der: düello listesi için son görülme yazılır
   if (govde.gorundu && p.profil) await env.DB.prepare("UPDATE users SET last_seen = ? WHERE uid = ?").bind(simdi, uid).run();
 
   const istenecek = Object.entries(liste)
-    .filter(([id, k]) => (k.kind === "duello" || k.kind === "turnuva") && bilinen[id] !== k.surum)
+    .filter(([id, k]) => k.kind === "turnuva" && bilinen[id] !== k.surum)
     .map(([id]) => id)
     .slice(0, EN_FAZLA_OKUNAN);
 
@@ -106,6 +93,8 @@ export async function acilis({ env, uid, govde, simdi, firebaseIle }) {
       id, kind: k.kind, durum: k.durum, surum: k.surum, bitis: k.bitis, bitti: !!k.bitti || (k.bitis && k.bitis < simdi),
     })),
     oyunlar: await telefonaHazirla(env, detaylar, uid),
+    duellolar: duello.duellolar,
+    duelloAyrinti: duello.duelloAyrinti,
   };
 }
 
@@ -121,108 +110,17 @@ export async function gizle({ env, uid, govde, simdi }) {
   sonuc(await kullaniciOdasi(env, uid).gizle(String(govde.id), simdi));
 }
 
-/* ---------- Düello ---------- */
-
-export async function duelloOlustur({ env, uid, govde, simdi, arka }) {
-  const format = [1, 3, 7].includes(govde.format) ? govde.format : null;
-  if (!format) throw new Hata("format-gecersiz");
-  const id = kimlikUret();
-  const benim = kullaniciOdasi(env, uid);
-
-  if (govde.rakip === "bilgisayar") {
-    const bitis = simdi + SURELER[format];
-    sonuc(await benim.ekle(id, { kind: "duello", durum: "katildi", surum: 1, bitis }, { devam: true }, simdi));
-    await oyunOdasi(env, id).kur({
-      id, kind: "duello", opponent: "bilgisayar", creator: uid, format, status: "suruyor",
-      createdAt: simdi, startsAt: simdi, endsAt: bitis, oyuncular: [{ uid, status: "katildi" }],
-    });
-    return { id };
-  }
-
-  // Arkadaşa ya da kullanıcı adıyla düello daveti (1 hafta geçerli)
-  const hedef = await kullaniciBul(env, govde.username);
-  if (!hedef) throw new Hata("kullanici-yok", 404);
-  if (hedef.uid === uid) throw new Hata("kendin");
-  if (await engelliMi(env, uid, hedef.uid)) throw new Hata("engelli");
-  // Karşı taraf engellediyse davet ona hiç ulaşmaz (gönderene belli edilmez)
-  const sessiz = await engelliMi(env, hedef.uid, uid);
-
-  const bitis = simdi + DAVET_SURESI;
-  sonuc(await benim.kontrol({}, { devam: true }, simdi));
-  sonuc(await benim.gidenEkle({ oyunId: id, kind: "duello", hedef: hedef.uid, bitis }, simdi));
-  if (!sessiz) {
-    const r = await kullaniciOdasi(env, hedef.uid).ekle(id, { kind: "duello", durum: "davetli", davetEden: uid, surum: 1, bitis }, { gelen: true, ayniKisi: true }, simdi);
-    if (r.hata) {
-      await benim.gidenSil(id, hedef.uid);
-      throw new Hata(r.hata);
-    }
-  }
-  await benim.ekle(id, { kind: "duello", durum: "bekliyor", surum: 1, bitis }, null, simdi);
-  await oyunOdasi(env, id).kur({
-    id, kind: "duello", opponent: "arkadas", creator: uid, format, status: "bekliyor", createdAt: simdi, endsAt: bitis,
-    oyuncular: [{ uid, status: "katildi" }, { uid: hedef.uid, status: "davetli", davetEden: uid }],
-  });
-
-  if (!sessiz && arka) {
-    const ben = await env.DB.prepare("SELECT username FROM users WHERE uid = ?").bind(uid).first();
-    arka(bildirimGonder(env, hedef.uid, "oyun", "Düello daveti", ben.username + " seni düelloya davet etti."));
-  }
-  return { id };
-}
-
-/* Rastgele rakip: bekleyen biri varsa hemen eşleşir, yoksa 48 saat sırada kalır */
-export async function rastgeleKatil({ env, uid, simdi, arka }) {
-  sonuc(await kullaniciOdasi(env, uid).kontrol({}, { devam: true }, simdi));
-  const benim = await env.DB.prepare("SELECT created_at FROM queue WHERE uid = ? AND created_at > ?").bind(uid, simdi - KUYRUK_SURESI).first();
-  if (benim) return { bekliyor: true };
-
-  const { results } = await env.DB.prepare(
-    `SELECT uid FROM queue WHERE uid != ?1 AND created_at > ?2
-       AND uid NOT IN (SELECT blocked_uid FROM blocks WHERE uid = ?1)
-       AND uid NOT IN (SELECT uid FROM blocks WHERE blocked_uid = ?1)
-     ORDER BY created_at LIMIT 5`
-  ).bind(uid, simdi - KUYRUK_SURESI).all();
-
-  for (const r of results) {
-    // Aynı kişiyi iki istek birden almasın
-    const alindi = await env.DB.prepare("DELETE FROM queue WHERE uid = ?").bind(r.uid).run();
-    if (alindi.meta.changes !== 1) continue;
-    const id = kimlikUret();
-    const bitis = simdi + SURELER[1];
-    await oyunOdasi(env, id).kur({
-      id, kind: "duello", opponent: "rastgele", creator: r.uid, format: 1, status: "suruyor",
-      createdAt: simdi, startsAt: simdi, endsAt: bitis,
-      oyuncular: [{ uid: r.uid, status: "katildi" }, { uid, status: "katildi" }],
-    });
-    const kayit = { kind: "duello", durum: "katildi", surum: 1, bitis };
-    await kullaniciOdasi(env, uid).ekle(id, kayit, null, simdi);
-    await kullaniciOdasi(env, r.uid).ekle(id, kayit, null, simdi);
-    if (arka) arka(bildirimGonder(env, r.uid, "oyun", "Rakip bulundu", "Rastgele düellon başladı."));
-    return { id };
-  }
-
-  await env.DB.prepare("INSERT OR REPLACE INTO queue (uid, created_at) VALUES (?, ?)").bind(uid, simdi).run();
-  return { bekliyor: true };
-}
-
-export async function rastgeleIptal({ env, uid }) {
-  await env.DB.prepare("DELETE FROM queue WHERE uid = ?").bind(uid).run();
-}
-
-/* Düello ya da kişisel turnuva davetine cevap */
+/* Kişisel turnuva davetine cevap */
 export async function daveteCevap({ env, uid, govde, simdi }) {
   const id = String(govde.id);
   const benim = kullaniciOdasi(env, uid);
   if (govde.kabul) sonuc(await benim.kontrol({}, { devam: true }, simdi));
   const r = sonuc(await oyunOdasi(env, id).cevap({ uid, kabul: !!govde.kabul, simdi }));
-  // Düelloda listeleri oda günceller; turnuvada yalnızca kendi listem güncellenir
-  if (r.kind === "turnuva") {
-    if (govde.kabul) await benim.guncelle(id, { durum: "katildi", bitis: r.endsAt });
-    else await benim.cikar(id);
-  } else if (!govde.kabul) await benim.cikar(id);
+  if (govde.kabul) await benim.guncelle(id, { durum: "katildi", bitis: r.endsAt });
+  else await benim.cikar(id);
 }
 
-/* ---------- Turlar ---------- */
+/* ---------- Turlar (turnuva) ---------- */
 
 export async function turBasla({ env, uid, govde, simdi }) {
   return sonuc(await oyunOdasi(env, String(govde.id)).turBasla({ uid, idx: govde.idx | 0, simdi }));
@@ -244,16 +142,15 @@ export async function turBitir({ env, uid, govde, simdi }) {
 export async function kisiselAc({ env, uid, govde, simdi }) {
   const format = [1, 3, 7].includes(govde.format) ? govde.format : null;
   if (!format) throw new Hata("format-gecersiz");
-  const kaynak = sonuc(await oyunOdasi(env, String(govde.kaynak)).uyeler({ uid }));
-  if (kaynak.kind !== "duello" || kaynak.opponent === "bilgisayar") throw new Hata("oyun-yok", 404);
+  const kaynak = await kullaniciOdasi(env, uid).duelloBilgisi(String(govde.kaynak));
+  if (!kaynak || kaynak.d !== "suruyor" || kaynak.r === "bilgisayar") throw new Hata("oyun-yok", 404);
 
   const id = kimlikUret();
   const bitis = simdi + SURELER[format];
   sonuc(await kullaniciOdasi(env, uid).ekle(id, { kind: "turnuva", durum: "katildi", surum: 1, bitis }, { devam: true }, simdi));
 
   const oyuncular = [{ uid, status: "katildi" }];
-  for (const d of kaynak.katilanlar) {
-    if (d === uid) continue;
+  for (const d of [kaynak.r]) {
     if ((await kullaniciOdasi(env, uid).gidenEkle({ oyunId: id, kind: "turnuva", hedef: d, bitis }, simdi)).hata) continue;
     const r = await kullaniciOdasi(env, d).ekle(id, { kind: "turnuva", durum: "davetli", davetEden: uid, surum: 1, bitis }, { gelen: true, ayniKisi: true }, simdi);
     if (!r.hata) oyuncular.push({ uid: d, status: "davetli", davetEden: uid });
@@ -330,10 +227,6 @@ export async function gecmis({ env, uid, govde, simdi }) {
 /* ---------- Anlık bağlantı (sohbet ve turnuvada kelimeler) ---------- */
 
 export async function baglan(istek, env, uid) {
-  // Kendi oyun listemin canlı bağlantısı
-  if (new URL(istek.url).searchParams.get("liste")) {
-    return kullaniciOdasi(env, uid).fetch(new Request(istek.url, { headers: { upgrade: "websocket" } }));
-  }
   const id = new URL(istek.url).searchParams.get("oyun") || "";
   const u = await env.DB.prepare("SELECT username FROM users WHERE uid = ?").bind(uid).first();
   if (!u) return new Response("profil-yok", { status: 404 });

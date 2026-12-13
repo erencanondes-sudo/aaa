@@ -21,7 +21,9 @@ CREATE TABLE IF NOT EXISTS users (
   last_seen INTEGER
 );
 
-CREATE INDEX IF NOT EXISTS users_duel_open ON users(duel_open, last_seen);
+-- Gece listesi için dizin gerekmiyor (gece bir kez bütün tablo okunur, okuma çok ucuz);
+-- dizinli sütuna her yazma ayrıca yazma sayıldığı için eski dizin kaldırılır
+DROP INDEX IF EXISTS users_duel_open;
 
 -- Arkadaşlık: a < b olacak şekilde tek satır
 CREATE TABLE IF NOT EXISTS friends (

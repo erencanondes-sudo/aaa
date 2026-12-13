@@ -777,14 +777,12 @@ localStorage.setItem("konfetiSonGiris",uid);
 }catch(e){}
 
 kullaniciyiKur(uid,v.profil);
-ekKodla(canliListeyiBaslat);
 bildirimAnahtariKaydet();
 
 }
 
 /* Kayıtlı profille açılmış oturum kapatılır (Firebase oturum bulamadı ya da kullanıcı farklı) */
 function erkenOturumuKapat(){
-listedenKop();
 if(ekKodYuklendi)sohbetKapat();
 currentUser=null;
 sunucuDurumu=null;
@@ -872,7 +870,6 @@ document.body.classList.add("home-active");
 
 setBottomNavActive("home");
 
-if(!currentUser.isGuest && !erken)ekKodla(canliListeyiBaslat);
 
 burstHomeConfetti();
 
@@ -1222,6 +1219,9 @@ activeChallengeGameIndex=null;
 }
 });
 }
+
+// Biten düello oyununun bekleyen sonucu: "Sonraki Oyun"a basılmadan oyun ekranından çıkıldı, hemen gider
+if(playAreaEl && playAreaEl.style.display==="block" && duelloBekleyenSonuc())duelloBekleyeniGonder();
 
 // Kelime Serüveni seviyesinden çıkış: süre durur, seviye bırakılır
 if(playAreaEl && playAreaEl.style.display==="block" && seruvenOyunu){
@@ -1717,9 +1717,8 @@ function showModalFormatPicker(){
 let html="";
 
 html+="<p class=\"screen-title\" style=\"margin-top:0;\">Kaç oyunluk meydan okuma göndermek istersin?</p>";
-html+="<button class=\"menu-card full-card new\" style=\"margin-top:16px;\" onclick=\"createChallenge(1,true)\"><div class=\"icon-circle\">1️⃣</div><div class=\"menu-copy\"><b>Tek Oyun</b><span>24 saat içinde oynanır</span></div><div class=\"arrow\">›</div></button>";
-html+="<button class=\"menu-card full-card orange\" style=\"margin-top:14px;\" onclick=\"createChallenge(3,true)\"><div class=\"icon-circle\">3️⃣</div><div class=\"menu-copy\"><b>3 Oyun</b><span>48 saat içinde oynanır</span></div><div class=\"arrow\">›</div></button>";
-html+="<button class=\"menu-card full-card red\" style=\"margin-top:14px;\" onclick=\"createChallenge(7,true)\"><div class=\"icon-circle\">7️⃣</div><div class=\"menu-copy\"><b>7 Oyun</b><span>1 hafta, her gece bir oyun açılır</span></div><div class=\"arrow\">›</div></button>";
+// Şimdilik yalnız 3 oyunluk düello var
+html+="<button class=\"menu-card full-card orange\" style=\"margin-top:16px;\" onclick=\"createChallenge(3,true)\"><div class=\"icon-circle\">3️⃣</div><div class=\"menu-copy\"><b>3 Oyun</b><span>48 saat içinde oynanır</span></div><div class=\"arrow\">›</div></button>";
 html+=modalBackCardHtml("modalFirstStepBack()");
 
 document.getElementById("detailModalContent").innerHTML=html;
@@ -2028,6 +2027,20 @@ document.getElementById("playArea").style.display="block";
 document.getElementById("wordGameContent").style.display="none";
 document.getElementById("loading").style.display="flex";
 
+// Düello: sıradaki oyunu sunucu seçer (tek istek)
+if(typeof duelloKaydi==="function" && duelloKaydi(id)){
+duelloOyunuHazirla(id).then(function(kalan){
+activeChallengeId=id;
+activeChallengeSide=null;
+activeChallengeGameIndex=aktifMotor.idx;
+newGame({motor:true,yeniTur:(kalan>=120 && aktifMotor.hamleler.length===0),resumeTime:kalan});
+}).catch(function(e){
+showTopNotification(hataMetni(e));
+goHome();
+});
+return;
+}
+
 let kayitli=sunucuDurumu && sunucuDurumu.oyunlar[id];
 
 (kayitli ? Promise.resolve(kayitli) : oyunAyrintisi(id)).then(function(d){
@@ -2238,7 +2251,6 @@ return auth.signOut();
 }).then(function(){
 
 if(ekKodYuklendi)sohbetKapat();
-listedenKop();
 
 
 currentUser=null;
@@ -3668,6 +3680,7 @@ document.getElementById("wordGameContent").style.display="block";
 playClickSoundNewgame();
 
 let inManagedContext=!!activeChallengeId || !!seruvenOyunu;
+duelloSonrakiGizle();
 document.getElementById("wordNewGameBtn").style.display=inManagedContext ? "none" : "flex";
 
 if(restoredProgress){
@@ -5001,11 +5014,26 @@ historyDragLocked=null;
 });
 
 
+let bildirimleYenile=false;   // arka plandayken bildirim geldi: öne gelince liste yenilenir
+
 if("serviceWorker" in navigator){
 
-// Uygulama açıkken bildirime basılırsa
+// Uygulama açıkken bildirime basılırsa Oyunlarım açılır; bildirim gelince liste sunucudan yenilenir
+// (uygulama arka plandaysa öne gelince)
 navigator.serviceWorker.addEventListener("message",function(e){
-if(e.data==="oyunlarim" && currentUser && !currentUser.isGuest)ekKodla(goToHistoryFromChallengeDone);
+if(!currentUser || currentUser.isGuest)return;
+if(e.data==="oyunlarim")ekKodla(goToHistoryFromChallengeDone);
+else if(e.data==="yenile"){
+if(document.visibilityState==="visible")ekKodla(function(){ oyunlariYenile(true); });
+else bildirimleYenile=true;
+}
+});
+
+document.addEventListener("visibilitychange",function(){
+if(document.visibilityState==="visible" && bildirimleYenile && currentUser && !currentUser.isGuest){
+bildirimleYenile=false;
+ekKodla(function(){ oyunlariYenile(true); });
+}
 });
 
 window.addEventListener("load",function(){

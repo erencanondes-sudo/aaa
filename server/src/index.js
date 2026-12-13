@@ -5,10 +5,12 @@ import { Hata } from "./ortak.js";
 import * as profil from "./profil.js";
 import * as arkadas from "./arkadas.js";
 import * as oyun from "./oyun.js";
+import * as duello from "./duello.js";
 import { temizle } from "./temizlik.js";
 
 export { OyunOdasi } from "./oyunOdasi.js";
 export { KullaniciOdasi } from "./kullaniciOdasi.js";
+export { DuelloOdasi } from "./duelloOdasi.js";
 
 const ISLEMLER = {
   "profil/getir": profil.getir,
@@ -28,10 +30,15 @@ const ISLEMLER = {
   "acilis": oyun.acilis,
   "oyun/detay": oyun.detay,
   "oyun/gizle": oyun.gizle,
-  "oyun/duello": oyun.duelloOlustur,
   "oyun/cevap": oyun.daveteCevap,
-  "oyun/rastgele": oyun.rastgeleKatil,
-  "oyun/rastgele-iptal": oyun.rastgeleIptal,
+  "duello/istek": duello.istek,
+  "duello/cevap": duello.cevap,
+  "duello/rastgele": duello.rastgele,
+  "duello/rastgele-iptal": duello.rastgeleIptal,
+  "duello/basla": duello.basla,
+  "duello/bitir": duello.bitir,
+  "duello/cik": duello.cik,
+  "duello/gizle": duello.gizle,
   "tur/basla": oyun.turBasla,
   "tur/duraklat": oyun.turDuraklat,
   "tur/bitir": oyun.turBitir,
@@ -56,6 +63,13 @@ function yanit(env, veri, durum) {
   });
 }
 
+/* Cloudflare hız sınırı (kullanıcı kimliğine göre); sınır tanımlı değilse geçer */
+async function sinirIcinde(sinir, anahtar) {
+  if (!sinir) return true;
+  const { success } = await sinir.limit({ key: anahtar });
+  return success;
+}
+
 export default {
   async fetch(istek, env, ctx) {
     if (istek.method === "OPTIONS") return new Response(null, { headers: cors(env) });
@@ -70,6 +84,10 @@ export default {
       const belge = new URL(istek.url).searchParams.get("belge") || "";
       const kim = await kimlikDogrula(new Request(istek.url, { headers: { authorization: "Bearer " + belge } }), env);
       if (!kim) return new Response("giris-gerekli", { status: 401 });
+      if (new URL(istek.url).searchParams.get("duello")) {
+        if (!(await sinirIcinde(env.GENEL_SINIR, kim.uid))) return new Response("cok-hizli", { status: 429 });
+        return duello.baglan(istek, env, kim.uid);
+      }
       return oyun.baglan(istek, env, kim.uid);
     }
 
@@ -79,6 +97,13 @@ export default {
     const kim = await kimlikDogrula(istek, env);
     if (!kim) return yanit(env, { hata: "giris-gerekli" }, 401);
     const uid = kim.uid;
+
+    // Kötüye kullanıma karşı (yalnız düello işlemleri): 60 sn'de 60 istek, 60 sn'de 10 düello isteği
+    if (yol.startsWith("duello/")) {
+      if (!(await sinirIcinde(env.GENEL_SINIR, uid)) || (yol === "duello/istek" && !(await sinirIcinde(env.DAVET_SINIRI, uid)))) {
+        return yanit(env, { hata: "cok-hizli" }, 429);
+      }
+    }
 
     let govde = {};
     try {

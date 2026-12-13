@@ -2,12 +2,22 @@
    telefonda üretilir. Puanı telefon hesaplar; tur sonunda puan ve kelimeler sunucuya gider.
    Kelime kaydı yalnızca çıkış hakkından dönüşte tahtayı yeniden kurmak için tutulur. */
 
-let aktifMotor=null;   // {oyunId, idx, tahta, sira, hamleler, duraklatildi}
+let aktifMotor=null;   // {oyunId, idx, tahta, sira, hamleler, duraklatildi, duello}
 
-/* Sunucudan turu başlatır (ya da çıkış hakkından döner) ve tahtayı hazırlar */
+/* Kişisel turnuva: sunucudan turu başlatır (ya da çıkış hakkından döner) ve tahtayı hazırlar */
 async function duelloTuruHazirla(oyunId,idx){
-
 let v=await sunucu("tur/basla",{id:oyunId,idx:idx});
+return motorKur(oyunId,idx,v,false);
+}
+
+/* Düello: sıradaki oyunu (ya da yarım kalanı) sunucu seçer; tohum yalnız bu cevapta gelir */
+async function duelloOyunuHazirla(oyunId){
+let v=await sunucu("duello/basla",{id:oyunId});
+return motorKur(oyunId,v.idx,v,true);
+}
+
+async function motorKur(oyunId,idx,v,duello){
+
 let O=window.KonfetiOyun;
 
 let sira=new O.HarfSirasi(v.tohum,v.zorluk);
@@ -23,7 +33,8 @@ tahta.kelimeYaz(h.yerler,h.joker,DICTIONARY);
 }
 await sira.hazirla(8);
 
-aktifMotor={oyunId:oyunId,idx:idx,tahta:tahta,sira:sira,hamleler:v.hamleler.slice(),duraklatildi:false,cikisHakki:v.cikisHakki,harfler:acilisHarfleri};
+aktifMotor={oyunId:oyunId,idx:idx,tahta:tahta,sira:sira,hamleler:v.hamleler.slice(),duraklatildi:false,cikisHakki:v.cikisHakki,harfler:acilisHarfleri,
+duello:duello,n:v.n,acik:v.acik,bitis:v.bitis};
 
 return v.kalanSaniye;
 
@@ -90,6 +101,11 @@ let m=aktifMotor;
 aktifMotor=null;
 if(m.baglanti)m.baglanti.kapat();
 
+if(m.duello){
+duelloOyunuBitti(m,puan);
+return Promise.resolve();
+}
+
 // Günlük ve haftalık turnuvada puanı sunucu hesaplar (bulunan kelimeler + kalan saniye)
 let govde=m.sunucuda ? {id:m.oyunId,idx:m.idx,kalanSaniye:time} : {id:m.oyunId,idx:m.idx,puan:puan,kelimeler:Array.from(m.tahta.bulunanlar),kalanSaniye:time,harfler:m.harfler};
 
@@ -117,7 +133,7 @@ function duelloTuruCik(){
 if(!aktifMotor || aktifMotor.duraklatildi || !aktifMotor.cikisHakki)return Promise.resolve(false);
 
 let m=aktifMotor;
-return sunucu("tur/duraklat",{id:m.oyunId,idx:m.idx,hamleler:m.hamleler,puan:score,kelimeler:Array.from(m.tahta.bulunanlar),harfler:m.harfler}).then(function(v){
+return sunucu(m.duello ? "duello/cik" : "tur/duraklat",{id:m.oyunId,idx:m.idx,hamleler:m.hamleler,puan:score,kelimeler:Array.from(m.tahta.bulunanlar),harfler:m.harfler}).then(function(v){
 if(v.duraklatildi){
 m.duraklatildi=true;
 m.cikisHakki=false;
@@ -205,3 +221,118 @@ motorTahtayiUygula();
 renderWordCards();
 
 }
+
+/* ---------- Düello oyunu bitince ----------
+   Sonuç telefonda saklanır. Sıradaki oyun açıksa "Sonraki Oyun" düğmesi çıkar: basılırsa bitiş ve yeni oyun tek istekle gider.
+   Basılmazsa sonuç oyun ekranından çıkınca ya da uygulama arka plana geçince gider; uygulama kapanırsa açılışta gider.
+   Rakibin listesine sonuç sunucuya ulaştığı anda yazılır. */
+
+let duelloGonderiliyor=null;
+
+function duelloOyunuBitti(m,puan){
+
+let sonuc={id:m.oyunId,idx:m.idx,puan:puan,kelimeler:Array.from(m.tahta.bulunanlar),harfler:m.harfler,kalanSaniye:time};
+duelloYaz("Bekleyen",sonuc);
+
+if(currentUser){
+currentUser.wordScoreSum=(currentUser.wordScoreSum||0)+puan;
+currentUser.wordScoreCount=(currentUser.wordScoreCount||0)+1;
+}
+
+// Telefondaki ayrıntıya kendi sonucum işlenir (sunucunun yeni ayrıntısı gelince onun yerini alır)
+let g=duelloAyrintisi(m.oyunId) || {id:m.oyunId,surum:0,durum:"suruyor",bitis:m.bitis,n:m.n,acik:m.acik,oyunlar:[]};
+let o=g.oyunlar[m.idx]||{ben:null,rakip:null};
+o.ben={bitti:true,puan:puan,kelimeler:sonuc.kelimeler,harfler:m.harfler};
+g.oyunlar[m.idx]=o;
+duelloAyrintisiKoy(g);
+
+let biten=g.oyunlar.filter(function(x){ return x && x.ben && x.ben.bitti; }).length;
+if(Date.now()<g.bitis && biten<(g.acik||g.n))duelloSonrakiGoster();
+else duelloBekleyeniGonder();
+
+}
+
+function duelloSonrakiGoster(){
+let kutu=document.getElementById("wordNewGameBtn");
+if(!kutu || document.getElementById("duelloSonrakiBtn"))return;
+Array.from(kutu.children).forEach(function(c){ c.style.display="none"; });
+kutu.insertAdjacentHTML("beforeend","<button class=\"yeni-oyun-btn\" id=\"duelloSonrakiBtn\" onclick=\"duelloSonrakiOyun()\"><span class=\"yeni-oyun-ikon\"></span>Sonraki Oyun</button>");
+kutu.style.display="flex";
+}
+
+function duelloSonrakiGizle(){
+let b=document.getElementById("duelloSonrakiBtn");
+if(!b)return;
+let kutu=b.parentNode;
+b.remove();
+Array.from(kutu.children).forEach(function(c){ c.style.display=""; });
+}
+
+/* "Sonraki Oyun": biten oyunun sonucu ve yeni oyunun başlangıcı tek istek */
+function duelloSonrakiOyun(){
+
+let b=duelloBekleyenSonuc();
+if(!b)return;
+duelloSonrakiGizle();
+document.getElementById("wordNewGameBtn").style.display="none";
+document.getElementById("wordGameContent").style.display="none";
+document.getElementById("loading").style.display="flex";
+
+sunucu("duello/bitir",Object.assign({sonraki:true},b)).then(function(v){
+
+duelloYaz("Bekleyen",{});
+duelloSonucuIsle(b.id,v);
+if(!v.sonraki)throw new SunucuHatasi("oyun-bitti");
+
+return motorKur(b.id,v.sonraki.idx,v.sonraki,true).then(function(kalan){
+activeChallengeId=b.id;
+activeChallengeSide=null;
+activeChallengeGameIndex=v.sonraki.idx;
+newGame({motor:true,yeniTur:(kalan>=120 && aktifMotor.hamleler.length===0),resumeTime:kalan});
+});
+
+}).catch(function(e){
+
+showTopNotification(hataMetni(e));
+goHome();
+
+});
+
+}
+
+/* Bekleyen sonuç sunucuya gider; arkada: uygulama arka plana geçerken */
+function duelloBekleyeniGonder(arkada){
+
+let b=duelloBekleyenSonuc();
+if(!b)return Promise.resolve();
+if(duelloGonderiliyor)return duelloGonderiliyor;
+duelloSonrakiGizle();
+
+duelloGonderiliyor=sunucu("duello/bitir",b,arkada).then(function(v){
+duelloYaz("Bekleyen",{});
+duelloSonucuIsle(b.id,v);
+}).catch(function(e){
+// Oyun artık yoksa sonuç bırakılır; bağlantı sorununda sonra yeniden denenir
+if(e && ["tur-yok","oyun-yok","tur-durdu"].includes(e.kod))duelloYaz("Bekleyen",{});
+}).then(function(){
+duelloGonderiliyor=null;
+});
+return duelloGonderiliyor;
+
+}
+
+/* Sunucunun cevabı: ayrıntı yenilenir; düello bittiyse liste kaydı da güncellenir */
+function duelloSonucuIsle(id,v){
+if(v.gorunum)duelloAyrintisiKoy(v.gorunum);
+let e=sunucuDurumu && sunucuDurumu.duellolar && sunucuDurumu.duellolar.find(function(x){ return x.id===id; });
+if(e && v.gorunum && v.gorunum.durum==="bitti"){
+Object.assign(e,{d:"bitti",s:v.gorunum.sonuc,bz:Date.now(),gs:v.gorunum.surum});
+durumKaydet(sunucuDurumu);
+}
+if(typeof oyunListeleriniCiz==="function")oyunListeleriniCiz();
+}
+
+/* Uygulama arka plana geçince bekleyen sonuç hemen gider */
+document.addEventListener("visibilitychange",function(){
+if(document.visibilityState==="hidden" && duelloBekleyenSonuc())duelloBekleyeniGonder(true);
+});
