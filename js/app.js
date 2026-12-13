@@ -3035,17 +3035,11 @@ if(boxClass)boxEl.classList.add(boxClass);
 }
 
 let overlayEl=document.getElementById("detailModalOverlay");
-// Kapanma animasyonu sürerken yeniden açılırsa kapanma iptal edilir, pencere yeniden açılır
-if(overlayEl.classList.contains("kapaniyor")){
-clearTimeout(profilKapanmaZamanlayici);
-overlayEl.classList.remove("kapaniyor");
-overlayEl.style.display="none";
-}
 let alreadyOpen=overlayEl.style.display==="flex";
 
-// Oyuncu profili penceresi 2 animasyonla açılır, her biri 5 kez üst üste (CSS'te data-anim)
+// Oyuncu profili penceresi 3 animasyonla açılır, her biri 5 kez üst üste (CSS'te data-anim)
 if(boxEl && !alreadyOpen){
-if(boxClass==="profile-modal")boxEl.dataset.anim=Math.floor(profilAnimSayac++/5)%2+1;
+if(boxClass==="profile-modal")boxEl.dataset.anim=Math.floor(profilAnimSayac++/5)%3+1;
 else delete boxEl.dataset.anim;
 }
 
@@ -3060,28 +3054,7 @@ window.history.pushState({modal:true},"","");
 }
 
 
-let profilKapanmaZamanlayici=null;
-
 function hideDetailModal(){
-
-// Oyuncu profili penceresi açılış animasyonunun tersiyle, açılışın 2/3'ü sürede kapanır
-let overlayEl=document.getElementById("detailModalOverlay");
-let boxEl=overlayEl.querySelector(".detail-modal-box");
-if(boxEl.classList.contains("profile-modal") && overlayEl.style.display==="flex"){
-if(overlayEl.classList.contains("kapaniyor"))return;
-overlayEl.classList.add("kapaniyor");
-profilKapanmaZamanlayici=setTimeout(function(){
-overlayEl.classList.remove("kapaniyor");
-pencereyiGizle();
-},boxEl.dataset.anim==="2" ? 230 : 160);
-return;
-}
-
-pencereyiGizle();
-
-}
-
-function pencereyiGizle(){
 
 document.getElementById("detailModalOverlay").style.display="none";
 document.getElementById("detailModalContent").innerHTML="";

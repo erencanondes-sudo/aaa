@@ -477,7 +477,7 @@ button{
 }
 
 /* Oyuncu profili penceresi (düello listesinden): biraz yukarıda; arka plan yavaşça kararır,
-   pencere 2 animasyonla açılır, her biri 5 kez üst üste (numarası sol üstte: 1 aşağıdan büyüyerek, 2 zıplayarak) */
+   pencere 3 animasyonla açılır, her biri 5 kez üst üste (numarası sol üstte: 1 aşağıdan büyüyerek, 2 zıplayarak, 3 ikisinin ortası) */
 .detail-modal-box.profile-modal{
     height:395px;
     top:-9%;
@@ -485,17 +485,12 @@ button{
 .detail-modal-overlay:has(> .profile-modal){animation:profilKaplama .22s ease-out;}
 .detail-modal-box.profile-modal[data-anim="1"]{animation:profilAc1 .24s ease-out;}
 .detail-modal-box.profile-modal[data-anim="2"]{animation:profilAc2 .34s cubic-bezier(.34,1.56,.64,1);}
+.detail-modal-box.profile-modal[data-anim="3"]{animation:profilAc3 .29s cubic-bezier(.34,1.28,.64,1);}
 .detail-modal-box.profile-modal[data-anim]::before{content:attr(data-anim);position:absolute;top:0.6em;left:0.8em;font-size:0.8em;font-weight:800;color:#94a3b8;}
 @keyframes profilKaplama{from{background:rgba(0,0,0,0);}}
 @keyframes profilAc1{from{opacity:0;transform:translateY(4%) scale(.92);}}
 @keyframes profilAc2{from{opacity:0;transform:scale(.6);}}
-/* Kapanış: açılışın tersi, 2/3 sürede */
-.detail-modal-overlay.kapaniyor{animation:profilKaplamaKapan .2s ease-in forwards;pointer-events:none;}
-.detail-modal-overlay.kapaniyor .detail-modal-box.profile-modal[data-anim="1"]{animation:profilKapan1 .16s ease-in forwards;}
-.detail-modal-overlay.kapaniyor .detail-modal-box.profile-modal[data-anim="2"]{animation:profilKapan2 .23s ease-in forwards;}
-@keyframes profilKaplamaKapan{to{background:rgba(0,0,0,0);}}
-@keyframes profilKapan1{to{opacity:0;transform:translateY(4%) scale(.92);}}
-@keyframes profilKapan2{to{opacity:0;transform:scale(.6);}}
+@keyframes profilAc3{from{opacity:0;transform:translateY(2%) scale(.76);}}
 
 /* Meydan oku penceresi: daha kısa, aralıklar sıkılaştırıldı */
 .detail-modal-box.challenge-modal{
