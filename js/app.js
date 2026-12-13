@@ -486,6 +486,33 @@ return seruvenYukleniyor;
 
 (window.requestIdleCallback || function(f){ setTimeout(f,1500); })(function(){ seruvenKoduYukle(); },{timeout:4000});
 
+/* İlk dokunuş hızlı olsun diye Oyunlarım, Kelime Serüveni ve Profil sayfaları uygulama açıldıktan sonra telefon boşta kalınca
+   bir kez görünmeden çizilip ölçülür (kod ısınır, yerleşim hesaplanır, resimler açılır). Açılışta yine güncel hâlleri çizilir. */
+function sayfayiOncedenCiz(id,ciz){
+let el=document.getElementById(id);
+if(!el || (el.style.display && el.style.display!=="none"))return;
+try{ if(ciz)ciz(); }catch(e){}
+el.classList.add("onceden-ciz");
+void el.offsetHeight;
+el.querySelectorAll("img").forEach(function(r){ if(r.decode)r.decode().catch(function(){}); });
+el.classList.remove("onceden-ciz");
+}
+
+function sayfalariOncedenCiz(deneme){
+let bosta=window.requestIdleCallback || function(f){ setTimeout(f,1500); };
+bosta(function(){
+// Giriş ve sunucu bilgisi bekleniyor (misafirde sunucu bilgisi yok)
+if(!currentUser || (!currentUser.isGuest && !sunucuDurumu)){
+if(deneme<15)setTimeout(function(){ sayfalariOncedenCiz(deneme+1); },2000);
+return;
+}
+ekKodla(function(){ sayfayiOncedenCiz("historyScreen",currentUser.isGuest ? null : oyunListeleriniCiz); });
+sayfayiOncedenCiz("profileScreen",null);
+seruvenKoduYukle().then(function(){ bosta(function(){ sayfayiOncedenCiz("seruvenScreen",seruvenKisimlariCiz); }); });
+},{timeout:4000});
+}
+sayfalariOncedenCiz(0);
+
 function seruvenAc(){
 seruvenKoduYukle().then(function(){ seruvenSayfasi(); }).catch(function(e){
 console.error(e);
@@ -3022,7 +3049,7 @@ return false;
 }
 
 
-let profilAnimSayac=0;
+let profilKapatSayac=0;
 
 function openDetailModal(html,boxClass){
 
@@ -3035,12 +3062,18 @@ if(boxClass)boxEl.classList.add(boxClass);
 }
 
 let overlayEl=document.getElementById("detailModalOverlay");
+// Kapanma animasyonu sürerken yeniden açılırsa kapanma iptal edilir
+if(overlayEl.classList.contains("kapaniyor")){
+clearTimeout(profilKapanmaZamanlayici);
+overlayEl.classList.remove("kapaniyor");
+overlayEl.style.display="none";
+}
 let alreadyOpen=overlayEl.style.display==="flex";
 
-// Oyuncu profili penceresi 3 animasyonla açılır, her biri 5 kez üst üste (CSS'te data-anim)
+// Oyuncu profili penceresi 3 kapanış animasyonundan biriyle kapanır, her biri 5 kez üst üste (CSS'te data-kapat)
 if(boxEl && !alreadyOpen){
-if(boxClass==="profile-modal")boxEl.dataset.anim=Math.floor(profilAnimSayac++/5)%3+1;
-else delete boxEl.dataset.anim;
+if(boxClass==="profile-modal")boxEl.dataset.kapat=Math.floor(profilKapatSayac++/5)%3+1;
+else delete boxEl.dataset.kapat;
 }
 
 document.getElementById("detailModalContent").innerHTML=html;
@@ -3054,7 +3087,27 @@ window.history.pushState({modal:true},"","");
 }
 
 
+let profilKapanmaZamanlayici=null;
+
 function hideDetailModal(){
+
+// Oyuncu profili penceresi animasyonla kapanır (arka plan da yavaşça aydınlanır)
+let overlayEl=document.getElementById("detailModalOverlay");
+if(overlayEl.querySelector(".detail-modal-box").classList.contains("profile-modal") && overlayEl.style.display==="flex"){
+if(overlayEl.classList.contains("kapaniyor"))return;
+overlayEl.classList.add("kapaniyor");
+profilKapanmaZamanlayici=setTimeout(function(){
+overlayEl.classList.remove("kapaniyor");
+pencereyiGizle();
+},190);
+return;
+}
+
+pencereyiGizle();
+
+}
+
+function pencereyiGizle(){
 
 document.getElementById("detailModalOverlay").style.display="none";
 document.getElementById("detailModalContent").innerHTML="";
