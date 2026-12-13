@@ -489,6 +489,13 @@ button{
 @keyframes profilKaplama{from{background:rgba(0,0,0,0);}}
 @keyframes profilAc1{from{opacity:0;transform:translateY(4%) scale(.92);}}
 @keyframes profilAc2{from{opacity:0;transform:scale(.6);}}
+/* Kapanış: açılışın tersi, 2/3 sürede */
+.detail-modal-overlay.kapaniyor{animation:profilKaplamaKapan .2s ease-in forwards;pointer-events:none;}
+.detail-modal-overlay.kapaniyor .detail-modal-box.profile-modal[data-anim="1"]{animation:profilKapan1 .16s ease-in forwards;}
+.detail-modal-overlay.kapaniyor .detail-modal-box.profile-modal[data-anim="2"]{animation:profilKapan2 .23s ease-in forwards;}
+@keyframes profilKaplamaKapan{to{background:rgba(0,0,0,0);}}
+@keyframes profilKapan1{to{opacity:0;transform:translateY(4%) scale(.92);}}
+@keyframes profilKapan2{to{opacity:0;transform:scale(.6);}}
 
 /* Meydan oku penceresi: daha kısa, aralıklar sıkılaştırıldı */
 .detail-modal-box.challenge-modal{
