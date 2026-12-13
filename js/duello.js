@@ -334,7 +334,11 @@ return h;
 
 }
 
-function oyunListeleriniCiz(){
+/* Oyunlar sekmesi hemen yazılır; Geçmiş Oyunlar ve İstekler telefon boşta kalınca (yeni çizim gelirse eskisi atlanır).
+   sadeceOyunlar: önceden çizimde diğer iki sekme hiç yazılmaz (Oyunlarım açılınca çizilir). */
+let digerSekmeCizimNo=0;
+
+function oyunListeleriniCiz(sadeceOyunlar){
 
 if(!sunucuDurumu)return;
 
@@ -418,11 +422,16 @@ if(el)el.innerHTML=html || bos;
 };
 
 yaz("oyTourOngoing",tDevam,"");
+yaz("ongoingList",devam,"<p>Şu an oynamayı bekleyen bir oyunun yok.</p>");
+
+let no=++digerSekmeCizimNo;
+if(!sadeceOyunlar)(window.requestIdleCallback ? function(f){ requestIdleCallback(f,{timeout:300}); } : function(f){ setTimeout(f,30); })(function(){
+if(no!==digerSekmeCizimNo)return;
 yaz("oyTourPast",tGecmis,"");
 yaz("oyTourInvites",tDavet,"");
-yaz("ongoingList",devam,"<p>Şu an oynamayı bekleyen bir oyunun yok.</p>");
 yaz("historyList",gecmis,"<p>Henüz oynanmış bir oyun yok.</p>");
 yaz("challengesList",istekler,"<p>Bekleyen bir meydan okuma isteğin yok.</p>");
+});
 
 rozetYaz("ongoingBadge",siraBende);
 rozetYaz("tabBadge",gelenSayi);

@@ -506,9 +506,14 @@ if(!currentUser || (!currentUser.isGuest && !sunucuDurumu)){
 if(deneme<15)setTimeout(function(){ sayfalariOncedenCiz(deneme+1); },2000);
 return;
 }
-ekKodla(function(){ sayfayiOncedenCiz("historyScreen",currentUser.isGuest ? null : oyunListeleriniCiz); });
-sayfayiOncedenCiz("profileScreen",null);
-seruvenKoduYukle().then(function(){ bosta(function(){ sayfayiOncedenCiz("seruvenScreen",seruvenKisimlariCiz); }); });
+// Sırayla, aralarda telefon boşta kalınca: Oyunlarım (yalnız Oyunlar sekmesi), Kelime Serüveni, Profil
+ekKodla(function(){
+sayfayiOncedenCiz("historyScreen",currentUser.isGuest ? null : function(){ oyunListeleriniCiz(true); });
+seruvenKoduYukle().then(function(){ bosta(function(){
+sayfayiOncedenCiz("seruvenScreen",seruvenKisimlariCiz);
+bosta(function(){ sayfayiOncedenCiz("profileScreen",null); });
+}); });
+});
 },{timeout:4000});
 }
 sayfalariOncedenCiz(0);
@@ -2682,9 +2687,8 @@ document.getElementById("tabOngoingBtn").classList.add("active");
 document.getElementById("tabGamesBtn").classList.remove("active");
 document.getElementById("tabChallengesBtn").classList.remove("active");
 
+// Üç liste tek çizimde (Oyunlar hemen, diğer ikisi boşta)
 renderOngoingList();
-renderHistoryList();
-renderChallengesList();
 
 }
 
@@ -3099,7 +3103,7 @@ overlayEl.classList.add("kapaniyor");
 profilKapanmaZamanlayici=setTimeout(function(){
 overlayEl.classList.remove("kapaniyor");
 pencereyiGizle();
-},190);
+},{"1":400,"2":250,"3":200}[overlayEl.querySelector(".detail-modal-box").dataset.kapat]||250);
 return;
 }
 

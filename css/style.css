@@ -477,8 +477,8 @@ button{
 }
 
 /* Oyuncu profili penceresi (düello listesinden): biraz yukarıda; arka plan yavaşça kararır/aydınlanır.
-   Açılış tek animasyon; kapanış 3 sade animasyondan biri, her biri 5 kez üst üste (uygulanacak kapanışın numarası sol üstte:
-   1 solarak, 2 solup küçülerek, 3 solup hafif aşağı inerek) */
+   Açılış tek animasyon; kapanış 3 animasyondan biri, her biri 5 kez üst üste (uygulanacak kapanışın numarası sol üstte:
+   1 pencere hızla kaybolur, arka plan yavaşça aydınlanır; 2 pencere aşağı kayarak gider; 3 pencere ortaya doğru küçülerek kaybolur) */
 .detail-modal-box.profile-modal{
     height:395px;
     top:-9%;
@@ -486,16 +486,18 @@ button{
 }
 .detail-modal-overlay:has(> .profile-modal){animation:profilKaplama .22s ease-out;}
 .detail-modal-box.profile-modal[data-kapat]::before{content:attr(data-kapat);position:absolute;top:0.6em;left:0.8em;font-size:0.8em;font-weight:800;color:#94a3b8;}
-.detail-modal-overlay.kapaniyor{animation:profilKaplamaKapan .19s ease-in forwards;pointer-events:none;}
-.detail-modal-overlay.kapaniyor .profile-modal[data-kapat="1"]{animation:profilKapan1 .19s ease-in forwards;}
-.detail-modal-overlay.kapaniyor .profile-modal[data-kapat="2"]{animation:profilKapan2 .19s ease-in forwards;}
-.detail-modal-overlay.kapaniyor .profile-modal[data-kapat="3"]{animation:profilKapan3 .19s ease-in forwards;}
+.detail-modal-overlay.kapaniyor{animation:profilKaplamaKapan .25s ease-out forwards;pointer-events:none;}
+.detail-modal-overlay.kapaniyor:has(.profile-modal[data-kapat="1"]){animation-duration:.4s;}
+.detail-modal-overlay.kapaniyor:has(.profile-modal[data-kapat="3"]){animation-duration:.2s;}
+.detail-modal-overlay.kapaniyor .profile-modal[data-kapat="1"]{animation:profilKapan1 .1s ease-in forwards;}
+.detail-modal-overlay.kapaniyor .profile-modal[data-kapat="2"]{animation:profilKapan2 .2s ease-in forwards;}
+.detail-modal-overlay.kapaniyor .profile-modal[data-kapat="3"]{animation:profilKapan3 .16s ease-in forwards;}
 @keyframes profilKaplama{from{background:rgba(0,0,0,0);}}
 @keyframes profilKaplamaKapan{to{background:rgba(0,0,0,0);}}
 @keyframes profilAc{from{opacity:0;transform:translateY(2%) scale(.76);}}
-@keyframes profilKapan1{to{opacity:0;}}
-@keyframes profilKapan2{to{opacity:0;transform:scale(.95);}}
-@keyframes profilKapan3{to{opacity:0;transform:translateY(3%);}}
+@keyframes profilKapan1{to{opacity:0;transform:scale(.97);}}
+@keyframes profilKapan2{to{opacity:0;transform:translateY(8%);}}
+@keyframes profilKapan3{to{opacity:0;transform:scale(.85);}}
 
 /* Meydan oku penceresi: daha kısa, aralıklar sıkılaştırıldı */
 .detail-modal-box.challenge-modal{
