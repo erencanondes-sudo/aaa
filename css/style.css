@@ -289,6 +289,8 @@ button{
     box-shadow:0 1px 3px rgba(0,0,0,0.3);
 }
 
+/* Kelime Serüveni – Klasik: harflerin canı yok */
+.card.canisiz .tile-life{visibility:hidden;}
 .tile-life-critical{
     background:#e84118;
 }
