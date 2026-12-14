@@ -1235,6 +1235,7 @@ requestAnimationFrame(bekle);
 function hideAllScreens(){
 
 sayfaAltindaBirak();
+document.querySelectorAll(".sayfa-sabit").forEach(function(e){ e.classList.remove("sayfa-sabit"); });
 
 let playAreaEl=document.getElementById("playArea");
 
@@ -1338,6 +1339,8 @@ let k=sayfayiAltaAl(kapanan,true);
 devam();
 let ust=k.yerlestir();
 let acilan=gorunenEkran();
+// Geri dönülen sayfa yeniden alttan gelmesin: açılış animasyonu sayfa gizlenene kadar kapalı kalır
+if(acilan)acilan.classList.add("sayfa-sabit");
 let kirpTemizle=acilan ? sayfaKirp(acilan,ust-acilan.offsetTop,false) : null;
 
 let bitti=false;
