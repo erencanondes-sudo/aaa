@@ -2885,20 +2885,21 @@ body.geri-gidiyor .tam-sayfa:not(.sayfa-kapaniyor){animation:none;}
     box-shadow:0 0.1em 0.25em rgba(0,0,0,.12);
 }
 #seruvenHedefler .seruven-hedef.bulundu{background:#22a822;color:#ffffff;}
-/* Harf Defteri: krem kâğıt, solda kırmızı kenar çizgisi; harfler en çok 2 satır (altında bilgi satırı varsa 1 satır) */
-#seruvenHedefler .seruven-defter{
-    flex:1 1 100%;box-sizing:border-box;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:0.1em 0.3em;
-    max-height:3.15em;overflow:hidden;padding:0.15em 0.35em 0.15em 0.55em;
-    background:#fffaf0;border-left:0.18em solid #f09a9a;border-radius:0.2em 0.5em 0.5em 0.2em;
-    box-shadow:0 0.1em 0.25em rgba(0,0,0,.12);
-}
-#seruvenHedefler .seruven-defter:has(~ .seruven-hedef){max-height:1.65em;}
-#seruvenHedefler .seruven-defter span{color:#24407a;font-size:1em;font-weight:900;line-height:1.35;white-space:normal;}
-#seruvenHedefler .seruven-defter span.dusecek{opacity:0.45;text-decoration:line-through;text-decoration-color:#d64545;}
-.seruven-defter small{color:#8a95a8;font-weight:700;line-height:1.35;}
-
 /* İşaretli taşlar (taşın yazı boyutuna göre em) */
 .word-cards .card.hedef-harf:not(.used){background:linear-gradient(145deg,#ffa43a,#f07a12);box-shadow:0 0.18em 0 #b8560a,0 0.26em 0.47em rgba(0,0,0,.25);}
+/* Harf Avı: buz mavisi taş (parlama çizgileri, beyaz iç kenar), içinde nişan halkası (seçilince de kalır) */
+.word-cards .card.av-tasi:not(.used){
+    color:rgba(29,90,133,.85);text-shadow:0 0.03em 0 rgba(255,255,255,.7);
+    background:
+        linear-gradient(135deg,transparent 22%,rgba(255,255,255,.6) 23% 29%,transparent 30% 44%,rgba(255,255,255,.4) 45% 48%,transparent 49%),
+        linear-gradient(160deg,#eaf8ff,#b4e1f8 50%,#7cc4f0);
+    box-shadow:0 0.18em 0 #4a93c7,0 0.26em 0.47em rgba(0,0,0,.2),inset 0 0 0 0.06em rgba(255,255,255,.9),inset 0 -0.12em 0.25em rgba(74,147,199,.35);
+}
+.word-cards .card.av-tasi::before{
+    content:"";position:absolute;inset:13%;border-radius:50%;pointer-events:none;
+    border:0.05em solid rgba(29,90,133,.45);
+}
+.word-cards .card.av-tasi.used::before{border-color:rgba(255,255,255,.6);}
 /* Bomba Taşları: koyu taş, sayaç üst ortada taşın içinde (can rozetiyle çakışmaz) */
 .word-cards .card.bomba-tasi:not(.used){background:linear-gradient(145deg,#4a5568,#1f2733);box-shadow:0 0.18em 0 #10151c,0 0.26em 0.47em rgba(0,0,0,.3);}
 .bomba-sayac{

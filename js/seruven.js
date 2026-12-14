@@ -1,11 +1,27 @@
 /* Kelime Serüveni: kısımlar, seviyeler, ilerleme (yalnızca bu telefonda) ve seviye oyunu.
    Seviyeler Çetrefilli oyun ekranında oynanır; hedef kelimeler js/seruven-kelimeler.js içinde. */
 
-/* Bomba Taşları: 2-4 harfli kelime yazılabilir ama yalnız harfleri yeniler, bombalara etki etmez.
-   Bombalar tahtadaki harflere konur, harfler değişmez. 5 seviyede bir yeni kural gelir. sure: saniye */
+/* Harf Avı, Bomba Taşları: 2-4 harfli kelime yazılabilir ama yalnız harfleri yeniler, işaretli taşlara etki etmez.
+   İşaretler tahtadaki harflere konur, harfler değişmez. Her kısımda 5 seviyede bir yeni kural gelir. sure: saniye */
 
-const SERUVEN_SEYREK="ĞJFV";   // gizli: başka seçenek varsa bomba bu harflere konmaz, harf yardımında bu harfler kullanılmaz
-const SERUVEN_CIKIS_SANIYE=6;   // gizli yardım: bomba bu kadar saniye yaygın bir kelimede kullanılamazsa bir taşın harfi değişir
+/* Harf Avı: hedef = tahtadaki av sayısı (hiç aşılmaz; avlanan avın yerine bir tane gelir), toplam = avlanacak toplam, can = avın canı,
+   vurus = kelime avdan 5 harfliyse 1, 6 harfliyse 2, 7 harfliyse 3 can götürür (yoksa her kelime 1),
+   bas = av kelimenin ilk harfiyse tek vuruşta avlanır, dev = vurulup avlanmayan av başka taşa kaçar,
+   denge = gizli: seviye başında tahtada yazılabilen 5+ harfli kelime azsa avların canı 1-2 azalır.
+   Gizli yardımlar (her seviyede): av, yaygın bir kelimede kullanılabilen harfe konur; avla yaygın kelime kurulamıyorsa
+   seviye başında ve kelimeden sonra yenilenen taşa gelen harf buna göre seçilir; 6 sn yine kurulamazsa bir taşın harfi değişir. */
+function seruvenAv(a){ return Object.assign({hedef:1,toplam:1,can:1,vurus:false,bas:false,dev:false,denge:false,sure:60},a); }
+const SERUVEN_AV_SEVIYELERI=[
+// 1-5: av zinciri (5: can 2, uzun vuruşa köprü)
+seruvenAv({hedef:2,toplam:6,sure:57}),seruvenAv({hedef:3,toplam:9,sure:69}),seruvenAv({hedef:2,toplam:8,sure:74}),seruvenAv({hedef:3,toplam:10,sure:74}),seruvenAv({hedef:2,toplam:4,can:2,sure:73}),
+// 6-10: uzun vuruş
+seruvenAv({hedef:2,toplam:4,can:2,vurus:true,sure:56}),seruvenAv({hedef:2,toplam:5,can:2,vurus:true,sure:76}),seruvenAv({hedef:2,toplam:3,can:3,vurus:true,sure:76}),seruvenAv({hedef:2,toplam:4,can:3,vurus:true,sure:78}),seruvenAv({hedef:3,toplam:6,can:2,vurus:true,sure:59}),
+// 11-15: ilk harf avı
+seruvenAv({hedef:3,toplam:4,can:2,bas:true,sure:51}),seruvenAv({hedef:2,toplam:4,can:2,bas:true,sure:56}),seruvenAv({hedef:3,toplam:6,can:2,bas:true,sure:71}),seruvenAv({hedef:2,toplam:6,can:2,bas:true,sure:85}),seruvenAv({hedef:3,toplam:7,can:2,bas:true,sure:73}),
+// 16-20: dev av
+seruvenAv({hedef:2,toplam:2,can:4,vurus:true,dev:true,denge:true,sure:36}),seruvenAv({hedef:2,toplam:3,can:4,vurus:true,dev:true,denge:true,sure:58}),seruvenAv({hedef:1,toplam:1,can:5,vurus:true,dev:true,denge:true,sure:38}),seruvenAv({hedef:2,toplam:2,can:5,vurus:true,dev:true,denge:true,sure:38}),seruvenAv({hedef:1,toplam:1,can:7,vurus:true,dev:true,denge:true,sure:56})
+];
+const SERUVEN_AV_SEYREK="ĞJFV";   // gizli: başka seçenek varsa av bu harflere konmaz
 
 /* Bomba Taşları: bomba = başlangıçtaki bomba sayısı, tavan = tahtada aynı anda en çok bomba,
    sayac = patlamaya kalan saniye (saniyeli değilse kelime), saniyeli = sayaç saniyeyle mi kelimeyle mi düşer,
@@ -13,8 +29,7 @@ const SERUVEN_CIKIS_SANIYE=6;   // gizli yardım: bomba bu kadar saniye yaygın 
    yeni = en geç kaç saniyede bir yeni bomba gelir (tahtada bomba kalmazsa hemen; saniyeli bölümlerde en erken 7 saniyede bir),
    toplam = çözülecek toplam bomba, aktar = çözülen bombanın kalan saniyesi öteki bombalara eklenir,
    sirali = bombalar sırayla çözülür, yalnız sıradakinin saati işler, sırası gelmeyen kullanılırsa patlar.
-   Gizli yardımlar: bomba yaygın bir 5+ harfli kelimede kullanılabilen harfe konur; bombayla yaygın kelime kurulamıyorsa
-   seviye başında ve kelimeden sonra yenilenen taşa gelen harf buna göre seçilir; 6 sn yine kurulamazsa bir taşın harfi değişir. */
+   Gizli yardımlar Harf Avı'ndakilerle aynı: bomba yaygın kelimede kullanılabilen harfe konur, harf yönlendirmesi, son güvence. */
 function seruvenBomba(a){ return Object.assign({bomba:1,tavan:1,sayac:25,saniyeli:true,kelsn:0,yeni:25,toplam:5,aktar:false,sirali:false,sure:120},a); }
 const SERUVEN_BOMBA_SEVIYELERI=[
 // 1-5: saatli bomba
@@ -28,22 +43,7 @@ seruvenBomba({bomba:2,tavan:2,sayac:25,yeni:20,sirali:true,toplam:5,sure:124}),s
 ];
 const SERUVEN_BOMBA_EN_ERKEN=7;
 
-/* Harf Defteri: tahtaya işaret konmaz, 5+ harfli kelimelerin harfleri deftere yazılır (jokerin yerine geçtiği harf de sayılır);
-   kısa kelimeler yalnız harfleri yeniler, deftere hiç dokunmaz.
-   kural = defter (her yeni harf yazılır) | yigin (kelime k yeni harf getirirse k·(k+1)/2 puan) |
-   cift (harf ancak art arda iki kelimede kullanılınca yazılır) | unut (kullanılan harfler sona geçer, her kelimeden sonra baştaki düşer),
-   hedef = defterde olması gereken farklı harf sayısı (yigin'de puan) */
-function seruvenDefter(a){ return Object.assign({kural:"defter",hedef:10,sure:60},a); }
-const SERUVEN_DEFTER_SEVIYELERI=[
-// 1-5: defter
-seruvenDefter({hedef:9,sure:60}),seruvenDefter({hedef:10,sure:75}),seruvenDefter({hedef:11,sure:83}),seruvenDefter({hedef:9,sure:59}),seruvenDefter({hedef:10,sure:71}),
-// 6-10: toplu kayıt
-seruvenDefter({kural:"yigin",hedef:24,sure:78}),seruvenDefter({kural:"yigin",hedef:26,sure:88}),seruvenDefter({kural:"yigin",hedef:28,sure:90}),seruvenDefter({kural:"yigin",hedef:30,sure:100}),seruvenDefter({kural:"yigin",hedef:32,sure:119}),
-// 11-15: çift kayıt
-seruvenDefter({kural:"cift",hedef:4,sure:48}),seruvenDefter({kural:"cift",hedef:5,sure:66}),seruvenDefter({kural:"cift",hedef:6,sure:79}),seruvenDefter({kural:"cift",hedef:5,sure:60}),seruvenDefter({kural:"cift",hedef:5,sure:58}),
-// 16-20: unutkan defter
-seruvenDefter({kural:"unut",hedef:10,sure:73}),seruvenDefter({kural:"unut",hedef:11,sure:90}),seruvenDefter({kural:"unut",hedef:11,sure:83}),seruvenDefter({kural:"unut",hedef:11,sure:79}),seruvenDefter({kural:"unut",hedef:12,sure:99})
-];
+const SERUVEN_CIKIS_SANIYE=6;   // gizli yardım: işaretli taş bu kadar saniye yaygın bir kelimede kullanılamazsa bir taşın harfi değişir
 
 /* Hedef Kelimeler: tur = tek (tek hedef) | zincir (hedefler sırayla açılır) | secmeli (hepsi baştan açık, istediğin sırayla)
    | zor (zincir; son hedef en uzunu),
@@ -91,8 +91,8 @@ const SERUVEN_KLASIK_EN_AZ=60;   // Klasik tahtasında kurulabilecek en az kelim
 
 const SERUVEN_KISIMLARI=[
 {ad:"Hedef Kelimeler",tur:"hedef",ikon:"🎯",renk:"#4fa3f7,#1f6fd1",seviyeler:SERUVEN_HEDEF_SEVIYELERI},
+{ad:"Harf Avı",tur:"av",ikon:"🔍",renk:"#5fd3a0,#1f9e6b",seviyeler:SERUVEN_AV_SEVIYELERI},
 {ad:"Bomba Taşları",tur:"bomba",ikon:"💣",renk:"#ff9a6b,#e0532f",seviyeler:SERUVEN_BOMBA_SEVIYELERI},
-{ad:"Harf Defteri",tur:"defter",ikon:"📒",renk:"#f5c451,#d99a1c",seviyeler:SERUVEN_DEFTER_SEVIYELERI},
 {ad:"Klasik",tur:"klasik",ikon:"🔤",renk:"#7fd1e8,#2a8fb3",seviyeler:SERUVEN_KLASIK_SEVIYELERI},
 {ad:"Çetrefilli",tur:"cetrefilli",ikon:"🌀",renk:"#f28bb5,#d1457a",seviyeler:SERUVEN_CETREFILLI_SEVIYELERI}
 ];
@@ -109,10 +109,11 @@ function seruvenIlerleme(){
 let v;
 try{ v=JSON.parse(localStorage.getItem("konfetiSeruven")||"{}"); }catch(e){ v={}; }
 if(!v || typeof v!=="object")v={};
-// Harf Avı ve Yayılan Taş kalktı: eski sıradaki (7 kısım) ilerleme yeni sıraya taşınır (bir kez)
-if(v.surum!==2){
-let eskiSira={0:0,2:1,4:2,5:3,6:4};
-let yeni={surum:2};
+// Yayılan Taş ve Harf Defteri kalktı: eski sıradaki ilerleme yeni sıraya bir kez taşınır
+// (sürümsüz: 7 kısımlı eski sıra; 2: bir süre kullanılan Harf Avı'sız sıra)
+if(v.surum!==3){
+let eskiSira=v.surum===2 ? {0:0,1:2,3:3,4:4} : {0:0,1:1,2:2,5:3,6:4};
+let yeni={surum:3};
 Object.keys(eskiSira).forEach(function(e){ if(v[e])yeni[eskiSira[e]]=v[e]; });
 v=yeni;
 try{ localStorage.setItem("konfetiSeruven",JSON.stringify(v)); }catch(e){}
@@ -285,7 +286,7 @@ hideAllScreens();
 playAreaEl.style.display="block";
 }
 
-seruvenOyunu={kisim:k,seviye:s,tur:kisim.tur,ayar:ayar,hedefler:[],bulunan:new Set(),yardimSans:SERUVEN_YARDIM_BASLANGIC,toplam:0,tamam:0,gecen:0,kullanilan:[],olay:[],bombaNo:0,sonBomba:0,yenilenen:[],isaretImza:"",isaretVar:true,isaretSn:0,patladi:false,defter:[],yarim:[],puan:0,yardimHakki:false,sonHarf:null};
+seruvenOyunu={kisim:k,seviye:s,tur:kisim.tur,ayar:ayar,hedefler:[],bulunan:new Set(),yardimSans:SERUVEN_YARDIM_BASLANGIC,toplam:0,tamam:0,gecen:0,kullanilan:[],olay:[],avDenge:0,bombaNo:0,sonBomba:0,yenilenen:[],avImza:"",avVar:true,avSn:0,patladi:false,puan:0,yardimHakki:false,sonHarf:null};
 
 newGame({seruven:true,sure:ayar.sure});
 
@@ -296,7 +297,8 @@ function seruvenTahtasi(){
 return generateWordGameData(seruvenOyunu.tur==="klasik" ? SERUVEN_KLASIK_EN_AZ : undefined);
 }
 
-/* Taşlar dağıtılmadan önce hedefler ya da bombalar konur. Harfler değişmez, bomba rastgele taşlara gelir. */
+/* Taşlar dağıtılmadan önce işaretler konur: avlanacak taşlar (farklı harfler) ya da bombalar.
+   Harfler değişmez, işaret rastgele taşlara gelir. */
 function seruvenTahtaHazirla(){
 
 let o=seruvenOyunu;
@@ -307,11 +309,23 @@ if(o.tur==="hedef"){
 let n=o.ayar.tur==="secmeli" ? o.ayar.kelimeler.length : 1;
 for(let i=0;i<n;i++)seruvenHedefSec();
 }
+else if(o.tur==="av"){
+// Gizli denge: tahtada yazılabilen 5+ harfli kelime azsa avların canı azalır
+if(a.denge){
+let say=computeAchievableWords(seruvenTahtaHarfleri(-1),seruvenJokerSayisi()).filter(function(w){ return w.length>=5; }).length;
+o.avDenge=say<70 ? -2 : (say<150 ? -1 : 0);
+}
+let n=0;
+for(let i=0;i<a.hedef;i++){ if(seruvenAvKoy())n++; }
+o.toplam=Math.max(a.toplam,n);
+// Gizli: avla yaygın kelime kurulamıyorsa tahta görünmeden harf ayarlanır
+if(!seruvenIsaretKullanilabilir())seruvenAvHarfiAyarla(wordTiles.filter(function(t){ return !t.av && t.letter!=='★'; }),true);
+}
 else if(o.tur==="bomba"){
 let n=0;
 for(let i=0;i<Math.min(a.bomba,a.tavan);i++){ if(seruvenBombaKoy())n++; }
 o.toplam=Math.max(a.toplam,n);
-if(!seruvenIsaretKullanilabilir())seruvenHarfiAyarla(wordTiles.filter(function(t){ return !seruvenIsaretli(t) && t.letter!=='★'; }),true);
+if(!seruvenIsaretKullanilabilir())seruvenAvHarfiAyarla(wordTiles.filter(function(t){ return !seruvenIsaretli(t) && t.letter!=='★'; }),true);
 }
 
 }
@@ -388,6 +402,26 @@ return t.letter!=='★' && t.letter!==null && !seruvenIsaretli(t);
 });
 }
 
+/* Yeni av: başka bir avla aynı harfte olmayan rastgele boş taşa; başka seçenek varsa seyrek harflere konmaz.
+   can: kaçan avın kalan canı (yoksa seviyenin canı), haric: av konmayacak taşlar. Taşın kendi canı saklanır. */
+function seruvenAvKoy(can,haric){
+let o=seruvenOyunu;
+let avHarfleri=wordTiles.filter(function(t){ return t.av; }).map(function(t){ return t.letter; });
+let yerler=seruvenBosYerler().filter(function(i){ return !(haric||[]).includes(wordTiles[i]) && !avHarfleri.includes(wordTiles[i].letter); });
+let sik=yerler.filter(function(i){ return !SERUVEN_AV_SEYREK.includes(wordTiles[i].letter); });
+if(sik.length)yerler=sik;
+// Gizli: başka seçenek varsa av, yaygın bir 5+ harfli kelimede kullanılabilen harfe konur
+let kelimeler=seruvenYayginKurulan();
+let kullanilir=yerler.filter(function(i){ let h=wordTiles[i].letter; return kelimeler.some(function(w){ return w.includes(h); }); });
+if(kullanilir.length)yerler=kullanilir;
+if(!yerler.length)return false;
+let t=wordTiles[yerler[Math.floor(Math.random()*yerler.length)]];
+t.av=true;
+t.avEski=t.life;
+t.life=can || Math.max(1,o.ayar.can+o.avDenge);
+return true;
+}
+
 /* Yeni bomba: rastgele boş taşa, sırası numarasıyla */
 function seruvenBombaKoy(){
 let o=seruvenOyunu;
@@ -395,7 +429,7 @@ let yerler=seruvenBosYerler();
 if(!yerler.length)return false;
 // Gizli: başka seçenek varsa seyrek harfe konmaz; yaygın bir 5+ harfli kelimede kullanılabilen harfe konur;
 // sıralıda ayrıca sıradaki bombayı kullanılabilir bırakır
-let sik=yerler.filter(function(i){ return !SERUVEN_SEYREK.includes(wordTiles[i].letter); });
+let sik=yerler.filter(function(i){ return !SERUVEN_AV_SEYREK.includes(wordTiles[i].letter); });
 if(sik.length)yerler=sik;
 let iyi=yerler.filter(function(i){
 let t=wordTiles[i];
@@ -445,6 +479,7 @@ if(!o)return "";
 if(o.tur==="klasik")return " canisiz";
 if(t.letter==='★')return "";
 if(o.tur==="hedef")return seruvenHedefHarfi(t.letter) ? " hedef-harf" : "";
+if(o.tur==="av")return t.av ? " av-tasi" : "";
 if(o.tur==="bomba")return typeof t.bomba==="number" ? " bomba-tasi" : "";
 return "";
 }
@@ -467,7 +502,7 @@ function seruvenTaslariGuncelle(){
 wordTiles.forEach(function(t){
 let el=document.querySelector('#wordCards .card[data-id="'+t.id+'"]');
 if(!el)return;
-el.classList.remove("hedef-harf","bomba-tasi");
+el.classList.remove("hedef-harf","av-tasi","bomba-tasi");
 seruvenTasSinifi(t).trim().split(" ").forEach(function(c){ if(c)el.classList.add(c); });
 let can=el.querySelector(".tile-life");
 if(can)can.innerHTML=t.life;
@@ -495,11 +530,12 @@ if(a.sayim==="zincir")return bas+"Her kelime bir öncekinin son harfiyle başlar
 if(a.sayim==="bes")return bas+"Yalnız 5+ harfli kelimeler sayılır: "+a.hedef+" kelime bul!";
 return bas+"Her kelime 1 sayılır: "+a.hedef+" kelime bul!";
 }
-if(o.tur==="defter"){
-if(a.kural==="yigin")return "Bir kelimede ne kadar çok yeni harf, o kadar çok puan: "+a.hedef+" puan topla!";
-if(a.kural==="cift")return "Bir harf ancak art arda iki kelimede kullanılınca deftere yazılır: "+a.hedef+" harf topla!";
-if(a.kural==="unut")return "Kullandığın harfler defterin sonuna geçer, her kelimeden sonra en baştaki harf düşer: "+a.hedef+" harf topla!";
-return "Kelimelerindeki her yeni harf deftere yazılır: "+a.hedef+" farklı harf topla!";
+if(o.tur==="av"){
+if(a.dev)return "Dev av: canı yüksek kırmızı taş her vuruşta kaçar, uzun kelimeyle vurursan daha çok can götürür!";
+if(a.bas)return "İlk harf avı: kırmızı taş kelimenin ilk harfi olursa tek vuruşta avlanır!";
+if(a.vurus)return "Uzun vuruş: kırmızı taşa 5 harfli kelime 1, 6 harfli 2, 7 harfli 3 can götürür!";
+if(a.can>1)return "Kırmızı taşın üstündeki sayı avın canı: taşı her 5+ harfli kelimede kullanınca 1 can gider!";
+return "En az 5 harfli kelimelerle kırmızı taşları kullanıp avla, avlandıkça yenisi gelir!";
 }
 // Bomba Taşları
 if(a.sirali)return "Bombaları numara sırasıyla çöz: yalnız sıradakinin saati işler, sırası gelmeyeni kullanırsan patlar!";
@@ -509,7 +545,7 @@ return "Bombanın saati işliyor: patlamadan önce bombalı taşı en az 5 harfl
 }
 
 function seruvenIsaretli(t){
-return typeof t.bomba==="number";
+return !!(t.av || typeof t.bomba==="number");
 }
 
 function seruvenGorevCiz(){
@@ -535,6 +571,15 @@ etiket="BULUNAN";
 deger=o.bulunan.size+"/"+toplamHedef;
 oran=o.bulunan.size/toplamHedef;
 }
+else if(o.tur==="av"){
+baslik="AVLANACAK HARFLER";
+liste=wordTiles.filter(function(t){ return t.av; }).map(function(t){ return satir(t.letter+" ×"+t.life); }).join("");
+let sirada=o.toplam-o.tamam-seruvenTahtadaki(function(t){ return t.av; });
+if(sirada>0)liste+=satir("Sırada "+sirada+" av");
+etiket="AVLANAN";
+deger=o.tamam+"/"+o.toplam;
+oran=o.toplam ? o.tamam/o.toplam : 1;
+}
 else if(o.tur==="bomba"){
 baslik="BOMBALAR";
 liste=seruvenBombalar().map(function(t,i){
@@ -546,24 +591,6 @@ if(sirada>0)liste+=satir("Sırada "+sirada+" bomba");
 etiket="ÇÖZÜLEN";
 deger=o.tamam+"/"+o.toplam;
 oran=o.toplam ? o.tamam/o.toplam : 1;
-}
-else if(o.tur==="defter"){
-baslik="DEFTER";
-liste="<div class=\"seruven-defter\">"+(o.defter.length ? o.defter.map(function(h,i){
-return "<span"+(a.kural==="unut" && i===0 ? " class=\"dusecek\"" : "")+">"+h+"</span>";
-}).join("") : "<small>Henüz harf yok</small>")+"</div>";
-if(a.kural==="cift" && o.yarim.length)liste+=satir("Yarım: "+o.yarim.join(" "));
-if(a.kural==="yigin"){
-liste+=satir("Yeni harf: 1→1 · 2→3 · 3→6 · 4→10 puan");
-etiket="PUAN";
-deger=Math.min(o.puan,a.hedef)+"/"+a.hedef;
-oran=Math.min(1,o.puan/a.hedef);
-}
-else{
-etiket="HARF";
-deger=o.defter.length+"/"+a.hedef;
-oran=Math.min(1,o.defter.length/a.hedef);
-}
 }
 else if(o.tur==="klasik" || o.tur==="cetrefilli"){
 baslik="KELİMELER";
@@ -586,7 +613,8 @@ document.getElementById("wordTargetBar").style.width=Math.round(oran*100)+"%";
 
 /* ---------- Kelime yazılınca ---------- */
 
-/* Harfler değişmeden önce: çözülen bombalar belirlenir (oyun, kelimedeki her taşın canını sonra 1 azaltır) */
+/* Harfler değişmeden önce: avlanan ve çözülen bombalı taşlar belirlenir
+   (oyun, kelimedeki her taşın canını sonra 1 azaltır) */
 function seruvenKelimeOncesi(yerler,kelime){
 let o=seruvenOyunu;
 if(!o)return;
@@ -602,18 +630,43 @@ o.yenilenen=[];
 return;
 }
 
-if(o.tur!=="bomba")return;
-
-// Bu kelimeden sonra yeni harf gelecek taşlar (gizli harf yönlendirmesi için)
+// Bu kelimeden sonra yeni harf gelecek taşlar (Harf Avı'nın gizli harf yönlendirmesi için)
 o.yenilenen=o.kullanilan.filter(function(t){ return t.letter!=='★' && !seruvenIsaretli(t) && t.life<=1; });
 
-// 2-4 harfli kelime bombalara etki etmez (canları da düşmez)
-if(kelime.length<5){
-if(o.kullanilan.some(seruvenIsaretli))o.olay.push("Kısa kelime bombaları etkilemez.");
+// 2-4 harfli kelime işaretli taşlara etki etmez (canları da düşmez)
+if(kelime.length<5 && o.tur!=="hedef"){
+if(o.kullanilan.some(seruvenIsaretli))o.olay.push("Kısa kelime işaretli taşları etkilemez.");
 o.kullanilan.forEach(function(t){ if(seruvenIsaretli(t))t.life++; });
 return;
 }
 
+if(o.tur==="av"){
+let vurus=a.vurus ? kelime.length-4 : 1;
+o.kullanilan.forEach(function(t,j){
+if(!t.av)return;
+let darbe=(a.bas && j===0) ? t.life : vurus;
+if(t.life<=darbe){
+t.av=false;
+t.life=1;
+o.tamam++;
+o.olay.push("🎯 "+t.letter+" avlandı!");
+return;
+}
+let kalan=t.life-darbe;
+if(a.dev){
+// Dev av kaçar; eski taş kendi canına döner
+t.av=false;
+t.life=t.avEski;
+if(seruvenAvKoy(kalan,o.kullanilan))o.olay.push("💨 Av kaçtı! ×"+kalan);
+else{ t.av=true; t.life=kalan+1; }
+}
+else t.life=kalan+1;
+});
+// Bu kelimeden sonra yeni harf gelecek taşlar (gizli harf yönlendirmesi için)
+o.yenilenen=o.kullanilan.filter(function(t){ return t.letter!=='★' && !t.av && t.life<=1; });
+}
+
+else if(o.tur==="bomba"){
 let siradaki=a.sirali ? seruvenBombalar()[0] : null;
 let aktarilan=0;
 o.kullanilan.forEach(function(t){
@@ -629,6 +682,7 @@ if(aktarilan && !o.patladi){
 let digerleri=seruvenBombalar();
 digerleri.forEach(function(t){ t.bomba=Math.min(a.sayac,t.bomba+aktarilan); });
 if(digerleri.length)o.olay.push("⏱️ +"+aktarilan+" sn öteki bombalara!");
+}
 }
 }
 
@@ -655,14 +709,13 @@ else if(o.tur==="klasik" || o.tur==="cetrefilli"){
 mesaj=seruvenSay(kelime);
 if(o.puan>=a.hedef){ seruvenGorevCiz(); seruvenBitti(true); return; }
 }
-else if(o.tur==="defter"){
-// Kısa kelime yalnız harfleri yeniler, deftere dokunmaz
-if(kelime.length<5){ document.getElementById("wordMessage").innerHTML=kelime+" geçerli, harfler yenilendi. Deftere yalnız 5+ harfli kelimeler yazılır."; seruvenGorevCiz(); return; }
-mesaj=seruvenDefterYaz(kelime);
-if((a.kural==="yigin" ? o.puan : o.defter.length)>=a.hedef){ seruvenGorevCiz(); seruvenBitti(true); return; }
-if(a.kural==="unut" && o.defter.length){
-mesaj+=" "+o.defter.shift()+" düştü.";
-}
+else if(o.tur==="av"){
+// Avlanan avın yerine bir tane gelir: tahtada en çok "hedef" kadar av olur
+let tahtada=function(){ return seruvenTahtadaki(function(t){ return t.av; }); };
+while(tahtada()<a.hedef && o.tamam+tahtada()<o.toplam && seruvenAvKoy()){}
+if(o.tamam>=o.toplam){ seruvenGorevCiz(); seruvenBitti(true); return; }
+// Gizli: avla yaygın kelime kurulamıyorsa yeni gelen harf buna göre seçilir (joker gelen taşa dokunulmaz)
+if(!seruvenIsaretKullanilabilir())seruvenAvHarfiAyarla(o.yenilenen.filter(function(t){ return t.letter!=='★' && !t.av; }),true);
 }
 else if(o.tur==="bomba"){
 let patladi=o.patladi;
@@ -676,7 +729,7 @@ if(t.bomba<=0)patladi=true;
 if(patladi){ seruvenGorevCiz(); seruvenBitti(false,o.patladi ? "Sırası gelmeyen bomba patladı 💥" : "Bomba patladı 💥"); return; }
 if(o.tamam>=o.toplam){ seruvenGorevCiz(); seruvenBitti(true); return; }
 // Gizli: bomba ya da tahta yaygın kelimeyle ilerleyemiyorsa yeni gelen harf buna göre seçilir
-if(!seruvenIsaretKullanilabilir())seruvenHarfiAyarla(o.yenilenen.filter(function(t){ return t.letter!=='★' && !seruvenIsaretli(t); }),true);
+if(!seruvenIsaretKullanilabilir())seruvenAvHarfiAyarla(o.yenilenen.filter(function(t){ return t.letter!=='★' && !seruvenIsaretli(t); }),true);
 }
 
 document.getElementById("wordMessage").innerHTML=mesaj;
@@ -688,7 +741,7 @@ seruvenGorevCiz();
 function seruvenSaniye(){
 
 let o=seruvenOyunu;
-if(!o || resultRecorded || o.tur!=="bomba")return;
+if(!o || resultRecorded || (o.tur!=="bomba" && o.tur!=="av"))return;
 let a=o.ayar;
 let gecen=turSuresi-time;
 let degisti=false;
@@ -697,6 +750,11 @@ while(o.gecen<gecen && !resultRecorded){
 
 o.gecen++;
 
+if(o.tur==="av"){
+if(seruvenIsaretCikis())degisti=true;
+}
+
+else if(o.tur==="bomba"){
 let bombalar=seruvenBombalar();
 if(a.saniyeli){
 let isleyen=a.sirali ? bombalar.slice(0,1) : bombalar;
@@ -724,6 +782,7 @@ degisti=true;
 document.getElementById("wordMessage").innerHTML="💣 Yeni bomba geldi!";
 }
 if(seruvenIsaretCikis())degisti=true;
+}
 
 }
 
@@ -734,7 +793,7 @@ seruvenGorevCiz();
 
 }
 
-/* ---------- Bomba Taşları: gizli yardımlar ---------- */
+/* ---------- Harf Avı ve Bomba Taşları: gizli yardımlar ---------- */
 
 /* Tahtadaki harflerle (joker dahil) kurulabilen yaygın 5+ harfli kelimeler; haric: kullanılamayacak taşlar */
 function seruvenYayginKurulan(haric){
@@ -748,26 +807,29 @@ let l=[];
 return l;
 }
 
-/* Bomba yaygın bir 5+ harfli kelimede kullanılabiliyor mu; kelime bombanın harfini içeriyorsa o taş kullanılabilir.
-   Sıralıda yalnız sıradaki bomba sayılır ve öteki bombalar kullanılamaz.
-   Bomba yoksa tahtada yaygın bir 5+ harfli kelime olması yeter. ek: henüz konmamış, sayılacak bomba taşı. */
+/* İşaretli taş (av ya da bomba) yaygın bir 5+ harfli kelimede kullanılabiliyor mu; kelime işaretin harfini içeriyorsa
+   o taş kullanılabilir. Sıralıda yalnız sıradaki bomba sayılır ve öteki bombalar kullanılamaz.
+   İşaretli taş yoksa tahtada yaygın bir 5+ harfli kelime olması yeter. ek: henüz konmamış, sayılacak bomba taşı. */
 function seruvenIsaretKullanilabilir(ek){
 let o=seruvenOyunu;
 let isaretler, haric=[];
+if(o.tur==="av")isaretler=wordTiles.filter(function(t){ return t.av; });
+else{
 let bombalar=seruvenBombalar();
 if(ek && !bombalar.includes(ek))bombalar.push(ek);
 if(o.ayar.sirali){ isaretler=bombalar.slice(0,1); haric=bombalar.slice(1); }
 else isaretler=bombalar;
+}
 let kelimeler=seruvenYayginKurulan(haric);
 if(!isaretler.length)return kelimeler.length>0;
 return kelimeler.some(function(w){ return isaretler.some(function(t){ return w.includes(t.letter); }); });
 }
 
-/* Adaylardan birinin (gerekirse ikisinin) harfini, bombayı kullanılabilir yapan bir harfle değiştirir.
+/* Adaylardan birinin (gerekirse ikisinin) harfini, avı kullanılabilir yapan bir harfle değiştirir.
    Önce aynı türden (sesli/sessiz) harf denenir; Ğ, J, F, V kullanılmaz. Deneme sayısı sınırlı. */
-function seruvenHarfiAyarla(adaylar,ayniTur){
+function seruvenAvHarfiAyarla(adaylar,ayniTur){
 if(!adaylar.length)return false;
-let harfler=Object.keys(LETTER_TABLE).filter(function(h){ return !SERUVEN_SEYREK.includes(h); });
+let harfler=Object.keys(LETTER_TABLE).filter(function(h){ return !SERUVEN_AV_SEYREK.includes(h); });
 let uygun=function(t){
 let sesli=VOWELS.includes(t.letter);
 return harfler.filter(function(h){ return !ayniTur || VOWELS.includes(h)===sesli; });
@@ -798,22 +860,22 @@ if(dene(ikili[1],h1)){ ikili[0].life=randomLifeForLetter(h0); ikili[1].life=rand
 ikili[0].letter=e0;
 ikili[1].letter=e1;
 }
-if(ayniTur)return seruvenHarfiAyarla(adaylar,false);
+if(ayniTur)return seruvenAvHarfiAyarla(adaylar,false);
 return false;
 }
 
-/* Saniyede bir: bomba 6 sn boyunca yaygın bir kelimede kullanılamazsa, seçili olmayan bombasız bir taşın harfi
-   sessizce değişir. Hesap yalnız tahta değişince yapılır. Tahta değişti mi döner. */
+/* Saniyede bir: işaretli taş (av, bomba) 6 sn boyunca yaygın bir kelimede kullanılamazsa, seçili olmayan işaretsiz
+   bir taşın harfi sessizce değişir. Hesap yalnız tahta değişince yapılır. Tahta değişti mi döner. */
 function seruvenIsaretCikis(){
 let o=seruvenOyunu;
-let imza=wordTiles.map(function(t){ return t.letter+(typeof t.bomba==="number" ? "#"+t.bombaNo : ""); }).join("");
-if(imza!==o.isaretImza){ o.isaretImza=imza; o.isaretVar=seruvenIsaretKullanilabilir(); }
-if(o.isaretVar){ o.isaretSn=0; return false; }
-o.isaretSn++;
-if(o.isaretSn<SERUVEN_CIKIS_SANIYE)return false;
+let imza=wordTiles.map(function(t){ return t.letter+(t.av ? "*" : "")+(typeof t.bomba==="number" ? "#"+t.bombaNo : ""); }).join("");
+if(imza!==o.avImza){ o.avImza=imza; o.avVar=seruvenIsaretKullanilabilir(); }
+if(o.avVar){ o.avSn=0; return false; }
+o.avSn++;
+if(o.avSn<SERUVEN_CIKIS_SANIYE)return false;
 let secili=wordSequence.map(function(s){ return s.index; });
 let adaylar=wordTiles.filter(function(t,i){ return !seruvenIsaretli(t) && t.letter!=='★' && !secili.includes(i); });
-if(!seruvenHarfiAyarla(adaylar,true))return false;
+if(!seruvenAvHarfiAyarla(adaylar,true))return false;
 renderWordCards();
 return true;
 }
@@ -833,44 +895,6 @@ o.puan+=n;
 if(n)return "✅ "+kelime+" +"+n;
 if(a.sayim==="zincir")return kelime+" geçerli ama sayılmadı: "+o.sonHarf+" ile başlayan kelime yaz.";
 return kelime+" geçerli ama sayılmadı: yalnız 5+ harfli kelimeler sayılır.";
-}
-
-/* ---------- Harf Defteri ---------- */
-
-/* Kelimenin harfleri deftere işlenir; ekranda gösterilecek mesaj döner */
-function seruvenDefterYaz(kelime){
-let o=seruvenOyunu;
-let a=o.ayar;
-let harfler=Array.from(new Set(kelime.split("")));
-let yeni=[];
-if(a.kural==="cift"){
-let yarim=[];
-harfler.forEach(function(h){
-if(o.defter.includes(h))return;
-if(o.yarim.includes(h)){ o.defter.push(h); yeni.push(h); }
-else yarim.push(h);
-});
-o.yarim=yarim;
-}
-else if(a.kural==="unut"){
-harfler.forEach(function(h){
-let i=o.defter.indexOf(h);
-if(i>=0)o.defter.splice(i,1);
-else yeni.push(h);
-o.defter.push(h);
-});
-}
-else{
-harfler.forEach(function(h){
-if(!o.defter.includes(h)){ o.defter.push(h); yeni.push(h); }
-});
-if(a.kural==="yigin"){
-let k=yeni.length;
-o.puan+=k*(k+1)/2;
-if(k)return "📒 "+k+" yeni harf: +"+(k*(k+1)/2)+" puan";
-}
-}
-return yeni.length ? "📒 Deftere yazıldı: "+yeni.join(" ") : kelime+" geçerli, deftere yeni harf gelmedi.";
 }
 
 /* ---------- Seviye sonu ---------- */
