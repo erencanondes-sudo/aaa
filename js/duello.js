@@ -838,7 +838,8 @@ showTopNotification(hataMetni(e));
 function acikOyuncular(){
 
 return (sunucuDurumu ? sunucuDurumu.acikOyuncular : []).map(function(u){
-return {username:u.username,avatarEmoji:u.avatar,country:u.country,successPct:u.basari,avgScore:u.ortalama,foundWords:u.kelime};
+// Şimdilik: gelen listedeki profil resmi rastgele resimle değiştirilir; listenin göründüğü her yerde bu resim kullanılır
+return {username:u.username,avatarEmoji:panel2Avatari(u.username),country:u.country,successPct:u.basari,avgScore:u.ortalama,foundWords:u.kelime};
 });
 
 }

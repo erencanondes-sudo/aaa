@@ -1826,7 +1826,7 @@ return a;
 
 let clcPalette=["#e1effe","#e2f9e9","#ffe5e8","#ece8fe","#fdf8d2"];
 
-/* Şimdilik: panel2'de profil resmi oyuncunun kendi resmi yerine rastgele (yarısı resimsiz, yarısı avatars klasöründeki resimlerden biri).
+/* Şimdilik: düello listesindeki oyuncuların profil resmi kendi resimleri yerine rastgele (yarısı resimsiz, yarısı avatars klasöründeki resimlerden biri).
    Her açılışta yeniden seçilir; açık kaldığı sürece aynı kart aynı resimle görünür. Klasörde olmayan numaralar (72, 77-79, 85, 89, 92) seçilmez. */
 const PANEL2_RESIMLER=Array.from({length:97},function(x,i){ return i+1; }).filter(function(n){ return [72,77,78,79,85,89,92].indexOf(n)===-1; });
 let panel2Secilen={};
@@ -1842,7 +1842,7 @@ function buildHomeClcCardHtml(u,bgColor){
 let flag=countryFlagEmoji(u.country);
 
 return "<div class=\"clc-card\" style=\"background:"+bgColor+";--clc-bg:"+bgColor+";\" onclick=\"viewUserProfile('"+u.username+"','home')\">"
-+"<div class=\"clc-avatar\">"+avatarHtml(panel2Avatari(u.username))+"</div>"
++"<div class=\"clc-avatar\">"+avatarHtml(u.avatarEmoji)+"</div>"
 +"<div class=\"clc-username-wrap\">"+(flag ? "<span class=\"clc-flag\">"+flag+"</span>" : "")+"<span class=\"clc-username\">"+u.username+"</span></div>"
 +"<div class=\"clc-level\">"+(typeof u.successPct==="number" ? "%"+u.successPct : "–")+"</div>"
 +"<button class=\"clc-challenge-btn\" onclick=\"event.stopPropagation();challengeFromProfile('"+u.username+"')\"><span>⚔️</span> Meydan Oku</button>"
