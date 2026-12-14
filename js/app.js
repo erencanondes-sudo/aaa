@@ -1827,13 +1827,14 @@ return a;
 let clcPalette=["#e1effe","#e2f9e9","#ffe5e8","#ece8fe","#fdf8d2"];
 
 /* Şimdilik: panel2'de profil resmi oyuncunun kendi resmi yerine rastgele (yarısı resimsiz, yarısı avatars klasöründeki resimlerden biri).
-   Kullanıcı adına göre seçilir; aynı oyuncu her çizimde aynı resimle görünür. Klasörde olmayan numaralar (72, 77-79, 85, 89, 92) seçilmez. */
+   Her açılışta yeniden seçilir; açık kaldığı sürece aynı kart aynı resimle görünür. Klasörde olmayan numaralar (72, 77-79, 85, 89, 92) seçilmez. */
 const PANEL2_RESIMLER=Array.from({length:97},function(x,i){ return i+1; }).filter(function(n){ return [72,77,78,79,85,89,92].indexOf(n)===-1; });
-function panel2Avatari(username){
-let h=0;
-for(let i=0;i<username.length;i++)h=(h*31+username.charCodeAt(i))>>>0;
-if(h%2===0)return null;
-return "img:avatar-"+PANEL2_RESIMLER[Math.floor(h/2)%PANEL2_RESIMLER.length];
+let panel2Secilen={};
+function panel2Avatari(anahtar){
+if(!(anahtar in panel2Secilen)){
+panel2Secilen[anahtar]=Math.random()<0.5 ? null : "img:avatar-"+PANEL2_RESIMLER[Math.floor(Math.random()*PANEL2_RESIMLER.length)];
+}
+return panel2Secilen[anahtar];
 }
 
 function buildHomeClcCardHtml(u,bgColor){
