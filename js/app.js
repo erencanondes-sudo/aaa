@@ -1811,7 +1811,7 @@ return a;
 }
 
 
-let clcPalette=["#f0f7ff","#f0fdf4","#fff1f2","#f5f3ff","#fefce8"];
+let clcPalette=["#e1effe","#e2f9e9","#ffe5e8","#ece8fe","#fdf8d2"];
 
 function buildHomeClcCardHtml(u,bgColor){
 
