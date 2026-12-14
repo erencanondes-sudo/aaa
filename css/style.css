@@ -176,6 +176,8 @@ input,textarea{
     z-index:-1;
 }
 
+/* Süsler kendi kutularında kırpılır: sayfanın kaydırılabilir boyunu uzatmasınlar (içerik bitince boş kaydırma olmasın) */
+.game-waves{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1;}
 .game-wave{
     position:absolute;
     border-radius:50%;
@@ -1807,8 +1809,8 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 #homeScreen #seruvenDugme .icon-circle{width:14.2cqw;height:14.2cqw;margin-right:3.6cqw;background:#ffffff;font-size:7.5cqw;box-shadow:0 0 0 1.9cqw rgba(0,0,0,.13);}
 #homeScreen #seruvenDugme .menu-copy b{font-family:'Nunito',sans-serif;font-weight:900;font-size:6.5cqw;line-height:1.1;text-shadow:0 0.04em 0.1em rgba(0,0,0,.25);}
 #homeScreen #seruvenDugme .menu-copy span{font-family:'Nunito',sans-serif;font-weight:800;font-size:3.6cqw;margin-top:0.2em;}
-/* Sürüm adı (önbellek adı), ana sayfanın en altında */
-.surum-adi{margin:1.4% 0 0.5em;font-size:0.7em;color:#9aa6b8;text-align:center;}
+/* Sürüm adı (önbellek adı), üstteki KONFETİ şeridinde adın yanında */
+.surum-adi{margin-left:0.6em;}
 #gameTypeScreen .menu-card.purple, #challengeTypeScreen .menu-card.purple{min-height:78px;background:linear-gradient(105deg,#7f3dc2,#682bb1)}
 #challengeFriendScreen .menu-card.white,
 #randomWaitScreen .menu-card.white{
@@ -2763,6 +2765,8 @@ body:not(.dark-mode) #tournamentDetailScreen .td-score-number{color:#192a56;}
 /* Sayfa geçişleri: yeni sayfa alttan gelir, geri dönüşte kapanan sayfa aşağı iner */
 /* Bütün sayfalar aynı yükseklikten başlar (ana sayfadaki profil kartının üst kenarı): ilk öğenin üst boşluğu yok */
 .tam-sayfa > :first-child{margin-top:0 !important;}
+/* Alt menü görünürken sayfanın sonu menünün altında kalmasın */
+body:has(#bottomNav.bn-visible) .game{padding-bottom:calc(20px + var(--bn-nav-height) + env(safe-area-inset-bottom, 0px) / var(--k));}
 .tam-sayfa{animation:sayfaAc .28s ease;}
 /* Önceden çizme: sayfa görünmeden bir kez yerleştirilir (kodun gözünde gizli kalır) */
 .onceden-ciz{display:block !important;position:absolute !important;visibility:hidden !important;top:0;left:0;width:100%;pointer-events:none;animation:none !important;}

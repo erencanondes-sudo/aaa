@@ -334,42 +334,37 @@ return h;
 
 }
 
-/* Oyunlarım listeleri yalnız bilgiler (oyun, mesaj, davet vb.) değişince yeniden yazılır; yalnız zamanın geçmesi
-   (kalan saat) yeniden çizdirmez. Oyunlarım kapalıyken yalnız Oyunlar sekmesi hazır tutulur; Geçmiş Oyunlar ve İstekler
-   Oyunlarım açılınca telefon boşta kalınca yazılır (yeni çizim gelirse eskisi atlanır). */
+/* Oyunlarım listeleri yalnız içerikleri değişince yeniden yazılır (bilgi değişince ya da kalan saat değişince).
+   Oyunlarım kapalıyken yalnız Oyunlar sekmesi hazır tutulur: değişince arka planda yazılıp yerleştirilir (dakikada bir
+   kalan saate de bakılır). Geçmiş Oyunlar ve İstekler Oyunlarım açılınca telefon boşta kalınca yazılır
+   (yeni çizim gelirse eskisi atlanır). */
 let digerSekmeCizimNo=0;
-let listeCizimZamani=0;      // listelerin son yazıldığı an: kalan saatler bu ana göre hesaplanır
 let yazilanListeler={};      // ekrandaki son HTML (değişmediyse yeniden yazılmaz)
 
 function oyunListeleriniCiz(sadeceOyunlar){
 
 if(!sunucuDurumu)return;
 
-// Önce son yazılan anın saatiyle hazırlanır: farklıysa bilgi değişmiştir, şimdiki saatle yeniden hazırlanır
-let gercekSaat=Date.now;
-let hazirla=function(an){
-Date.now=function(){ return an; };
-try{ return oyunListeleriHtml(); } finally{ Date.now=gercekSaat; }
-};
 let acik=document.getElementById("historyScreen").style.display==="block";
-let yazilacak=(acik && !sadeceOyunlar) ? ["oyTourOngoing","ongoingList","oyTourPast","oyTourInvites","historyList","challengesList"] : ["oyTourOngoing","ongoingList"];
-let l=hazirla(listeCizimZamani||gercekSaat());
-let degisti=yazilacak.some(function(id){ return yazilanListeler[id]!==l.html[id]; });
-if(degisti){ listeCizimZamani=gercekSaat(); l=hazirla(listeCizimZamani); }
+let l=oyunListeleriHtml();
+let bosta=window.requestIdleCallback ? function(f){ requestIdleCallback(f,{timeout:300}); } : function(f){ setTimeout(f,30); };
 
 let yaz=function(id){
-if(yazilanListeler[id]===l.html[id])return;
+if(yazilanListeler[id]===l.html[id])return false;
 let el=document.getElementById(id);
-if(!el)return;
+if(!el)return false;
 el.innerHTML=l.html[id];
 yazilanListeler[id]=l.html[id];
+return true;
 };
 
-yaz("oyTourOngoing");
-yaz("ongoingList");
+let oyunlarYazildi=yaz("oyTourOngoing");
+oyunlarYazildi=yaz("ongoingList") || oyunlarYazildi;
+// Kapalıyken yazıldıysa sayfa arka planda bir kez yerleştirilir (açılışta beklenmesin)
+if(oyunlarYazildi && !acik)bosta(function(){ sayfayiOncedenCiz("historyScreen",null); });
 
 let no=++digerSekmeCizimNo;
-if(!sadeceOyunlar && acik)(window.requestIdleCallback ? function(f){ requestIdleCallback(f,{timeout:300}); } : function(f){ setTimeout(f,30); })(function(){
+if(!sadeceOyunlar && acik)bosta(function(){
 if(no!==digerSekmeCizimNo)return;
 ["oyTourPast","oyTourInvites","historyList","challengesList"].forEach(yaz);
 });
@@ -380,6 +375,11 @@ rozetYaz("gamesBadge",0);
 rozetYaz("historyBadge",l.siraBende+l.gelenSayi);
 
 }
+
+// Kalan saatler değişince Oyunlar sekmesi de güncellensin (değişmediyse hiçbir şey yazılmaz)
+setInterval(function(){
+if(currentUser && !currentUser.isGuest && sunucuDurumu)oyunListeleriniCiz(true);
+},60000);
 
 /* Oyunlarım'daki listelerin HTML'i ve rozet sayıları */
 function oyunListeleriHtml(){

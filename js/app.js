@@ -5127,10 +5127,10 @@ console.error("Service worker kaydedilemedi:",e);
 }
 
 
-// Sürüm adı: yüklü önbelleğin adı (sw.js'deki CACHE_NAME), ana sayfanın en altında; ilk açılışta önbellek kurulunca yazılır
+// Sürüm adı: yüklü önbelleğin adı (sw.js'deki CACHE_NAME), üstteki KONFETİ şeridinde; ilk açılışta önbellek kurulunca yazılır
 if(window.caches && navigator.serviceWorker)navigator.serviceWorker.ready.then(function(){ return caches.keys(); }).then(function(adlar){
 let s=adlar.filter(function(a){ return a.indexOf("konfeti-v")===0; }).sort(function(a,b){ return parseInt(a.slice(9))-parseInt(b.slice(9)); }).pop();
-if(s)document.getElementById("surumAdi").textContent=s;
+if(s)document.getElementById("surumAdi").textContent=s.slice(8);
 }).catch(function(){});
 
 window.history.pushState({app:true},"","");
