@@ -1249,6 +1249,7 @@ gameActive=false;
 aktifMotor=null;
 activeChallengeId=null;
 activeChallengeGameIndex=null;
+
 }
 });
 }
@@ -1304,6 +1305,15 @@ document.getElementById("authScreen").style.display="none";
 
 // Ekrandan çıkınca düello sohbeti kapanır
 if(ekKodYuklendi)sohbetKapat();
+
+// İleri açılan her sayfa en üstten başlar (önceki sayfanın kaydırma yeri yukarıda kaydedildi; geri dönüşte o yer korunur)
+if(!document.body.classList.contains("geri-gidiyor")){
+document.querySelector(".game").scrollTop=0;
+requestAnimationFrame(function(){
+let yeni=gorunenEkran();
+if(yeni)yeni.querySelectorAll("*").forEach(function(e){ if(e.scrollTop)e.scrollTop=0; });
+});
+}
 
 }
 
