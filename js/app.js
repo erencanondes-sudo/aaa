@@ -4524,19 +4524,6 @@ setTimeout(function(){ renderWordCards(); updateWordOperationText(); },250);
 return;
 }
 
-// Kelime Serüveni: buzlu taş 5+ harfli kelimede kullanılamaz
-let seruvenEngelMesaji=seruvenOyunu ? seruvenEngel(usedIndices,guess) : null;
-if(seruvenEngelMesaji){
-document.getElementById("wordMessage").innerHTML=seruvenEngelMesaji;
-playErrorSound();
-flashWordCards(usedIndices,"error",250);
-flashWordOperation("error",250);
-wordSequence=[];
-wordTiles.forEach(t=>t.used=false);
-setTimeout(function(){ renderWordCards(); updateWordOperationText(); },250);
-return;
-}
-
 if(wordFound.has(guess)){
 document.getElementById("wordMessage").innerHTML=guess+" zaten bulundu.";
 playAlreadyFoundSound();
