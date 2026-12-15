@@ -1824,7 +1824,7 @@ return a;
 }
 
 
-let clcPalette=["#e1effe","#e2f9e9","#ffe5e8","#ece8fe","#fdf8d2"];
+let clcPalette=["#e9f3fe","#e9fbee","#ffebed","#f0edfe","#fefadd"];
 
 /* Şimdilik: düello listesindeki oyuncuların profil resmi kendi resimleri yerine rastgele (yarısı resimsiz, yarısı avatars klasöründeki resimlerden biri).
    Her açılışta yeniden seçilir; açık kaldığı sürece aynı kart aynı resimle görünür. Klasörde olmayan numaralar (72, 77-79, 85, 89, 92) seçilmez. */

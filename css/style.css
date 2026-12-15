@@ -1646,7 +1646,7 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
     margin-left:-8px;
     margin-right:-8px;
     border-radius:18px;
-    background:#fff;
+    background:#f1f9fe;
     box-shadow:0 6px 14px rgba(26,46,75,.13);
     display:block;
     padding:9px 19px 0 10px;
