@@ -3684,6 +3684,12 @@ document.getElementById("wordMessage").innerHTML="Harflerden kelime türetiniz!"
 startWordTargetConfettiRain(wordAchievable.length);
 }
 
+// Kelime Serüveni: süre, kurallar ve hedef penceresi kapanınca başlar
+if(seruvenOyunu && !seruvenOyunu.basladi){
+seruvenBilgiGoster();
+return;
+}
+
 gameEndTime=Date.now()+time*1000;
 
 timer=setInterval(()=>{
@@ -3770,6 +3776,8 @@ playClickSoundNewgame();
 
 let inManagedContext=!!activeChallengeId || !!seruvenOyunu;
 duelloSonrakiGizle();
+let seruvenBilgiEl=document.getElementById("seruvenBilgi");
+if(seruvenBilgiEl)seruvenBilgiEl.remove();
 document.getElementById("wordNewGameBtn").style.display=inManagedContext ? "none" : "flex";
 
 if(restoredProgress){

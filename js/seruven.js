@@ -952,6 +952,41 @@ openDetailModal(h);
 
 }
 
+/* ---------- Seviye başında kurallar ve hedef ----------
+   Pencere kapanınca (Tamam ya da ×) süre başlar. */
+
+function seruvenHedefMetni(){
+let o=seruvenOyunu;
+let a=o.ayar;
+if(o.tur==="hedef")return a.kelimeler.length>1 ? a.kelimeler.length+" hedef kelimeyi bul" : "Hedef kelimeyi bul";
+if(o.tur==="av")return o.toplam+" harf avla";
+if(o.tur==="bomba")return o.toplam+" bombayı çöz";
+return a.hedef+(a.sayim==="uzun" ? " puan topla" : " kelime bul");
+}
+
+function seruvenBilgiGoster(){
+let o=seruvenOyunu;
+let eski=document.getElementById("seruvenBilgi");
+if(eski)eski.remove();
+let baslik=SERUVEN_KISIMLARI[o.kisim].ad+" · "+(o.seviye===SERUVEN_RASTGELE_SEVIYE ? "Rastgele Oyun" : (o.seviye+1)+". Seviye");
+document.getElementById("playArea").insertAdjacentHTML("beforeend",
+"<div id=\"seruvenBilgi\"><div class=\"seruven-bilgi-kart\">"
++"<button class=\"seruven-bilgi-kapat\" onclick=\"seruvenBilgiKapat()\" aria-label=\"Kapat\">×</button>"
++"<p class=\"seruven-bilgi-baslik\">"+baslik+"</p>"
++"<p class=\"seruven-bilgi-kural\">"+seruvenKuralMetni()+"</p>"
++"<p class=\"seruven-bilgi-hedef\">🎯 "+seruvenHedefMetni()+" · ⏱️ "+o.ayar.sure+" sn</p>"
++"<button class=\"seruven-bilgi-tamam\" onclick=\"seruvenBilgiKapat()\">Tamam</button>"
++"</div></div>");
+}
+
+function seruvenBilgiKapat(){
+let el=document.getElementById("seruvenBilgi");
+if(el)el.remove();
+if(!seruvenOyunu || seruvenOyunu.basladi)return;
+seruvenOyunu.basladi=true;
+startWordTimerTick();
+}
+
 /* Sonuç penceresinden seviyeler sayfasına (oyun ekranı geçmişten çıkarılır, geri tuşu kısımlar sayfasına gider) */
 function seruvenSeviyelereDon(k){
 closeDetailModal();

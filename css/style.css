@@ -2926,3 +2926,12 @@ body.dark-mode #seruvenSeviyeScreen .menu-card.full-card.white{background:rgba(3
 body.dark-mode #seruvenSeviyeScreen .menu-card.full-card.white .icon-circle{background:rgba(255,255,255,.08);}
 body.dark-mode #seruvenSeviyeScreen .menu-card.full-card.white .menu-copy span{color:#93a5c2;}
 body.dark-mode #seruvenSeviyeScreen .menu-card.full-card.white .arrow{color:#5f7aa6;}
+
+/* Kelime Serüveni: seviye başında kurallar ve hedef (kapanınca süre başlar) */
+#seruvenBilgi{position:fixed;inset:0;z-index:500;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:6%;box-sizing:border-box;}
+.seruven-bilgi-kart{position:relative;width:100%;max-width:24em;box-sizing:border-box;background:#ffffff;border-radius:1.2em;padding:1.4em 1.2em 1.1em;box-shadow:0 0.5em 1.5em rgba(0,0,0,.3);text-align:center;}
+.seruven-bilgi-kapat{position:absolute;top:0.3em;right:0.4em;border:none;background:none;font-size:1.6em;line-height:1;color:#7b8fae;padding:0.2em 0.35em;cursor:pointer;}
+.seruven-bilgi-baslik{font-weight:900;color:#1e293b;font-size:1.15em;margin:0 1.4em 0.7em;}
+.seruven-bilgi-kural{color:#334155;font-size:0.95em;line-height:1.4;margin:0 0 0.9em;}
+.seruven-bilgi-hedef{background:#fff4e0;color:#b45309;font-weight:800;font-size:0.95em;border-radius:0.7em;padding:0.55em 0.7em;margin:0 0 1em;}
+.seruven-bilgi-tamam{width:100%;border:none;border-radius:0.8em;background:#16a34a;color:#ffffff;font-weight:800;font-size:1.05em;padding:0.75em;cursor:pointer;}
