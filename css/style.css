@@ -1966,6 +1966,7 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 .clc-title-group{display:flex;align-items:center;gap:6px;margin-left:6px;}
 
 .clc-title{font-size:12px;font-weight:800;color:#1e293b;margin:0;line-height:1;position:relative;top:1px;}
+.clc-title-ikon{margin-right:0.35em;}
 .clc-user-list{
     display:flex;
     gap:10px;
