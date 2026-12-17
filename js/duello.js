@@ -904,16 +904,12 @@ if(!scrollEl)return;
 // index.html'deki boş kartlar ilk çizimde saklanır
 if(clcBosKartlar===null)clcBosKartlar=scrollEl.innerHTML;
 
-let kisiler=acikOyuncular().slice(0,15);
+// Önceki açılıştan kalan bilgi gösterilmez: sunucudan yeni liste gelene kadar boş kartlar (boş profil resmi) görünür
+let kisiler=(sunucuDurumu && sunucuDurumu.kayitli) ? [] : acikOyuncular().slice(0,15);
 
 // Liste gelene kadar ya da liste boşsa boş kartlar görünür
 if(!kisiler.length){
 scrollEl.innerHTML=clcBosKartlar;
-// Şimdilik boş kartlarda da rastgele profil resmi (yarısı resimsiz)
-scrollEl.querySelectorAll(".clc-avatar").forEach(function(el,i){
-let r=panel2Avatari("bos"+i);
-if(r)el.innerHTML=avatarHtml(r);
-});
 updateHomeClcArrow();
 return;
 }

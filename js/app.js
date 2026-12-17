@@ -551,6 +551,8 @@ if(uid)kayitli=JSON.parse(localStorage.getItem("konfetiProfil_"+uid)||"null");
 
 if(uid && kayitli){
 sunucuDurumu=kayitliDurum();
+// Önceki açılıştan kalan bilgi: düello listesi bununla değil, sunucudan gelen yeni bilgiyle çizilir
+if(sunucuDurumu)sunucuDurumu.kayitli=true;
 document.getElementById("sessionCheckScreen").style.display="none";
 onLoginSuccess(uid,kayitli,true);
 if(kayitliBelge())acilisIste().then(function(v){ acilisUygula(uid,v); }).catch(function(){});
