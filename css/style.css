@@ -888,7 +888,7 @@ button{
 .oy-tour-list:empty{display:none;}
 
 /* Panel2 (Düelloya açık olanlar): ekranda görünen kartların profil resimleri sırayla "canlanır".
-   20 sn'de bir sıradaki kartın resmi 0,8 sn canlanır (kod: js/app.js clcReviveNext). */
+   20 sn'de bir sıradaki kartın resmi 1,4 sn hafifçe parlar (kod: js/app.js clcReviveNext). */
 /* Avatarlar baştan kendi katmanında dursun: animasyon başlarken/biterken katman değişiminden doğan küçük kaymayı önler */
 #homeClcScroll .clc-avatar{will-change:transform,filter;transform:translateZ(0);backface-visibility:hidden;}
 #historyScreen .oy-panel-wrap > .oy-tour-list,

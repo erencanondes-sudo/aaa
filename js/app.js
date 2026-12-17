@@ -1929,21 +1929,11 @@ arrowEl.classList.toggle("clc-arrow-hidden",atEnd);
 }
 
 
-/* Panel2 profil resmi animasyonları: ekranda görünen kartlar sırayla, her seferinde rastgele bir animasyon (bir öncekiyle aynı olmaz).
-   Yalnız yerinde duran hareketler (dönme, sallanma, kayma yok). İlki açılışta da kullanılır. */
-const CLC_AVATAR_ANIMATIONS=[
-// 1 - Kararıp aydınlan
-[{transform:"scale(1)",filter:"brightness(1)"},{transform:"scale(.95)",filter:"brightness(.12)"},{transform:"scale(1.05)",filter:"brightness(1.7)"},{transform:"scale(1)",filter:"brightness(1)"}],
-// 2 - Küçülüp büyü
-[{transform:"scale(1)"},{transform:"scale(.70)"},{transform:"scale(1.18)"},{transform:"scale(1)"}],
-// 3 - Nabız
-[{transform:"scale(1)"},{transform:"scale(1.13)"},{transform:"scale(1)"},{transform:"scale(1.10)"},{transform:"scale(1)"}],
-// 4 - Parlama
-[{transform:"scale(1)",filter:"brightness(1)"},{transform:"scale(1.06)",filter:"brightness(2)"},{transform:"scale(1.02)",filter:"brightness(1.3)"},{transform:"scale(1)",filter:"brightness(1)"}]
-];
+/* Panel2 profil resmi animasyonu: ekranda görünen kartlar sırayla hafifçe parlar (yerinde, dönme/kayma yok) */
+const CLC_PARLAMA=[{filter:"brightness(1)",transform:"scale(1)"},{filter:"brightness(1.35)",transform:"scale(1.02)"},{filter:"brightness(1)",transform:"scale(1)"}];
+const CLC_PARLAMA_SURE={duration:1400,easing:"ease-in-out"};
 
 let clcReviveLastIndex=-1;
-let clcLastAnimation=-1;
 let clcReviveTimer=null;
 let clcIntroScheduled=false;
 let clcIntroDone=false;
@@ -1953,7 +1943,7 @@ clearTimeout(clcReviveTimer);
 clcReviveTimer=setTimeout(clcReviveNext,ms);
 }
 
-// Açılışta (konfeti yağmuru bitmek üzereyken) ilk 3 kartın profil resmi birlikte kararıp aydınlanır; sadece bir kez
+// Açılışta (konfeti yağmuru bitmek üzereyken) ilk 3 kartın profil resmi birlikte parlar; sadece bir kez
 function clcIntroSpin(attempt){
 
 if(clcIntroDone)return;
@@ -1980,14 +1970,13 @@ let reduceMotion=window.matchMedia && window.matchMedia("(prefers-reduced-motion
 if(!reduceMotion){
 cards.forEach(function(card){
 let avatar=card.querySelector(".clc-avatar");
-if(avatar && avatar.animate)avatar.animate(CLC_AVATAR_ANIMATIONS[0],{duration:800,easing:"ease-in-out"});
+if(avatar && avatar.animate)avatar.animate(CLC_PARLAMA,CLC_PARLAMA_SURE);
 });
 }
 
-clcLastAnimation=0;
 clcReviveLastIndex=cards.length-1;
 
-// Sonrasında 20 sn'de bir rastgele animasyon
+// Sonrasında 20 sn'de bir sıradaki kart parlar
 clcScheduleNext(20000);
 
 }
@@ -2029,15 +2018,9 @@ let avatar=cards[nextIdx].querySelector(".clc-avatar");
 
 if(avatar && avatar.animate){
 
-let animIndex;
-do{
-animIndex=Math.floor(Math.random()*CLC_AVATAR_ANIMATIONS.length);
-}while(animIndex===clcLastAnimation && CLC_AVATAR_ANIMATIONS.length>1);
-
-clcLastAnimation=animIndex;
 clcReviveLastIndex=nextIdx;
 
-avatar.animate(CLC_AVATAR_ANIMATIONS[animIndex],{duration:800,easing:"ease-in-out"});
+avatar.animate(CLC_PARLAMA,CLC_PARLAMA_SURE);
 
 // Sıradaki kart 20 sn sonra
 nextDelay=20000;
