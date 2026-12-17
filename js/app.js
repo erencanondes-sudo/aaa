@@ -137,9 +137,11 @@ window.addEventListener("offline",refreshOnlineDependentScreens);
 
 /* ===== EKRAN ÖLÇEĞİ (zoom) =====
    Referans: kullanılabilir yükseklik 806.2 px (oran 8.062), o zamanki reklam payı 100 px.
-   Reklam alanı (--ad-h) ve altındaki şerit sabit; geri kalan her şey aynı çarpanla ölçeklenir.
-   Çarpan = (kullanılabilir yükseklik - reklam alanı - şerit) / referanstaki ölçeklenen toplam */
-const UI_REF_SCALABLE=706.2;
+   Reklam alanı (--ad-h) sabit; altındaki uygulama adı alanı (44 birim) ve geri kalan her şey aynı çarpanla ölçeklenir.
+   (Sayfanın üst boşluğundan 8 birim ad alanına geçti: ölçeklenen toplam 706.2 - 8)
+   Çarpan = (kullanılabilir yükseklik - reklam alanı) / (referanstaki ölçeklenen toplam + ad alanı) */
+const UI_REF_SCALABLE=698.2;
+const UI_REF_SERIT=44;
 const UI_REF_NAV=56;
 const UI_K_MIN=0.7;
 const UI_K_MAX=1.35;
@@ -165,8 +167,8 @@ function applyUiScale(){
 let usable=measureUsableHeight();
 let total=hasSystemNavBar ? (UI_REF_SCALABLE-UI_REF_NAV) : UI_REF_SCALABLE;
 
-let reklamPayi=document.getElementById("reklamAlani").offsetHeight+document.getElementById("reklamSerit").offsetHeight;
-let k=(usable-reklamPayi)/total;
+let reklamPayi=document.getElementById("reklamAlani").offsetHeight;
+let k=(usable-reklamPayi)/(total+UI_REF_SERIT);
 k=Math.min(UI_K_MAX,Math.max(UI_K_MIN,k));
 k=Math.round(k*1000)/1000;
 
@@ -207,6 +209,68 @@ setTimeout(applyUiScale,350);
 });
 
 applyUiScale();
+
+
+/* ===== ANA SAYFA YERLEŞİMİ =====
+   Panel1'in üst kenarı sabit; Panel2'nin alt kenarı sayfanın alt boşluğunda (alt menünün biraz üstünde) biter.
+   Arada kalan yer öğeler arasındaki 4 boşluğa eşit eklenir (--ara-ek, sınırlı). Boşluklar en dardayken bile sığmıyorsa
+   ana sayfa bütün olarak küçültülür (üstten ortalı). Ölçüler ekran px'inden sayfa birimine çevrilir. */
+const ANA_ARA_EK_MIN=-2;
+const ANA_ARA_EK_MAX=24;
+const ANA_OLCEK_MIN=0.8;
+let anaAraEk=0,anaOlcek=1;
+
+function anaSayfaYerlestir(){
+
+let ana=document.getElementById("homeScreen");
+let game=document.querySelector(".game");
+if(!ana || !game || ana.style.display==="none")return;
+
+let ilk=ana.firstElementChild,son=ana.lastElementChild;
+let ust=ilk.getBoundingClientRect().top,alt=son.getBoundingClientRect().bottom;
+if(alt-ust<=0)return;
+
+let k=uiK||1;
+let st=getComputedStyle(game);
+let kullanilir=game.clientHeight-parseFloat(st.paddingTop)-parseFloat(st.paddingBottom);
+// Şu anki içerik boyundan, eklenen boşluk ve küçültme çıkarılarak asıl boy bulunur
+let asil=(alt-ust)/k/anaOlcek-4*anaAraEk;
+
+let ek,olcek=1;
+if(kullanilir>=asil+4*ANA_ARA_EK_MIN){
+ek=Math.min(ANA_ARA_EK_MAX,Math.max(ANA_ARA_EK_MIN,(kullanilir-asil)/4));
+}
+else{
+ek=ANA_ARA_EK_MIN;
+olcek=Math.max(ANA_OLCEK_MIN,kullanilir/(asil+4*ek));
+}
+ek=Math.round(ek*10)/10;
+olcek=Math.round(olcek*1000)/1000;
+if(Math.abs(ek-anaAraEk)<0.2 && Math.abs(olcek-anaOlcek)<0.002)return;
+
+anaAraEk=ek;anaOlcek=olcek;
+ana.style.setProperty("--ara-ek",ek+"px");
+if(olcek<1){
+ana.style.transform="scale("+olcek+")";
+ana.style.transformOrigin="50% 0";
+// Küçülen kısmın yeri boş kaydırma bırakmasın
+ana.style.marginBottom=(-(1-olcek)*(asil+4*ek))+"px";
+}
+else{
+ana.style.transform="";
+ana.style.transformOrigin="";
+ana.style.marginBottom="";
+}
+
+}
+
+if(window.ResizeObserver){
+let anaGozcu=new ResizeObserver(function(){ anaSayfaYerlestir(); });
+anaGozcu.observe(document.querySelector(".game"));
+anaGozcu.observe(document.getElementById("homeScreen"));
+}
+window.addEventListener("load",function(){ setTimeout(anaSayfaYerlestir,400); });
+if(document.fonts && document.fonts.ready)document.fonts.ready.then(anaSayfaYerlestir);
 
 
 /* Yapay reklam (deneme, gerçek AdMob gelene kadar): reklam alanına gerçekteki gibi biraz geç yüklenir
