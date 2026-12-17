@@ -1935,7 +1935,7 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 .clc-panel{
     background:#fff;
     border-radius:18px;
-    padding:3px 10px 10px;
+    padding:3px 6px 10px;
     box-shadow:0 6px 16px rgba(30,45,70,.08);
     position:relative;
     box-sizing:border-box;
@@ -2009,7 +2009,7 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 .clc-more-card:active{transform:scale(.97);}
 .clc-scroll-arrow{
     position:absolute;
-    right:-8px;
+    right:-10px;
     top:58%;
     transform:translateY(-50%);
     width:34px;height:34px;
