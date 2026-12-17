@@ -916,6 +916,7 @@ return;
 
 scrollEl.innerHTML=kisiler.map(function(u,i){ return buildHomeClcCardHtml(u,clcPalette[i%clcPalette.length]); }).join("")
 +"<div class=\"clc-more-card\" onclick=\"openChallengeRandom()\"><span>Devamını gör<br>&gt;&gt;</span></div>";
+clcAdlariKisalt();
 
 scrollEl.onscroll=updateHomeClcArrow;
 updateHomeClcArrow();

@@ -266,7 +266,7 @@ ana.style.marginBottom="";
 }
 
 if(window.ResizeObserver){
-let anaGozcu=new ResizeObserver(function(){ anaSayfaYerlestir(); });
+let anaGozcu=new ResizeObserver(function(){ anaSayfaYerlestir(); clcAdlariKisalt(); });
 anaGozcu.observe(document.querySelector(".game"));
 anaGozcu.observe(document.getElementById("homeScreen"));
 }
@@ -1901,6 +1901,24 @@ if(!(anahtar in panel2Secilen)){
 panel2Secilen[anahtar]="img:avatar-"+(1+Math.floor(Math.random()*AVATAR_IMAGE_COUNT));
 }
 return panel2Secilen[anahtar];
+}
+
+/* Panel2 kartlarında sığmayan kullanıcı adı ".." ile kısalır (CSS yalnız "…" koyabiliyor).
+   Tam ad data-ad'da durur; ana sayfa görünür değilken ölçülemediği için ana sayfa boyu değişince yeniden çalışır. */
+function clcAdlariKisalt(){
+document.querySelectorAll("#homeClcScroll .clc-username").forEach(function(el){
+let tam=el.getAttribute("data-ad");
+if(tam===null){ tam=el.textContent; el.setAttribute("data-ad",tam); }
+el.textContent=tam;
+if(!el.clientWidth || el.scrollWidth<=el.clientWidth)return;
+let alt=0,ust=tam.length;
+while(alt<ust){
+let orta=Math.ceil((alt+ust)/2);
+el.textContent=tam.slice(0,orta)+"..";
+if(el.scrollWidth<=el.clientWidth)alt=orta; else ust=orta-1;
+}
+el.textContent=tam.slice(0,alt)+"..";
+});
 }
 
 function buildHomeClcCardHtml(u,bgColor){
