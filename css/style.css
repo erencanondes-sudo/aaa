@@ -1992,7 +1992,7 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
     font-size:4.5em;
 }
 .clc-avatar .av-img{border-radius:0;}
-.clc-username-wrap{display:flex;align-items:center;gap:3px;margin:0.4em 0 0.5em;position:relative;left:-1px;max-width:100%;padding:0 6px;}
+.clc-username-wrap{display:flex;align-items:center;gap:3px;margin:0.4em 0 0.35em;position:relative;left:-1px;max-width:100%;padding:0 6px;}
 .clc-flag{font-size:11px;line-height:1;flex:none;}
 .clc-username{font-weight:800;color:#1e293b;font-size:11.5px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .clc-more-card{
