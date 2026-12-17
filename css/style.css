@@ -2021,10 +2021,10 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 .clc-more-card:active{transform:scale(.97);}
 .clc-scroll-arrow{
     position:absolute;
-    right:-6px;
+    right:-7px;
     top:58%;
     transform:translateY(-50%);
-    width:33px;height:33px;
+    width:28px;height:28px;
     background:#fff;
     border-radius:50%;
     display:flex;align-items:center;justify-content:center;
