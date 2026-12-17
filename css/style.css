@@ -127,7 +127,7 @@ input,textarea{
     margin:auto;
     background:#ebeef5;
     border-radius:0;
-    padding-top:15px;
+    padding-top:14px;
     padding-right:calc(20px + env(safe-area-inset-right, 0px) / var(--k));
     padding-bottom:calc(20px + env(safe-area-inset-bottom, 0px) / var(--k));
     padding-left:calc(20px + env(safe-area-inset-left, 0px) / var(--k));
@@ -1646,7 +1646,7 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
     margin-left:-8px;
     margin-right:-8px;
     border-radius:18px;
-    background:#f1f9fe;
+    background:#fff;
     box-shadow:0 6px 14px rgba(26,46,75,.13);
     display:block;
     padding:9px 19px 0 10px;
@@ -1678,7 +1678,7 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
     box-sizing:border-box;
 }
 #homeScreen .welcome-content{flex:1;padding-left:16px;min-width:0}
-#homeScreen .welcome-text{font-size:18px;font-weight:800;margin:0 0 10px 0;color:#172f62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;}
+#homeScreen .welcome-text{font-size:16px;font-weight:800;margin:0 0 10px 0;color:#172f62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;}
 #homeScreen .stats{
     background:none;
     border-radius:0;
@@ -1696,8 +1696,8 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 #homeScreen .stat{display:flex;align-items:center;gap:6px;flex:1;min-width:0;}
 #homeScreen .stat-icon{font-size:20px;flex:none;}
 #homeScreen .stat-text{min-width:0;overflow:hidden;}
-#homeScreen .stat b{display:block;font-size:17px;color:#172f62;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-#homeScreen .stat small{display:block;color:#53627d;font-size:10px;margin-top:2px;line-height:1.15;white-space:normal;}
+#homeScreen .stat b{display:block;font-size:15px;color:#172f62;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#homeScreen .stat small{display:block;color:#53627d;font-size:8px;margin-top:2px;line-height:1.15;white-space:normal;}
 #homeScreen .vline{height:34px;width:1px;background:#e5e8ee;margin:0 8px;flex:none;}
 
 #homeScreen .guest-prompt-row{
@@ -2073,6 +2073,10 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 #homeScreen .friends-card, #detailModalContent .friends-card, #detailModalContent .settings-card{
     --card-blur-color:rgba(30,45,70,.05);
 }
+/* Panel1'deki 3 düğme: yazılar aynı, üst-alt boşluk daha az */
+#homeScreen .settings-card,
+#homeScreen .info-card,
+#homeScreen .friends-card{min-height:48px;padding-top:5px;padding-bottom:5px;}
 #homeScreen .settings-card:active,
 #homeScreen .info-card:active,
 #homeScreen .friends-card:active,
