@@ -1794,7 +1794,7 @@ function buildChallengeListUserHtml(u){
 return "<div class=\"oy-card\">"
 +"<div class=\"oy-avatar-col\">"
 +"<div class=\"oy-avatar-ring\" onclick=\"viewUserProfile('"+u.username+"','challengeList')\"><div class=\"oy-avatar\">"+avatarHtml(u.avatarEmoji)+"</div></div>"
-+"<div class=\"oy-word-count\">"+(typeof u.successPct==="number" ? "%"+u.successPct : "–")+"</div>"
++"<div class=\"oy-word-count\">"+madalyaEmoji(u.madalya)+(typeof u.successPct==="number" ? "%"+u.successPct : "–")+"</div>"
 +"</div>"
 +"<div class=\"oy-content\">"
 +"<div class=\"oy-card-header\">"
@@ -1828,13 +1828,12 @@ return a;
 
 let clcPalette=["#e9f3fe","#e9fbee","#ffebed","#f0edfe","#fefadd"];
 
-/* Şimdilik: düello listesindeki oyuncuların profil resmi kendi resimleri yerine rastgele (yarısı resimsiz, yarısı avatars klasöründeki resimlerden biri).
-   Her açılışta yeniden seçilir; açık kaldığı sürece aynı kart aynı resimle görünür. Klasörde olmayan numaralar (72, 77-79, 85, 89, 92) seçilmez. */
-const PANEL2_RESIMLER=Array.from({length:97},function(x,i){ return i+1; }).filter(function(n){ return [72,77,78,79,85,89,92].indexOf(n)===-1; });
+/* Şimdilik: düello listesindeki oyuncuların profil resmi kendi resimleri yerine avatars klasöründeki resimlerden rastgele biri.
+   Her açılışta yeniden seçilir; açık kaldığı sürece aynı kart aynı resimle görünür. */
 let panel2Secilen={};
 function panel2Avatari(anahtar){
 if(!(anahtar in panel2Secilen)){
-panel2Secilen[anahtar]=Math.random()<0.5 ? null : "img:avatar-"+PANEL2_RESIMLER[Math.floor(Math.random()*PANEL2_RESIMLER.length)];
+panel2Secilen[anahtar]="img:avatar-"+(1+Math.floor(Math.random()*AVATAR_IMAGE_COUNT));
 }
 return panel2Secilen[anahtar];
 }
@@ -1846,7 +1845,7 @@ let flag=countryFlagEmoji(u.country);
 return "<div class=\"clc-card\" style=\"background:"+bgColor+";--clc-bg:"+bgColor+";\" onclick=\"viewUserProfile('"+u.username+"','home')\">"
 +"<div class=\"clc-avatar\">"+avatarHtml(u.avatarEmoji)+"</div>"
 +"<div class=\"clc-username-wrap\">"+(flag ? "<span class=\"clc-flag\">"+flag+"</span>" : "")+"<span class=\"clc-username\">"+u.username+"</span></div>"
-+"<div class=\"clc-level\">"+(typeof u.successPct==="number" ? "%"+u.successPct : "–")+"</div>"
++"<div class=\"clc-level\">"+madalyaEmoji(u.madalya)+(typeof u.successPct==="number" ? "%"+u.successPct : "–")+"</div>"
 +"<button class=\"clc-challenge-btn\" onclick=\"event.stopPropagation();challengeFromProfile('"+u.username+"')\"><span>⚔️</span> Meydan Oku</button>"
 +"</div>";
 
@@ -2341,8 +2340,13 @@ const AVATAR_EMOJI_CHOICES=["👤","😀","😎","🤓","🥳","😺","🐶","�
 
 /* Resimli profil simgeleri: dosyalar avatars/ klasöründe (ad.webp).
    Sunucuda "img:ad" olarak kaydedilir. */
-const AVATAR_IMAGE_COUNT=97;
+const AVATAR_IMAGE_COUNT=28;
 const AVATAR_IMAGE_CHOICES=Array.from({length:AVATAR_IMAGE_COUNT},function(_,i){ return "avatar-"+(i+1); });
+
+/* Kelime Serüveni madalyası: 0 yok, 1 bronz, 2 gümüş, 3 altın */
+function madalyaEmoji(m){
+return ["","🥉 ","🥈 ","🥇 "][m]||"";
+}
 
 function avatarHtml(v){
 
@@ -2350,7 +2354,10 @@ v=v||"👤";
 
 if(typeof v==="string" && v.indexOf("img:")===0){
 let name=v.slice(4).replace(/[^a-zA-Z0-9_-]/g,"");
-return "<img class=\"av-img\" src=\"avatars/"+name+".webp\" alt=\"\" loading=\"lazy\">";
+// Artık olmayan eski resim numaraları (28'den büyük) varsayılan simgeyle gösterilir
+let no=/^avatar-(\d+)$/.exec(name);
+if(!no || +no[1]<1 || +no[1]>AVATAR_IMAGE_COUNT)return "👤";
+return "<img class=\"av-img\" src=\"avatars/"+name+".webp\" alt=\"\" loading=\"lazy\" decoding=\"async\">";
 }
 
 return v;
