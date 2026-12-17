@@ -1929,28 +1929,17 @@ arrowEl.classList.toggle("clc-arrow-hidden",atEnd);
 }
 
 
-/* Panel2 profil resmi animasyonları: ekranda görünen kartlar sırayla, her seferinde rastgele bir animasyon (bir öncekiyle aynı olmaz) */
+/* Panel2 profil resmi animasyonları: ekranda görünen kartlar sırayla, her seferinde rastgele bir animasyon (bir öncekiyle aynı olmaz).
+   Yalnız yerinde duran hareketler (dönme, sallanma, kayma yok). İlki açılışta da kullanılır. */
 const CLC_AVATAR_ANIMATIONS=[
-// 1 - 360 derece dön
-[{transform:"rotate(0deg) scale(1)"},{transform:"rotate(360deg) scale(1.05)"},{transform:"rotate(360deg) scale(1)"}],
+// 1 - Kararıp aydınlan
+[{transform:"scale(1)",filter:"brightness(1)"},{transform:"scale(.95)",filter:"brightness(.12)"},{transform:"scale(1.05)",filter:"brightness(1.7)"},{transform:"scale(1)",filter:"brightness(1)"}],
 // 2 - Küçülüp büyü
 [{transform:"scale(1)"},{transform:"scale(.70)"},{transform:"scale(1.18)"},{transform:"scale(1)"}],
-// 3 - Kararıp aydınlan
-[{transform:"scale(1)",filter:"brightness(1)"},{transform:"scale(.95)",filter:"brightness(.12)"},{transform:"scale(1.05)",filter:"brightness(1.7)"},{transform:"scale(1)",filter:"brightness(1)"}],
-// 4 - Sallan
-[{transform:"rotate(0deg)"},{transform:"rotate(-12deg)"},{transform:"rotate(12deg)"},{transform:"rotate(-8deg)"},{transform:"rotate(8deg)"},{transform:"rotate(0deg)"}],
-// 5 - Nabız
+// 3 - Nabız
 [{transform:"scale(1)"},{transform:"scale(1.13)"},{transform:"scale(1)"},{transform:"scale(1.10)"},{transform:"scale(1)"}],
-// 6 - Yukarı çıkıp yerine otur
-[{transform:"translateY(0) scale(1)"},{transform:"translateY(-18px) scale(1.05)"},{transform:"translateY(4px) scale(.98)"},{transform:"translateY(0) scale(1)"}],
-// 7 - Sağa sola hareket
-[{transform:"translateX(0)"},{transform:"translateX(-14px)"},{transform:"translateX(14px)"},{transform:"translateX(-8px)"},{transform:"translateX(0)"}],
-// 8 - Parlama
-[{transform:"scale(1)",filter:"brightness(1)"},{transform:"scale(1.06)",filter:"brightness(2)"},{transform:"scale(1.02)",filter:"brightness(1.3)"},{transform:"scale(1)",filter:"brightness(1)"}],
-// 9 - Dönerek büyü
-[{transform:"rotate(0deg) scale(1)"},{transform:"rotate(160deg) scale(.78)"},{transform:"rotate(320deg) scale(1.14)"},{transform:"rotate(360deg) scale(1)"}],
-// 10 - Titreşim + büyüme
-[{transform:"translate(0,0) scale(1)"},{transform:"translate(-5px,2px) scale(1.05)"},{transform:"translate(5px,-2px) scale(1.08)"},{transform:"translate(-4px,1px) scale(1.04)"},{transform:"translate(0,0) scale(1)"}]
+// 4 - Parlama
+[{transform:"scale(1)",filter:"brightness(1)"},{transform:"scale(1.06)",filter:"brightness(2)"},{transform:"scale(1.02)",filter:"brightness(1.3)"},{transform:"scale(1)",filter:"brightness(1)"}]
 ];
 
 let clcReviveLastIndex=-1;
@@ -1964,7 +1953,7 @@ clearTimeout(clcReviveTimer);
 clcReviveTimer=setTimeout(clcReviveNext,ms);
 }
 
-// Açılışta (konfeti yağmuru bitmek üzereyken) ilk 3 kartın profil resmi birlikte döner; sadece bir kez
+// Açılışta (konfeti yağmuru bitmek üzereyken) ilk 3 kartın profil resmi birlikte kararıp aydınlanır; sadece bir kez
 function clcIntroSpin(attempt){
 
 if(clcIntroDone)return;
@@ -1979,7 +1968,7 @@ setTimeout(function(){ clcIntroSpin(attempt+1); },500);
 }
 else{
 clcIntroDone=true;
-clcScheduleNext(15000);
+clcScheduleNext(20000);
 }
 return;
 }
@@ -1998,8 +1987,8 @@ if(avatar && avatar.animate)avatar.animate(CLC_AVATAR_ANIMATIONS[0],{duration:80
 clcLastAnimation=0;
 clcReviveLastIndex=cards.length-1;
 
-// Sonrasında 15 sn'de bir rastgele animasyon
-clcScheduleNext(15000);
+// Sonrasında 20 sn'de bir rastgele animasyon
+clcScheduleNext(20000);
 
 }
 
@@ -2050,8 +2039,8 @@ clcReviveLastIndex=nextIdx;
 
 avatar.animate(CLC_AVATAR_ANIMATIONS[animIndex],{duration:800,easing:"ease-in-out"});
 
-// Sıradaki kart 15 sn sonra
-nextDelay=15000;
+// Sıradaki kart 20 sn sonra
+nextDelay=20000;
 
 }
 
