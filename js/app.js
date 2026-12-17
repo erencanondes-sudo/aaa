@@ -1844,8 +1844,7 @@ let flag=countryFlagEmoji(u.country);
 
 return "<div class=\"clc-card\" style=\"background:"+bgColor+";--clc-bg:"+bgColor+";\" onclick=\"viewUserProfile('"+u.username+"','home')\">"
 +"<div class=\"clc-avatar\">"+avatarHtml(u.avatarEmoji)+"</div>"
-+"<div class=\"clc-username-wrap\">"+(flag ? "<span class=\"clc-flag\">"+flag+"</span>" : "")+"<span class=\"clc-username\">"+u.username+"</span></div>"
-+"<div class=\"clc-level\">"+madalyaEmoji(u.madalya)+(typeof u.successPct==="number" ? "%"+u.successPct : "–")+"</div>"
++"<div class=\"clc-username-wrap\">"+(flag ? "<span class=\"clc-flag\">"+flag+"</span>" : "")+"<span class=\"clc-username\">"+u.username+"</span>"+(u.madalya ? "<span class=\"clc-flag\">"+madalyaEmoji(u.madalya).trim()+"</span>" : "")+"</div>"
 +"</div>";
 
 }

@@ -1643,8 +1643,8 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 #homeScreen .welcome{
     min-height:80px;
     margin-bottom:3.5%;
-    margin-left:-8px;
-    margin-right:-8px;
+    margin-left:-10px;
+    margin-right:-10px;
     border-radius:18px;
     background:#fff;
     box-shadow:0 6px 14px rgba(26,46,75,.13);
@@ -1943,7 +1943,7 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 #homeClcPanel{
     background:#f1f9fe;
     border-radius:18px 18px 8px 8px;
-    padding-bottom:2px;
+    padding-bottom:0;
 }
 .clc-header{
     display:flex;
@@ -1961,7 +1961,6 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
     gap:10px;
     overflow-x:auto;
     margin-top:3px;
-    padding-bottom:2px;
     scroll-behavior:smooth;
 }
 .clc-card{
@@ -1984,10 +1983,9 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
     font-size:4.5em;
 }
 .clc-avatar .av-img{border-radius:0;}
-.clc-username-wrap{display:flex;align-items:center;gap:3px;margin:0.4em 0 0;position:relative;left:-1px;max-width:100%;padding:0 6px;}
+.clc-username-wrap{display:flex;align-items:center;gap:3px;margin:0.4em 0 0.5em;position:relative;left:-1px;max-width:100%;padding:0 6px;}
 .clc-flag{font-size:11px;line-height:1;flex:none;}
 .clc-username{font-weight:800;color:#1e293b;font-size:11.5px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.clc-level{font-size:10.5px;line-height:1.1;position:relative;left:-1px;font-weight:800;color:#334155;margin-bottom:0.6em;}
 .clc-more-card{
     flex:0 0 auto;
     width:92px;
@@ -2027,10 +2025,9 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 /* Düello listesi: bilgi gelene kadar kartlar normal, yalnız resim/ad/oran gri */
 .clc-iskelet{cursor:default;}
 .clc-iskelet-resim{width:100%;height:100%;background:#e2e8f0;}
-/* Boş kart çubukları gerçek kartın ad ve oran satırlarının içinde durur: boş ve dolu kart aynı boyda olur */
+/* Boş kart çubukları gerçek kartın ad satırının içinde durur: boş ve dolu kart aynı boyda olur */
 .clc-iskelet-ad{display:inline-block;vertical-align:middle;width:4.5em;height:0.8em;border-radius:1em;background:#e2e8f0;}
-.clc-iskelet-oran{display:inline-block;vertical-align:middle;width:2.2em;height:0.7em;border-radius:1em;background:#e2e8f0;}
-.clc-iskelet-resim,.clc-iskelet-ad,.clc-iskelet-oran{animation:clcIskelet 1.2s ease-in-out infinite alternate;}
+.clc-iskelet-resim,.clc-iskelet-ad{animation:clcIskelet 1.2s ease-in-out infinite alternate;}
 @keyframes clcIskelet{from{opacity:1;}to{opacity:.55;}}
 
 #homeScreen .settings-info-section, #detailModalContent .settings-info-section{
