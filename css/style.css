@@ -65,7 +65,7 @@ button{
     transform:translateY(-100%);
     opacity:0;
 }
-:root{--k:1;--ad-h:50px;--serit-h:calc(44px * var(--k));--ust-alan:calc(env(safe-area-inset-top, 0px) + var(--ad-h) + var(--serit-h));}
+:root{--k:1;--ad-h:50px;--serit-h:calc(50px * var(--k));--ust-alan:calc(env(safe-area-inset-top, 0px) + var(--ad-h) + var(--serit-h));}
 
 /* Reklam alanı (AdMob uyarlanabilir sabit banner): en üstte, tam genişlik, kaymaz; reklam yokken ana renkle dolu.
    Boyu px (AdMob px ister), <head>'deki betik --ad-h olarak yazar. Altında tıklanamayan, saydam uygulama adı alanı (ekran ölçeğiyle büyür): hiçbir düğme reklama bundan çok yaklaşmaz. */
@@ -89,6 +89,8 @@ button{
     height:var(--serit-h);box-sizing:border-box;display:flex;align-items:center;justify-content:center;
     background:none;color:rgba(26,43,82,.55);font-family:'Nunito',Arial,sans-serif;font-weight:900;font-size:calc(21px * var(--k));line-height:1;letter-spacing:0.08em;text-transform:uppercase;
     white-space:nowrap;overflow:hidden;
+    /* Büyük harfler kutuda yukarıda durur: görsel olarak ortalamak için biraz aşağı */
+    padding-top:calc(1.5px * var(--k));
 }
 
 .av-img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;}
@@ -129,7 +131,7 @@ input,textarea{
     margin:auto;
     background:#ebeef5;
     border-radius:0;
-    padding-top:calc(6px + var(--serit-h) / var(--k));
+    padding-top:calc(var(--serit-h) / var(--k));
     padding-right:calc(20px + env(safe-area-inset-right, 0px) / var(--k));
     padding-bottom:calc(20px + env(safe-area-inset-bottom, 0px) / var(--k));
     padding-left:calc(20px + env(safe-area-inset-left, 0px) / var(--k));
@@ -1766,6 +1768,8 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 }
 /* Kelime Serüveni ve Yeni Oyun: genişlik oranındaki boydan 2 birim kısa (cqw: ana sayfanın genişliği) */
 #homeScreen{container-type:inline-size;}
+/* Ana sayfa sayfanın alt boşluğunun 12 birimini kullanır (yerleşim kodundaki ANA_ALT_PAY); boş kaydırma olmasın */
+#homeScreen{margin-bottom:-12px;}
 #homeScreen .home-new-img-btn img{width:100%;height:calc(103.4cqw * 347 / 1464 - 2px);object-fit:fill;display:block;pointer-events:none;}
 #homeScreen .home-new-img-btn:active,
 #homeScreen .home-new-img-btn.menu-card-pressed{transform:translateY(3px);filter:brightness(.96);}
@@ -1815,7 +1819,7 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 #homeScreen #seruvenDugme .menu-copy b{font-family:'Nunito',sans-serif;font-weight:900;font-size:6.5cqw;line-height:1.1;text-shadow:0 0.04em 0.1em rgba(0,0,0,.25);}
 #homeScreen #seruvenDugme .menu-copy span{font-family:'Nunito',sans-serif;font-weight:800;font-size:3.6cqw;margin-top:0.2em;}
 /* Sürüm adı (önbellek adı), üstteki KONFETİ şeridinde adın yanında */
-.surum-adi{margin-left:0.6em;font-size:0.45em;letter-spacing:0.1em;opacity:0.8;}
+.surum-adi{margin-left:0.5em;font-size:0.7em;letter-spacing:0.08em;opacity:0.8;}
 #gameTypeScreen .menu-card.purple, #challengeTypeScreen .menu-card.purple{min-height:78px;background:linear-gradient(105deg,#7f3dc2,#682bb1)}
 #challengeFriendScreen .menu-card.white,
 #randomWaitScreen .menu-card.white{

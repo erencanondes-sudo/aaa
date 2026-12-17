@@ -137,11 +137,11 @@ window.addEventListener("offline",refreshOnlineDependentScreens);
 
 /* ===== EKRAN ÖLÇEĞİ (zoom) =====
    Referans: kullanılabilir yükseklik 806.2 px (oran 8.062), o zamanki reklam payı 100 px.
-   Reklam alanı (--ad-h) sabit; altındaki uygulama adı alanı (44 birim) ve geri kalan her şey aynı çarpanla ölçeklenir.
-   (Sayfanın üst boşluğundan 8 birim ad alanına geçti: ölçeklenen toplam 706.2 - 8)
+   Reklam alanı (--ad-h) sabit; altındaki uygulama adı alanı (50 birim) ve geri kalan her şey aynı çarpanla ölçeklenir.
+   (Sayfanın 14 birimlik üst boşluğu ad alanına geçti: ölçeklenen toplam 706.2 - 14)
    Çarpan = (kullanılabilir yükseklik - reklam alanı) / (referanstaki ölçeklenen toplam + ad alanı) */
-const UI_REF_SCALABLE=698.2;
-const UI_REF_SERIT=44;
+const UI_REF_SCALABLE=692.2;
+const UI_REF_SERIT=50;
 const UI_REF_NAV=56;
 const UI_K_MIN=0.7;
 const UI_K_MAX=1.35;
@@ -212,12 +212,13 @@ applyUiScale();
 
 
 /* ===== ANA SAYFA YERLEŞİMİ =====
-   Panel1'in üst kenarı sabit; Panel2'nin alt kenarı sayfanın alt boşluğunda (alt menünün biraz üstünde) biter.
+   Panel1'in üst kenarı sabit; Panel2'nin alt kenarı alt menünün 8 birim üstünde biter (sayfanın 20 birimlik alt boşluğunun 12'si kullanılır).
    Arada kalan yer öğeler arasındaki 4 boşluğa eşit eklenir (--ara-ek, sınırlı). Boşluklar en dardayken bile sığmıyorsa
    ana sayfa bütün olarak küçültülür (üstten ortalı). Ölçüler ekran px'inden sayfa birimine çevrilir. */
 const ANA_ARA_EK_MIN=-2;
 const ANA_ARA_EK_MAX=24;
 const ANA_OLCEK_MIN=0.8;
+const ANA_ALT_PAY=12;
 let anaAraEk=0,anaOlcek=1;
 
 function anaSayfaYerlestir(){
@@ -232,7 +233,7 @@ if(alt-ust<=0)return;
 
 let k=uiK||1;
 let st=getComputedStyle(game);
-let kullanilir=game.clientHeight-parseFloat(st.paddingTop)-parseFloat(st.paddingBottom);
+let kullanilir=game.clientHeight-parseFloat(st.paddingTop)-parseFloat(st.paddingBottom)+ANA_ALT_PAY;
 // Şu anki içerik boyundan, eklenen boşluk ve küçültme çıkarılarak asıl boy bulunur
 let asil=(alt-ust)/k/anaOlcek-4*anaAraEk;
 
@@ -254,7 +255,7 @@ if(olcek<1){
 ana.style.transform="scale("+olcek+")";
 ana.style.transformOrigin="50% 0";
 // Küçülen kısmın yeri boş kaydırma bırakmasın
-ana.style.marginBottom=(-(1-olcek)*(asil+4*ek))+"px";
+ana.style.marginBottom=(-ANA_ALT_PAY-(1-olcek)*(asil+4*ek))+"px";
 }
 else{
 ana.style.transform="";
