@@ -1903,6 +1903,16 @@ panel2Secilen[anahtar]="img:avatar-"+(1+Math.floor(Math.random()*AVATAR_IMAGE_CO
 return panel2Secilen[anahtar];
 }
 
+/* Şimdilik: ülke (bayrak) da listeden rastgele; aynı kural */
+const PANEL2_ULKELER=["DE","GB","US","CA","BR","PT","IT","FR","PL","TR","ES","BE","NL"];
+let panel2Ulke={};
+function panel2Ulkesi(anahtar){
+if(!(anahtar in panel2Ulke)){
+panel2Ulke[anahtar]=PANEL2_ULKELER[Math.floor(Math.random()*PANEL2_ULKELER.length)];
+}
+return panel2Ulke[anahtar];
+}
+
 /* Panel2 kartlarında sığmayan kullanıcı adı ".." ile kısalır (CSS yalnız "…" koyabiliyor).
    Tam ad data-ad'da durur; ana sayfa görünür değilken ölçülemediği için ana sayfa boyu değişince yeniden çalışır. */
 function clcAdlariKisalt(){
