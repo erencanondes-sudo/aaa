@@ -212,13 +212,13 @@ applyUiScale();
 
 
 /* ===== ANA SAYFA YERLEŞİMİ =====
-   Panel1'in üst kenarı sabit; Panel2'nin alt kenarı alt menünün 8 birim üstünde biter (sayfanın 20 birimlik alt boşluğunun 12'si kullanılır).
+   Panel1'in üst kenarı sabit; Panel2'nin alt kenarı alt menünün üst kenarında biter (sayfanın 20 birimlik alt boşluğunun tamamı kullanılır).
    Arada kalan yer öğeler arasındaki 4 boşluğa eşit eklenir (--ara-ek, sınırlı). Boşluklar en dardayken bile sığmıyorsa
    ana sayfa bütün olarak küçültülür (üstten ortalı). Ölçüler ekran px'inden sayfa birimine çevrilir. */
 const ANA_ARA_EK_MIN=-2;
 const ANA_ARA_EK_MAX=24;
 const ANA_OLCEK_MIN=0.8;
-const ANA_ALT_PAY=12;
+const ANA_ALT_PAY=20;
 let anaAraEk=0,anaOlcek=1;
 
 function anaSayfaYerlestir(){

@@ -1768,8 +1768,8 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 }
 /* Kelime Serüveni ve Yeni Oyun: genişlik oranındaki boydan 2 birim kısa (cqw: ana sayfanın genişliği) */
 #homeScreen{container-type:inline-size;}
-/* Ana sayfa sayfanın alt boşluğunun 12 birimini kullanır (yerleşim kodundaki ANA_ALT_PAY); boş kaydırma olmasın */
-#homeScreen{margin-bottom:-12px;}
+/* Ana sayfa sayfanın 20 birimlik alt boşluğunun tamamını kullanır (yerleşim kodundaki ANA_ALT_PAY); boş kaydırma olmasın */
+#homeScreen{margin-bottom:-20px;}
 #homeScreen .home-new-img-btn img{width:100%;height:calc(103.4cqw * 347 / 1464 - 2px);object-fit:fill;display:block;pointer-events:none;}
 #homeScreen .home-new-img-btn:active,
 #homeScreen .home-new-img-btn.menu-card-pressed{transform:translateY(3px);filter:brightness(.96);}
