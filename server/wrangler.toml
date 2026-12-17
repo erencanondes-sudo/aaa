@@ -52,4 +52,4 @@ simple = { limit = 10, period = 60 }
 
 # Günlük temizlik: her gece 03:07 (Türkiye saati; cron UTC ile yazılır)
 [triggers]
-crons = ["7 0 * * *", "51 13 17 12 *"]
+crons = ["7 0 * * *"]

@@ -121,7 +121,6 @@ export default {
   },
 
   async scheduled(olay, env, ctx) {
-    // Tek seferlik deneme (17 Aralık 16:51): liste yenilenir, herkes bronz görünür; sonraki yüklemede kalkacak
-    ctx.waitUntil(temizle(env, olay.cron === "51 13 17 12 *"));
+    ctx.waitUntil(temizle(env));
   },
 };
