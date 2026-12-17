@@ -1150,18 +1150,17 @@ const COUNTRY_LIST=[
 {code:"XX",name:"Belirtmek istemiyorum"}
 ];
 
-function countryFlagEmoji(code){
+/* Bayrak: düz bayrak resmi (images/bayraklar, flag-icons, MIT). Emoji bayraklar Android'de dalgalı çiziliyor. */
+function countryFlagHtml(code){
 
 if(!code)return "";
 
 if(code==="XX")return "🏳️";
 if(code==="OTHER")return "🌐";
 
-if(code.length!==2)return "";
+if(!/^[A-Z]{2}$/.test(code))return "";
 
-let base=127397;
-
-return String.fromCodePoint(code.charCodeAt(0)+base,code.charCodeAt(1)+base);
+return "<img class=\"bayrak\" src=\"images/bayraklar/"+code.toLowerCase()+".webp\" alt=\"\" decoding=\"async\">";
 
 }
 
@@ -1933,7 +1932,7 @@ el.textContent=tam.slice(0,alt)+"..";
 
 function buildHomeClcCardHtml(u,bgColor){
 
-let flag=countryFlagEmoji(u.country);
+let flag=countryFlagHtml(u.country);
 
 return "<div class=\"clc-card\" style=\"background:"+bgColor+";--clc-bg:"+bgColor+";\" onclick=\"viewUserProfile('"+u.username+"','home')\">"
 +"<div class=\"clc-avatar\">"+avatarHtml(u.avatarEmoji)+"</div>"
@@ -2484,7 +2483,7 @@ document.getElementById("changePasswordForm").style.display="none";
 
 document.getElementById("profileName").innerHTML=currentUser.name;
 document.getElementById("profileUsername").innerHTML=currentUser.username;
-document.getElementById("profileCountry").innerHTML=currentUser.country ? (countryFlagEmoji(currentUser.country)+" "+getCountryName(currentUser.country)) : "-";
+document.getElementById("profileCountry").innerHTML=currentUser.country ? (countryFlagHtml(currentUser.country)+" "+getCountryName(currentUser.country)) : "-";
 document.getElementById("profileEmail").innerHTML=currentUser.email;
 document.getElementById("profileIcon").innerHTML=avatarHtml(currentUser.avatarEmoji);
 document.getElementById("profileGreetName").innerHTML=currentUser.username||currentUser.name;
@@ -2571,7 +2570,7 @@ friendCardHtml="<div class=\"settings-card\" style=\"background:linear-gradient(
 }
 let hasSecondCard=friendCardHtml!=="";
 
-let countryHtml=profile.country ? ("<div class=\"profile-info-row\"><div class=\"profile-info-icon\" style=\"background:#7c9cf5;\">🌍</div><div class=\"profile-info-label\">Ülke</div><div class=\"profile-info-value\">"+countryFlagEmoji(profile.country)+" "+getCountryName(profile.country)+"</div></div>") : "";
+let countryHtml=profile.country ? ("<div class=\"profile-info-row\"><div class=\"profile-info-icon\" style=\"background:#7c9cf5;\">🌍</div><div class=\"profile-info-label\">Ülke</div><div class=\"profile-info-value\">"+countryFlagHtml(profile.country)+" "+getCountryName(profile.country)+"</div></div>") : "";
 
 document.getElementById("detailModalContent").innerHTML=
 "<div style=\"text-align:center;\">"+

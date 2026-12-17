@@ -1997,6 +1997,9 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 /* Satır boyu madalya kutusu kadar sabit (22px × 0,91): madalyalı ve madalyasız kartlarda ad aynı yerde, üstü ve altı eşit */
 .clc-username-wrap{display:flex;align-items:center;gap:3px;margin:0.4em 0;height:20px;position:relative;left:-1px;max-width:100%;padding:0 6px;}
 .clc-flag{font-size:18px;line-height:1;flex:none;}
+/* Düz bayrak resmi: yazı boyuna göre 4:3 */
+img.bayrak{display:inline-block;width:1.15em;height:0.86em;vertical-align:-0.1em;border-radius:0.12em;box-shadow:0 0 0 1px rgba(0,0,0,.08);object-fit:cover;}
+.clc-flag img.bayrak{display:block;}
 /* Madalya: emojinin üstündeki askı kısa görünsün diye üst kısmı kırpılır (alta hizalı, 0,91em yükseklik) */
 .clc-madalya{font-size:22px;flex:none;display:inline-flex;align-items:flex-end;height:0.91em;line-height:1.25;overflow:hidden;}
 .clc-username{font-weight:800;color:#1e293b;font-size:14.5px;line-height:1.1;white-space:nowrap;overflow:hidden;}
