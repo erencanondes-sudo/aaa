@@ -958,7 +958,8 @@ button{
     min-height:calc((100dvh - var(--ust-alan)) / var(--k) - 35px - env(safe-area-inset-bottom, 0px) / var(--k));
 }
 #wordGameContent::after{content:"";margin-top:auto;}
-#wordGameContent > .word-info{margin-bottom:calc(var(--oyun-g) * 0.046);}
+/* Üstteki kart, ana sayfadaki Panel1 hizasından başlar */
+#wordGameContent > .word-info{margin-top:0;margin-bottom:calc(var(--oyun-g) * 0.046);}
 
 .word-cards{
     grid-template-columns:repeat(4,1fr);
@@ -2016,7 +2017,7 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 .clc-more-card:active{transform:scale(.97);}
 .clc-scroll-arrow{
     position:absolute;
-    right:-10px;
+    right:-7px;
     top:58%;
     transform:translateY(-50%);
     width:34px;height:34px;
