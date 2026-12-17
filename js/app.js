@@ -2375,7 +2375,7 @@ const AVATAR_EMOJI_CHOICES=["👤","😀","😎","🤓","🥳","😺","🐶","�
 
 /* Resimli profil simgeleri: dosyalar avatars/ klasöründe (ad.webp).
    Sunucuda "img:ad" olarak kaydedilir. */
-const AVATAR_IMAGE_COUNT=28;
+const AVATAR_IMAGE_COUNT=53;
 const AVATAR_IMAGE_CHOICES=Array.from({length:AVATAR_IMAGE_COUNT},function(_,i){ return "avatar-"+(i+1); });
 
 /* Kelime Serüveni madalyası: 0 yok, 1 bronz, 2 gümüş, 3 altın */
@@ -2389,7 +2389,7 @@ v=v||"👤";
 
 if(typeof v==="string" && v.indexOf("img:")===0){
 let name=v.slice(4).replace(/[^a-zA-Z0-9_-]/g,"");
-// Artık olmayan eski resim numaraları (28'den büyük) varsayılan simgeyle gösterilir
+// Artık olmayan eski resim numaraları (AVATAR_IMAGE_COUNT'tan büyük) varsayılan simgeyle gösterilir
 let no=/^avatar-(\d+)$/.exec(name);
 if(!no || +no[1]<1 || +no[1]>AVATAR_IMAGE_COUNT)return "👤";
 return "<img class=\"av-img\" src=\"avatars/"+name+".webp\" alt=\"\" loading=\"lazy\" decoding=\"async\">";
