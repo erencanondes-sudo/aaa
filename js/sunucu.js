@@ -96,7 +96,8 @@ const HATA_METINLERI={
 "sikayet-siniri":"Bugün daha fazla şikâyet gönderemezsin.",
 "profil-yok":"Profil bulunamadı.",
 "tur-durdu":"Bu oyun duraklatıldı, Oyunlarım'dan devam edebilirsin.",
-"oyun-bitmedi":"Süren bir düello silinemez."
+"oyun-bitmedi":"Süren bir düello silinemez.",
+"katilmadin":"Sohbete yazmak için önce turnuvada bir oyun oyna."
 };
 
 function hataMetni(e){

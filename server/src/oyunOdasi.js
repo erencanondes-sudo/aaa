@@ -136,18 +136,14 @@ export class OyunOdasi extends DurableObject {
   }
 
   /* Günlük ve haftalık turnuva: ilk katılan açar */
-  async katil(v) {
+  /* Günlük ve haftalık turnuvanın sayfası açılınca oda kurulur (ilk açan kurar); oyuncu sayfaya bakınca katılmış
+     sayılmaz, ilk oyununu başlatınca katılır (turBasla) */
+  async genelAc(v) {
     await this.yukle();
     if (!this.oyun) {
       await this.kur({ id: v.id, kind: v.kind, format: v.format, status: "suruyor", createdAt: v.simdi, startsAt: v.startsAt, endsAt: v.endsAt, period: v.period, oyuncular: [] });
     }
-    if (!this.acik(v.simdi)) return { hata: "oyun-bitti" };
-    if (!this.oyuncular.has(v.uid)) {
-      const o = this.yeniOyuncu(v.uid, "katildi", null, v.simdi);
-      this.oyuncular.set(v.uid, o);
-      await this.oyuncuKaydet(o);
-    }
-    return { tamam: true, endsAt: this.oyun.endsAt };
+    return { tamam: true };
   }
 
   /* Kişisel turnuvaya davet */
@@ -266,8 +262,19 @@ export class OyunOdasi extends DurableObject {
   }
 
   async turBasla({ uid, idx, simdi }) {
+    await this.yukle();
+    // Günlük ve haftalık turnuvaya ilk oyununu başlatan katılır (oyuncu kaydı turla birlikte tek yazmada)
+    let yeniKatilan = false;
+    if (this.oyun && turnuvaMi(this.oyun.kind) && !this.oyuncular.has(uid)) {
+      if (!this.acik(simdi)) return { hata: "oyun-bitti" };
+      this.oyuncular.set(uid, this.yeniOyuncu(uid, "katildi", null, simdi));
+      yeniKatilan = true;
+    }
     const r = await this.turOyuncusu(uid, idx, simdi);
-    if (r.hata) return r;
+    if (r.hata) {
+      if (yeniKatilan) this.oyuncular.delete(uid);
+      return r;
+    }
     const o = r.o;
     let t = o.turlar[idx];
     if (t && t.bitti) return { hata: "tur-bitti" };
@@ -296,6 +303,8 @@ export class OyunOdasi extends DurableObject {
     await this.planla();
 
     const ortak = { kalanSaniye: kalanSaniye(t, simdi), cikisHakki: !t.cikis };
+    // Yeni katılan: Worker oyuncunun listesine ekler (dünün / geçen haftanın turnuvası için)
+    if (yeniKatilan) ortak.katildi = { kind: this.oyun.kind, bitis: this.oyun.endsAt };
     if (turnuvaMi(this.oyun.kind)) {
       const s = await this.sira(uid, idx, t);
       return Object.assign(ortak, { taslar: t.taslar, onden: ondenVeri(s, ONDEN), kelimeler: t.kelimeler, puan: t.puan });
@@ -546,7 +555,8 @@ export class OyunOdasi extends DurableObject {
     await this.yukle();
     const uid = istek.headers.get("x-uid");
     const o = this.oyun && this.oyuncular.get(uid);
-    if (!o || o.status !== "katildi") return new Response("oyun-yok", { status: 404 });
+    // Günlük ve haftalık turnuvanın sohbetini katılmayanlar da okuyabilir (yazamaz)
+    if ((!o || o.status !== "katildi") && !(this.oyun && turnuvaMi(this.oyun.kind))) return new Response("oyun-yok", { status: 404 });
 
     const [telefon, oda] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(oda, [uid]);
@@ -578,6 +588,8 @@ export class OyunOdasi extends DurableObject {
     }
 
     if (v.t === "mesaj") {
+      const yazan = this.oyuncular.get(kim.uid);
+      if (!yazan || yazan.status !== "katildi") return ws.send(JSON.stringify({ t: "hata", hata: "katilmadin" }));
       const metin = String(v.metin || "").replace(/\s+/g, " ").trim();
       if (!metin || [...metin].length > EN_UZUN_MESAJ) return ws.send(JSON.stringify({ t: "hata", hata: "mesaj-gecersiz" }));
       if (simdi - (this.sonMesaj[kim.uid] || 0) < 1000) return ws.send(JSON.stringify({ t: "hata", hata: "cok-hizli" }));

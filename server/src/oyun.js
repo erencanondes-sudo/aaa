@@ -123,7 +123,14 @@ export async function daveteCevap({ env, uid, govde, simdi }) {
 /* ---------- Turlar (turnuva) ---------- */
 
 export async function turBasla({ env, uid, govde, simdi }) {
-  return sonuc(await oyunOdasi(env, String(govde.id)).turBasla({ uid, idx: govde.idx | 0, simdi }));
+  const id = String(govde.id);
+  const r = sonuc(await oyunOdasi(env, id).turBasla({ uid, idx: govde.idx | 0, simdi }));
+  // Günlük ve haftalık turnuvaya ilk oyunla katılınca oyuncunun listesine eklenir (bir kez)
+  if (r.katildi) {
+    await kullaniciOdasi(env, uid).ekle(id, { kind: r.katildi.kind, durum: "katildi", surum: 1, bitis: r.katildi.bitis }, null, simdi);
+    delete r.katildi;
+  }
+  return r;
 }
 
 export async function turDuraklat({ env, uid, govde, simdi }) {
@@ -195,7 +202,8 @@ function haftaBasi(simdi) {
   return gun - ((new Date(gun + TURKIYE).getUTCDay() + 6) % 7) * GUN; // pazartesi
 }
 
-export async function katil({ env, uid, govde, simdi }) {
+/* Günlük ya da haftalık turnuvanın sayfası: oyuncu sayfaya bakınca katılmış sayılmaz, ilk oyununu başlatınca katılır */
+export async function sayfa({ env, uid, govde, simdi }) {
   const tur = govde.tur;
   if (tur !== "gunluk" && tur !== "haftalik") throw new Hata("tur-gecersiz");
   const bas = tur === "gunluk" ? gunBasi(simdi) : haftaBasi(simdi);
@@ -203,8 +211,7 @@ export async function katil({ env, uid, govde, simdi }) {
   const period = new Date(bas + TURKIYE).toISOString().slice(0, 10);
   const id = tur + "-" + period;
 
-  sonuc(await oyunOdasi(env, id).katil({ id, kind: tur, format: tur === "gunluk" ? GUNLUK_HAK : 7, startsAt: bas, endsAt: bitis, period, uid, simdi }));
-  await kullaniciOdasi(env, uid).ekle(id, { kind: tur, durum: "katildi", surum: 1, bitis }, null, simdi);
+  sonuc(await oyunOdasi(env, id).genelAc({ id, kind: tur, format: tur === "gunluk" ? GUNLUK_HAK : 7, startsAt: bas, endsAt: bitis, period, simdi }));
   return detay({ env, uid, govde: { id }, simdi });
 }
 

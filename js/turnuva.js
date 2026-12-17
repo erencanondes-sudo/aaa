@@ -10,7 +10,7 @@ joinWeeklyTournament();
 function joinWeeklyTournament(){ turnuvayaKatil("haftalik"); }
 function joinDailyTournament(){ turnuvayaKatil("gunluk"); }
 
-/* Katılınca (zaten katıldıysa da) turnuvanın sayfası açılır */
+/* Turnuvanın sayfası açılır; oyuncu ilk oyununu başlatınca katılmış sayılır */
 function turnuvayaKatil(tur){
 
 if(currentUser && currentUser.isGuest){
@@ -25,7 +25,7 @@ document.getElementById("tournamentLeaderboardSection").innerHTML="";
 document.getElementById("tournamentSidePanel").innerHTML="";
 document.getElementById("tournamentTopRow").innerHTML="";
 
-sunucu("turnuva/katil",{tur:tur}).then(function(v){
+sunucu("turnuva/sayfa",{tur:tur}).then(function(v){
 acikTurnuva=v.oyun.oyun.id;
 turnuvaSayfasiniCiz(v.oyun);
 sohbetAc(acikTurnuva,"tournamentSidePanel");

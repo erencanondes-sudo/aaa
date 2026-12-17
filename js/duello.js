@@ -426,9 +426,10 @@ duelloKayitlari().slice().sort(function(a,b){ return (b.bz||b.z||0)-(a.bz||a.z||
 
 if(gizli[e.id]){ gizliYeni[e.id]=true; return; }
 
+// Kabul ettiğim istek 10 saniye İstekler'de kalır; sunucu kabulü onaylayınca oyun aynı anda Oyunlarım'a da düşer
 if(yeniKabul[e.id]){
 istekler+=istekKartiHtml({id:e.id,ad:e.rakip.username,avatar:e.rakip.avatar,gelen:true,durum:"kabul",saat:0});
-return;
+if(e.d!=="suruyor")return;
 }
 if(e.d==="gelen"){
 gelenSayi++;

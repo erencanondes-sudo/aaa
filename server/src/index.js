@@ -44,7 +44,7 @@ const ISLEMLER = {
   "tur/bitir": oyun.turBitir,
   "turnuva/ac": oyun.kisiselAc,
   "turnuva/davet": oyun.davetEt,
-  "turnuva/katil": oyun.katil,
+  "turnuva/sayfa": oyun.sayfa,
   "turnuva/gecmis": oyun.gecmis,
 };
 
