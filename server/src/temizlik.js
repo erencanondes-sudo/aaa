@@ -8,7 +8,7 @@ const SATIRDA = 50;
 
 /* Düelloya açık oyuncular 1000 satıra dağıtılır. Her satırın yarısı son 1 ayda görülmüş, yarısı son 1 yılda
    (1 aydan eski) görülmüş oyunculardan rastgele seçilir; bir grup yetmezse eksik öteki gruptan tamamlanır. */
-async function havuzHazirla(env, simdi) {
+async function havuzHazirla(env, simdi, hepsiBronz) {
   const { results } = await env.DB.prepare(
     "SELECT u.username, u.avatar, u.country, u.challenge_count, u.challenge_wins, u.word_score_sum, u.word_score_count, u.found_words_count, u.last_seen, m.madalya " +
     "FROM users u LEFT JOIN medals m ON m.uid = u.uid WHERE u.duel_open = 1 AND u.last_seen > ?"
@@ -20,7 +20,7 @@ async function havuzHazirla(env, simdi) {
       basari: u.challenge_count ? Math.round((u.challenge_wins / u.challenge_count) * 100) : 0,
       ortalama: u.word_score_count ? Math.round(u.word_score_sum / u.word_score_count) : 0,
       kelime: u.found_words_count || 0,
-      madalya: u.madalya || 0,
+      madalya: hepsiBronz ? 1 : u.madalya || 0,
     };
     (u.last_seen > simdi - 30 * GUN ? yeni : eski).push(o);
   }
@@ -56,7 +56,7 @@ function karistir(dizi) {
   return dizi;
 }
 
-export async function temizle(env) {
+export async function temizle(env, hepsiBronz) {
   const simdi = Date.now();
   await env.DB.batch([
     // 48 saati geçen rastgele rakip beklemeleri
@@ -64,5 +64,5 @@ export async function temizle(env) {
     // 1 ayı geçen cevapsız arkadaşlık istekleri
     env.DB.prepare("DELETE FROM friends WHERE status = 'istek' AND created_at < ?").bind(simdi - 30 * GUN),
   ]);
-  await havuzHazirla(env, simdi);
+  await havuzHazirla(env, simdi, hepsiBronz);
 }
