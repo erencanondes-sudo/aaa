@@ -65,7 +65,7 @@ button{
     transform:translateY(-100%);
     opacity:0;
 }
-:root{--k:1;--ad-h:50px;--ust-alan:calc(env(safe-area-inset-top, 0px) + var(--ad-h) + 2rem);}
+:root{--k:1;--ad-h:50px;--serit-h:2rem;--ust-alan:calc(env(safe-area-inset-top, 0px) + var(--ad-h) + var(--serit-h));}
 
 /* Reklam alanı (AdMob uyarlanabilir sabit banner): en üstte, tam genişlik, kaymaz; reklam yokken ana renkle dolu.
    Boyu px (AdMob px ister), <head>'deki betik --ad-h olarak yazar. Altında tıklanamayan sabit şerit: hiçbir düğme reklama bundan çok yaklaşmaz. */
@@ -86,8 +86,8 @@ button{
 .yapay-reklam-dugme{flex:none;background:#ffffff;color:#192a56;font-weight:bold;font-size:0.75em;padding:0.45em 0.9em;border-radius:1em;}
 #reklamSerit{
     position:fixed;top:calc(env(safe-area-inset-top, 0px) + var(--ad-h));left:0;right:0;z-index:100000;
-    height:2rem;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
-    background:#1a2b52;color:rgba(255,255,255,.55);font-family:Arial,sans-serif;font-weight:bold;font-size:0.75rem;letter-spacing:0.15em;text-transform:uppercase;
+    height:var(--serit-h);box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+    background:none;color:rgba(26,43,82,.45);font-family:Arial,sans-serif;font-weight:bold;font-size:0.75rem;letter-spacing:0.15em;text-transform:uppercase;
 }
 
 .av-img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;}
@@ -104,7 +104,8 @@ body{
     height:100vh;
     height:100dvh;
     overflow:hidden;
-    padding-top:var(--ust-alan);
+    /* Sayfa alanı şeridin arkasından başlar: şeritte ana arka plan görünür (içerik yine şeridin altından başlar) */
+    padding-top:calc(var(--ust-alan) - var(--serit-h));
     padding-right:0;
     padding-bottom:0;
     padding-left:0;
@@ -127,7 +128,7 @@ input,textarea{
     margin:auto;
     background:#ebeef5;
     border-radius:0;
-    padding-top:14px;
+    padding-top:calc(14px + var(--serit-h) / var(--k));
     padding-right:calc(20px + env(safe-area-inset-right, 0px) / var(--k));
     padding-bottom:calc(20px + env(safe-area-inset-bottom, 0px) / var(--k));
     padding-left:calc(20px + env(safe-area-inset-left, 0px) / var(--k));
@@ -136,10 +137,10 @@ input,textarea{
     z-index:0;
     overflow-y:auto;
     overflow-x:hidden;
-    min-height:calc((100vh - var(--ust-alan)) / var(--k));
-    min-height:calc((100dvh - var(--ust-alan)) / var(--k));
-    max-height:calc((100vh - var(--ust-alan)) / var(--k));
-    max-height:calc((100dvh - var(--ust-alan)) / var(--k));
+    min-height:calc((100vh - var(--ust-alan) + var(--serit-h)) / var(--k));
+    min-height:calc((100dvh - var(--ust-alan) + var(--serit-h)) / var(--k));
+    max-height:calc((100vh - var(--ust-alan) + var(--serit-h)) / var(--k));
+    max-height:calc((100dvh - var(--ust-alan) + var(--serit-h)) / var(--k));
     box-sizing:border-box;
 }
 
@@ -1584,6 +1585,7 @@ button{
 body.dark-mode{background:#0a182f;}
 body.dark-mode .bn-nav{background:#0a182f!important;}
 body.dark-mode .game:not(.playing){background:#1c2f50;}
+body.dark-mode #reklamSerit{color:rgba(255,255,255,.5);}
 body.dark-mode #homeScreen .welcome{background:#2e4570;}
 body.dark-mode #homeScreen .found-words-count{color:#ffffff;}
 body.dark-mode #homeScreen .welcome-text{color:#ffffff;}
