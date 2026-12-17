@@ -1979,7 +1979,7 @@ setTimeout(function(){ clcIntroSpin(attempt+1); },500);
 }
 else{
 clcIntroDone=true;
-clcScheduleNext(10000);
+clcScheduleNext(15000);
 }
 return;
 }
@@ -1998,8 +1998,8 @@ if(avatar && avatar.animate)avatar.animate(CLC_AVATAR_ANIMATIONS[0],{duration:80
 clcLastAnimation=0;
 clcReviveLastIndex=cards.length-1;
 
-// Sonrasında 10 sn'de bir rastgele animasyon
-clcScheduleNext(10000);
+// Sonrasında 15 sn'de bir rastgele animasyon
+clcScheduleNext(15000);
 
 }
 
@@ -2050,8 +2050,8 @@ clcReviveLastIndex=nextIdx;
 
 avatar.animate(CLC_AVATAR_ANIMATIONS[animIndex],{duration:800,easing:"ease-in-out"});
 
-// Sıradaki kart 10 sn sonra
-nextDelay=10000;
+// Sıradaki kart 15 sn sonra
+nextDelay=15000;
 
 }
 

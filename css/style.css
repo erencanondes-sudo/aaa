@@ -888,7 +888,7 @@ button{
 .oy-tour-list:empty{display:none;}
 
 /* Panel2 (Düelloya açık olanlar): ekranda görünen kartların profil resimleri sırayla "canlanır".
-   Her kart tek bir 5 sn'lik döngü oynar (4,3 sn bekler, 0,7 sn canlanır), sonra sıra sonraki karta geçer. */
+   15 sn'de bir sıradaki kartın resmi 0,8 sn canlanır (kod: js/app.js clcReviveNext). */
 /* Avatarlar baştan kendi katmanında dursun: animasyon başlarken/biterken katman değişiminden doğan küçük kaymayı önler */
 #homeClcScroll .clc-avatar{will-change:transform,filter;transform:translateZ(0);backface-visibility:hidden;}
 #historyScreen .oy-panel-wrap > .oy-tour-list,
