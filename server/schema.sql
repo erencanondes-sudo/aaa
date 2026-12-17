@@ -60,6 +60,13 @@ CREATE TABLE IF NOT EXISTS queue (
 );
 
 -- Düelloya açık oyuncular: her gece hazırlanan 1000 satır, her satırda rastgele 50 oyuncu
+-- Kelime Serüveni madalyası (0 yok, 1 bronz, 2 gümüş, 3 altın); telefon değişince açılışta bildirir,
+-- gece düello listesine eklenir
+CREATE TABLE IF NOT EXISTS medals (
+  uid TEXT PRIMARY KEY,
+  madalya INTEGER NOT NULL DEFAULT 0
+);
+
 CREATE TABLE IF NOT EXISTS duel_pool (
   id INTEGER PRIMARY KEY,
   data TEXT NOT NULL

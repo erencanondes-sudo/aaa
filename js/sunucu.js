@@ -182,6 +182,24 @@ function duelloBekleyenSonuc(){
 return duelloOku("Bekleyen").id ? duelloOku("Bekleyen") : null;
 }
 
+/* Kelime Serüveni madalyası: 0 yok, 1 bronz (1-49 seviye), 2 gümüş (50-79), 3 altın (80-100).
+   Serüven kodu henüz yüklenmediyse ve ilerleme eski biçimdeyse null (bir sonraki açılışta gönderilir). */
+function seruvenMadalyasi(){
+let n;
+if(typeof seruvenToplamGecilen==="function")n=seruvenToplamGecilen();
+else{
+let v;
+try{ v=JSON.parse(localStorage.getItem("konfetiSeruven")||"{}")||{}; }catch(e){ v={}; }
+if(Object.keys(v).length && v.surum!==3)return null;
+n=0;
+Object.keys(v).forEach(function(k){
+if(k==="surum" || !Array.isArray(v[k]))return;
+n+=v[k].filter(function(y){ return y>0; }).length;
+});
+}
+return n>=80 ? 3 : (n>=50 ? 2 : (n>=1 ? 1 : 0));
+}
+
 /* Açılış: profil, oyun listesi (değişen oyunların ayrıntısıyla), giden davetler, düellolar, düello oyuncu listesi.
    Bir oyun açılamazsa ya da liste hafızayla uyuşmazsa bütün oyunlar baştan istenir. */
 async function acilis(hepsi){
@@ -204,7 +222,16 @@ let gorulmeAnahtari="konfetiGorulme_"+hafizaUid();
 let gorundu=false;
 try{ gorundu=localStorage.getItem(gorulmeAnahtari)!==hafta; }catch(e){}
 
-let v=await sunucu("acilis",{bilinen:bilinen,duelloBilinen:duelloBilinen,gorundu:gorundu});
+// Kelime Serüveni madalyası yalnız değişince gönderilir
+let madalya=seruvenMadalyasi();
+let madalyaAnahtari="konfetiMadalya_"+hafizaUid();
+let madalyaGonder=false;
+try{ madalyaGonder=madalya!==null && localStorage.getItem(madalyaAnahtari)!==String(madalya); }catch(e){}
+
+let govde={bilinen:bilinen,duelloBilinen:duelloBilinen,gorundu:gorundu};
+if(madalyaGonder)govde.madalya=madalya;
+let v=await sunucu("acilis",govde);
+if(madalyaGonder && v.profil){ try{ localStorage.setItem(madalyaAnahtari,String(madalya)); }catch(e){} }
 if(v.oturum)belgeKaydet(v.oturum);
 if(gorundu && v.profil){ try{ localStorage.setItem(gorulmeAnahtari,hafta); }catch(e){} }
 

@@ -10,7 +10,8 @@ const SATIRDA = 50;
    (1 aydan eski) görülmüş oyunculardan rastgele seçilir; bir grup yetmezse eksik öteki gruptan tamamlanır. */
 async function havuzHazirla(env, simdi) {
   const { results } = await env.DB.prepare(
-    "SELECT username, avatar, country, challenge_count, challenge_wins, word_score_sum, word_score_count, found_words_count, last_seen FROM users WHERE duel_open = 1 AND last_seen > ?"
+    "SELECT u.username, u.avatar, u.country, u.challenge_count, u.challenge_wins, u.word_score_sum, u.word_score_count, u.found_words_count, u.last_seen, m.madalya " +
+    "FROM users u LEFT JOIN medals m ON m.uid = u.uid WHERE u.duel_open = 1 AND u.last_seen > ?"
   ).bind(simdi - 365 * GUN).all();
   const yeni = [], eski = [];
   for (const u of results) {
@@ -19,6 +20,7 @@ async function havuzHazirla(env, simdi) {
       basari: u.challenge_count ? Math.round((u.challenge_wins / u.challenge_count) * 100) : 0,
       ortalama: u.word_score_count ? Math.round(u.word_score_sum / u.word_score_count) : 0,
       kelime: u.found_words_count || 0,
+      madalya: u.madalya || 0,
     };
     (u.last_seen > simdi - 30 * GUN ? yeni : eski).push(o);
   }

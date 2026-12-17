@@ -126,6 +126,7 @@ export async function sil({ env, uid, simdi }) {
     env.DB.prepare("DELETE FROM friends WHERE a = ?1 OR b = ?1").bind(uid),
     env.DB.prepare("DELETE FROM blocks WHERE uid = ?1 OR blocked_uid = ?1").bind(uid),
     env.DB.prepare("DELETE FROM queue WHERE uid = ?").bind(uid),
+    env.DB.prepare("DELETE FROM medals WHERE uid = ?").bind(uid),
     env.DB.prepare("DELETE FROM users WHERE uid = ?").bind(uid),
   ]);
 }

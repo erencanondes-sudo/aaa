@@ -840,7 +840,7 @@ function acikOyuncular(){
 
 return (sunucuDurumu ? sunucuDurumu.acikOyuncular : []).map(function(u){
 // Şimdilik: gelen listedeki profil resmi rastgele resimle değiştirilir; listenin göründüğü her yerde bu resim kullanılır
-return {username:u.username,avatarEmoji:panel2Avatari(u.username),country:u.country,successPct:u.basari,avgScore:u.ortalama,foundWords:u.kelime};
+return {username:u.username,avatarEmoji:panel2Avatari(u.username),country:u.country,successPct:u.basari,avgScore:u.ortalama,foundWords:u.kelime,madalya:u.madalya||0};
 });
 
 }

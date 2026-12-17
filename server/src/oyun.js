@@ -49,6 +49,11 @@ export async function acilis({ env, uid, govde, simdi, firebaseIle }) {
   const bilinen = govde.bilinen || {};
   // Telefon haftada bir (perşembe ya da sonra girilen ilk gün) "görüldü" der: düello listesi için son görülme yazılır
   if (govde.gorundu && p.profil) await env.DB.prepare("UPDATE users SET last_seen = ? WHERE uid = ?").bind(simdi, uid).run();
+  // Kelime Serüveni madalyası değiştiyse (telefon yalnız değişince gönderir)
+  const madalya = Number(govde.madalya);
+  if (p.profil && govde.madalya !== undefined && Number.isInteger(madalya) && madalya >= 0 && madalya <= 3) {
+    await env.DB.prepare("INSERT OR REPLACE INTO medals (uid, madalya) VALUES (?, ?)").bind(uid, madalya).run();
+  }
 
   const istenecek = Object.entries(liste)
     .filter(([id, k]) => k.kind === "turnuva" && bilinen[id] !== k.surum)
