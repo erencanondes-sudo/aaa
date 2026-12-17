@@ -2048,8 +2048,9 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 .clc-iskelet{cursor:default;}
 .clc-iskelet .clc-challenge-btn{cursor:default;}
 .clc-iskelet-resim{width:100%;height:100%;border-radius:50%;background:#e2e8f0;}
-.clc-iskelet-ad{width:60%;height:0.8em;border-radius:1em;background:#e2e8f0;margin:0.25em 0;}
-.clc-iskelet-oran{width:28%;height:0.7em;border-radius:1em;background:#e2e8f0;margin-bottom:0.45em;}
+/* Boş kart çubukları gerçek kartın ad ve oran satırlarının içinde durur: boş ve dolu kart aynı boyda olur */
+.clc-iskelet-ad{display:inline-block;vertical-align:middle;width:4.5em;height:0.8em;border-radius:1em;background:#e2e8f0;}
+.clc-iskelet-oran{display:inline-block;vertical-align:middle;width:2.2em;height:0.7em;border-radius:1em;background:#e2e8f0;}
 .clc-iskelet-resim,.clc-iskelet-ad,.clc-iskelet-oran{animation:clcIskelet 1.2s ease-in-out infinite alternate;}
 @keyframes clcIskelet{from{opacity:1;}to{opacity:.55;}}
 
