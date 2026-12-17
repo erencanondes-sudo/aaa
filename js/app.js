@@ -4906,6 +4906,10 @@ if(existingBreakdown)existingBreakdown.style.visibility="hidden";
 let existingMessage=document.getElementById("wordMessage");
 if(existingMessage)existingMessage.style.visibility="hidden";
 
+// Önceki oyundan kalan Serüven kural penceresi yeni oyunun girişinde görünmesin (giriş boş ekranla başlar)
+let eskiBilgi=document.getElementById("seruvenBilgi");
+if(eskiBilgi)eskiBilgi.remove();
+
 gameSessionToken++;
 revealSessionToken++;
 let mySessionToken=gameSessionToken;
