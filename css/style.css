@@ -1983,22 +1983,23 @@ body.dark-mode #homeScreen .ana-kart-alt{color:#94a3b8;}
     align-items:center;
     overflow:hidden;
 }
-/* Profil resmi: kare resim yuvarlak kesilir; kart genişliğinin %80'i, açık zeminde ortalı (üstte %10 boşluk) */
+/* Profil resmi: kart genişliğinde kare, üst köşeleri kartla birlikte yuvarlak; altında ince gölge şeridi resimden ayırır */
 .clc-avatar{
-    width:80%;aspect-ratio:1;margin:10% auto 0;border-radius:50%;overflow:hidden;
+    width:100%;aspect-ratio:1;position:relative;z-index:1;
+    box-shadow:0 1px 0 rgba(15,23,42,.10),0 3px 6px -2px rgba(15,23,42,.22);
     display:flex;align-items:center;justify-content:center;
     font-size:4.5em;
 }
-.clc-avatar .av-img{border-radius:50%;}
-/* Satır boyu madalya kutusu kadar sabit (22px × 0,91): madalyalı ve madalyasız kartlarda ad aynı yerde, üstü ve altı eşit */
-.clc-username-wrap{display:flex;align-items:center;gap:3px;margin:0.4em 0;height:20px;position:relative;left:-1px;max-width:100%;padding:0 6px;}
-.clc-flag{font-size:18px;line-height:1;flex:none;}
+.clc-avatar .av-img{border-radius:0;}
+/* Satır boyu madalya kutusu kadar sabit (24px × 0,91): madalyalı ve madalyasız kartlarda ad aynı yerde, üstü ve altı eşit */
+.clc-username-wrap{display:flex;align-items:center;gap:4px;margin:0.6em 0;height:22px;position:relative;left:-1px;max-width:100%;padding:0 6px;}
+.clc-flag{font-size:20px;line-height:1;flex:none;}
 /* Düz bayrak resmi: yazı boyuna göre 4:3 */
 img.bayrak{display:inline-block;width:1.15em;height:0.86em;vertical-align:-0.1em;border-radius:0.12em;box-shadow:0 0 0 1px rgba(0,0,0,.08);object-fit:cover;}
 .clc-flag img.bayrak{display:block;}
 /* Madalya: emojinin üstündeki askı kısa görünsün diye üst kısmı kırpılır (alta hizalı, 0,91em yükseklik) */
-.clc-madalya{font-size:22px;flex:none;display:inline-flex;align-items:flex-end;height:0.91em;line-height:1.25;overflow:hidden;}
-.clc-username{font-weight:800;color:#1e293b;font-size:14.5px;line-height:1.1;white-space:nowrap;overflow:hidden;}
+.clc-madalya{font-size:24px;flex:none;display:inline-flex;align-items:flex-end;height:0.91em;line-height:1.25;overflow:hidden;}
+.clc-username{font-weight:900;color:#0f172a;font-size:14.5px;line-height:1.1;white-space:nowrap;overflow:hidden;}
 .clc-more-card{
     flex:0 0 auto;
     width:92px;
