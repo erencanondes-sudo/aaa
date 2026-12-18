@@ -1788,8 +1788,8 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
     padding:1.75cqw 2.8cqw 1.9cqw 3.2cqw;
     border:0;border-radius:4.5cqw;
     background:var(--kart-zemin,#fff);
-    /* Aynı renk içinde geçiş: sol üst açık, sağ alt kartın renginin yaklaşık %25'i (color-mix desteklenmezse düz zemin kalır) */
-    background:linear-gradient(135deg,color-mix(in srgb,var(--kart-zemin,#fff) 55%,#fff),var(--kart-zemin,#fff) 50%,color-mix(in srgb,var(--kart-renk,#64748b) 25%,#fff));
+    /* Aynı renk içinde geçiş: kartın renginin sol üstte %10'u, ortada %16'sı, sağ altta %27'si (color-mix desteklenmezse düz zemin kalır) */
+    background:linear-gradient(135deg,color-mix(in srgb,var(--kart-renk,#64748b) 10%,#fff),color-mix(in srgb,var(--kart-renk,#64748b) 16%,#fff) 50%,color-mix(in srgb,var(--kart-renk,#64748b) 27%,#fff));
     /* Kabartma: altta iç gölge (yarı saydam koyu şerit) zeminin üstüne çizilir, geçişi izler; boyut değişmez */
     box-shadow:inset 0 -0.8cqw 0 rgba(0,0,0,.1),0 0.9cqw 2.4cqw rgba(30,45,70,.16);
     color:#1e293b;text-align:left;font-family:'Nunito',sans-serif;cursor:pointer;
