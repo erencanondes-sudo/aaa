@@ -584,29 +584,7 @@ a3.5 3.5 0 0 1 0 7.5z"></path>
 
 <div id="historyScreen" class="tam-sayfa" style="display:none;">
 
-<div class="tm-grid-cards">
-
-<button class="tm-card tm-card-yellow" onclick="requireOnlineNav(this,openGameTypeChoice)">
-<div class="tm-card-icon">🎮</div>
-<div class="tm-card-title">Yeni<br>Oyun</div>
-</button>
-
-<button class="tm-card tm-card-purple" onclick="requireMemberNav(this,openChallengeFriend)">
-<div class="tm-card-icon">👥</div>
-<div class="tm-card-title">Arkadaşınla<br>Oyna</div>
-</button>
-
-<button class="tm-card tm-card-green" onclick="requireMemberNav(this,openChallengeRandom)">
-<div class="tm-card-icon">🔀</div>
-<div class="tm-card-title">Rastgele<br>Oyna</div>
-</button>
-
-<button class="tm-card tm-card-blue" onclick="requireMemberNav(this,openChallengeComputer)">
-<div class="tm-card-icon">💻</div>
-<div class="tm-card-title">Bilgisayarla<br>Oyna</div>
-</button>
-
-</div>
+<button class="oy-yeni-duello" onclick="requireMemberNav(this,openChallengeType)">+ Yeni düello</button>
 
 <div class="oy-tabs">
 <button class="oy-tab-btn active" id="tabOngoingBtn" onclick="switchHistoryTab('ongoing')"><i class="fa-solid fa-gamepad"></i> Oyunlar<span class="badge" id="ongoingBadge" style="display:none;">0</span></button>

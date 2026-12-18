@@ -2382,52 +2382,17 @@ img.bayrak{display:inline-block;width:1.15em;height:0.86em;vertical-align:-0.1em
     padding:0;
 }
 
-/* ===== OYUNLARIM - ÜST 4 KART ===== */
-
-#historyScreen .tm-grid-cards{
-    display:grid;
-    grid-template-columns:repeat(4,1fr);
-    gap:7px;
-    margin-bottom:18px;
+/* ===== OYUNLARIM - sekmelerin üstünde ince "Yeni düello" düğmesi ===== */
+#historyScreen .oy-yeni-duello{
+    display:block;width:100%;box-sizing:border-box;
+    margin:0 0 0.9em;padding:0.55em 1em;
+    border:0.1em solid #d9cdf6;border-radius:0.9em;
+    background:#fff;color:#7c4dd6;
+    font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95em;line-height:1.2;
+    cursor:pointer;transition:transform .1s,filter .1s;
 }
-#historyScreen .tm-card{
-    font-family:'Nunito',-apple-system,sans-serif;
-    border-radius:16px;
-    padding:10px 4px;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:6px;
-    cursor:pointer;
-    border:0;
-    position:relative;
-    transition:transform .1s ease;
-    box-shadow:inset 0 2px 4px rgba(255,255,255,.4),0 6px 12px rgba(0,0,0,.25);
-}
-#historyScreen .tm-card:active, #historyScreen .tm-card.menu-card-pressed{transform:translateY(1px);}
-#historyScreen .tm-card-yellow{background:linear-gradient(180deg,#fbbf24 0%,#d97706 100%);}
-#historyScreen .tm-card-purple{background:linear-gradient(180deg,#a855f7 0%,#6d28d9 100%);}
-#historyScreen .tm-card-green{background:linear-gradient(180deg,#34d399 0%,#047857 100%);}
-#historyScreen .tm-card-blue{background:linear-gradient(180deg,#38bdf8 0%,#0284c7 100%);}
-
-#historyScreen .tm-card-icon{font-size:22px;line-height:1;}
-
-#historyScreen .tm-card-title{
-    color:#fff;font-size:max(9.5px, calc(7px / var(--k)));font-weight:900;
-    text-align:center;line-height:1.15;
-    text-shadow:0 1px 2px rgba(0,0,0,.3);
-}
-#historyScreen .tm-card .badge{
-    position:absolute!important;
-    top:-6px!important;right:-6px!important;
-    background:#ff0044!important;
-    color:#fff;
-    font-size:10px;font-weight:800;
-    min-width:18px;width:18px;height:18px;
-    border-radius:50%;
-    display:flex;align-items:center;justify-content:center;
-    border:2px solid #fff;
-    box-shadow:none;
-    padding:0;
-}
+#historyScreen .oy-yeni-duello:active,#historyScreen .oy-yeni-duello.menu-card-pressed{transform:translateY(0.1em);filter:brightness(.97);}
+body.dark-mode #historyScreen .oy-yeni-duello{background:#1e2f4d;border-color:#3a3f74;color:#c4b5fd;}
 
 /* ===== TURNUVA DETAY (tournamentDetailScreen) - YENİ TASARIM (koyu tema) ===== */
 
