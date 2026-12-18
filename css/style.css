@@ -1983,13 +1983,13 @@ body.dark-mode #homeScreen .ana-kart-alt{color:#94a3b8;}
     align-items:center;
     overflow:hidden;
 }
-/* Profil resmi: kart genişliğinde kare, üst köşeleri kartla birlikte yuvarlak */
+/* Profil resmi: kare resim yuvarlak kesilir; kart genişliğinin %80'i, açık zeminde ortalı (üstte %10 boşluk) */
 .clc-avatar{
-    width:100%;aspect-ratio:1;
+    width:80%;aspect-ratio:1;margin:10% auto 0;border-radius:50%;overflow:hidden;
     display:flex;align-items:center;justify-content:center;
     font-size:4.5em;
 }
-.clc-avatar .av-img{border-radius:0;}
+.clc-avatar .av-img{border-radius:50%;}
 /* Satır boyu madalya kutusu kadar sabit (22px × 0,91): madalyalı ve madalyasız kartlarda ad aynı yerde, üstü ve altı eşit */
 .clc-username-wrap{display:flex;align-items:center;gap:3px;margin:0.4em 0;height:20px;position:relative;left:-1px;max-width:100%;padding:0 6px;}
 .clc-flag{font-size:18px;line-height:1;flex:none;}
