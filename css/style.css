@@ -1772,10 +1772,10 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 #homeScreen .ana-yeni-yazi{display:flex;flex-direction:column;min-width:0;}
 #homeScreen .ana-yeni-yazi b{font-weight:900;font-size:7.4cqw;line-height:1.05;text-shadow:0 0.04em 0.12em rgba(0,0,0,.22);overflow-wrap:break-word;}
 #homeScreen .ana-yeni-yazi{flex:1;}
-/* Büyük düğme Kelime Serüveni: mor geçiş, başlığın altında ilerleme çubuğu, sağda madalya */
-#homeScreen .ana-seruven{background:linear-gradient(160deg,#9a6be8,#7c4dd6 55%,#6236b8);box-shadow:0 1cqw 3cqw rgba(98,54,184,.3);}
+/* Büyük düğme Kelime Serüveni: yeşil geçiş, 1,3 kat yüksek (içerik ortada), başlığın altında ilerleme çubuğu, sağda madalya */
+#homeScreen .ana-seruven{min-height:21.5cqw;background:linear-gradient(160deg,#22c25a,#0b9e52 55%,#048a64);box-shadow:0 1cqw 3cqw rgba(8,120,70,.28);}
 #homeScreen .ana-ilerleme{display:flex;align-items:center;gap:2cqw;margin-top:1.6cqw;}
-#homeScreen .ana-ilerleme-cubuk{flex:1;height:2.4cqw;border-radius:2cqw;background:rgba(255,255,255,.28);overflow:hidden;}
+#homeScreen .ana-ilerleme-cubuk{flex:1;height:2.4cqw;border-radius:2cqw;background:rgba(255,255,255,.35);overflow:hidden;}
 #homeScreen .ana-ilerleme-cubuk span{display:block;height:100%;width:0;border-radius:2cqw;background:#ffd34d;}
 #homeScreen .ana-ilerleme-sayi{flex:none;font-weight:800;font-size:3.6cqw;line-height:1;}
 #homeScreen .ana-seruven-madalya{flex:none;font-size:10cqw;line-height:1;filter:drop-shadow(0 0.4cqw 0.8cqw rgba(0,0,0,.25));}
@@ -1810,9 +1810,9 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 #homeScreen .ana-kart .badge{position:absolute!important;top:2.2cqw;right:2.2cqw;margin:0;min-width:5.6cqw;height:5.6cqw;line-height:5.6cqw;font-size:3cqw;}
 #homeScreen .ana-yeni:active,#homeScreen .ana-yeni.menu-card-pressed,
 #homeScreen .ana-kart:active,#homeScreen .ana-kart.menu-card-pressed{transform:translateY(0.8cqw);filter:brightness(.96);}
-#homeScreen .ana-kart-mercan{--kart-zemin:#ffeae6;--kart-renk:#f0604d;}
+#homeScreen .ana-kart-mor{--kart-zemin:#f2ecfc;--kart-renk:#7c4dd6;}
 #homeScreen .ana-kart-mavi{--kart-zemin:#e9f2fe;--kart-renk:#2f7fe0;}
-#homeScreen .ana-kart-turkuaz{--kart-zemin:#e4f5f6;--kart-renk:#0e9aa7;}
+#homeScreen .ana-kart-sari{--kart-zemin:#fff8dc;--kart-renk:#e8a100;}
 #homeScreen .ana-kart-turuncu{--kart-zemin:#ffefe0;--kart-renk:#ef7418;}
 body.dark-mode #homeScreen .ana-kart{background:#1e2f4d;color:#e2e8f0;box-shadow:0 0.5cqw 2cqw rgba(0,0,0,.25);}
 body.dark-mode #homeScreen .ana-kart-alt{color:#94a3b8;}
