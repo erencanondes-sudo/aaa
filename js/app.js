@@ -214,7 +214,7 @@ applyUiScale();
 /* ===== ANA SAYFA YERLEŞİMİ =====
    Panel1'in üst kenarı sabit; Panel2'nin alt kenarı alt menünün üst kenarında biter (sayfanın 20 birimlik alt boşluğunun tamamı kullanılır).
    Arada kalan yer öğeler arasındaki 4 boşluğa eşit eklenir (--ara-ek, sınırlı). Boşluklar en dardayken bile sığmıyorsa
-   ana sayfa bütün olarak küçültülür (üstten ortalı). Ölçüler ekran px'inden sayfa birimine çevrilir. */
+   önce Kelime Serüveni düğmesinin fazladan boyu kısalır, yine sığmazsa ana sayfa bütün olarak küçültülür (üstten ortalı). Ölçüler ekran px'inden sayfa birimine çevrilir. */
 /* Ana sayfa kartlarındaki durum hapları (ana sayfa her görününce):
    Kelime Serüveni: geçilen seviye / toplam, ilerleme çubuğu ve madalya (1-49 bronz, 50-79 gümüş, 80+ altın; seruven.js ile aynı);
    Haftalık Turnuva: pazartesi 00:00'a (Türkiye saati) kalan gün.
@@ -248,7 +248,8 @@ const ANA_ARA_EK_MIN=-2;
 const ANA_ARA_EK_MAX=24;
 const ANA_OLCEK_MIN=0.8;
 const ANA_ALT_PAY=20;
-let anaAraEk=0,anaOlcek=1;
+const ANA_KS_KISALMA=0.075; // Kelime Serüveni düğmesi en fazla genişliğin %7,5'i kadar kısalır (24cqw → 16,5cqw)
+let anaAraEk=0,anaKsEksi=0,anaOlcek=1;
 
 function anaSayfaYerlestir(){
 
@@ -263,28 +264,35 @@ if(alt-ust<=0)return;
 let k=uiK||1;
 let st=getComputedStyle(game);
 let kullanilir=game.clientHeight-parseFloat(st.paddingTop)-parseFloat(st.paddingBottom)+ANA_ALT_PAY;
-// Şu anki içerik boyundan, eklenen boşluk ve küçültme çıkarılarak asıl boy bulunur
-let asil=(alt-ust)/k/anaOlcek-4*anaAraEk;
+// Şu anki içerik boyundan, eklenen boşluk, Kelime Serüveni kısaltması ve küçültme çıkarılarak asıl boy bulunur
+let asil=(alt-ust)/k/anaOlcek-4*anaAraEk+anaKsEksi;
+// Kelime Serüveni düğmesinin içeriğinden fazla olan boyu (24cqw → 16,5cqw) gerektiğinde kısaltılabilir
+let ksPay=ANA_KS_KISALMA*parseFloat(getComputedStyle(ana).width);
+let gerek=asil+4*ANA_ARA_EK_MIN;
 
-let ek,olcek=1;
-if(kullanilir>=asil+4*ANA_ARA_EK_MIN){
+let ek,ksEksi=0,olcek=1;
+if(kullanilir>=gerek){
 ek=Math.min(ANA_ARA_EK_MAX,Math.max(ANA_ARA_EK_MIN,(kullanilir-asil)/4));
 }
 else{
+// Önce boşluklar en dara, sonra Kelime Serüveni kısalır; yine sığmazsa (genişliği daraltan) küçültme
 ek=ANA_ARA_EK_MIN;
-olcek=Math.max(ANA_OLCEK_MIN,kullanilir/(asil+4*ek));
+ksEksi=Math.min(ksPay,gerek-kullanilir);
+if(kullanilir<gerek-ksEksi)olcek=Math.max(ANA_OLCEK_MIN,kullanilir/(gerek-ksEksi));
 }
 ek=Math.round(ek*10)/10;
+ksEksi=Math.round(ksEksi*10)/10;
 olcek=Math.round(olcek*1000)/1000;
-if(Math.abs(ek-anaAraEk)<0.2 && Math.abs(olcek-anaOlcek)<0.002)return;
+if(Math.abs(ek-anaAraEk)<0.2 && Math.abs(ksEksi-anaKsEksi)<0.2 && Math.abs(olcek-anaOlcek)<0.002)return;
 
-anaAraEk=ek;anaOlcek=olcek;
+anaAraEk=ek;anaKsEksi=ksEksi;anaOlcek=olcek;
 ana.style.setProperty("--ara-ek",ek+"px");
+ana.style.setProperty("--ks-eksi",ksEksi+"px");
 if(olcek<1){
 ana.style.transform="scale("+olcek+")";
 ana.style.transformOrigin="50% 0";
 // Küçülen kısmın yeri boş kaydırma bırakmasın
-ana.style.marginBottom=(-ANA_ALT_PAY-(1-olcek)*(asil+4*ek))+"px";
+ana.style.marginBottom=(-ANA_ALT_PAY-(1-olcek)*(gerek-ksEksi))+"px";
 }
 else{
 ana.style.transform="";

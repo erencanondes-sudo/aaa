@@ -1770,7 +1770,7 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 #homeScreen .ana-yeni-yazi b{font-weight:900;font-size:7.4cqw;line-height:1.05;text-shadow:0 0.04em 0.12em rgba(0,0,0,.22);overflow-wrap:break-word;}
 #homeScreen .ana-yeni-yazi{flex:1;}
 /* Büyük düğme Kelime Serüveni: yeşil geçiş, yaklaşık 1,45 kat yüksek (içerik ortada), başlığın altında ilerleme çubuğu, sağda madalya */
-#homeScreen .ana-seruven{min-height:24cqw;background:linear-gradient(160deg,#22c25a,#0b9e52 55%,#048a64);box-shadow:0 1cqw 3cqw rgba(8,120,70,.28);}
+#homeScreen .ana-seruven{min-height:calc(24cqw - var(--ks-eksi, 0px));background:linear-gradient(160deg,#22c25a,#0b9e52 55%,#048a64);box-shadow:0 1cqw 3cqw rgba(8,120,70,.28);}
 #homeScreen .ana-ilerleme{display:flex;align-items:center;gap:2cqw;margin-top:1.6cqw;}
 #homeScreen .ana-ilerleme-cubuk{flex:1;height:2.4cqw;border-radius:2cqw;background:rgba(255,255,255,.35);overflow:hidden;}
 #homeScreen .ana-ilerleme-cubuk span{display:block;height:100%;width:0;border-radius:2cqw;background:#ffd34d;}
@@ -1965,7 +1965,7 @@ body.dark-mode #homeScreen .ana-kart-alt{color:#94a3b8;}
 .clc-title-ikon{margin-right:0.35em;}
 .clc-user-list{
     display:flex;
-    gap:10px;
+    gap:6px;
     overflow-x:auto;
     margin-top:3px;
     scroll-behavior:smooth;
