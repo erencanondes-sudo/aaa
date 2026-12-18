@@ -1947,6 +1947,16 @@ el.textContent=tam.slice(0,alt)+"..";
 });
 }
 
+/* Şimdilik: düello listesindeki oyuncuların madalyası da rastgele (%70 bronz, %25 gümüş, %5 altın); her açılışta yeniden seçilir */
+let panel2SecilenMadalya={};
+function panel2Madalyasi(username){
+if(!(username in panel2SecilenMadalya)){
+let r=Math.random();
+panel2SecilenMadalya[username]=r<0.70 ? 1 : (r<0.95 ? 2 : 3);
+}
+return panel2SecilenMadalya[username];
+}
+
 function buildHomeClcCardHtml(u,bgColor){
 
 let flag=countryFlagHtml(u.country);
