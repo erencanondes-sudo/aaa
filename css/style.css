@@ -1788,6 +1788,8 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
     padding:2cqw 2.8cqw 2.2cqw 3.2cqw;
     border:0;border-radius:4.5cqw;
     background:var(--kart-zemin,#fff);
+    /* Aynı renk içinde hafif geçiş: sol üst biraz açık, sağ alt biraz koyu (color-mix desteklenmezse düz zemin kalır) */
+    background:linear-gradient(135deg,color-mix(in srgb,var(--kart-zemin,#fff) 55%,#fff),var(--kart-zemin,#fff) 50%,color-mix(in srgb,var(--kart-zemin,#fff) 91%,var(--kart-renk,#64748b)));
     box-shadow:0 0.5cqw 2cqw rgba(30,45,70,.09);
     color:#1e293b;text-align:left;font-family:'Nunito',sans-serif;cursor:pointer;
     transition:transform .2s,filter .2s;
