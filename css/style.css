@@ -1597,9 +1597,6 @@ body.dark-mode #homeScreen .stat b{color:#ffffff;}
 body.dark-mode #homeScreen .stat small{color:#aab7cf;}
 body.dark-mode #homeScreen .vline{background:rgba(255,255,255,.18);}
 body.dark-mode #homeScreen .menu-card.new{--menu-fill-color:#125f19;--menu-blur-color:rgba(0,0,0,.15);}
-body.dark-mode #homeScreen .menu-card.purple{--menu-fill-color:#4c2175;--menu-blur-color:rgba(0,0,0,.15);}
-body.dark-mode #homeScreen .menu-card.orange{--menu-fill-color:#8f4b03;--menu-blur-color:rgba(0,0,0,.15);}
-body.dark-mode #homeScreen .menu-card.red{--menu-fill-color:#891e19;--menu-blur-color:rgba(0,0,0,.15);}
 body.dark-mode #homeScreen .settings-card,
 body.dark-mode #homeScreen .info-card, body.dark-mode #detailModalContent .info-card{background:#2e4570;--card-fill-color:#3d5478;--card-blur-color:rgba(0,0,0,.20);}
 body.dark-mode #homeScreen .settings-card:active,
@@ -1752,73 +1749,66 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
     border:0;cursor:pointer;font-family:inherit;
 }
 #homeScreen .menu-card:active, #gameTypeScreen .menu-card:active, #randomWaitScreen .menu-card:active, #challengeTypeScreen .menu-card:active, #challengeFriendScreen .menu-card:active, #challengeFormatScreen .menu-card:active, #profileScreen .menu-card:active{transform:translateY(3px);filter:brightness(.96)}
-#homeScreen .menu-card.menu-card-pressed{transform:translateY(3px);filter:brightness(.96)}
 #homeScreen .menu-card.new, #gameTypeScreen .menu-card.new, #randomWaitScreen .menu-card.new, #challengeTypeScreen .menu-card.new, #challengeFriendScreen .menu-card.new, #challengeFormatScreen .menu-card.new, #profileScreen .menu-card.new{min-height:78px;background:linear-gradient(105deg,#35b233,#209c2b)}
-#homeScreen .menu-card.new{margin-bottom:8px;}
-/* Kelime Serüveni, Yeni Oyun ve alttaki 3 kart aynı genişlikte (yanlara %1,7 taşar); bölüm aralıkları %1,4, Kelime Serüveni ve düello listesinin üstü %3,5; hepsi ekran genişliğine oranlı */
-#homeScreen .home-new-img-btn{
-    display:block;
-    width:103.4%;
-    height:auto;
-    margin:0 -1.7% calc(1.4% + var(--ara-ek, 0px));
-    padding:0;
-    border:0;
-    background:none;
-    cursor:pointer;
-    transition:transform .2s,filter .2s;
-}
-/* Kelime Serüveni ve Yeni Oyun: genişlik oranındaki boydan 2 birim kısa (cqw: ana sayfanın genişliği) */
+/* Ana sayfa genişliği (cqw) ve alt pay */
 #homeScreen{container-type:inline-size;}
 /* Ana sayfa sayfanın 20 birimlik alt boşluğunun tamamını kullanır (yerleşim kodundaki ANA_ALT_PAY); boş kaydırma olmasın */
 #homeScreen{margin-bottom:-20px;}
-#homeScreen .home-new-img-btn img{width:100%;height:calc(103.4cqw * 347 / 1464 - 2px);object-fit:fill;display:block;pointer-events:none;}
-#homeScreen .home-new-img-btn:active,
-#homeScreen .home-new-img-btn.menu-card-pressed{transform:translateY(3px);filter:brightness(.96);}
 
-/* ===== Ana ekran kare kartları (Oyunlarım / Haftalık / Günlük) ===== */
-#homeScreen .home-tiles{
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:0.6%;
-    margin:0 -1.7% calc(3.5% + var(--ara-ek, 0px));
-}
-#homeScreen .home-tile{
-    position:relative;
-    height:120px;
-    border:0;
-    border-radius:18px;
-    padding:10px 1px 10px;
-    color:#fff;
-    font-family:inherit;
-    cursor:pointer;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    box-shadow:0 6px 12px rgba(25,40,60,.15),inset 0 0 0 1px rgba(255,255,255,.18);
+/* ===== Ana sayfa oyun düğmeleri (1-2-2) =====
+   Ölçüler ana sayfa genişliğine (cqw) oranlı; Panel1 gibi yanlara %1,7 taşar.
+   Yalnız Yeni Oyun canlı renkli; diğer kartlar beyaz, renk yalnız simgede. Başlıklar uzun dillerde iki satıra iner. */
+#homeScreen .ana-yeni{
+    display:flex;align-items:center;gap:3.5cqw;
+    width:103.4%;box-sizing:border-box;
+    min-height:16.5cqw;
+    margin:0 -1.7% calc(2.4% + var(--ara-ek, 0px));
+    padding:2cqw 4.5cqw 2cqw 3cqw;
+    border:0;border-radius:5cqw;
+    background:linear-gradient(160deg,#22c25a,#0b9e52 55%,#048a64);
+    box-shadow:0 1cqw 3cqw rgba(8,120,70,.28);
+    color:#fff;text-align:left;font-family:'Nunito',sans-serif;cursor:pointer;
     transition:transform .2s,filter .2s;
-    overflow:hidden;
 }
-#homeScreen .home-tile:active,
-#homeScreen .home-tile.menu-card-pressed{transform:translateY(3px);filter:brightness(.96);}
-
-#homeScreen .home-tile.tile-image{background:none;box-shadow:none;padding:0;overflow:visible;height:auto;aspect-ratio:484/534;}
-#homeScreen .home-tile.tile-image.menu-card-pressed,#homeScreen .home-tile.tile-image:active{transform:translateY(3px);filter:brightness(.96);}
-#homeScreen .home-tile-img{width:100%;height:100%;object-fit:fill;display:block;pointer-events:none;}
-
-#homeScreen .home-tile .badge{
-    position:absolute!important;
-    top:8px;right:8px;
-    margin:0;
-    min-width:22px;height:22px;line-height:22px;
-    font-size:11.5px;
+#homeScreen .ana-yeni-ikon{width:14cqw;height:14cqw;flex:none;pointer-events:none;}
+#homeScreen .ana-yeni-yazi{display:flex;flex-direction:column;min-width:0;}
+#homeScreen .ana-yeni-yazi b{font-weight:900;font-size:7.4cqw;line-height:1.05;text-shadow:0 0.04em 0.12em rgba(0,0,0,.22);overflow-wrap:break-word;}
+#homeScreen .ana-yeni-yazi span{font-weight:800;font-size:3.7cqw;line-height:1.2;margin-top:0.25em;opacity:.95;}
+#homeScreen .ana-kartlar{
+    display:grid;grid-template-columns:1fr 1fr;gap:2.2cqw;
+    width:103.4%;margin:0 -1.7% calc(2.4% + var(--ara-ek, 0px));
 }
-#homeScreen .menu-card.purple, #profileScreen .menu-card.purple{background:linear-gradient(105deg,#7f3dc2,#682bb1);margin-bottom:8px;}
-/* Kelime Serüveni: Yeni Oyun gibi düz (3B gölge yok), açık renk kenarlı; boyu Yeni Oyun resmiyle aynı */
-#homeScreen #seruvenDugme{width:103.4%;height:calc(103.4cqw * 347 / 1464 - 2px);box-sizing:border-box;border-radius:3.3% / 14%;margin:0 -1.7% calc(1.4% + var(--ara-ek, 0px));padding:0 0 0 4.9cqw;border:0.18em solid #a77be0;box-shadow:none;container-type:inline-size;}
-/* Simge ve yazılar Yeni Oyun resmindekiyle aynı oranda (düğme genişliğine göre) */
-#homeScreen #seruvenDugme .icon-circle{width:14.2cqw;height:14.2cqw;margin-right:3.6cqw;background:#ffffff;font-size:7.5cqw;box-shadow:0 0 0 1.9cqw rgba(0,0,0,.13);}
-#homeScreen #seruvenDugme .menu-copy b{font-family:'Nunito',sans-serif;font-weight:900;font-size:6.5cqw;line-height:1.1;text-shadow:0 0.04em 0.1em rgba(0,0,0,.25);}
-#homeScreen #seruvenDugme .menu-copy span{font-family:'Nunito',sans-serif;font-weight:800;font-size:3.6cqw;margin-top:0.2em;}
+#homeScreen .ana-kartlar-son{margin-bottom:calc(3.5% + var(--ara-ek, 0px));}
+#homeScreen .ana-kart{
+    position:relative;
+    display:flex;flex-direction:column;align-items:flex-start;
+    min-width:0;box-sizing:border-box;
+    padding:2cqw 2.8cqw 2.2cqw 3.2cqw;
+    border:0;border-radius:4.5cqw;
+    background:#fff;
+    box-shadow:0 0.5cqw 2cqw rgba(30,45,70,.09);
+    color:#1e293b;text-align:left;font-family:'Nunito',sans-serif;cursor:pointer;
+    transition:transform .2s,filter .2s;
+}
+#homeScreen .ana-kart-ikon{width:9.5cqw;height:9.5cqw;display:flex;align-items:center;justify-content:center;margin-bottom:1.2cqw;pointer-events:none;}
+#homeScreen .ana-kart-ikon img{width:100%;height:100%;display:block;}
+#homeScreen .ana-kart-emoji{font-size:7.8cqw;line-height:1;}
+#homeScreen .ana-kart-baslik{font-weight:900;font-size:4.4cqw;line-height:1.12;overflow-wrap:break-word;hyphens:auto;max-width:100%;}
+#homeScreen .ana-kart-alt{font-weight:700;font-size:3.1cqw;line-height:1.25;color:#64748b;margin-top:0.3em;max-width:100%;overflow-wrap:break-word;}
+/* Durum hapı ve ok kartın dibinde: aynı sıradaki kartlarda aynı hizada */
+#homeScreen .ana-kart-durum{display:flex;align-items:center;justify-content:space-between;gap:1.5cqw;width:100%;margin-top:auto;padding-top:1.5cqw;}
+#homeScreen .ana-hap{font-weight:800;font-size:3.1cqw;line-height:1;color:#475569;background:#eef2f8;border-radius:5cqw;padding:1.1cqw 2.4cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+/* Bilgi gelmeden boş hap yer tutar ama görünmez */
+#homeScreen .ana-hap:empty{visibility:hidden;}
+#homeScreen .ana-hap:empty::before{content:"0";}
+#homeScreen .ana-ok{flex:none;width:5.8cqw;height:5.8cqw;border-radius:50%;background:#eef2f8;color:#64748b;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:4.4cqw;line-height:1;padding-bottom:0.1em;box-sizing:border-box;}
+#homeScreen .ana-kart .badge{position:absolute!important;top:2.2cqw;right:2.2cqw;margin:0;min-width:5.6cqw;height:5.6cqw;line-height:5.6cqw;font-size:3cqw;}
+#homeScreen .ana-yeni:active,#homeScreen .ana-yeni.menu-card-pressed,
+#homeScreen .ana-kart:active,#homeScreen .ana-kart.menu-card-pressed{transform:translateY(0.8cqw);filter:brightness(.96);}
+body.dark-mode #homeScreen .ana-kart{background:#1e2f4d;color:#e2e8f0;box-shadow:0 0.5cqw 2cqw rgba(0,0,0,.25);}
+body.dark-mode #homeScreen .ana-kart-alt{color:#94a3b8;}
+body.dark-mode #homeScreen .ana-hap,body.dark-mode #homeScreen .ana-ok{background:#2a3d5f;color:#cbd5e1;}
+#profileScreen .menu-card.purple{background:linear-gradient(105deg,#7f3dc2,#682bb1);margin-bottom:8px;}
 /* Sürüm adı (önbellek adı), üstteki KONFETİ şeridinde adın yanında */
 .surum-adi{margin-left:0.5em;font-size:0.7em;letter-spacing:0.08em;opacity:0.8;}
 #gameTypeScreen .menu-card.purple, #challengeTypeScreen .menu-card.purple{min-height:78px;background:linear-gradient(105deg,#7f3dc2,#682bb1)}
@@ -1909,7 +1899,6 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 }
 .challenge-continue-btn .menu-copy{flex:none;}
 .challenge-continue-btn .arrow{margin-left:8px;}
-#homeScreen .menu-card.orange{background:linear-gradient(105deg,#f89510,#f27d06)}
 #challengeFormatScreen .menu-card.orange{min-height:78px;background:linear-gradient(105deg,#f89510,#f27d06)}
 #challengeTypeScreen .menu-card.blue{min-height:78px;background:linear-gradient(105deg,#38bdf8,#0284c7)}
 #randomWaitScreen .menu-card.blue{background:linear-gradient(105deg,#38bdf8,#0284c7);min-height:78px;}
@@ -1918,7 +1907,7 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 #randomWaitScreen .menu-card.pale-blue .menu-copy span{color:#2c5b78;}
 #randomWaitScreen .menu-card.pale-blue .arrow{color:#5a8aa3;}
 #randomWaitScreen .menu-card.pale-blue .icon-circle{background:rgba(255,255,255,.4);}
-#homeScreen .menu-card.red, #profileScreen .menu-card.red{background:linear-gradient(105deg,#ee483d,#e8342b)}
+#profileScreen .menu-card.red{background:linear-gradient(105deg,#ee483d,#e8342b)}
 #gameTypeScreen .menu-card.red, #randomWaitScreen .menu-card.red, #challengeTypeScreen .menu-card.red, #challengeFormatScreen .menu-card.red{min-height:78px;background:linear-gradient(105deg,#ee483d,#e8342b)}
 #homeScreen .home-divider, #gameTypeScreen .home-divider, #randomWaitScreen .home-divider{border-top:2px solid #e7ebf1;margin:9px 0;}
 
@@ -2127,7 +2116,7 @@ img.bayrak{display:inline-block;width:1.15em;height:0.86em;vertical-align:-0.1em
 #profileScreen .username-card .card-icon{background:#f0e8fc;border-radius:50%;}
 #profileScreen .logout-card .card-icon{background:#fde8e8;border-radius:50%;}
 
-#homeScreen .icon-circle, #gameTypeScreen .icon-circle, #randomWaitScreen .icon-circle, #challengeTypeScreen .icon-circle, #challengeFriendScreen .icon-circle, #challengeFormatScreen .icon-circle{
+#gameTypeScreen .icon-circle, #randomWaitScreen .icon-circle, #challengeTypeScreen .icon-circle, #challengeFriendScreen .icon-circle, #challengeFormatScreen .icon-circle{
     width:42px;height:42px;border-radius:50%;
     flex:none;margin-right:15px;
     display:flex;align-items:center;justify-content:center;
@@ -2153,7 +2142,7 @@ img.bayrak{display:inline-block;width:1.15em;height:0.86em;vertical-align:-0.1em
 #homeScreen .menu-copy, #gameTypeScreen .menu-copy, #randomWaitScreen .menu-copy, #challengeTypeScreen .menu-copy, #challengeFriendScreen .menu-copy, #challengeFormatScreen .menu-copy{flex:1;min-width:0}
 #homeScreen .menu-copy b, #gameTypeScreen .menu-copy b, #randomWaitScreen .menu-copy b, #challengeTypeScreen .menu-copy b, #challengeFriendScreen .menu-copy b, #challengeFormatScreen .menu-copy b, #profileScreen .menu-copy b{display:block;font-size:17px;font-weight:800}
 #homeScreen .menu-copy span, #gameTypeScreen .menu-copy span, #randomWaitScreen .menu-copy span, #challengeTypeScreen .menu-copy span, #challengeFriendScreen .menu-copy span, #challengeFormatScreen .menu-copy span, #profileScreen .menu-copy span{display:block;font-size:11.5px;margin-top:2px;opacity:.95}
-#homeScreen .arrow, #gameTypeScreen .arrow, #randomWaitScreen .arrow, #challengeTypeScreen .arrow, #challengeFriendScreen .arrow, #challengeFormatScreen .arrow{font-size:25px;font-weight:300;margin-left:6px;flex:none;line-height:1;}
+#gameTypeScreen .arrow, #randomWaitScreen .arrow, #challengeTypeScreen .arrow, #challengeFriendScreen .arrow, #challengeFormatScreen .arrow{font-size:25px;font-weight:300;margin-left:6px;flex:none;line-height:1;}
 
 #homeScreen .badge{
     position:static!important;

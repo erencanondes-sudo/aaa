@@ -216,31 +216,42 @@ a3.5 3.5 0 0 1 0 7.5z"></path>
 </div>
 </div>
 
-<button class="menu-card purple" id="seruvenDugme" onclick="animatedNav(this,seruvenAc)">
-<div class="icon-circle">🗺️</div>
-<div class="menu-copy"><b>Kelime Serüveni</b><span>Seviye seviye kelime avı</span></div>
+<!-- Oyun düğmeleri (1-2-2): Yeni Oyun tam genişlik, altında iki sıra yarım kart -->
+<button class="ana-yeni" onclick="animatedNav(this,openGameTypeChoice)">
+<img class="ana-yeni-ikon" src="images/ana/yeni-oyun.webp" alt="">
+<span class="ana-yeni-yazi"><b>Yeni Oyun</b><span>Hemen oynamaya başla!</span></span>
 </button>
 
-<button class="home-new-img-btn" onclick="animatedNav(this,openGameTypeChoice)">
-<img src="images/yeni-oyun.webp" alt="Yeni Oyun">
+<div class="ana-kartlar">
+<button class="ana-kart" onclick="animatedNav(this,seruvenAc)">
+<span class="ana-kart-ikon"><img src="images/ana/seruven.webp" alt=""></span>
+<b class="ana-kart-baslik">Kelime Serüveni</b>
+<span class="ana-kart-alt">Seviye seviye kelime avı</span>
+<span class="ana-kart-durum"><span class="ana-hap" id="anaSeruvenDurum"></span><span class="ana-ok">›</span></span>
 </button>
-
-<div class="home-tiles">
-
-<button class="home-tile tile-image" onclick="animatedNav(this,showHistory)">
+<button class="ana-kart" onclick="animatedNav(this,showHistory)">
 <span class="badge" id="historyBadge" style="display:none;">0</span>
-<img class="home-tile-img" src="images/oyunlarim.webp" alt="Oyunlarım">
+<span class="ana-kart-ikon ana-kart-emoji">🎮</span>
+<b class="ana-kart-baslik">Oyunlarım</b>
+<span class="ana-kart-alt">Devam eden oyunların</span>
+<span class="ana-kart-durum"><span class="ana-hap" id="anaOyunlarDurum"></span><span class="ana-ok">›</span></span>
 </button>
+</div>
 
-<button class="home-tile tile-image" onclick="requireMemberNav(this,joinWeeklyTournament)">
+<div class="ana-kartlar ana-kartlar-son">
+<button class="ana-kart" onclick="requireMemberNav(this,joinDailyTournament)">
+<span class="ana-kart-ikon"><img src="images/ana/gunluk.webp" alt=""></span>
+<b class="ana-kart-baslik">Günlük Turnuva</b>
+<span class="ana-kart-alt">Her gün yeni rakipler</span>
+<span class="ana-kart-durum"><span class="ana-hap">Bugün</span><span class="ana-ok">›</span></span>
+</button>
+<button class="ana-kart" onclick="requireMemberNav(this,joinWeeklyTournament)">
 <span class="badge" id="tournamentBadge" style="display:none;">0</span>
-<img class="home-tile-img" src="images/haftalik-turnuva.webp" alt="Haftalık Turnuva">
+<span class="ana-kart-ikon"><img src="images/ana/haftalik.webp" alt=""></span>
+<b class="ana-kart-baslik">Haftalık Turnuva</b>
+<span class="ana-kart-alt">Haftanın şampiyonu</span>
+<span class="ana-kart-durum"><span class="ana-hap" id="anaHaftalikDurum"></span><span class="ana-ok">›</span></span>
 </button>
-
-<button class="home-tile tile-image" onclick="requireMemberNav(this,joinDailyTournament)">
-<img class="home-tile-img" src="images/gunluk-turnuva.webp" alt="Günlük Turnuva">
-</button>
-
 </div>
 
 

@@ -373,6 +373,9 @@ rozetYaz("ongoingBadge",l.siraBende);
 rozetYaz("tabBadge",l.gelenSayi);
 rozetYaz("gamesBadge",0);
 rozetYaz("historyBadge",l.siraBende+l.gelenSayi);
+// Ana sayfadaki Oyunlarım kartının durum hapı: devam eden oyun (düello + turnuva) sayısı
+let hap=document.getElementById("anaOyunlarDurum");
+if(hap)hap.textContent=l.devamSayi+" oyun";
 
 }
 
@@ -391,6 +394,7 @@ let devam="",gecmis="",istekler="";
 let tDevam="",tGecmis="",tDavet="";
 let siraBende=0,gelenSayi=0;
 let gecmisSayi=0,tGecmisSayi=0;
+let devamSayi=0;
 
 // Kişisel turnuvalar
 let liste=sunucuDurumu.liste.filter(function(k){ return k.kind==="turnuva"; });
@@ -416,6 +420,7 @@ return;
 }
 
 if(siradakiTurum(d))siraBende++;
+devamSayi++;
 tDevam+=turnuvaKartiHtml(k,d,false,false);
 
 });
@@ -447,6 +452,7 @@ if(gecmisSayi++<20)gecmis+=gecmisKartiHtml(e,d);
 return;
 }
 if(siradakiTurum(d))siraBende++;
+devamSayi++;
 devam+=devamKartiHtml(e,d);
 
 });
@@ -469,7 +475,8 @@ historyList:gecmis || "<p>Henüz oynanmış bir oyun yok.</p>",
 challengesList:istekler || "<p>Bekleyen bir meydan okuma isteğin yok.</p>"
 },
 siraBende:siraBende,
-gelenSayi:gelenSayi
+gelenSayi:gelenSayi,
+devamSayi:devamSayi
 };
 
 }

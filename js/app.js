@@ -215,6 +215,32 @@ applyUiScale();
    Panel1'in üst kenarı sabit; Panel2'nin alt kenarı alt menünün üst kenarında biter (sayfanın 20 birimlik alt boşluğunun tamamı kullanılır).
    Arada kalan yer öğeler arasındaki 4 boşluğa eşit eklenir (--ara-ek, sınırlı). Boşluklar en dardayken bile sığmıyorsa
    ana sayfa bütün olarak küçültülür (üstten ortalı). Ölçüler ekran px'inden sayfa birimine çevrilir. */
+/* Ana sayfa kartlarındaki durum hapları (ana sayfa her görününce):
+   Kelime Serüveni: geçilen seviye / toplam; Haftalık Turnuva: pazartesi 00:00'a (Türkiye saati) kalan gün.
+   Oyunlarım'ın hapı oyun listeleri yazılınca yazılır (duello.js). */
+const ANA_SERUVEN_TOPLAM=100; // 5 kısım × 20 seviye
+const TURKIYE_FARK=3*3600000,GUN_MS=86400000;
+function anaSayfaDurumlari(){
+
+let s=document.getElementById("anaSeruvenDurum");
+if(s){
+let v={},n=0;
+try{ v=JSON.parse(localStorage.getItem("konfetiSeruven")||"{}")||{}; }catch(e){}
+Object.keys(v).forEach(function(k){ if(Array.isArray(v[k]))n+=v[k].filter(function(y){ return y>0; }).length; });
+s.textContent=n+" / "+ANA_SERUVEN_TOPLAM+" seviye";
+}
+
+let h=document.getElementById("anaHaftalikDurum");
+if(h){
+let simdi=Date.now();
+let gun=Math.floor((simdi+TURKIYE_FARK)/GUN_MS)*GUN_MS-TURKIYE_FARK;
+let bitis=gun-((new Date(gun+TURKIYE_FARK).getUTCDay()+6)%7)*GUN_MS+7*GUN_MS;
+let kalan=bitis-simdi;
+h.textContent=kalan>=GUN_MS ? Math.ceil(kalan/GUN_MS)+" gün kaldı" : Math.max(1,Math.ceil(kalan/3600000))+" saat kaldı";
+}
+
+}
+
 const ANA_ARA_EK_MIN=-2;
 const ANA_ARA_EK_MAX=24;
 const ANA_OLCEK_MIN=0.8;
@@ -266,7 +292,7 @@ ana.style.marginBottom="";
 }
 
 if(window.ResizeObserver){
-let anaGozcu=new ResizeObserver(function(){ anaSayfaYerlestir(); clcAdlariKisalt(); });
+let anaGozcu=new ResizeObserver(function(){ anaSayfaDurumlari(); anaSayfaYerlestir(); clcAdlariKisalt(); });
 anaGozcu.observe(document.querySelector(".game"));
 anaGozcu.observe(document.getElementById("homeScreen"));
 }
