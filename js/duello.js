@@ -796,6 +796,17 @@ renderChallengeListUsers();
 
 }
 
+/* Düello sayfasındaki "Düelloya Açık Olanlar": aynı sayfa açılır, sayfa geçişi bitince listeye kaydırılır */
+function openAcikOlanlar(){
+
+openChallengeRandom();
+setTimeout(function(){
+let el=document.getElementById("challengeListUsersList");
+if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
+},350);
+
+}
+
 function syncRandomWaitScreenState(){
 
 if(sunucuDurumu && sunucuDurumu.rastgeleBekliyor)showRandomWaitingState();

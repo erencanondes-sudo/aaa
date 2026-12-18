@@ -59,7 +59,7 @@ syncPlayingClass();
 
 new MutationObserver(syncPlayingClass).observe(playAreaEl,{attributes:true,attributeFilter:["style"]});
 
-let adMenuScreenIds=["homeScreen","seruvenScreen","seruvenSeviyeScreen","historyScreen","profileScreen","friendsScreen","settingsScreen","infoScreen","gameTypeScreen","tournamentDetailScreen","challengeTypeScreen","randomWaitScreen","challengeFriendScreen","challengeFormatScreen","challengeDoneScreen","challengeDetailScreen"];
+let adMenuScreenIds=["homeScreen","seruvenScreen","seruvenSeviyeScreen","historyScreen","profileScreen","friendsScreen","settingsScreen","infoScreen","tournamentDetailScreen","challengeTypeScreen","randomWaitScreen","challengeFriendScreen","challengeFormatScreen","challengeDoneScreen","challengeDetailScreen"];
 
 function deviceHasSystemNavBar(){
 
@@ -1101,7 +1101,7 @@ let activeChallengeSide=null;
 let activeChallengeGameIndex=null;
 let returnToScreen=null;
 
-const SCREEN_IDS=["homeScreen","seruvenScreen","seruvenSeviyeScreen","profileScreen","otherProfileScreen","friendsScreen","settingsScreen","infoScreen","challengeDetailScreen","gameTypeScreen","challengeTypeScreen","randomWaitScreen","challengeFriendScreen","challengeFormatScreen","challengeDoneScreen","historyScreen","tournamentDetailScreen","playArea","authScreen"];
+const SCREEN_IDS=["homeScreen","seruvenScreen","seruvenSeviyeScreen","profileScreen","otherProfileScreen","friendsScreen","settingsScreen","infoScreen","challengeDetailScreen","challengeTypeScreen","randomWaitScreen","challengeFriendScreen","challengeFormatScreen","challengeDoneScreen","historyScreen","tournamentDetailScreen","playArea","authScreen"];
 
 let screenNavStack=[];
 let suppressScreenPush=false;
@@ -1387,7 +1387,6 @@ document.getElementById("friendsScreen").style.display="none";
 document.getElementById("settingsScreen").style.display="none";
 document.getElementById("infoScreen").style.display="none";
 document.getElementById("challengeDetailScreen").style.display="none";
-document.getElementById("gameTypeScreen").style.display="none";
 document.getElementById("challengeTypeScreen").style.display="none";
 document.getElementById("randomWaitScreen").style.display="none";
 document.getElementById("challengeFriendScreen").style.display="none";
@@ -1718,14 +1717,6 @@ showFriends();
 else{
 goHome();
 }
-
-}
-
-
-function openGameTypeChoice(){
-
-hideAllScreens();
-document.getElementById("gameTypeScreen").style.display="block";
 
 }
 
@@ -2221,20 +2212,6 @@ showTopNotification(hataMetni(e));
 goHome();
 
 });
-
-}
-
-
-function startNewGameFlow(){
-
-activeChallengeId=null;
-activeChallengeSide=null;
-activeChallengeGameIndex=null;
-
-hideAllScreens();
-document.getElementById("playArea").style.display="block";
-
-newGame();
 
 }
 
