@@ -255,17 +255,13 @@ else duelloBekleyeniGonder();
 function duelloSonrakiGoster(){
 let kutu=document.getElementById("wordNewGameBtn");
 if(!kutu || document.getElementById("duelloSonrakiBtn"))return;
-Array.from(kutu.children).forEach(function(c){ c.style.display="none"; });
 kutu.insertAdjacentHTML("beforeend","<button class=\"yeni-oyun-btn\" id=\"duelloSonrakiBtn\" onclick=\"duelloSonrakiOyun()\"><span class=\"yeni-oyun-ikon\"></span>Sonraki Oyun</button>");
 kutu.style.display="flex";
 }
 
 function duelloSonrakiGizle(){
 let b=document.getElementById("duelloSonrakiBtn");
-if(!b)return;
-let kutu=b.parentNode;
-b.remove();
-Array.from(kutu.children).forEach(function(c){ c.style.display=""; });
+if(b)b.remove();
 }
 
 /* "Sonraki Oyun": biten oyunun sonucu ve yeni oyunun başlangıcı tek istek */

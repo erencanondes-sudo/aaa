@@ -1217,7 +1217,7 @@ sel.appendChild(opt);
 })();
 
 
-function recordGameEnd(result,finalScore){
+function recordGameEnd(finalScore){
 
 gameActive=false;
 
@@ -1651,22 +1651,11 @@ stopWordTargetConfettiRain();
 stopAllSounds();
 clearAllConfetti();
 
+// Süren oyun (Kelime Serüveni) ana sayfaya dönünce kapanır
 if(gameActive && !resultRecorded && !activeChallengeId){
-
 time=0;
-
-let finalScore=computeFinalWordScore(score,wordAchievable.length,wordShowListBonus);
-
-if(score>=300){
-recordGameEnd("win",finalScore);
-}
-else{
-recordGameEnd("timeout",finalScore);
-}
-
-gameActive=false;
+recordGameEnd(computeFinalWordScore(score,wordAchievable.length,wordShowListBonus));
 clearInterval(timer);
-
 }
 
 if(!activeChallengeId){
@@ -3801,15 +3790,13 @@ seruvenBitti(false);
 return;
 }
 
-let result=(!activeChallengeId && score>=300) ? "win" : "timeout";
-
 let finalScore=computeFinalWordScore(score,wordAchievable.length,wordShowListBonus);
 
 document.getElementById("wordMessage").innerHTML=getWordScoreRatingInfo(finalScore).text || "Oyun bitti";
 
 animateFinalWordScoreCountUp(finalScore,{title:"Oyun Sonlandı 🎉",screenCheckId:"wordGameContent"});
 
-recordGameEnd(result,finalScore);
+recordGameEnd(finalScore);
 
 }
 
@@ -3851,11 +3838,11 @@ document.getElementById("wordGameContent").style.display="block";
 
 playClickSoundNewgame();
 
-let inManagedContext=!!activeChallengeId || !!seruvenOyunu;
+// Oyun sonundaki düğme alanı yalnız düelloda "Sonraki Oyun" için açılır
 duelloSonrakiGizle();
 let seruvenBilgiEl=document.getElementById("seruvenBilgi");
 if(seruvenBilgiEl)seruvenBilgiEl.remove();
-document.getElementById("wordNewGameBtn").style.display=inManagedContext ? "none" : "flex";
+document.getElementById("wordNewGameBtn").style.display="none";
 
 if(restoredProgress){
 
@@ -4573,15 +4560,13 @@ time=0;
 document.getElementById("wordTimeValue").innerHTML=0;
 document.getElementById("wordTimeBar").style.width="0%";
 
-let result=(!activeChallengeId && score>=300) ? "win" : "timeout";
-
 let finalScore=computeFinalWordScore(score,wordAchievable.length,wordShowListBonus);
 
 document.getElementById("wordMessage").innerHTML=getWordScoreRatingInfo(finalScore).text || "Oyun bitti";
 
 animateFinalWordScoreCountUp(finalScore,{title:"Oyun Sonlandı 🎉",screenCheckId:"wordGameContent"});
 
-recordGameEnd(result,finalScore);
+recordGameEnd(finalScore);
 
 }
 
@@ -4665,7 +4650,7 @@ playWinSound();
 
 animateFinalWordScoreCountUp(finalScore,{title:"Oyun Sonlandı 🎉",screenCheckId:"wordGameContent"});
 
-recordGameEnd("win",finalScore);
+recordGameEnd(finalScore);
 
 }
 
@@ -5061,15 +5046,13 @@ if(!resultRecorded)seruvenBitti(false);
 return;
 }
 
-let result=(!activeChallengeId && score>=300) ? "win" : "timeout";
-
 let finalScore=computeFinalWordScore(score,wordAchievable.length,wordShowListBonus);
 
 document.getElementById("wordMessage").innerHTML=getWordScoreRatingInfo(finalScore).text || "Oyun bitti";
 
 animateFinalWordScoreCountUp(finalScore,{title:"Oyun Sonlandı 🎉",screenCheckId:"wordGameContent"});
 
-recordGameEnd(result,finalScore);
+recordGameEnd(finalScore);
 
 }
 
