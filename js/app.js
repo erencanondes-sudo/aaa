@@ -580,7 +580,7 @@ return seruvenYukleniyor;
 
 (window.requestIdleCallback || function(f){ setTimeout(f,1500); })(function(){ seruvenKoduYukle(); },{timeout:4000});
 
-/* İlk dokunuş hızlı olsun diye Oyunlarım, Kelime Serüveni, Düello Arenası ve Profil sayfaları uygulama açıldıktan sonra telefon boşta kalınca
+/* İlk dokunuş hızlı olsun diye Oyunlarım, Kelime Serüveni ve Düello Arenası sayfaları uygulama açıldıktan sonra telefon boşta kalınca
    bir kez görünmeden çizilip ölçülür (kod ısınır, yerleşim hesaplanır, resimler açılır). Açılışta yine güncel hâlleri çizilir. */
 function sayfayiOncedenCiz(id,ciz){
 let el=document.getElementById(id);
@@ -600,15 +600,12 @@ if(!currentUser || (!currentUser.isGuest && !sunucuDurumu)){
 if(deneme<15)setTimeout(function(){ sayfalariOncedenCiz(deneme+1); },2000);
 return;
 }
-// Sırayla, aralarda telefon boşta kalınca: Oyunlarım (yalnız Oyunlar sekmesi), Kelime Serüveni, Düello Arenası, Profil
+// Sırayla, aralarda telefon boşta kalınca: Oyunlarım (yalnız Oyunlar sekmesi), Kelime Serüveni, Düello Arenası
 ekKodla(function(){
 sayfayiOncedenCiz("historyScreen",currentUser.isGuest ? null : function(){ oyunListeleriniCiz(true); });
 seruvenKoduYukle().then(function(){ bosta(function(){
 sayfayiOncedenCiz("seruvenScreen",seruvenKisimlariCiz);
-bosta(function(){
-sayfayiOncedenCiz("challengeTypeScreen",null);
-bosta(function(){ sayfayiOncedenCiz("profileScreen",null); });
-});
+bosta(function(){ sayfayiOncedenCiz("challengeTypeScreen",null); });
 }); });
 });
 },{timeout:4000});
