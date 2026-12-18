@@ -1794,7 +1794,7 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 #homeScreen .ana-kart-ikon img{width:100%;height:100%;display:block;}
 #homeScreen .ana-kart-baslik{font-weight:900;font-size:4.4cqw;line-height:1.12;overflow-wrap:break-word;hyphens:auto;max-width:100%;}
 /* Alt yazı normal kalınlıkta: Nunito'nun yalnız 800/900'ü yüklü, bu yüzden Panel1'deki gibi Arial */
-#homeScreen .ana-kart-alt{font-family:Arial,sans-serif;font-weight:400;font-size:3.1cqw;line-height:1.25;color:#8a94a6;margin-top:0.3em;max-width:100%;overflow-wrap:break-word;}
+#homeScreen .ana-kart-alt{font-family:Arial,sans-serif;font-weight:400;font-size:3.1cqw;line-height:1.25;color:#6b7587;margin-top:0.3em;max-width:100%;overflow-wrap:break-word;}
 /* Durum hapı ve ok kartın dibinde: aynı sıradaki kartlarda aynı hizada */
 #homeScreen .ana-kart-durum{display:flex;align-items:center;justify-content:space-between;gap:1.5cqw;width:100%;margin-top:auto;padding-top:1.5cqw;}
 #homeScreen .ana-hap{font-weight:800;font-size:3.1cqw;line-height:1;color:#fff;background:var(--kart-renk,#64748b);border-radius:5cqw;padding:1.1cqw 2.4cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
@@ -1805,10 +1805,10 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 #homeScreen .ana-kart .badge{position:absolute!important;top:2.2cqw;right:2.2cqw;margin:0;min-width:5.6cqw;height:5.6cqw;line-height:5.6cqw;font-size:3cqw;}
 #homeScreen .ana-yeni:active,#homeScreen .ana-yeni.menu-card-pressed,
 #homeScreen .ana-kart:active,#homeScreen .ana-kart.menu-card-pressed{transform:translateY(0.8cqw);filter:brightness(.96);}
-#homeScreen .ana-kart-mor{--kart-zemin:#f2ecfc;--kart-renk:#7c4dd6;}
-#homeScreen .ana-kart-mavi{--kart-zemin:#e9f2fe;--kart-renk:#2f7fe0;}
-#homeScreen .ana-kart-sari{--kart-zemin:#fff8dc;--kart-renk:#e39b00;}
-#homeScreen .ana-kart-turuncu{--kart-zemin:#ffefe0;--kart-renk:#ef7418;}
+#homeScreen .ana-kart-mor{--kart-zemin:#e5dbf7;--kart-renk:#7c4dd6;}
+#homeScreen .ana-kart-mavi{--kart-zemin:#d5e5f9;--kart-renk:#2f7fe0;}
+#homeScreen .ana-kart-turkuaz{--kart-zemin:#cfebed;--kart-renk:#0e9aa7;}
+#homeScreen .ana-kart-turuncu{--kart-zemin:#fce3d1;--kart-renk:#ef7418;}
 body.dark-mode #homeScreen .ana-kart{background:#1e2f4d;color:#e2e8f0;box-shadow:0 0.5cqw 2cqw rgba(0,0,0,.25);}
 body.dark-mode #homeScreen .ana-kart-alt{color:#94a3b8;}
 #profileScreen .menu-card.purple{background:linear-gradient(105deg,#7f3dc2,#682bb1);margin-bottom:8px;}
