@@ -1815,9 +1815,9 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 #homeScreen .ana-kart:active,#homeScreen .ana-kart.menu-card-pressed{box-shadow:0 0.3cqw 1cqw rgba(30,45,70,.12);}
 body.dark-mode #homeScreen .ana-kart:active,body.dark-mode #homeScreen .ana-kart.menu-card-pressed{box-shadow:0 0.3cqw 1cqw rgba(0,0,0,.25);}
 #homeScreen .ana-kart-mor{--kart-zemin:#f2ecfc;--kart-renk:#7c4dd6;}
-#homeScreen .ana-kart-kirmizi{--kart-zemin:#ffece7;--kart-renk:#e5484d;}
+#homeScreen .ana-kart-sari{--kart-zemin:#fff8dc;--kart-renk:#e8a100;}
 #homeScreen .ana-kart-mavi{--kart-zemin:#e9f2fe;--kart-renk:#2f7fe0;}
-#homeScreen .ana-kart-turkuaz{--kart-zemin:#e4f5f6;--kart-renk:#0e9aa7;}
+#homeScreen .ana-kart-turuncu{--kart-zemin:#ffefe0;--kart-renk:#ef7418;}
 body.dark-mode #homeScreen .ana-kart{background:#1e2f4d;color:#e2e8f0;box-shadow:inset 0 -0.8cqw 0 rgba(0,0,0,.25),0 0.9cqw 2.4cqw rgba(0,0,0,.3);}
 body.dark-mode #homeScreen .ana-kart-alt{color:#94a3b8;}
 #profileScreen .menu-card.purple{background:linear-gradient(105deg,#7f3dc2,#682bb1);margin-bottom:8px;}
