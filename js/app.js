@@ -248,7 +248,7 @@ const ANA_ARA_EK_MIN=-2;
 const ANA_ARA_EK_MAX=24;
 const ANA_OLCEK_MIN=0.8;
 const ANA_ALT_PAY=20;
-const ANA_KS_KISALMA=0.123; // Kelime Serüveni düğmesi en fazla genişliğin %12,3'ü kadar kısalır (28,8cqw → 16,5cqw)
+const ANA_KS_KISALMA=0.109; // Kelime Serüveni düğmesi en fazla genişliğin %10,9'u kadar kısalır (27,4cqw → 16,5cqw)
 let anaAraEk=0,anaKsEksi=0,anaOlcek=1;
 
 function anaSayfaYerlestir(){
@@ -266,7 +266,7 @@ let st=getComputedStyle(game);
 let kullanilir=game.clientHeight-parseFloat(st.paddingTop)-parseFloat(st.paddingBottom)+ANA_ALT_PAY;
 // Şu anki içerik boyundan, eklenen boşluk, Kelime Serüveni kısaltması ve küçültme çıkarılarak asıl boy bulunur
 let asil=(alt-ust)/k/anaOlcek-4*anaAraEk+anaKsEksi;
-// Kelime Serüveni düğmesinin içeriğinden fazla olan boyu (28,8cqw → 16,5cqw) gerektiğinde kısaltılabilir
+// Kelime Serüveni düğmesinin içeriğinden fazla olan boyu (27,4cqw → 16,5cqw) gerektiğinde kısaltılabilir
 let ksPay=ANA_KS_KISALMA*parseFloat(getComputedStyle(ana).width);
 let gerek=asil+4*ANA_ARA_EK_MIN;
 
