@@ -1907,7 +1907,6 @@ return a;
 }
 
 
-let clcPalette=["#e9f3fe","#e9fbee","#ffebed","#f0edfe","#fefadd"];
 
 /* Şimdilik: düello listesindeki oyuncuların profil resmi kendi resimleri yerine avatars klasöründeki resimlerden rastgele biri.
    Her açılışta yeniden seçilir; açık kaldığı sürece aynı kart aynı resimle görünür. */
@@ -1957,11 +1956,11 @@ panel2SecilenMadalya[username]=r<0.70 ? 1 : (r<0.95 ? 2 : 3);
 return panel2SecilenMadalya[username];
 }
 
-function buildHomeClcCardHtml(u,bgColor){
+function buildHomeClcCardHtml(u){
 
 let flag=countryFlagHtml(u.country);
 
-return "<div class=\"clc-card\" style=\"background:"+bgColor+";--clc-bg:"+bgColor+";\" onclick=\"requireMemberNav(this,function(){ challengeFromProfile('"+u.username+"'); })\">"
+return "<div class=\"clc-card\" onclick=\"requireMemberNav(this,function(){ challengeFromProfile('"+u.username+"'); })\">"
 +"<div class=\"clc-avatar\">"+avatarHtml(u.avatarEmoji)+"</div>"
 +"<div class=\"clc-username-wrap\">"+(flag ? "<span class=\"clc-flag\">"+flag+"</span>" : "")+"<span class=\"clc-username\">"+u.username+"</span>"+(u.madalya ? "<span class=\"clc-madalya\">"+madalyaEmoji(u.madalya).trim()+"</span>" : "")+"</div>"
 +"</div>";

@@ -932,7 +932,7 @@ updateHomeClcArrow();
 return;
 }
 
-scrollEl.innerHTML=kisiler.map(function(u,i){ return buildHomeClcCardHtml(u,clcPalette[i%clcPalette.length]); }).join("")
+scrollEl.innerHTML=kisiler.map(function(u){ return buildHomeClcCardHtml(u); }).join("")
 +"<div class=\"clc-more-card\" onclick=\"openChallengeRandom()\"><span>Devamını gör<br>&gt;&gt;</span></div>";
 clcAdlariKisalt();
 
