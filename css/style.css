@@ -1769,8 +1769,8 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
 #homeScreen .ana-yeni-yazi{display:flex;flex-direction:column;min-width:0;}
 #homeScreen .ana-yeni-yazi b{font-weight:900;font-size:7.4cqw;line-height:1.05;text-shadow:0 0.04em 0.12em rgba(0,0,0,.22);overflow-wrap:break-word;}
 #homeScreen .ana-yeni-yazi{flex:1;}
-/* Büyük düğme Kelime Serüveni: yeşil geçiş, yaklaşık 1,45 kat yüksek (içerik ortada), başlığın altında ilerleme çubuğu, sağda madalya */
-#homeScreen .ana-seruven{min-height:calc(24cqw - var(--ks-eksi, 0px));background:linear-gradient(160deg,#22c25a,#0b9e52 55%,#048a64);box-shadow:0 1cqw 3cqw rgba(8,120,70,.28);}
+/* Büyük düğme Kelime Serüveni: yeşil geçiş, yaklaşık 1,75 kat yüksek (içerik ortada), başlığın altında ilerleme çubuğu, sağda madalya */
+#homeScreen .ana-seruven{min-height:calc(28.8cqw - var(--ks-eksi, 0px));background:linear-gradient(160deg,#22c25a,#0b9e52 55%,#048a64);box-shadow:0 1cqw 3cqw rgba(8,120,70,.28);}
 #homeScreen .ana-ilerleme{display:flex;align-items:center;gap:2cqw;margin-top:1.6cqw;}
 #homeScreen .ana-ilerleme-cubuk{flex:1;height:2.4cqw;border-radius:2cqw;background:rgba(255,255,255,.35);overflow:hidden;}
 #homeScreen .ana-ilerleme-cubuk span{display:block;height:100%;width:0;border-radius:2cqw;background:#ffd34d;}
@@ -1785,7 +1785,7 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
     position:relative;
     display:flex;flex-direction:column;align-items:flex-start;
     min-width:0;box-sizing:border-box;
-    padding:2cqw 2.8cqw 2.2cqw 3.2cqw;
+    padding:1.6cqw 2.8cqw 1.8cqw 3.2cqw;
     border:0;border-radius:4.5cqw;
     background:var(--kart-zemin,#fff);
     /* Aynı renk içinde hafif geçiş: sol üst biraz açık, sağ alt biraz koyu (color-mix desteklenmezse düz zemin kalır) */
@@ -1794,7 +1794,7 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
     color:#1e293b;text-align:left;font-family:'Nunito',sans-serif;cursor:pointer;
     transition:transform .2s,filter .2s;
 }
-#homeScreen .ana-kart-ikon{width:9.5cqw;height:9.5cqw;display:flex;align-items:center;justify-content:center;margin-bottom:1.2cqw;pointer-events:none;}
+#homeScreen .ana-kart-ikon{width:8cqw;height:8cqw;display:flex;align-items:center;justify-content:center;margin-bottom:1.2cqw;pointer-events:none;}
 #homeScreen .ana-kart-ikon img{width:100%;height:100%;display:block;}
 #homeScreen .ana-kart-baslik{font-weight:900;font-size:4.4cqw;line-height:1.12;overflow-wrap:break-word;hyphens:auto;max-width:100%;}
 /* Alt yazı normal kalınlıkta: Nunito'nun yalnız 800/900'ü yüklü, bu yüzden Panel1'deki gibi Arial */
