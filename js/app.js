@@ -1282,7 +1282,7 @@ resultRecorded=true;
 
 /* Sayfa geçişi: yeni sayfa öncekinin üstüne alttan kayarak açılır.
    Önceki sayfanın kendisi kayma bitene kadar yerinde, akış dışında görünür kalır (kodun gözünde gizlidir: satır içi display:none).
-   Sayfaların zemini yok (arka plan süsleri hep görünsün); yalnız kayarken kayan sayfaya zemin verilir (sayfa-zeminli),
+   Ana sayfa dışındaki sayfaların zemini düz gri (CSS, .game'e verilir); kayarken kayan sayfaya da aynı zemin verilir (sayfa-zeminli),
    alttaki sayfanın kayan sayfanın arkasında kalan kısmını o örter. */
 let sayfaAltTemizle=null;
 

@@ -2628,7 +2628,7 @@ body.dark-mode #historyScreen .oy-yeni-duello{background:#1e2f4d;border-color:#3
 #tournamentDetailScreen .td-score-number, #challengeDetailScreen .td-score-number{font-size:15px;font-weight:800;color:#fff;}
 
 /* ===== TURNUVA DETAY - AÇIK TEMA (koyu mod kapalıyken koyu temanın üzerine yazar) ===== */
-body:not(.dark-mode) .game:has(#tournamentDetailScreen[style*="display: block"]){background:#ebeef5;}
+body:not(.dark-mode) .game:has(#tournamentDetailScreen[style*="display: block"]){background:#eaecf0;}
 body:not(.dark-mode) #tournamentDetailScreen{color:#192a56;}
 
 body:not(.dark-mode) #tournamentDetailScreen .td-card,
@@ -2735,10 +2735,14 @@ body:has(#bottomNav.bn-visible) .game{padding-bottom:calc(20px + var(--bn-nav-he
     margin:0 !important;pointer-events:none;animation:none;z-index:0;
 }
 .sayfa-alt.sayfa-kapaniyor{animation:sayfaKapan .28s ease forwards;z-index:2;}
-/* Kayan sayfanın zemini (yalnız kayarken): sayfa zemini renginde, yanlara ve aşağı taşar; alttaki sayfayı örter */
+/* Ana sayfa dışındaki sayfalar: düz gri zemin, dalgalar yok (ana sayfadan açılırken kayma bitene kadar dalgalar kalır) */
+.game:has(.tam-sayfa:not([style*="display:none"]):not([style*="display: none"])):not(:has(.sayfa-alt:not(.tam-sayfa))){background:#eaecf0;}
+body.dark-mode .game:has(.tam-sayfa:not([style*="display:none"]):not([style*="display: none"])):not(:has(.sayfa-alt:not(.tam-sayfa))){background:#1b273d;}
+.game:has(.tam-sayfa:not([style*="display:none"]):not([style*="display: none"])):not(:has(.sayfa-alt:not(.tam-sayfa))) .game-waves{display:none;}
+/* Kayan sayfanın zemini (yalnız kayarken): aynı gri, yanlara ve aşağı taşar; alttaki sayfayı örter */
 .sayfa-zeminli{position:relative;z-index:1;}
-.sayfa-zeminli::before{content:"";position:absolute;top:0;left:-100vw;right:-100vw;bottom:-100vh;background:#ebeef5;z-index:-1;pointer-events:none;}
-body.dark-mode .sayfa-zeminli::before{background:#1c2f50;}
+.sayfa-zeminli::before{content:"";position:absolute;top:0;left:-100vw;right:-100vw;bottom:-100vh;background:#eaecf0;z-index:-1;pointer-events:none;}
+body.dark-mode .sayfa-zeminli::before{background:#1b273d;}
 body.geri-gidiyor .tam-sayfa:not(.sayfa-kapaniyor){animation:none;}
 .tam-sayfa.sayfa-sabit{animation:none;}
 @keyframes sayfaAc{from{transform:translateY(calc(100dvh / var(--k)));}}
