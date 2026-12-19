@@ -1999,7 +1999,7 @@ let flag=countryFlagHtml(u.country);
 
 return "<div class=\"clc-card\" onclick=\"viewUserProfile('"+u.username+"','home')\">"
 +"<div class=\"clc-avatar\">"+avatarHtml(u.avatarEmoji)+"</div>"
-+"<div class=\"clc-username-wrap\">"+(flag ? "<span class=\"clc-flag\">"+flag+"</span>" : "")+"<span class=\"clc-username\">"+u.username+"</span>"+(u.madalya ? "<span class=\"clc-madalya\">"+madalyaEmoji(u.madalya).trim()+"</span>" : "")+dilEtiketi(u.dil)+"</div>"
++"<div class=\"clc-username-wrap\">"+(flag ? "<span class=\"clc-flag\">"+flag+"</span>" : "")+"<span class=\"clc-username\">"+u.username+"</span>"+(u.madalya ? "<span class=\"clc-madalya\">"+madalyaEmoji(u.madalya).trim()+"</span>" : "")+"</div>"
 +"</div>";
 
 }
