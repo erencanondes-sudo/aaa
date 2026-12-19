@@ -5,7 +5,7 @@ import { Hata, kimlikUret, kullaniciBul, engelliMi, adlar } from "./ortak.js";
 import { BILGISAYAR, FORMATLAR } from "./duelloOdasi.js";
 import { bildirimGonder } from "./bildirim.js";
 
-const BEKLEME = 86400000;      // rastgele eşleşme isteği en fazla 24 saat bekler
+const BEKLEME = 12 * 3600000;  // rastgele eşleşme isteği en fazla 12 saat bekler
 const EN_FAZLA_AYRINTI = 40;   // açılışta en fazla kaç düellonun ayrıntısı gelir (yeni telefonda)
 const EN_FAZLA_SONUCLANAN = 10;  // açılışta en fazla kaç süresi dolmuş düello sonuçlanır
 
@@ -154,7 +154,7 @@ export async function cevap({ env, uid, govde, simdi }) {
 
 /* Rastgele rakip. bicim: 1 (1 oyun), 3 (3 oyun), 0 (herhangi biri).
    Belirli biçim seçen, aynı biçimi ya da "herhangi biri"ni seçenle eşleşir; iki "herhangi biri" eşleşirse biçim rastgele.
-   Eşleşme yoksa istek 24 saat bekler (oyuncunun listesinde de "bekliyor" olarak durur, 20 düello sınırına sayılır).
+   Eşleşme yoksa istek 12 saat bekler (oyuncunun listesinde de "bekliyor" olarak durur, 20 düello sınırına sayılır).
    Süresi dolan istekleri saatte bir çalışan iş siler ve oyuncuya bildirir. */
 export async function rastgele({ env, uid, govde, simdi, arka }) {
   const bicim = Number(govde.bicim);
@@ -200,7 +200,7 @@ export async function rastgele({ env, uid, govde, simdi, arka }) {
   return { bekliyor: true, bicim, bitis: simdi + BEKLEME };
 }
 
-/* Saatte bir: 24 saatte eşleşmeyen istekler iptal edilir, oyuncuya bildirilir */
+/* Saatte bir: 12 saatte eşleşmeyen istekler iptal edilir, oyuncuya bildirilir */
 export async function rastgeleSuresiDolanlar(env) {
   const simdi = Date.now();
   const { results } = await env.DB.prepare("SELECT uid FROM eslesme WHERE created_at < ? LIMIT 500").bind(simdi - BEKLEME).all();
@@ -208,7 +208,7 @@ export async function rastgeleSuresiDolanlar(env) {
     const silindi = await env.DB.prepare("DELETE FROM eslesme WHERE uid = ? AND created_at < ?").bind(r.uid, simdi - BEKLEME).run();
     if (silindi.meta.changes !== 1) continue;
     try { await kullaniciOdasi(env, r.uid).rastgeleBitti(simdi); } catch (e) {}
-    await bildirimGonder(env, r.uid, "oyun", "Rakip bulunamadı", "24 saat içinde rakip bulunamadı, rastgele eşleşme isteğin iptal edildi.");
+    await bildirimGonder(env, r.uid, "oyun", "Rakip bulunamadı", "12 saat içinde rakip bulunamadı, rastgele eşleşme isteğin iptal edildi.");
   }
 }
 

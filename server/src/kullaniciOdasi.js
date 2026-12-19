@@ -342,7 +342,7 @@ export class KullaniciOdasi extends DurableObject {
     if (e.d === "giden" || e.d === "dustu") Object.assign(e, { d: "suruyor", z: bilgi.z, b: bilgi.b });
   }
 
-  /* Rastgele eşleşme isteği bekler (24 saat) */
+  /* Rastgele eşleşme isteği bekler (12 saat) */
   async rastgeleBekle(bicim, sure, simdi) {
     const k = await this.dYukle();
     if (k.rastgele && k.rastgele.b > simdi) return { hata: "zaten-bekliyor" };

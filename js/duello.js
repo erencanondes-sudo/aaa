@@ -676,14 +676,14 @@ return duelloKayitlari().filter(function(e){ return e.d==="suruyor"; }).length+(
 const RASTGELE_DUGMELERI={1:"rastgeleCetrefilli1Btn",3:"rastgeleCetrefilli3Btn",0:"rastgeleHerhangiBtn"};
 const RASTGELE_ALT_YAZI={1:"1 oyun · 24 saat",3:"3 oyun · 48 saat",0:"1 ya da 3 oyun · hemen eşleş"};
 
-/* Bekleyen istek varsa o seçenek "Rakip aranıyor" olur, bütün seçenekler soluklaşır; dokununca uyarı çıkar
-   (istek eşleşince ya da 24 saat dolunca biter) */
+/* Bekleyen istek varsa o seçenek "Rakip aranıyor" olur ve soluklaşır; dokununca uyarı çıkar
+   (istek eşleşince ya da 12 saat dolunca biter) */
 function rastgeleEkraniCiz(){
 let r=rastgeleBekleyen();
 Object.keys(RASTGELE_DUGMELERI).forEach(function(b){
 let dugme=document.getElementById(RASTGELE_DUGMELERI[b]);
 let bekleyen=r && String(r.bicim)===b;
-dugme.style.opacity=r ? "0.55" : "";
+dugme.style.opacity=bekleyen ? "0.55" : "";
 dugme.querySelector(".menu-copy span").textContent=bekleyen
 ? "Rakip aranıyor… "+Math.max(1,Math.ceil((r.bitis-Date.now())/3600000))+" saat kaldı"
 : RASTGELE_ALT_YAZI[b];
@@ -692,12 +692,16 @@ dugme.querySelector(".menu-copy span").textContent=bekleyen
 
 let rastgeleIsteniyor=false;
 
-function rastgeleUyariGoster(r){
+/* secili: bekleyen isteğin kendi düğmesine dokunuldu */
+function rastgeleUyariGoster(r,secili){
 let ad=r.bicim===1 ? "Çetrefilli 1 oyun" : r.bicim===3 ? "Çetrefilli 3 oyun" : "Herhangi biri";
 let html="<div style=\"text-align:center;padding:6px 4px 2px 4px;\">";
 html+="<div style=\"font-size:34px;margin-bottom:8px;\">⚠️</div>";
+if(secili)html+="<p style=\"font-size:16px;font-weight:800;color:#192a56;margin:0;\">Rastgele eşleşme isteği iptal edilemez</p>";
+else{
 html+="<p style=\"font-size:16px;font-weight:800;color:#192a56;margin:0 0 10px 0;\">Zaten rakip aranıyor</p>";
 html+="<p style=\"font-size:12.5px;color:#57606f;line-height:1.5;margin:0;\">"+ad+" için bekleyen isteğin var. Eşleşince ya da "+Math.max(1,Math.ceil((r.bitis-Date.now())/3600000))+" saat içinde rakip bulunamazsa sona erer; o zamana kadar yeni istek gönderemezsin.</p>";
+}
 html+="</div>";
 openDetailModal(html);
 }
@@ -705,7 +709,7 @@ openDetailModal(html);
 function rastgeleSec(bicim){
 if(rastgeleIsteniyor)return;
 let r=rastgeleBekleyen();
-if(r){ rastgeleUyariGoster(r); return; }
+if(r){ rastgeleUyariGoster(r,String(r.bicim)===String(bicim)); return; }
 if(devamEdenSayisi()>=20){ duelloGonderildiGoster(HATA_METINLERI["devam-eden-siniri"]); return; }
 bildirimIzniIste();
 rastgeleIsteniyor=true;
@@ -715,7 +719,7 @@ if(v.bekliyor){
 sunucuDurumu.rastgele={bicim:v.bicim,bitis:v.bitis};
 durumKaydet(sunucuDurumu);
 rastgeleEkraniCiz();
-duelloGonderildiGoster("Rakip aranıyor… Eşleşince bildirim gelecek.<br>24 saat içinde rakip bulunamazsa istek iptal edilir.");
+duelloGonderildiGoster("Rakip aranıyor… Eşleşince bildirim gelecek.<br>12 saat içinde rakip bulunamazsa istek iptal edilir.");
 return;
 }
 // Hemen eşleşti: liste sunucuya sorulmadan güncellenir
