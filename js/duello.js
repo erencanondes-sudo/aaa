@@ -1,4 +1,4 @@
-/* Düellolar: Oyunlarım listeleri, İstekler, düello açma ve cevap, rastgele rakip, düello oyuncu listesi,
+/* Düellolar: Oyunlarım listeleri, İstekler, düello açma ve cevap, düello oyuncu listesi,
    düello ayrıntısı ve anlık sohbet. Bilgiler açılışta sunucudan gelir (sunucuDurumu). */
 
 let duelloSohbeti=null;   // açık sohbet bağlantısı
@@ -657,8 +657,7 @@ showModalChallengeStart();
 
 /* ---------- Düello açma ve cevap ---------- */
 
-/* Şimdilik tek biçim: 3 oyun, 48 saat (rastgele rakip de bu biçimde) */
-const DUELLO_BICIMI=3;
+/* Şimdilik tek biçim: 3 oyun, 48 saat */
 const DUELLO_SURESI=48*3600000;
 
 function createChallenge(gamesCount,inModal){
@@ -791,17 +790,6 @@ function openChallengeRandom(){
 hideAllScreens();
 document.getElementById("randomWaitScreen").style.display="block";
 renderChallengeListUsers();
-
-}
-
-/* Düello sayfasındaki "Düelloya Açık Olanlar": aynı sayfa açılır, sayfa geçişi bitince listeye kaydırılır */
-function openAcikOlanlar(){
-
-openChallengeRandom();
-setTimeout(function(){
-let el=document.getElementById("challengeListUsersList");
-if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
-},350);
 
 }
 

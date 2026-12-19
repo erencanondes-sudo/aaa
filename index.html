@@ -478,7 +478,7 @@ a3.5 3.5 0 0 1 0 7.5z"></path>
 <div class="arrow">›</div>
 </button>
 
-<button class="menu-card new" style="margin-top:12px;" onclick="animatedNav(this,openChallengeRandom)">
+<button class="menu-card new" style="margin-top:12px;" onclick="animatedNav(this,openRastgeleTur)">
 <div class="icon-circle">🔀</div>
 <div class="menu-copy"><b>Rastgele Oyna</b><span>Rastgele bir rakiple eşleş</span></div>
 <div class="arrow">›</div>
@@ -490,9 +490,34 @@ a3.5 3.5 0 0 1 0 7.5z"></path>
 <div class="arrow">›</div>
 </button>
 
-<button class="menu-card red" style="margin-top:12px;" onclick="animatedNav(this,openAcikOlanlar)">
+<button class="menu-card red" style="margin-top:12px;" onclick="animatedNav(this,openChallengeRandom)">
 <div class="icon-circle">📋</div>
 <div class="menu-copy"><b>Düelloya Açık Olanlar</b><span>Listeden rakibini seç</span></div>
+<div class="arrow">›</div>
+</button>
+
+</div>
+
+<!-- Rastgele Oyna: oyun türü seçimi (düğmelerin işlevi sonra bağlanacak; data-tur ile ayırt edilir) -->
+<div id="rastgeleTurScreen" class="tam-sayfa" style="display:none;">
+
+<p class="screen-title" style="margin-top:40px;">Hangi oyunu oynamak istersin?</p>
+
+<button class="menu-card red" id="rastgeleCetrefilli1Btn" data-tur="cetrefilli-1" style="margin-top:16px;">
+<div class="icon-circle">💥</div>
+<div class="menu-copy"><b>Çetrefilli</b><span>1 oyun</span></div>
+<div class="arrow">›</div>
+</button>
+
+<button class="menu-card purple" id="rastgeleCetrefilli3Btn" data-tur="cetrefilli-3" style="margin-top:12px;">
+<div class="icon-circle">🔥</div>
+<div class="menu-copy"><b>Çetrefilli</b><span>3 oyun</span></div>
+<div class="arrow">›</div>
+</button>
+
+<button class="menu-card new" id="rastgeleSeruvenBtn" data-tur="seruven" style="margin-top:12px;">
+<div class="icon-circle">🗺️</div>
+<div class="menu-copy"><b>Kelime Serüveni</b><span>Toplam 5 oyun</span></div>
 <div class="arrow">›</div>
 </button>
 

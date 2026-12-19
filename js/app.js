@@ -59,7 +59,7 @@ syncPlayingClass();
 
 new MutationObserver(syncPlayingClass).observe(playAreaEl,{attributes:true,attributeFilter:["style"]});
 
-let adMenuScreenIds=["homeScreen","seruvenScreen","seruvenSeviyeScreen","historyScreen","profileScreen","friendsScreen","settingsScreen","infoScreen","tournamentDetailScreen","challengeTypeScreen","randomWaitScreen","challengeFriendScreen","challengeFormatScreen","challengeDoneScreen","challengeDetailScreen"];
+let adMenuScreenIds=["homeScreen","seruvenScreen","seruvenSeviyeScreen","historyScreen","profileScreen","friendsScreen","settingsScreen","infoScreen","tournamentDetailScreen","challengeTypeScreen","rastgeleTurScreen","randomWaitScreen","challengeFriendScreen","challengeFormatScreen","challengeDoneScreen","challengeDetailScreen"];
 
 function deviceHasSystemNavBar(){
 
@@ -1109,7 +1109,7 @@ let activeChallengeSide=null;
 let activeChallengeGameIndex=null;
 let returnToScreen=null;
 
-const SCREEN_IDS=["homeScreen","seruvenScreen","seruvenSeviyeScreen","profileScreen","otherProfileScreen","friendsScreen","settingsScreen","infoScreen","challengeDetailScreen","challengeTypeScreen","randomWaitScreen","challengeFriendScreen","challengeFormatScreen","challengeDoneScreen","historyScreen","tournamentDetailScreen","playArea","authScreen"];
+const SCREEN_IDS=["homeScreen","seruvenScreen","seruvenSeviyeScreen","profileScreen","otherProfileScreen","friendsScreen","settingsScreen","infoScreen","challengeDetailScreen","challengeTypeScreen","rastgeleTurScreen","randomWaitScreen","challengeFriendScreen","challengeFormatScreen","challengeDoneScreen","historyScreen","tournamentDetailScreen","playArea","authScreen"];
 
 let screenNavStack=[];
 let suppressScreenPush=false;
@@ -1396,6 +1396,7 @@ document.getElementById("settingsScreen").style.display="none";
 document.getElementById("infoScreen").style.display="none";
 document.getElementById("challengeDetailScreen").style.display="none";
 document.getElementById("challengeTypeScreen").style.display="none";
+document.getElementById("rastgeleTurScreen").style.display="none";
 document.getElementById("randomWaitScreen").style.display="none";
 document.getElementById("challengeFriendScreen").style.display="none";
 document.getElementById("challengeFormatScreen").style.display="none";
@@ -1742,6 +1743,14 @@ function openChallengeType(){
 
 hideAllScreens();
 document.getElementById("challengeTypeScreen").style.display="block";
+
+}
+
+/* Rastgele Oyna: hangi oyun türüyle eşleşileceği seçilir */
+function openRastgeleTur(){
+
+hideAllScreens();
+document.getElementById("rastgeleTurScreen").style.display="block";
 
 }
 
