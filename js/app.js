@@ -217,16 +217,16 @@ applyUiScale();
    önce Kelime Serüveni düğmesinin fazladan boyu kısalır, yine sığmazsa ana sayfa bütün olarak küçültülür (üstten ortalı). Ölçüler ekran px'inden sayfa birimine çevrilir. */
 /* Ana sayfa kartlarındaki durum hapları (ana sayfa her görününce):
    Kelime Serüveni: geçilen seviye / toplam, ilerleme çubuğu ve madalya (1-49 bronz, 50-79 gümüş, 80+ altın; seruven.js ile aynı);
-   Haftalık Turnuva: pazartesi 00:00'a (Türkiye saati) kalan gün.
+   Haftalık Turnuva: pazartesi 00:00'a (oyun dilinin turnuva saatiyle: Türkçe Türkiye saati, İngilizce UTC) kalan gün.
    Oyunlarım'ın hapı oyun listeleri yazılınca yazılır (duello.js). */
 const ANA_SERUVEN_TOPLAM=100; // 5 kısım × 20 seviye
-const TURKIYE_FARK=3*3600000,GUN_MS=86400000;
+const GUN_MS=86400000;
 function anaSayfaDurumlari(){
 
 let s=document.getElementById("anaSeruvenDurum");
 if(s){
 let v={},n=0;
-try{ v=JSON.parse(localStorage.getItem("konfetiSeruven")||"{}")||{}; }catch(e){}
+try{ v=JSON.parse(localStorage.getItem(seruvenAnahtari())||"{}")||{}; }catch(e){}
 Object.keys(v).forEach(function(k){ if(Array.isArray(v[k]))n+=v[k].filter(function(y){ return y>0; }).length; });
 s.textContent=n+" / "+ANA_SERUVEN_TOPLAM;
 document.getElementById("anaSeruvenCubuk").style.width=Math.min(100,n*100/ANA_SERUVEN_TOPLAM)+"%";
@@ -236,8 +236,9 @@ document.getElementById("anaSeruvenMadalya").textContent=n>=80 ? "🥇" : n>=50 
 let h=document.getElementById("anaHaftalikDurum");
 if(h){
 let simdi=Date.now();
-let gun=Math.floor((simdi+TURKIYE_FARK)/GUN_MS)*GUN_MS-TURKIYE_FARK;
-let bitis=gun-((new Date(gun+TURKIYE_FARK).getUTCDay()+6)%7)*GUN_MS+7*GUN_MS;
+let fark=window.KonfetiOyun ? window.KonfetiOyun.paket(oyunDili()).gunFarki : 3*3600000;
+let gun=Math.floor((simdi+fark)/GUN_MS)*GUN_MS-fark;
+let bitis=gun-((new Date(gun+fark).getUTCDay()+6)%7)*GUN_MS+7*GUN_MS;
 let kalan=bitis-simdi;
 h.textContent=kalan>=GUN_MS ? Math.ceil(kalan/GUN_MS)+" gün kaldı" : Math.max(1,Math.ceil(kalan/3600000))+" saat kaldı";
 }
@@ -574,13 +575,13 @@ showTopNotification(hataMetni(e));
 }
 
 /* ---------- Kelime Serüveni ----------
-   Kodu ve kelimeleri (js/seruven-kelimeler.js, js/seruven.js) uygulama açıldıktan sonra telefon boşta kalınca
-   arka planda yüklenir; ilk tıklamada beklenmez. İkisi aynı anda iner, sırayla çalışır (önce kelimeler). */
+   Kodu (js/seruven.js) uygulama açıldıktan sonra telefon boşta kalınca arka planda yüklenir; ilk tıklamada beklenmez.
+   Hedef kelimeleri oyun dilinin paketinde (diller/). */
 let seruvenYukleniyor=null;
 
 function seruvenKoduYukle(){
 if(!seruvenYukleniyor){
-seruvenYukleniyor=Promise.all([betikYukle("js/seruven-kelimeler.js",true),betikYukle("js/seruven.js",true)]);
+seruvenYukleniyor=betikYukle("js/seruven.js",true);
 seruvenYukleniyor.catch(function(){ seruvenYukleniyor=null; });
 }
 return seruvenYukleniyor;
@@ -778,6 +779,20 @@ reject({code:"timeout",message:"Bağlantı zaman aşımına uğradı. İnterneti
 }
 
 
+
+/* Kullanıcı adı: her dilde aynı kural (İngilizce küçük harf a-z, rakam, alt çizgi).
+   Türkçe harfler kendiliğinden çevrilir; küçük harfe çevirme dilden bağımsız. Sunucudaki kullaniciAdiCevir ile aynı. */
+const TURKCE_HARF_KARSILIGI={"ç":"c","ğ":"g","ı":"i","ö":"o","ş":"s","ü":"u"};
+const KULLANICI_ADI_HARF_HATASI="Kullanıcı adında yalnızca İngilizce harfler (a-z), rakam ve alt çizgi (_) kullanılabilir.";
+
+function kullaniciAdiCevir(ad){
+return String(ad||"").trim().replace(/İ/g,"i").toLowerCase().replace(/[çğıöşü]/g,function(h){ return TURKCE_HARF_KARSILIGI[h]; });
+}
+
+function kullaniciAdiHarfleriUygun(ad){
+return /^[a-z0-9_]*$/.test(ad);
+}
+
 function registerUser(){
 
 let errorEl=document.getElementById("authError");
@@ -789,7 +804,7 @@ return;
 
 let name=document.getElementById("regName").value.trim();
 let email=document.getElementById("regEmail").value.trim();
-let username=document.getElementById("regUsername").value.trim().toLowerCase();
+let username=kullaniciAdiCevir(document.getElementById("regUsername").value);
 let country=document.getElementById("regCountry").value;
 let password=document.getElementById("regPassword").value;
 let passwordConfirm=document.getElementById("regPasswordConfirm").value;
@@ -806,6 +821,11 @@ return;
 
 if(username.length<3){
 errorEl.innerHTML="Kullanıcı adı en az 3 karakter olmalı.";
+return;
+}
+
+if(!kullaniciAdiHarfleriUygun(username)){
+errorEl.innerHTML=KULLANICI_ADI_HARF_HATASI;
 return;
 }
 
@@ -1788,11 +1808,18 @@ return "<button class=\"menu-card white\" style=\"margin-top:8px;\" onclick=\"do
 
 function confirmChallengeFriend(){
 
-let username=document.getElementById("challengeUsername").value.trim().toLowerCase();
+let username=kullaniciAdiCevir(document.getElementById("challengeUsername").value);
 
 if(!username){
 
 document.getElementById("challengeFriendError").innerHTML="Lütfen bir kullanıcı adı gir.";
+return;
+
+}
+
+if(!kullaniciAdiHarfleriUygun(username)){
+
+document.getElementById("challengeFriendError").innerHTML=KULLANICI_ADI_HARF_HATASI;
 return;
 
 }
@@ -1881,7 +1908,7 @@ return "<div class=\"oy-card\">"
 +"</div>"
 +"<div class=\"oy-content\">"
 +"<div class=\"oy-card-header\">"
-+"<div class=\"oy-user-info\"><span class=\"oy-dal-bayrak\">"+countryFlagHtml(u.country)+"</span><span class=\"clickable-name oy-username\" onclick=\"viewUserProfile('"+u.username+"','challengeList')\">"+u.username+"</span>"+(u.madalya ? "<span class=\"oy-dal-madalya\">"+madalyaEmoji(u.madalya).trim()+"</span>" : "")+"</div>"
++"<div class=\"oy-user-info\"><span class=\"oy-dal-bayrak\">"+countryFlagHtml(u.country)+"</span><span class=\"clickable-name oy-username\" onclick=\"viewUserProfile('"+u.username+"','challengeList')\">"+u.username+"</span>"+(u.madalya ? "<span class=\"oy-dal-madalya\">"+madalyaEmoji(u.madalya).trim()+"</span>" : "")+dilEtiketi(u.dil)+"</div>"
 +"</div>"
 +"<div class=\"oy-actions\">"
 +"<button class=\"oy-btn oy-btn-view\" onclick=\"viewUserProfile('"+u.username+"','challengeList')\"><i class=\"fa-solid fa-eye\"></i> Görüntüle</button>"
@@ -1964,7 +1991,7 @@ let flag=countryFlagHtml(u.country);
 
 return "<div class=\"clc-card\" onclick=\"viewUserProfile('"+u.username+"','home')\">"
 +"<div class=\"clc-avatar\">"+avatarHtml(u.avatarEmoji)+"</div>"
-+"<div class=\"clc-username-wrap\">"+(flag ? "<span class=\"clc-flag\">"+flag+"</span>" : "")+"<span class=\"clc-username\">"+u.username+"</span>"+(u.madalya ? "<span class=\"clc-madalya\">"+madalyaEmoji(u.madalya).trim()+"</span>" : "")+"</div>"
++"<div class=\"clc-username-wrap\">"+(flag ? "<span class=\"clc-flag\">"+flag+"</span>" : "")+"<span class=\"clc-username\">"+u.username+"</span>"+(u.madalya ? "<span class=\"clc-madalya\">"+madalyaEmoji(u.madalya).trim()+"</span>" : "")+dilEtiketi(u.dil)+"</div>"
 +"</div>";
 
 }
@@ -2295,7 +2322,7 @@ function changeUsername(){
 
 let errorEl=document.getElementById("changeUsernameError");
 
-let newUsername=document.getElementById("newUsername").value.trim().toLowerCase();
+let newUsername=kullaniciAdiCevir(document.getElementById("newUsername").value);
 
 if(!newUsername){
 errorEl.style.color="";
@@ -2306,6 +2333,12 @@ return;
 if(newUsername.length<3){
 errorEl.style.color="";
 errorEl.innerHTML="Kullanıcı adı en az 3 karakter olmalı.";
+return;
+}
+
+if(!kullaniciAdiHarfleriUygun(newUsername)){
+errorEl.style.color="";
+errorEl.innerHTML=KULLANICI_ADI_HARF_HATASI;
 return;
 }
 
@@ -2590,11 +2623,35 @@ function showSettings(){
 hideAllScreens();
 document.getElementById("settingsScreen").style.display="block";
 updateThemeToggleUI(document.body.classList.contains("dark-mode") ? "dark" : "light");
+oyunDiliAyariniCiz();
 duelloListesiAyariniCiz();
 bildirimAyarlariniCiz();
 
 }
 
+
+/* Ayarlar: oyun dili (taşlar, sözlük, turnuvalar, Kelime Serüveni ilerlemesi); yalnız üyeler */
+function oyunDiliAyariniCiz(){
+let p=sunucuDurumu && sunucuDurumu.profil;
+let goster=!!(p && currentUser && !currentUser.isGuest);
+document.getElementById("oyunDiliAyari").style.display=goster ? "block" : "none";
+if(!goster)return;
+document.getElementById("oyunDiliTrBtn").classList.toggle("active",oyunDili()==="tr");
+document.getElementById("oyunDiliEnBtn").classList.toggle("active",oyunDili()==="en");
+}
+
+function oyunDiliSec(dil){
+let p=sunucuDurumu && sunucuDurumu.profil;
+if(!p || oyunDili()===dil)return;
+sunucu("profil/oyun-dili",{dil:dil}).then(function(v){
+p.gameLang=v.gameLang;
+durumKaydet(sunucuDurumu);
+oyunDiliAyariniCiz();
+sozlukYukle(v.gameLang);
+}).catch(function(e){
+showTopNotification(hataMetni(e));
+});
+}
 
 /* Ayarlar: rastgele düello listesinde görünme (liste her gece yenilenir) */
 function duelloListesiAyariniCiz(){
@@ -3364,50 +3421,78 @@ document.getElementById("avgScoreWord").innerHTML=avgScoreWord;
 }
 
 
-let DICTIONARY = new Set();
-let dictionaryReady=false;
+/* ---------- Oyun dili ----------
+   Oyun dili (taşlar, sözlük, turnuvalar) uygulama dilinden ayrıdır; üyede sunucudaki profilden gelir, misafirde Türkçe.
+   Oynanan oyunun dili aktifDil'dir: düelloda ve turnuvada oyunun kendi dili, diğer oyunlarda oyuncunun oyun dili. */
+function oyunDili(){
+let p=sunucuDurumu && sunucuDurumu.profil;
+return (p && p.gameLang) || "tr";
+}
+
+let aktifDil="tr";
+
+function aktifPaket(){
+return window.KonfetiOyun.paket(aktifDil);
+}
+
+/* Oyuncunun oyun dili etiketi (TR, EN); dil bilinmiyorsa boş */
+function dilEtiketi(dil){
+let p=dil && window.KonfetiOyun && window.KonfetiOyun.DILLER[dil];
+return p ? "<span class=\"dil-etiketi\">"+p.kisaAd+"</span>" : "";
+}
+
+/* Kelime Serüveni ilerlemesi oyun dili başına (Türkçe kayıt eski adıyla kalır) */
+function seruvenAnahtari(){
+let d=oyunDili();
+return d==="tr" ? "konfetiSeruven" : "konfetiSeruven_"+d;
+}
+
+let DICTIONARY = new Set();   // oynanan oyunun sözlüğü
+const SOZLUKLER={};           // yüklenen sözlükler (dil → Set)
+const SOZLUK_YUKLENIYOR={};
 let dictionaryPendingAction=null;
 
-/* Kelime listesi: uygulama açıldıktan sonra arka planda yüklenir */
-function loadDictionary(){
+/* Sözlük (diller/<dil>-kelimeler.js) bir kez indirilir; inemezse 3 saniyede bir yeniden denenir */
+function sozlukYukle(dil){
+if(SOZLUKLER[dil])return Promise.resolve(SOZLUKLER[dil]);
+if(!SOZLUK_YUKLENIYOR[dil]){
+SOZLUK_YUKLENIYOR[dil]=new Promise(function(tamam){
+(function dene(){
 let s=document.createElement("script");
-s.src="words.js";
+s.src="diller/"+dil+"-kelimeler.js";
 s.onload=function(){
-DICTIONARY=new Set(EMBEDDED_WORDS);
-dictionaryReady=true;
+SOZLUKLER[dil]=new Set(self.KONFETI_SOZLUK[dil].trim().split("\n"));
+delete self.KONFETI_SOZLUK[dil];
+tamam(SOZLUKLER[dil]);
+};
+s.onerror=function(){
+s.remove();
+setTimeout(dene,3000);
+};
+document.body.appendChild(s);
+})();
+});
+}
+return SOZLUK_YUKLENIYOR[dil];
+}
+
+/* Sözlük henüz gelmediyse işlemi bekletir, gelince son istenen işlemi çalıştırır (dil verilmezse oyuncunun oyun dili) */
+function waitForDictionary(fn,ctx,args,dil){
+dil=dil || oyunDili();
+if(SOZLUKLER[dil])return false;
+dictionaryPendingAction=function(){ fn.apply(ctx,args); };
+document.getElementById("dictionaryLoading").style.display="flex";
+sozlukYukle(dil).then(function(){
 document.getElementById("dictionaryLoading").style.display="none";
 let action=dictionaryPendingAction;
 dictionaryPendingAction=null;
 if(action)action();
-};
-s.onerror=function(){
-s.remove();
-setTimeout(loadDictionary,3000);
-};
-document.body.appendChild(s);
-}
-
-/* Liste henüz gelmediyse işlemi bekletir, gelince son istenen işlemi çalıştırır */
-function waitForDictionary(fn,ctx,args){
-if(dictionaryReady)return false;
-dictionaryPendingAction=function(){ fn.apply(ctx,args); };
-document.getElementById("dictionaryLoading").style.display="flex";
+});
 return true;
 }
 
-window.addEventListener("load",loadDictionary);
+window.addEventListener("load",function(){ sozlukYukle(oyunDili()); });
 
-const LETTER_TABLE = {
-A:{freq:127,min:1,max:5}, B:{freq:20,min:1,max:4}, C:{freq:16,min:1,max:3}, Ç:{freq:15,min:1,max:4},
-D:{freq:22,min:1,max:4}, E:{freq:84,min:1,max:5}, F:{freq:11,min:1,max:3}, G:{freq:13,min:1,max:2},
-Ğ:{freq:6,min:1,max:2}, H:{freq:14,min:1,max:3}, I:{freq:42,min:1,max:4}, İ:{freq:73,min:1,max:5},
-J:{freq:2,min:1,max:2}, K:{freq:68,min:1,max:5}, L:{freq:67,min:1,max:5}, M:{freq:54,min:1,max:5},
-N:{freq:45,min:1,max:5}, O:{freq:26,min:1,max:4}, Ö:{freq:8,min:1,max:3}, P:{freq:15,min:1,max:3},
-R:{freq:54,min:1,max:5}, S:{freq:39,min:1,max:5}, Ş:{freq:21,min:1,max:4}, T:{freq:50,min:1,max:5},
-U:{freq:31,min:1,max:4}, Ü:{freq:22,min:1,max:3}, V:{freq:12,min:1,max:3}, Y:{freq:22,min:1,max:4},
-Z:{freq:22,min:1,max:4}
-};
-const VOWELS=['A','E','I','İ','O','Ö','U','Ü'];
 
 // Harf seçiminde tarayıcının güçlü üreteci (crypto) kullanılır
 function letterRandom(){
@@ -3417,7 +3502,7 @@ return a[0]/4294967296;
 }
 
 function randomLifeForLetter(letter){
-let entry=LETTER_TABLE[letter];
+let entry=aktifPaket().harfTablosu[letter];
 if(!entry)return Math.floor(letterRandom()*5)+1;
 return Math.floor(letterRandom()*(entry.max-entry.min+1))+entry.min;
 }
@@ -3469,14 +3554,14 @@ if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(function(){ ale
 
 
 function pickWeightedLetter(allowedLetters){
-let pool=allowedLetters || Object.keys(LETTER_TABLE);
+let pool=allowedLetters || Object.keys(aktifPaket().harfTablosu);
 let totalWeight=0;
-pool.forEach(function(l){ totalWeight+=(LETTER_TABLE[l] ? LETTER_TABLE[l].freq : 1); });
+pool.forEach(function(l){ totalWeight+=(aktifPaket().harfTablosu[l] ? aktifPaket().harfTablosu[l].freq : 1); });
 let rawRandom=letterRandom();
 let r=rawRandom*totalWeight;
 harfLastPick={raw:rawRandom,r:r,total:totalWeight,poolSize:pool.length};
 for(let i=0;i<pool.length;i++){
-let w=(LETTER_TABLE[pool[i]] ? LETTER_TABLE[pool[i]].freq : 1);
+let w=(aktifPaket().harfTablosu[pool[i]] ? aktifPaket().harfTablosu[pool[i]].freq : 1);
 if(r<w)return pool[i];
 r-=w;
 }
@@ -3520,13 +3605,13 @@ return result;
 
 function drawWordLetters(){
 
-let allLetters=Object.keys(LETTER_TABLE);
-let consonants=allLetters.filter(function(l){ return !VOWELS.includes(l); });
+let allLetters=Object.keys(aktifPaket().harfTablosu);
+let consonants=allLetters.filter(function(l){ return !aktifPaket().sesliler.includes(l); });
 
 let result=[];
 
 for(let i=0;i<2;i++){
-result.push(pickWeightedLetter(VOWELS));
+result.push(pickWeightedLetter(aktifPaket().sesliler));
 }
 
 for(let i=0;i<3;i++){
@@ -3570,9 +3655,7 @@ let pendingJokerIndex=null;
 
 function scoreForWord(word,usedJoker){
 
-const POINTS_BY_LENGTH={2:10,3:15,4:25,5:55,6:70,7:85,8:100};
-
-return POINTS_BY_LENGTH[word.length] || 0;
+return window.KonfetiOyun.kelimePuani(word);
 
 }
 
@@ -3596,7 +3679,8 @@ if(callback)callback();
 }
 else{
 
-let randLetter=WORD_ALPHABET[Math.floor(Math.random()*WORD_ALPHABET.length)];
+let alfabe=aktifPaket().jokerAlfabesi;
+let randLetter=alfabe[Math.floor(Math.random()*alfabe.length)];
 el.innerHTML=randLetter;
 
 }
@@ -4309,7 +4393,6 @@ updateWordOperationText();
 
 }
 
-const WORD_ALPHABET=['A','B','C','Ç','D','E','F','G','Ğ','H','I','İ','J','K','L','M','N','O','Ö','P','R','S','Ş','T','U','Ü','V','Y','Z'];
 
 function cancelJokerPick(){
 
@@ -4324,7 +4407,7 @@ function openJokerKeyboard(){
 let kb=document.getElementById("miniKeyboard");
 kb.innerHTML="";
 
-WORD_ALPHABET.forEach(letter=>{
+aktifPaket().jokerAlfabesi.forEach(letter=>{
 
 let b=document.createElement("button");
 b.className="mini-key";
@@ -4670,8 +4753,8 @@ decreasedIds.push(tile.id);
 if(tile.life<=0){
 
 let otherLetters=wordTiles.filter(function(t,tIdx){ return tIdx!==idx && t.letter!=='★'; }).map(function(t){ return t.letter; });
-let vowelsAfterRemoval=otherLetters.filter(function(l){ return VOWELS.includes(l); }).length;
-let consonantsAfterRemoval=otherLetters.filter(function(l){ return !VOWELS.includes(l); }).length;
+let vowelsAfterRemoval=otherLetters.filter(function(l){ return aktifPaket().sesliler.includes(l); }).length;
+let consonantsAfterRemoval=otherLetters.filter(function(l){ return !aktifPaket().sesliler.includes(l); }).length;
 
 let jokerAlreadyExists=wordTiles.some(function(t,tIdx){ return t.letter==='★' && tIdx!==idx; });
 
@@ -4689,11 +4772,11 @@ newLetter=yardimHarfi;
 harfReason="serüven yardım";
 }
 else if(harfTuru==="sesli"){
-newLetter=pickWeightedLetter(VOWELS);
+newLetter=pickWeightedLetter(aktifPaket().sesliler);
 harfReason="sesli zorunlu";
 }
 else if(harfTuru==="sessiz"){
-newLetter=pickWeightedLetter(Object.keys(LETTER_TABLE).filter(function(l){ return !VOWELS.includes(l); }));
+newLetter=pickWeightedLetter(Object.keys(aktifPaket().harfTablosu).filter(function(l){ return !aktifPaket().sesliler.includes(l); }));
 harfReason="sessiz zorunlu";
 }
 else if(!jokerAlreadyExists && letterRandom()<0.15){
@@ -4701,7 +4784,7 @@ newLetter='★';
 harfReason="joker";
 }
 else{
-newLetter=pickWeightedLetter(Object.keys(LETTER_TABLE));
+newLetter=pickWeightedLetter(Object.keys(aktifPaket().harfTablosu));
 harfReason="serbest";
 }
 
@@ -4941,7 +5024,10 @@ let wordRevealToken=null;
 
 
 function newGame(presetData){
-if(waitForDictionary(newGame,this,arguments))return;
+let dil=(presetData && presetData.motor && aktifMotor) ? aktifMotor.dil : oyunDili();
+if(waitForDictionary(newGame,this,arguments,dil))return;
+aktifDil=dil;
+DICTIONARY=SOZLUKLER[dil];
 
 challengeRoundReady=false;
 

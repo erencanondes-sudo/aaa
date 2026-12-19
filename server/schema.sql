@@ -18,8 +18,10 @@ CREATE TABLE IF NOT EXISTS users (
   notify_game INTEGER NOT NULL DEFAULT 1,
   notify_msg INTEGER NOT NULL DEFAULT 1,
   push_token TEXT,
-  last_seen INTEGER
+  last_seen INTEGER,
+  game_lang TEXT NOT NULL DEFAULT 'tr'
 );
+-- game_lang (oyun dili: tr, en): eski veritabanına yükleme işi bir kez ALTER TABLE ile ekler
 
 -- Gece listesi için dizin gerekmiyor (gece bir kez bütün tablo okunur, okuma çok ucuz);
 -- dizinli sütuna her yazma ayrıca yazma sayıldığı için eski dizin kaldırılır
@@ -62,11 +64,14 @@ CREATE TABLE IF NOT EXISTS eslesme (
 );
 
 -- Düelloya açık oyuncular: her gece hazırlanan 1000 satır, her satırda rastgele 50 oyuncu
--- Kelime Serüveni madalyası (0 yok, 1 bronz, 2 gümüş, 3 altın); telefon değişince açılışta bildirir,
--- gece düello listesine eklenir
-CREATE TABLE IF NOT EXISTS medals (
-  uid TEXT PRIMARY KEY,
-  madalya INTEGER NOT NULL DEFAULT 0
+-- Kelime Serüveni madalyası oyun dili başına (0 yok, 1 bronz, 2 gümüş, 3 altın); telefon değişince açılışta bildirir,
+-- gece düello listesine oyuncunun oyun dilindeki madalya eklenir
+DROP TABLE IF EXISTS medals;
+CREATE TABLE IF NOT EXISTS madalyalar (
+  uid TEXT NOT NULL,
+  dil TEXT NOT NULL,
+  madalya INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (uid, dil)
 );
 
 CREATE TABLE IF NOT EXISTS duel_pool (

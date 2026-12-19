@@ -1,6 +1,6 @@
 /* Profil işlemleri */
 
-import { Hata, GUN, kullaniciAdiDuzelt, cift, kullaniciBul } from "./ortak.js";
+import { Hata, GUN, kullaniciAdiDuzelt, kullaniciAdiCevir, cift, kullaniciBul, dilDuzelt } from "./ortak.js";
 
 const AVATAR_SAYISI = 97;
 
@@ -24,6 +24,7 @@ function disProfil(u) {
     wordScoreSum: u.word_score_sum,
     wordScoreCount: u.word_score_count,
     foundWordsCount: u.found_words_count,
+    gameLang: u.game_lang || "tr",
   };
 }
 
@@ -71,6 +72,13 @@ export async function adDegistir({ env, uid, govde, simdi }) {
   return { username: ad };
 }
 
+/* Oyun dili (tr, en): yalnız oyunları etkiler; uygulama dili ayrı */
+export async function oyunDiliDegistir({ env, uid, govde }) {
+  const dil = dilDuzelt(govde.dil);
+  await env.DB.prepare("UPDATE users SET game_lang = ? WHERE uid = ?").bind(dil, uid).run();
+  return { gameLang: dil };
+}
+
 export async function duelloAcikDegistir({ env, uid, govde }) {
   await env.DB.prepare("UPDATE users SET duel_open = ? WHERE uid = ?").bind(govde.acik ? 1 : 0, uid).run();
 }
@@ -91,7 +99,7 @@ export async function bildirimAyari({ env, uid, govde }) {
 
 export async function kullaniciGetir({ env, uid, govde }) {
   const u = await env.DB.prepare("SELECT * FROM users WHERE username = ?")
-    .bind(String(govde.username || "").toLocaleLowerCase("tr"))
+    .bind(kullaniciAdiCevir(govde.username))
     .first();
   if (!u) throw new Hata("kullanici-yok", 404);
   const [a, b] = cift(uid, u.uid);
@@ -126,7 +134,7 @@ export async function sil({ env, uid, simdi }) {
     env.DB.prepare("DELETE FROM friends WHERE a = ?1 OR b = ?1").bind(uid),
     env.DB.prepare("DELETE FROM blocks WHERE uid = ?1 OR blocked_uid = ?1").bind(uid),
     env.DB.prepare("DELETE FROM eslesme WHERE uid = ?").bind(uid),
-    env.DB.prepare("DELETE FROM medals WHERE uid = ?").bind(uid),
+    env.DB.prepare("DELETE FROM madalyalar WHERE uid = ?").bind(uid),
     env.DB.prepare("DELETE FROM users WHERE uid = ?").bind(uid),
   ]);
 }

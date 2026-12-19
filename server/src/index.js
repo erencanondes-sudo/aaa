@@ -18,6 +18,7 @@ const ISLEMLER = {
   "profil/avatar": profil.avatarDegistir,
   "profil/ad": profil.adDegistir,
   "profil/duello-acik": profil.duelloAcikDegistir,
+  "profil/oyun-dili": profil.oyunDiliDegistir,
   "profil/bildirim": profil.bildirimAyari,
   "profil/sil": profil.sil,
   "profil/sikayet": profil.sikayet,

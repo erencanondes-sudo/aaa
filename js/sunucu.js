@@ -66,7 +66,7 @@ const HATA_METINLERI={
 "baglanti-yok":"İnternet bağlantısı yok.",
 "sunucu-hatasi":"Bir sorun oluştu, biraz sonra tekrar dene.",
 "giris-gerekli":"Tekrar giriş yapman gerekiyor.",
-"ad-gecersiz":"Kullanıcı adı 3–15 karakter olmalı; yalnızca küçük harf, rakam ve alt çizgi kullanılabilir.",
+"ad-gecersiz":"Kullanıcı adı 3–15 karakter olmalı; yalnızca İngilizce harfler (a-z), rakam ve alt çizgi (_) kullanılabilir.",
 "ad-uygunsuz":"Bu kullanıcı adı kullanılamaz.",
 "ad-alinmis":"Bu kullanıcı adı zaten alınmış.",
 "ad-ayda-bir":"Kullanıcı adı ayda bir kez değiştirilebilir.",
@@ -183,14 +183,14 @@ function duelloBekleyenSonuc(){
 return duelloOku("Bekleyen").id ? duelloOku("Bekleyen") : null;
 }
 
-/* Kelime Serüveni madalyası: 0 yok, 1 bronz (1-49 seviye), 2 gümüş (50-79), 3 altın (80-100).
+/* Kelime Serüveni madalyası (oyuncunun oyun dilindeki ilerlemeden): 0 yok, 1 bronz (1-49 seviye), 2 gümüş (50-79), 3 altın (80-100).
    Serüven kodu henüz yüklenmediyse ve ilerleme eski biçimdeyse null (bir sonraki açılışta gönderilir). */
 function seruvenMadalyasi(){
 let n;
 if(typeof seruvenToplamGecilen==="function")n=seruvenToplamGecilen();
 else{
 let v;
-try{ v=JSON.parse(localStorage.getItem("konfetiSeruven")||"{}")||{}; }catch(e){ v={}; }
+try{ v=JSON.parse(localStorage.getItem(seruvenAnahtari())||"{}")||{}; }catch(e){ v={}; }
 if(Object.keys(v).length && v.surum!==3)return null;
 n=0;
 Object.keys(v).forEach(function(k){
@@ -223,14 +223,15 @@ let gorulmeAnahtari="konfetiGorulme_"+hafizaUid();
 let gorundu=false;
 try{ gorundu=localStorage.getItem(gorulmeAnahtari)!==hafta; }catch(e){}
 
-// Kelime Serüveni madalyası yalnız değişince gönderilir
+// Kelime Serüveni madalyası (oyun dili başına) yalnız değişince gönderilir
 let madalya=seruvenMadalyasi();
-let madalyaAnahtari="konfetiMadalya_"+hafizaUid();
+let madalyaDili=oyunDili();
+let madalyaAnahtari="konfetiMadalya2_"+madalyaDili+"_"+hafizaUid();
 let madalyaGonder=false;
 try{ madalyaGonder=madalya!==null && localStorage.getItem(madalyaAnahtari)!==String(madalya); }catch(e){}
 
 let govde={bilinen:bilinen,duelloBilinen:duelloBilinen,gorundu:gorundu};
-if(madalyaGonder)govde.madalya=madalya;
+if(madalyaGonder){ govde.madalya=madalya; govde.madalyaDil=madalyaDili; }
 let v=await sunucu("acilis",govde);
 if(madalyaGonder && v.profil){ try{ localStorage.setItem(madalyaAnahtari,String(madalya)); }catch(e){} }
 if(v.oturum)belgeKaydet(v.oturum);

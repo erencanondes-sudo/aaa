@@ -2,11 +2,12 @@
    Düellolar duello.js'de. */
 
 import { oturumVer } from "./auth.js";
-import { Hata, GUN, kimlikUret, kullaniciBul, cift, engelliMi, adlar } from "./ortak.js";
+import { Hata, GUN, kimlikUret, kullaniciBul, cift, engelliMi, adlar, dilDuzelt } from "./ortak.js";
+import { paket } from "../../shared/oyun.js";
 import { getir as profilGetir } from "./profil.js";
 import { liste as arkadasListesi } from "./arkadas.js";
 import { liste as duelloListesi } from "./duello.js";
-import { SURELER, TURKIYE } from "./oyunOdasi.js";
+import { SURELER } from "./oyunOdasi.js";
 
 const GUNLUK_HAK = 1;          // günlük turnuvada oynama hakkı
 const EN_FAZLA_OKUNAN = 40;    // açılışta en fazla kaç oyunun ayrıntısı gelir
@@ -48,10 +49,10 @@ export async function acilis({ env, uid, govde, simdi, firebaseIle }) {
   const bilinen = govde.bilinen || {};
   // Telefon haftada bir (perşembe ya da sonra girilen ilk gün) "görüldü" der: düello listesi için son görülme yazılır
   if (govde.gorundu && p.profil) await env.DB.prepare("UPDATE users SET last_seen = ? WHERE uid = ?").bind(simdi, uid).run();
-  // Kelime Serüveni madalyası değiştiyse (telefon yalnız değişince gönderir)
+  // Kelime Serüveni madalyası (oyun dili başına) değiştiyse (telefon yalnız değişince gönderir)
   const madalya = Number(govde.madalya);
   if (p.profil && govde.madalya !== undefined && Number.isInteger(madalya) && madalya >= 0 && madalya <= 3) {
-    await env.DB.prepare("INSERT OR REPLACE INTO medals (uid, madalya) VALUES (?, ?)").bind(uid, madalya).run();
+    await env.DB.prepare("INSERT OR REPLACE INTO madalyalar (uid, dil, madalya) VALUES (?, ?, ?)").bind(uid, dilDuzelt(govde.madalyaDil), madalya).run();
   }
 
   const istenecek = Object.entries(liste)
@@ -127,7 +128,7 @@ export async function daveteCevap({ env, uid, govde, simdi }) {
 
 export async function turBasla({ env, uid, govde, simdi }) {
   const id = String(govde.id);
-  const r = sonuc(await oyunOdasi(env, id).turBasla({ uid, idx: govde.idx | 0, simdi }));
+  const r = sonuc(await oyunOdasi(env, id).turBasla({ uid, idx: govde.idx | 0, simdi, dil: dilDuzelt(govde.dil) }));
   // Günlük ve haftalık turnuvaya ilk oyunla katılınca oyuncunun listesine eklenir (bir kez)
   if (r.katildi) {
     await kullaniciOdasi(env, uid).ekle(id, { kind: r.katildi.kind, durum: "katildi", surum: 1, bitis: r.katildi.bitis }, null, simdi);
@@ -195,26 +196,29 @@ export async function davetEt({ env, uid, govde, simdi }) {
   }
 }
 
-/* Türkiye saatiyle gün ve hafta */
-function gunBasi(simdi) {
-  return Math.floor((simdi + TURKIYE) / GUN) * GUN - TURKIYE;
+/* Gün ve hafta, oyun dilinin saatine göre (Türkçe: Türkiye saati, İngilizce: UTC) */
+function gunBasi(simdi, fark) {
+  return Math.floor((simdi + fark) / GUN) * GUN - fark;
 }
 
-function haftaBasi(simdi) {
-  const gun = gunBasi(simdi);
-  return gun - ((new Date(gun + TURKIYE).getUTCDay() + 6) % 7) * GUN; // pazartesi
+function haftaBasi(simdi, fark) {
+  const gun = gunBasi(simdi, fark);
+  return gun - ((new Date(gun + fark).getUTCDay() + 6) % 7) * GUN; // pazartesi
 }
 
-/* Günlük ya da haftalık turnuvanın sayfası: oyuncu sayfaya bakınca katılmış sayılmaz, ilk oyununu başlatınca katılır */
+/* Günlük ya da haftalık turnuvanın sayfası: oyuncu sayfaya bakınca katılmış sayılmaz, ilk oyununu başlatınca katılır.
+   Turnuvalar oyun diline göre ayrıdır (Türkçe: gunluk-2026-12-19, İngilizce: gunluk-en-2026-12-19). */
 export async function sayfa({ env, uid, govde, simdi }) {
   const tur = govde.tur;
   if (tur !== "gunluk" && tur !== "haftalik") throw new Hata("tur-gecersiz");
-  const bas = tur === "gunluk" ? gunBasi(simdi) : haftaBasi(simdi);
+  const dil = dilDuzelt(govde.dil);
+  const fark = paket(dil).gunFarki;
+  const bas = tur === "gunluk" ? gunBasi(simdi, fark) : haftaBasi(simdi, fark);
   const bitis = bas + (tur === "gunluk" ? GUN : 7 * GUN);
-  const period = new Date(bas + TURKIYE).toISOString().slice(0, 10);
-  const id = tur + "-" + period;
+  const period = new Date(bas + fark).toISOString().slice(0, 10);
+  const id = tur + (dil === "tr" ? "" : "-" + dil) + "-" + period;
 
-  sonuc(await oyunOdasi(env, id).genelAc({ id, kind: tur, format: tur === "gunluk" ? GUNLUK_HAK : 7, startsAt: bas, endsAt: bitis, period, simdi }));
+  sonuc(await oyunOdasi(env, id).genelAc({ id, kind: tur, dil, format: tur === "gunluk" ? GUNLUK_HAK : 7, startsAt: bas, endsAt: bitis, period, simdi }));
   return detay({ env, uid, govde: { id }, simdi });
 }
 

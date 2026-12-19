@@ -1,7 +1,7 @@
 /* Düello istekleri (Worker): telefondan gelen isteği kullanıcı odalarına ve düello odasına yönlendirir.
    Her işlem tek çağrıda biter. Düello odası ilk oyun başlatılınca kurulur. */
 
-import { Hata, kimlikUret, kullaniciBul, engelliMi, adlar } from "./ortak.js";
+import { Hata, kimlikUret, kullaniciBul, engelliMi, adlar, dilDuzelt } from "./ortak.js";
 import { BILGISAYAR, FORMATLAR } from "./duelloOdasi.js";
 import { bildirimGonder } from "./bildirim.js";
 
@@ -77,7 +77,7 @@ export async function liste(env, uid, bilinen, simdi) {
         id: e.id, f: e.f, d: e.d, z: e.z, b: e.b, gs: e.gs || 0, rd: e.rd || 0, rp: e.rp || {}, sm: e.sm || 0, s: e.s || null, bz: e.bz || null,
         rakip: e.r === BILGISAYAR
           ? { bilgisayar: true, username: "Bilgisayar", avatar: null }
-          : { username: u ? u.username : "Silinmiş kullanıcı", avatar: u ? u.avatar : null, kelimeSayisi: u ? u.found_words_count || 0 : 0 },
+          : { username: u ? u.username : "Silinmiş kullanıcı", avatar: u ? u.avatar : null, kelimeSayisi: u ? u.found_words_count || 0 : 0, dil: u ? u.game_lang || "tr" : null },
       };
     }),
     duelloAyrinti: ayrinti,
@@ -192,7 +192,7 @@ export async function rastgele({ env, uid, govde, simdi, arka }) {
     }
     const u = (await adlar(env, [r.uid]))[r.uid];
     if (arka) arka(bildirimGonder(env, r.uid, "oyun", "Rakip bulundu", "Rastgele düellon başladı."));
-    return { id, f, rakip: { username: u ? u.username : "Silinmiş kullanıcı", avatar: u ? u.avatar : null, kelimeSayisi: u ? u.found_words_count || 0 : 0 } };
+    return { id, f, rakip: { username: u ? u.username : "Silinmiş kullanıcı", avatar: u ? u.avatar : null, kelimeSayisi: u ? u.found_words_count || 0 : 0, dil: u ? u.game_lang || "tr" : null } };
   }
 
   sonuc(await benim.rastgeleBekle(bicim, BEKLEME, simdi));
@@ -218,14 +218,15 @@ export async function rastgeleSuresiDolanlar(env) {
 export async function basla({ env, uid, govde, simdi }) {
   const id = String(govde.id);
   const oda = duelloOdasi(env, id);
-  let r = await oda.basla({ uid, simdi });
+  const dil = dilDuzelt(govde.dil);
+  let r = await oda.basla({ uid, simdi, dil });
   if (r.hata === "kurulum-gerekli") {
     const e = await kullaniciOdasi(env, uid).duelloBilgisi(id);
     if (!e || e.d !== "suruyor") throw new Hata("oyun-yok", 404);
     const ad = await adlar(env, [uid, e.r]);
     const isim = (u) => u === BILGISAYAR ? "Bilgisayar" : (ad[u] ? ad[u].username : "");
     r = await oda.basla({
-      uid, simdi,
+      uid, simdi, dil,
       kurulum: { id, f: e.f, bas: e.z, bitis: e.b, oyuncular: [{ uid, ad: isim(uid) }, { uid: e.r, ad: isim(e.r) }] },
     });
   }

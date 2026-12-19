@@ -67,6 +67,12 @@ function acikOyunSayisi(o, simdi) {
   return gun >= gunSayisi - 1 ? o.f.n : Math.max(1, Math.min(o.f.n, gun));
 }
 
+/* Farklı oyun dillerindeki oyuncuların puanını karşılaştırmak için tek yer. Şimdilik ham puan kullanılır;
+   ileride dile göre dengeleme buraya eklenecek (ham puanlar odada ayrıca saklı kalır). */
+function karsilastirmaPuani(puan, dil) {
+  return puan;
+}
+
 /* ---------- Oda ---------- */
 
 export class DuelloOdasi extends DurableObject {
@@ -108,7 +114,8 @@ export class DuelloOdasi extends DurableObject {
     this.o = {
       id: k.id, f: Object.assign({ anahtar: k.f }, f), bas: k.bas, bitis: k.bitis, zorluk: zorlukCek(),
       durum: "suruyor", surum: 0, oyunlar: [],
-      oyuncular: k.oyuncular.map((p) => ({ uid: p.uid, ad: p.ad, dil: p.dil || "tr", bekleyen: false })),
+      // dil: oyuncunun oyun dili; ilk oyununu başlatınca kaydedilir, düello boyunca değişmez
+      oyuncular: k.oyuncular.map((p) => ({ uid: p.uid, ad: p.ad, dil: null, bekleyen: false })),
     };
     // Bilgisayar bütün oyunlarını baştan oynar
     if (k.oyuncular.some((p) => p.uid === BILGISAYAR)) {
@@ -123,6 +130,7 @@ export class DuelloOdasi extends DurableObject {
     const r = this.rakibi(uid);
     const g = {
       id: o.id, surum: o.surum, durum: o.durum, bitis: o.bitis, n: o.f.n, acik: acikOyunSayisi(o, simdi),
+      dil: this.oyuncu(uid).dil, rakipDil: r ? r.dil : null,
       oyunlar: [],
     };
     for (let i = 0; i < o.f.n; i++) {
@@ -214,15 +222,15 @@ export class DuelloOdasi extends DurableObject {
     return {
       idx, kalanSaniye: kalanSaniye(t, simdi), cikisHakki: !t.cikis,
       tohum: oyun.tohum, acilisTohumu: oyun.tohum, turnuva: false, zorluk: this.o.zorluk,
-      mod: this.o.f.modlar[idx], hamleler: t.hamleler || [],
+      mod: this.o.f.modlar[idx], hamleler: t.hamleler || [], dil: this.oyuncu(uid).dil || "tr",
       n: this.o.f.n, acik: acikOyunSayisi(this.o, simdi), bitis: this.o.bitis,
     };
   }
 
   /* ---------- Oyun ---------- */
 
-  /* k: kurulum bilgisi (oda henüz yoksa Worker kullanıcı odasından getirir) */
-  async basla({ uid, simdi, kurulum }) {
+  /* k: kurulum bilgisi (oda henüz yoksa Worker kullanıcı odasından getirir); dil: oyuncunun şu anki oyun dili */
+  async basla({ uid, simdi, kurulum, dil }) {
     if (!(await this.yukle())) {
       if (!kurulum) return { hata: "kurulum-gerekli" };
       this.kur(kurulum);
@@ -234,6 +242,8 @@ export class DuelloOdasi extends DurableObject {
       if (this.o.surum === 0) this.o = null;   // kurulmadıysa oda boş kalır
       return a;
     }
+    const ben = this.oyuncu(uid);
+    if (!ben.dil) ben.dil = dil;
     this.o.surum++;
     await this.kaydet();
     // Önceki oyundan rakibe yazılamamış bilgi varsa şimdi yazılır
@@ -330,8 +340,8 @@ export class DuelloOdasi extends DurableObject {
     const galibiyet = { [a]: 0, [b]: 0 };
     for (let i = 0; i < o.f.n; i++) {
       const oyun = o.oyunlar[i] || {};
-      const pa = oyun[a] && oyun[a].bitti ? oyun[a].puan : 0;
-      const pb = oyun[b] && oyun[b].bitti ? oyun[b].puan : 0;
+      const pa = oyun[a] && oyun[a].bitti ? karsilastirmaPuani(oyun[a].puan, this.oyuncu(a).dil) : 0;
+      const pb = oyun[b] && oyun[b].bitti ? karsilastirmaPuani(oyun[b].puan, this.oyuncu(b).dil) : 0;
       toplam[a] += pa;
       toplam[b] += pb;
       if (pa > pb) galibiyet[a]++;

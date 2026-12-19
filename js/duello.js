@@ -67,7 +67,7 @@ return {
 oyun:{id:e.id,format:n,status:e.d,endsAt:e.b,createdAt:e.z,acikOyun:g ? g.acik : n,opponent:e.rakip.bilgisayar ? "bilgisayar" : "arkadas"},
 oyuncular:[
 {ben:true,status:"katildi",username:currentUser.username,avatar:currentUser.avatarEmoji,turlar:benT},
-{ben:false,status:"katildi",username:e.rakip.username,avatar:e.rakip.avatar,kelimeSayisi:e.rakip.kelimeSayisi,turlar:rakipT}
+{ben:false,status:"katildi",username:e.rakip.username,avatar:e.rakip.avatar,kelimeSayisi:e.rakip.kelimeSayisi,dil:(g && g.rakipDil) || e.rakip.dil || null,turlar:rakipT}
 ],
 sonuc:e.s || (g && g.sonuc) || null,
 kayit:e
@@ -124,6 +124,7 @@ return {
 ad:bilgisayar ? "Bilgisayar" : (r ? r.username : "?"),
 avatar:bilgisayar ? "🤖" : ((r && r.avatar)||"👤"),
 kelimeSayisi:bilgisayar ? null : (r ? r.kelimeSayisi||0 : 0),
+dil:bilgisayar ? null : (r ? r.dil : null),
 bilgisayar:bilgisayar
 };
 }
@@ -187,7 +188,7 @@ if(!g.bilgisayar)h+="<div class=\"oy-word-count\">"+g.kelimeSayisi+"</div>";
 h+="</div>";
 h+="<div class=\"oy-content\">";
 h+="<div class=\"oy-card-header\">";
-h+="<div class=\"oy-user-info\"><span class=\"clickable-name oy-username\""+tik+">"+g.ad+"</span></div>";
+h+="<div class=\"oy-user-info\"><span class=\"clickable-name oy-username\""+tik+">"+g.ad+"</span>"+dilEtiketi(g.dil)+"</div>";
 h+="<span class=\"oy-status\">"+durum+"</span>";
 h+="</div>";
 
@@ -233,7 +234,7 @@ if(!g.bilgisayar)h+="<div class=\"oy-word-count\">"+g.kelimeSayisi+"</div>";
 h+="</div>";
 h+="<div class=\"oy-content\">";
 h+="<div class=\"oy-card-header\">";
-h+="<div class=\"oy-user-info\"><span class=\"clickable-name oy-username\""+tik+">"+g.ad+"</span></div>";
+h+="<div class=\"oy-user-info\"><span class=\"clickable-name oy-username\""+tik+">"+g.ad+"</span>"+dilEtiketi(g.dil)+"</div>";
 h+="<span class=\"oy-status\">"+sonuc+(d.oyun.status==="doldu" ? "" : " · "+t.benim+"-"+t.rakibin)+"</span>";
 h+="</div>";
 h+="<div class=\"oy-actions\">";
@@ -874,7 +875,7 @@ function acikOyuncular(){
 
 return (sunucuDurumu ? sunucuDurumu.acikOyuncular : []).map(function(u){
 // Şimdilik: gelen listedeki profil resmi rastgele resimle değiştirilir; listenin göründüğü her yerde bu resim kullanılır
-return {username:u.username,avatarEmoji:panel2Avatari(u.username),country:panel2Ulkesi(u.username),successPct:u.basari,avgScore:u.ortalama,foundWords:u.kelime,madalya:panel2Madalyasi(u.username)};
+return {username:u.username,avatarEmoji:panel2Avatari(u.username),country:panel2Ulkesi(u.username),successPct:u.basari,avgScore:u.ortalama,foundWords:u.kelime,madalya:panel2Madalyasi(u.username),dil:u.dil||"tr"};
 });
 
 }
@@ -965,7 +966,7 @@ let g=rakipGorunumu(d);
 let ben=benBul(d),r=rakipBul(d);
 let myAvatar=(currentUser && currentUser.avatarEmoji)||"👤";
 
-document.getElementById("challengeDetailTitle").innerHTML="<span class=\"cd-title-avatar\">"+avatarHtml(g.avatar)+"</span><span class=\"cd-title-text\">"+g.ad+" ile Düello</span>";
+document.getElementById("challengeDetailTitle").innerHTML="<span class=\"cd-title-avatar\">"+avatarHtml(g.avatar)+"</span><span class=\"cd-title-text\">"+g.ad+dilEtiketi(g.dil)+" ile Düello</span>";
 
 let top="";
 let kalanMs=d.oyun.endsAt-Date.now();

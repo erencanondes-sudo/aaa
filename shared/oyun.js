@@ -1,6 +1,9 @@
 /* Konfeti oyun kuralları: telefon ve sunucu bu dosyayı birlikte kullanır
    (düelloda ve kişisel turnuvada harfleri telefon, günlük ve haftalık turnuvada sunucu üretir).
-   Harfler gizli bir tohumdan hesaplanır; aynı tohum ve aynı zorluk her zaman aynı harfleri verir. */
+   Harfler gizli bir tohumdan hesaplanır; aynı tohum, aynı zorluk ve aynı dil her zaman aynı harfleri verir. */
+
+import tr from "../diller/tr.js";
+import en from "../diller/en.js";
 
 export const TUR_SURESI = 120;
 export const JOKER = "★";
@@ -8,23 +11,22 @@ export const JOKER_CAN = 9;
 export const JOKER_IHTIMAL = 0.15;
 export const KALAN_SANIYE_PUANI = 2;
 
-export const HARF_TABLOSU = {
-A:{freq:127,min:1,max:5}, B:{freq:20,min:1,max:4}, C:{freq:16,min:1,max:3}, Ç:{freq:15,min:1,max:4},
-D:{freq:22,min:1,max:4}, E:{freq:84,min:1,max:5}, F:{freq:11,min:1,max:3}, G:{freq:13,min:1,max:2},
-Ğ:{freq:6,min:1,max:2}, H:{freq:14,min:1,max:3}, I:{freq:42,min:1,max:4}, İ:{freq:73,min:1,max:5},
-J:{freq:2,min:1,max:2}, K:{freq:68,min:1,max:5}, L:{freq:67,min:1,max:5}, M:{freq:54,min:1,max:5},
-N:{freq:45,min:1,max:5}, O:{freq:26,min:1,max:4}, Ö:{freq:8,min:1,max:3}, P:{freq:15,min:1,max:3},
-R:{freq:54,min:1,max:5}, S:{freq:39,min:1,max:5}, Ş:{freq:21,min:1,max:4}, T:{freq:50,min:1,max:5},
-U:{freq:31,min:1,max:4}, Ü:{freq:22,min:1,max:3}, V:{freq:12,min:1,max:3}, Y:{freq:22,min:1,max:4},
-Z:{freq:22,min:1,max:4}
-};
+/* Oyun dilleri: taşlar, sıklıklar, sesliler vb. diller/ klasöründeki paketlerde */
+export const DILLER = { tr: tr, en: en };
 
-export const SESLILER = ["A","E","I","İ","O","Ö","U","Ü"];
-const SESSIZLER = Object.keys(HARF_TABLOSU).filter(function(h){ return !SESLILER.includes(h); });
-const TUM_HARFLER = Object.keys(HARF_TABLOSU);
+export function paket(dil){
+return DILLER[dil] || tr;
+}
 
-/* Zorluk 0 = bugünkü tablo; 100'e doğru zor harflerin sıklığı kademeli artar, 100'de iki katı olur */
-export const ZOR_HARFLER = ["Ğ","J","F","V","Ö","G","H","C","P"];
+/* Paket başına bir kez hesaplanan harf havuzları */
+const HAVUZLAR = {};
+function havuzlar(p){
+if(!HAVUZLAR[p.kod]){
+let tum=Object.keys(p.harfTablosu);
+HAVUZLAR[p.kod]={ serbest:tum, sesli:p.sesliler, sessiz:tum.filter(function(h){ return !p.sesliler.includes(h); }) };
+}
+return HAVUZLAR[p.kod];
+}
 
 const PUAN_TABLOSU = {2:10,3:15,4:25,5:55,6:70,7:85,8:100};
 
@@ -32,9 +34,9 @@ export function kelimePuani(kelime){
 return PUAN_TABLOSU[kelime.length] || 0;
 }
 
-function harfAgirligi(harf,zorluk){
-let agirlik=HARF_TABLOSU[harf].freq;
-if(ZOR_HARFLER.includes(harf))agirlik*=1+zorluk/100;
+function harfAgirligi(harf,zorluk,p){
+let agirlik=p.harfTablosu[harf].freq;
+if(p.zorHarfler.includes(harf))agirlik*=1+zorluk/100;
 return agirlik;
 }
 
@@ -61,20 +63,21 @@ let ozet=await crypto.subtle.digest("SHA-256",kodlayici.encode(tohum+"|oyuncu|"+
 return Array.from(new Uint8Array(ozet).slice(0,16),function(x){ return x.toString(16).padStart(2,"0"); }).join("");
 }
 
-function agirlikliSec(r,havuz,zorluk){
+/* Zorluk 0 = paketteki tablo; 100'e doğru zor harflerin sıklığı kademeli artar, 100'de iki katı olur */
+function agirlikliSec(r,havuz,zorluk,p){
 let toplam=0;
-havuz.forEach(function(h){ toplam+=harfAgirligi(h,zorluk); });
+havuz.forEach(function(h){ toplam+=harfAgirligi(h,zorluk,p); });
 let x=r*toplam;
 for(let i=0;i<havuz.length;i++){
-let w=harfAgirligi(havuz[i],zorluk);
+let w=harfAgirligi(havuz[i],zorluk,p);
 if(x<w)return havuz[i];
 x-=w;
 }
 return havuz[havuz.length-1];
 }
 
-function canSec(r,harf){
-let e=HARF_TABLOSU[harf];
+function canSec(r,harf,p){
+let e=p.harfTablosu[harf];
 return Math.floor(r*(e.max-e.min+1))+e.min;
 }
 
@@ -82,14 +85,12 @@ return Math.floor(r*(e.max-e.min+1))+e.min;
    Üç ayrı sıra vardır: serbest (bütün harfler), sesli ve sessiz.
    Joker zarı serbest sıranın her adımı için ayrıca atılır. */
 
-const SIRA_HAVUZU = { serbest:TUM_HARFLER, sesli:SESLILER, sessiz:SESSIZLER };
-const ONBELLEK_ADIM = 24;
-
 export class HarfSirasi {
 
-constructor(tohum,zorluk){
+constructor(tohum,zorluk,dil){
 this.tohum=tohum;
 this.zorluk=zorluk;
+this.p=paket(dil);
 this.liste={serbest:[],sesli:[],sessiz:[]};
 this.zar=[];
 this.konum={serbest:0,sesli:0,sessiz:0};
@@ -107,8 +108,8 @@ for(let ad of ["serbest","sesli","sessiz"]){
 let l=this.liste[ad];
 while(l.length<this.konum[ad]+adet){
 let i=l.length;
-let harf=agirlikliSec(await sayi(this.tohum,ad,i),SIRA_HAVUZU[ad],this.zorluk);
-let can=canSec(await sayi(this.tohum,ad+"-can",i),harf);
+let harf=agirlikliSec(await sayi(this.tohum,ad,i),havuzlar(this.p)[ad],this.zorluk,this.p);
+let can=canSec(await sayi(this.tohum,ad+"-can",i),harf,this.p);
 l.push({harf:harf,can:can});
 }
 }
@@ -176,12 +177,14 @@ return veri;
 
 /* ---------- Açılış tahtası ----------
    2 sesli + 3 sessiz + 2 serbest + joker (joker her zaman sağ altta, 8. yerde) */
-export async function acilisTahtasi(tohum,zorluk,turnuva){
+export async function acilisTahtasi(tohum,zorluk,turnuva,dil){
+let p=paket(dil);
+let h=havuzlar(p);
 let harfler=[];
 let sira=0;
-for(let i=0;i<2;i++)harfler.push(agirlikliSec(await sayi(tohum,"acilis",sira++),SESLILER,zorluk));
-for(let i=0;i<3;i++)harfler.push(agirlikliSec(await sayi(tohum,"acilis",sira++),SESSIZLER,zorluk));
-for(let i=0;i<2;i++)harfler.push(agirlikliSec(await sayi(tohum,"acilis",sira++),TUM_HARFLER,zorluk));
+for(let i=0;i<2;i++)harfler.push(agirlikliSec(await sayi(tohum,"acilis",sira++),h.sesli,zorluk,p));
+for(let i=0;i<3;i++)harfler.push(agirlikliSec(await sayi(tohum,"acilis",sira++),h.sessiz,zorluk,p));
+for(let i=0;i<2;i++)harfler.push(agirlikliSec(await sayi(tohum,"acilis",sira++),h.serbest,zorluk,p));
 
 // karıştır
 for(let i=harfler.length-1;i>0;i--){
@@ -191,7 +194,7 @@ let j=Math.floor((await sayi(tohum,"karistir",i))*(i+1));
 
 let taslar=[];
 for(let i=0;i<harfler.length;i++){
-taslar.push({harf:harfler[i],can:canSec(await sayi(tohum,"acilis-can",i),harfler[i])});
+taslar.push({harf:harfler[i],can:canSec(await sayi(tohum,"acilis-can",i),harfler[i],p)});
 }
 
 // Turnuvada en az 4 harfin canı 1 olur (hangi 4 harf olduğu da tohumdan gelir)
@@ -212,9 +215,10 @@ return taslar;
    Bir kelime yazılınca kullanılan taşların canı 1 azalır; canı biten taşın yerine sıradan yeni taş gelir. */
 export class Tahta {
 
-constructor(taslar,sira){
+constructor(taslar,sira,dil){
 this.taslar=taslar.map(function(t){ return {harf:t.harf,can:t.can}; });
 this.sira=sira;
+this.p=paket(dil);
 this.bulunanlar=new Set();
 this.puan=0;
 }
@@ -236,7 +240,7 @@ let kelime="";
 for(let y of yerler){
 let t=this.taslar[y];
 if(t.harf===JOKER){
-if(!jokerHarfi || !HARF_TABLOSU[jokerHarfi])return {tamam:false,sebep:"joker"};
+if(!jokerHarfi || !this.p.harfTablosu[jokerHarfi])return {tamam:false,sebep:"joker"};
 kelime+=jokerHarfi;
 jokerKullanildi=true;
 }
@@ -260,7 +264,8 @@ t.can--;
 if(t.can>0)continue;
 
 let digerleri=this.taslar.filter(function(d,i){ return i!==y && d.harf!==JOKER; }).map(function(d){ return d.harf; });
-let sesliSayisi=digerleri.filter(function(h){ return SESLILER.includes(h); }).length;
+let sesliler=this.p.sesliler;
+let sesliSayisi=digerleri.filter(function(h){ return sesliler.includes(h); }).length;
 let sessizSayisi=digerleri.length-sesliSayisi;
 let jokerVar=this.taslar.some(function(d,i){ return d.harf===JOKER && i!==y; });
 

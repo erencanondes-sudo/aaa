@@ -11,10 +11,10 @@ binding = "DB"
 database_name = "konfeti"
 database_id = "77084993-7ddf-4f3a-867f-844aa2ddac57"
 
-# Kelime listesi (../words.js) metin olarak okunur
+# Kelime listeleri (../diller/<dil>-kelimeler.js) metin olarak okunur
 [[rules]]
 type = "Text"
-globs = ["**/words.js"]
+globs = ["**/*-kelimeler.js"]
 fallthrough = false
 
 # Odalar: her oyun için bir oyun odası, her oyuncu için bir kullanıcı odası

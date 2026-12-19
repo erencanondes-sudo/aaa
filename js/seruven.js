@@ -1,5 +1,6 @@
 /* Kelime Serüveni: kısımlar, seviyeler, ilerleme (yalnızca bu telefonda) ve seviye oyunu.
-   Seviyeler Çetrefilli oyun ekranında oynanır; hedef kelimeler js/seruven-kelimeler.js içinde. */
+   Seviyeler Çetrefilli oyun ekranında oynanır; hedef kelimeler ve seyrek harfler oyun dilinin paketinde (diller/).
+   İlerleme oyun dili başına ayrı tutulur. */
 
 /* Harf Avı, Bomba Taşları: 2-4 harfli kelime yazılabilir ama yalnız harfleri yeniler, işaretli taşlara etki etmez.
    İşaretler tahtadaki harflere konur, harfler değişmez. Her kısımda 5 seviyede bir yeni kural gelir. sure: saniye */
@@ -21,7 +22,10 @@ seruvenAv({hedef:3,toplam:4,can:2,bas:true,sure:51}),seruvenAv({hedef:2,toplam:4
 // 16-20: dev av
 seruvenAv({hedef:2,toplam:2,can:4,vurus:true,dev:true,denge:true,sure:36}),seruvenAv({hedef:2,toplam:3,can:4,vurus:true,dev:true,denge:true,sure:58}),seruvenAv({hedef:1,toplam:1,can:5,vurus:true,dev:true,denge:true,sure:38}),seruvenAv({hedef:2,toplam:2,can:5,vurus:true,dev:true,denge:true,sure:38}),seruvenAv({hedef:1,toplam:1,can:7,vurus:true,dev:true,denge:true,sure:56})
 ];
-const SERUVEN_AV_SEYREK="ĞJFV";   // gizli: başka seçenek varsa av bu harflere konmaz
+/* Serüven her zaman oyuncunun oyun dilinde oynanır. Paketteki seruvenSeyrek: gizli; başka seçenek varsa av bu harflere konmaz */
+function seruvenPaketi(){
+return window.KonfetiOyun.paket(oyunDili());
+}
 
 /* Bomba Taşları: bomba = başlangıçtaki bomba sayısı, tavan = tahtada aynı anda en çok bomba,
    sayac = patlamaya kalan saniye (saniyeli değilse kelime), saniyeli = sayaç saniyeyle mi kelimeyle mi düşer,
@@ -107,7 +111,7 @@ let seruvenAcikKisim=0;
 
 function seruvenIlerleme(){
 let v;
-try{ v=JSON.parse(localStorage.getItem("konfetiSeruven")||"{}"); }catch(e){ v={}; }
+try{ v=JSON.parse(localStorage.getItem(seruvenAnahtari())||"{}"); }catch(e){ v={}; }
 if(!v || typeof v!=="object")v={};
 // Yayılan Taş ve Harf Defteri kalktı: eski sıradaki ilerleme yeni sıraya bir kez taşınır
 // (sürümsüz: 7 kısımlı eski sıra; 2: bir süre kullanılan Harf Avı'sız sıra)
@@ -116,7 +120,7 @@ let eskiSira=v.surum===2 ? {0:0,1:2,3:3,4:4} : {0:0,1:1,2:2,5:3,6:4};
 let yeni={surum:3};
 Object.keys(eskiSira).forEach(function(e){ if(v[e])yeni[eskiSira[e]]=v[e]; });
 v=yeni;
-try{ localStorage.setItem("konfetiSeruven",JSON.stringify(v)); }catch(e){}
+try{ localStorage.setItem(seruvenAnahtari(),JSON.stringify(v)); }catch(e){}
 }
 return v;
 }
@@ -133,7 +137,7 @@ let v=seruvenIlerleme();
 let l=seruvenYildizlar(k);
 l[s]=Math.max(l[s],yildiz);
 v[k]=l;
-try{ localStorage.setItem("konfetiSeruven",JSON.stringify(v)); }catch(e){}
+try{ localStorage.setItem(seruvenAnahtari(),JSON.stringify(v)); }catch(e){}
 }
 
 /* Sıradaki seviye: geçilmemiş ilk seviye (hepsi geçildiyse 20 = rastgele oyun) */
@@ -251,7 +255,7 @@ openDetailModal("<p class=\"screen-title\">"+SERUVEN_KISIMLARI[k].ad+" ilerlemes
 function seruvenSifirla(k){
 let v=seruvenIlerleme();
 delete v[k];
-try{ localStorage.setItem("konfetiSeruven",JSON.stringify(v)); }catch(e){}
+try{ localStorage.setItem(seruvenAnahtari(),JSON.stringify(v)); }catch(e){}
 closeDetailModal();
 seruvenKisimlariCiz();
 seruvenSeviyeleriCiz();
@@ -365,7 +369,7 @@ let o=seruvenOyunu;
 let n=o.ayar.kelimeler[o.hedefler.length];
 let harfler=seruvenTahtaHarfleri(-1);
 let joker=seruvenJokerSayisi();
-let adaylar=(SERUVEN_KELIMELER[n]||[]).filter(function(w){ return !o.hedefler.includes(w); });
+let adaylar=(seruvenPaketi().seruvenKelimeleri[n]||[]).filter(function(w){ return !o.hedefler.includes(w); });
 let uygun=adaylar.filter(function(w){ return !window.KonfetiOyun.kurulabilir(w,harfler,joker); });
 let liste=uygun.length ? uygun : adaylar;
 o.hedefler.push(liste[Math.floor(Math.random()*liste.length)]);
@@ -382,8 +386,8 @@ if(!o || o.tur!=="hedef" || !o.yardimHakki)return null;
 let harfler=seruvenTahtaHarfleri(haric);
 let eksik=[];
 seruvenAcikHedefler().forEach(function(w){ eksik=eksik.concat(seruvenEksikHarfler(w,harfler)); });
-if(tur==="sesli")eksik=eksik.filter(function(h){ return VOWELS.includes(h); });
-else if(tur==="sessiz")eksik=eksik.filter(function(h){ return !VOWELS.includes(h); });
+if(tur==="sesli")eksik=eksik.filter(function(h){ return aktifPaket().sesliler.includes(h); });
+else if(tur==="sessiz")eksik=eksik.filter(function(h){ return !aktifPaket().sesliler.includes(h); });
 if(!eksik.length)return null;
 if(Math.random()<o.yardimSans){
 o.yardimSans=SERUVEN_YARDIM_BASLANGIC;
@@ -408,7 +412,7 @@ function seruvenAvKoy(can,haric){
 let o=seruvenOyunu;
 let avHarfleri=wordTiles.filter(function(t){ return t.av; }).map(function(t){ return t.letter; });
 let yerler=seruvenBosYerler().filter(function(i){ return !(haric||[]).includes(wordTiles[i]) && !avHarfleri.includes(wordTiles[i].letter); });
-let sik=yerler.filter(function(i){ return !SERUVEN_AV_SEYREK.includes(wordTiles[i].letter); });
+let sik=yerler.filter(function(i){ return !seruvenPaketi().seruvenSeyrek.includes(wordTiles[i].letter); });
 if(sik.length)yerler=sik;
 // Gizli: başka seçenek varsa av, yaygın bir 5+ harfli kelimede kullanılabilen harfe konur
 let kelimeler=seruvenYayginKurulan();
@@ -429,7 +433,7 @@ let yerler=seruvenBosYerler();
 if(!yerler.length)return false;
 // Gizli: başka seçenek varsa seyrek harfe konmaz; yaygın bir 5+ harfli kelimede kullanılabilen harfe konur;
 // sıralıda ayrıca sıradaki bombayı kullanılabilir bırakır
-let sik=yerler.filter(function(i){ return !SERUVEN_AV_SEYREK.includes(wordTiles[i].letter); });
+let sik=yerler.filter(function(i){ return !seruvenPaketi().seruvenSeyrek.includes(wordTiles[i].letter); });
 if(sik.length)yerler=sik;
 let iyi=yerler.filter(function(i){
 let t=wordTiles[i];
@@ -802,7 +806,7 @@ let joker=seruvenJokerSayisi();
 let kur=window.KonfetiOyun.kurulabilir;
 let l=[];
 [5,6,7,8].forEach(function(n){
-(SERUVEN_KELIMELER[n]||[]).forEach(function(w){ if(kur(w,harfler,joker))l.push(w); });
+(seruvenPaketi().seruvenKelimeleri[n]||[]).forEach(function(w){ if(kur(w,harfler,joker))l.push(w); });
 });
 return l;
 }
@@ -829,10 +833,10 @@ return kelimeler.some(function(w){ return isaretler.some(function(t){ return w.i
    Önce aynı türden (sesli/sessiz) harf denenir; Ğ, J, F, V kullanılmaz. Deneme sayısı sınırlı. */
 function seruvenAvHarfiAyarla(adaylar,ayniTur){
 if(!adaylar.length)return false;
-let harfler=Object.keys(LETTER_TABLE).filter(function(h){ return !SERUVEN_AV_SEYREK.includes(h); });
+let harfler=Object.keys(aktifPaket().harfTablosu).filter(function(h){ return !seruvenPaketi().seruvenSeyrek.includes(h); });
 let uygun=function(t){
-let sesli=VOWELS.includes(t.letter);
-return harfler.filter(function(h){ return !ayniTur || VOWELS.includes(h)===sesli; });
+let sesli=aktifPaket().sesliler.includes(t.letter);
+return harfler.filter(function(h){ return !ayniTur || aktifPaket().sesliler.includes(h)===sesli; });
 };
 let dene=function(t,h){
 let eski=t.letter;

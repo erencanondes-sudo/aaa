@@ -6,35 +6,38 @@ let aktifMotor=null;   // {oyunId, idx, tahta, sira, hamleler, duraklatildi, due
 
 /* Kişisel turnuva: sunucudan turu başlatır (ya da çıkış hakkından döner) ve tahtayı hazırlar */
 async function duelloTuruHazirla(oyunId,idx){
-let v=await sunucu("tur/basla",{id:oyunId,idx:idx});
+let v=await sunucu("tur/basla",{id:oyunId,idx:idx,dil:oyunDili()});
 return motorKur(oyunId,idx,v,false);
 }
 
 /* Düello: sıradaki oyunu (ya da yarım kalanı) sunucu seçer; tohum yalnız bu cevapta gelir */
 async function duelloOyunuHazirla(oyunId){
-let v=await sunucu("duello/basla",{id:oyunId});
+let v=await sunucu("duello/basla",{id:oyunId,dil:oyunDili()});
 return motorKur(oyunId,v.idx,v,true);
 }
 
+/* v.dil: bu oyunun dili (sunucu kaydeder; oyuncu sonradan oyun dilini değiştirse de oyun kendi dilinde sürer) */
 async function motorKur(oyunId,idx,v,duello){
 
 let O=window.KonfetiOyun;
+let dil=v.dil || "tr";
+let sozluk=await sozlukYukle(dil);
 
-let sira=new O.HarfSirasi(v.tohum,v.zorluk);
-let acilis=await O.acilisTahtasi(v.acilisTohumu,v.zorluk,v.turnuva);
+let sira=new O.HarfSirasi(v.tohum,v.zorluk,dil);
+let acilis=await O.acilisTahtasi(v.acilisTohumu,v.zorluk,v.turnuva,dil);
 // Ayrıntıda gösterilen açılış harfleri (joker hariç)
 let acilisHarfleri=acilis.map(function(t){ return t.harf; }).filter(function(h){ return h!==O.JOKER; });
-let tahta=new O.Tahta(acilis,sira);
+let tahta=new O.Tahta(acilis,sira,dil);
 
 // Çıkıştan dönüşte o ana kadarki kelimeler aynı sırayla yeniden oynanır
 for(let h of v.hamleler){
 await sira.hazirla(8);
-tahta.kelimeYaz(h.yerler,h.joker,DICTIONARY);
+tahta.kelimeYaz(h.yerler,h.joker,sozluk);
 }
 await sira.hazirla(8);
 
 aktifMotor={oyunId:oyunId,idx:idx,tahta:tahta,sira:sira,hamleler:v.hamleler.slice(),duraklatildi:false,cikisHakki:v.cikisHakki,harfler:acilisHarfleri,
-duello:duello,n:v.n,acik:v.acik,bitis:v.bitis};
+duello:duello,n:v.n,acik:v.acik,bitis:v.bitis,dil:dil,sozluk:sozluk};
 
 return v.kalanSaniye;
 
@@ -73,7 +76,7 @@ let yerler=wordSequence.map(function(s){ return wordTiles[s.index].id; });
 let jokerAdim=wordSequence.find(function(s){ return s.isJoker; });
 let joker=jokerAdim ? jokerAdim.value : null;
 
-let sonuc=aktifMotor.tahta.kelimeYaz(yerler,joker,DICTIONARY);
+let sonuc=aktifMotor.tahta.kelimeYaz(yerler,joker,aktifMotor.sozluk);
 if(!sonuc.tamam)return null;
 
 motorTahtayiUygula();
@@ -184,14 +187,16 @@ async function sunucuTuruHazirla(oyunId,idx){
 
 let v=await sunucu("tur/basla",{id:oyunId,idx:idx});
 let O=window.KonfetiOyun;
+let dil=v.dil || "tr";
+let sozluk=await sozlukYukle(dil);
 
 let onden=new O.OndenSira();
 onden.yenile(v.onden);
-let tahta=new O.Tahta(v.taslar,onden);
+let tahta=new O.Tahta(v.taslar,onden,dil);
 tahta.bulunanlar=new Set(v.kelimeler);
 tahta.puan=v.puan;
 
-let m={oyunId:oyunId,idx:idx,tahta:tahta,onden:onden,sunucuda:true,hamleler:[],yolda:0,duraklatildi:false,cikisHakki:v.cikisHakki,
+let m={oyunId:oyunId,idx:idx,tahta:tahta,onden:onden,sunucuda:true,dil:dil,sozluk:sozluk,hamleler:[],yolda:0,duraklatildi:false,cikisHakki:v.cikisHakki,
 sira:{yeterli:function(){ return true; },hazirla:function(){ return Promise.resolve(); }}};
 
 m.baglanti=await oyunaBaglan(oyunId,function(c){

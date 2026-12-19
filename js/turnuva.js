@@ -25,7 +25,7 @@ document.getElementById("tournamentLeaderboardSection").innerHTML="";
 document.getElementById("tournamentSidePanel").innerHTML="";
 document.getElementById("tournamentTopRow").innerHTML="";
 
-sunucu("turnuva/sayfa",{tur:tur}).then(function(v){
+sunucu("turnuva/sayfa",{tur:tur,dil:oyunDili()}).then(function(v){
 acikTurnuva=v.oyun.oyun.id;
 turnuvaSayfasiniCiz(v.oyun);
 sohbetAc(acikTurnuva,"tournamentSidePanel");

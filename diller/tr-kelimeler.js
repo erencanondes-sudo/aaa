@@ -1,7 +1,7 @@
-/* Konfeti kelime listesi (32956 kelime)
-   Her satırda bir kelime, BÜYÜK harf.
+/* Türkçe oyun sözlüğü (32956 kelime). Her satırda bir kelime, BÜYÜK harf.
    Kelime eklemek/silmek için satır ekleyip silmen yeterli. */
-const EMBEDDED_WORDS = `
+self.KONFETI_SOZLUK=self.KONFETI_SOZLUK||{};
+self.KONFETI_SOZLUK.tr=`
 AB
 ABA
 ABACI
@@ -32958,4 +32958,4 @@ ZİYNET
 ŞİŞİRMEK
 ŞİŞİRTME
 ŞİŞİRİŞ
-`.trim().split("\n");
+`;
