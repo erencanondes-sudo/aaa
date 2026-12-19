@@ -2735,10 +2735,10 @@ body:has(#bottomNav.bn-visible) .game{padding-bottom:calc(20px + var(--bn-nav-he
     margin:0 !important;pointer-events:none;animation:none;z-index:0;
 }
 .sayfa-alt.sayfa-kapaniyor{animation:sayfaKapan .28s ease forwards;z-index:2;}
-/* Alttaki sayfa, kayan sayfanın üst kenarından aşağısı görünmeyecek şekilde aynı hızda kırpılır (zemin gerekmez).
-   Yalnız alt kenar kırpılır; sayfa kutusundan taşan kısımlar (yanlara taşan kartlar vb.) kesilmesin diye diğer kenarlar dışarı açık. */
-@keyframes sayfaKirp{from{clip-path:inset(-100vh -100vw var(--kirp-bas) -100vw);}to{clip-path:inset(-100vh -100vw var(--kirp-son) -100vw);}}
-.sayfa-kirp{animation:sayfaKirp .28s ease forwards !important;}
+/* Kayan sayfanın zemini (yalnız kayarken): sayfa zemini renginde, yanlara ve aşağı taşar; alttaki sayfayı örter */
+.sayfa-zeminli{position:relative;z-index:1;}
+.sayfa-zeminli::before{content:"";position:absolute;top:0;left:-100vw;right:-100vw;bottom:-100vh;background:#ebeef5;z-index:-1;pointer-events:none;}
+body.dark-mode .sayfa-zeminli::before{background:#1c2f50;}
 body.geri-gidiyor .tam-sayfa:not(.sayfa-kapaniyor){animation:none;}
 .tam-sayfa.sayfa-sabit{animation:none;}
 @keyframes sayfaAc{from{transform:translateY(calc(100dvh / var(--k)));}}

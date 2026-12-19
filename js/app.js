@@ -1282,8 +1282,8 @@ resultRecorded=true;
 
 /* Sayfa geçişi: yeni sayfa öncekinin üstüne alttan kayarak açılır.
    Önceki sayfanın kendisi kayma bitene kadar yerinde, akış dışında görünür kalır (kodun gözünde gizlidir: satır içi display:none).
-   Sayfaların zemini yok (arka plan süsleri hep görünsün); alttaki sayfa, kayan sayfanın üst kenarından aşağısı görünmeyecek
-   şekilde aynı hızda kırpılır. */
+   Sayfaların zemini yok (arka plan süsleri hep görünsün); yalnız kayarken kayan sayfaya zemin verilir (sayfa-zeminli),
+   alttaki sayfanın kayan sayfanın arkasında kalan kısmını o örter. */
 let sayfaAltTemizle=null;
 
 function gorunenEkran(){
@@ -1306,26 +1306,11 @@ if(ustte)el.classList.add("sayfa-kapaniyor");
 return {
 el:el,
 // Sayfa kaydırması değiştiyse ekranda aynı yerde kalsın
-yerlestir:function(){ el.style.setProperty("--alt-top",(ust-kaydirma+game.scrollTop)+"px"); return ust-kaydirma+game.scrollTop; },
+yerlestir:function(){ el.style.setProperty("--alt-top",(ust-kaydirma+game.scrollTop)+"px"); },
 temizle:function(){
 el.classList.remove("sayfa-alt","sayfa-kapaniyor");
 ["--alt-top","--alt-left","--alt-width","--alt-display"].forEach(function(d){ el.style.removeProperty(d); });
 }
-};
-}
-
-/* Alttaki sayfayı, üstünden kayan sayfanın üst kenarına göre kırpar (kayma ile aynı süre ve hızda).
-   fark: kayan sayfanın üst kenarı ile alttaki sayfanın üst kenarı arası (kayma yokken); aciliyor: kayan sayfa yukarı geliyor */
-function sayfaKirp(el,fark,aciliyor){
-let yol=window.innerHeight/uiK, h=el.offsetHeight;
-let acik=h-fark-yol, kapali=h-fark;
-el.style.setProperty("--kirp-bas",(aciliyor ? acik : kapali)+"px");
-el.style.setProperty("--kirp-son",(aciliyor ? kapali : acik)+"px");
-el.classList.add("sayfa-kirp");
-return function(){
-el.classList.remove("sayfa-kirp");
-el.style.removeProperty("--kirp-bas");
-el.style.removeProperty("--kirp-son");
 };
 }
 
@@ -1338,12 +1323,11 @@ let onceki=gorunenEkran();
 if(!onceki || onceki.id==="playArea" || onceki.id==="authScreen")return;
 
 let a=sayfayiAltaAl(onceki,false);
-let yeni=null,bitti=false,kirpTemizle=null;
+let yeni=null,bitti=false;
 let bitir=function(e){
 if(bitti || (e && e.target!==yeni))return;
 bitti=true;
-if(yeni)yeni.removeEventListener("animationend",bitir);
-if(kirpTemizle)kirpTemizle();
+if(yeni){ yeni.removeEventListener("animationend",bitir); yeni.classList.remove("sayfa-zeminli"); }
 a.temizle();
 if(sayfaAltTemizle===bitir)sayfaAltTemizle=null;
 };
@@ -1359,8 +1343,8 @@ if(++deneme<20){ requestAnimationFrame(bekle); return; }
 bitir(); return;
 }
 if(!yeni.classList.contains("tam-sayfa") || yeni===onceki){ yeni=null; bitir(); return; }
-let ust=a.yerlestir();
-kirpTemizle=sayfaKirp(onceki,yeni.offsetTop-ust,true);
+a.yerlestir();
+yeni.classList.add("sayfa-zeminli");
 yeni.addEventListener("animationend",bitir);
 setTimeout(function(){ bitir(); },450);
 };
@@ -1482,19 +1466,19 @@ document.body.classList.add("geri-gidiyor");
 if(sayfaAltTemizle){ sayfaAltTemizle(); sayfaAltTemizle=null; }
 
 let k=sayfayiAltaAl(kapanan,true);
+kapanan.classList.add("sayfa-zeminli");
 devam();
-let ust=k.yerlestir();
+k.yerlestir();
 let acilan=gorunenEkran();
 // Geri dönülen sayfa yeniden alttan gelmesin: açılış animasyonu sayfa gizlenene kadar kapalı kalır
 if(acilan)acilan.classList.add("sayfa-sabit");
-let kirpTemizle=acilan ? sayfaKirp(acilan,ust-acilan.offsetTop,false) : null;
 
 let bitti=false;
 let bitir=function(e){
 if(bitti || (e && e.target!==kapanan))return;
 bitti=true;
 kapanan.removeEventListener("animationend",bitir);
-if(kirpTemizle)kirpTemizle();
+kapanan.classList.remove("sayfa-zeminli");
 k.temizle();
 requestAnimationFrame(function(){
 requestAnimationFrame(function(){
