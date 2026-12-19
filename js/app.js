@@ -63,6 +63,11 @@ let adMenuScreenIds=["homeScreen","seruvenScreen","seruvenSeviyeScreen","history
 
 function deviceHasSystemNavBar(){
 
+// iPhone/iPad'de sistem gezinme çubuğu yok: alt menü her zaman görünür.
+if(/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1)){
+return false;
+}
+
 try{
 
 let testEl=document.createElement("div");
