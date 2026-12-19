@@ -65,7 +65,8 @@ button{
     transform:translateY(-100%);
     opacity:0;
 }
-:root{--k:1;--ad-h:50px;--serit-h:calc(50px * var(--k));--ust-alan:calc(env(safe-area-inset-top, 0px) + var(--ad-h) + var(--serit-h));}
+:root{--k:1;--ad-h:50px;--alt-guvenli:env(safe-area-inset-bottom, 0px);--serit-h:calc(50px * var(--k));--ust-alan:calc(env(safe-area-inset-top, 0px) + var(--ad-h) + var(--serit-h));}
+html.ios{--alt-guvenli:calc(env(safe-area-inset-bottom, 0px) * 0.25);}
 
 /* Reklam alanı (AdMob uyarlanabilir sabit banner): en üstte, tam genişlik, kaymaz; reklam yokken ana renkle dolu.
    Boyu px (AdMob px ister), <head>'deki betik --ad-h olarak yazar. Altında tıklanamayan, saydam uygulama adı alanı (ekran ölçeğiyle büyür): hiçbir düğme reklama bundan çok yaklaşmaz. */
@@ -2669,7 +2670,7 @@ body:not(.dark-mode) #tournamentDetailScreen .td-score-number{color:#192a56;}
     width:100%;
     margin-left:auto;margin-right:auto;
     box-sizing:border-box;
-    height:calc(var(--bn-nav-height) + env(safe-area-inset-bottom, 0px) / var(--k));
+    height:calc(var(--bn-nav-height) + var(--alt-guvenli) / var(--k));
     display:none;
     align-items:flex-start;
     background:#1a2b52!important;
@@ -2679,7 +2680,7 @@ body:not(.dark-mode) #tournamentDetailScreen .td-score-number{color:#192a56;}
     opacity:1;
     border-radius:0;
     box-shadow:none;
-    padding:0 max(8px,env(safe-area-inset-right, 0px) / var(--k)) calc(env(safe-area-inset-bottom, 0px) / var(--k)) max(8px,env(safe-area-inset-left, 0px) / var(--k));
+    padding:0 max(8px,env(safe-area-inset-right, 0px) / var(--k)) calc(var(--alt-guvenli) / var(--k)) max(8px,env(safe-area-inset-left, 0px) / var(--k));
     z-index:9999;
 }
 .bn-nav.bn-visible{display:flex;}
@@ -2724,7 +2725,7 @@ body:not(.dark-mode) #tournamentDetailScreen .td-score-number{color:#192a56;}
 /* Bütün sayfalar aynı yükseklikten başlar (ana sayfadaki profil kartının üst kenarı): ilk öğenin üst boşluğu yok */
 .tam-sayfa > :first-child{margin-top:0 !important;}
 /* Alt menü görünürken sayfanın sonu menünün altında kalmasın */
-body:has(#bottomNav.bn-visible) .game{padding-bottom:calc(20px + var(--bn-nav-height) + env(safe-area-inset-bottom, 0px) / var(--k));}
+body:has(#bottomNav.bn-visible) .game{padding-bottom:calc(20px + var(--bn-nav-height) + var(--alt-guvenli) / var(--k));}
 .tam-sayfa{animation:sayfaAc .28s ease;}
 /* Önceden çizme: sayfa görünmeden bir kez yerleştirilir (kodun gözünde gizli kalır) */
 .onceden-ciz{display:block !important;position:absolute !important;visibility:hidden !important;top:0;left:0;width:100%;pointer-events:none;animation:none !important;}

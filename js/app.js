@@ -61,10 +61,13 @@ new MutationObserver(syncPlayingClass).observe(playAreaEl,{attributes:true,attri
 
 let adMenuScreenIds=["homeScreen","seruvenScreen","seruvenSeviyeScreen","historyScreen","profileScreen","friendsScreen","settingsScreen","infoScreen","tournamentDetailScreen","challengeTypeScreen","rastgeleTurScreen","randomWaitScreen","challengeFriendScreen","challengeFormatScreen","challengeDoneScreen","challengeDetailScreen"];
 
+// iPhone/iPad: sistem gezinme çubuğu yok; alt menü ana ekran çizgisinin alanının yalnız dörtte birini kullanır (--alt-guvenli).
+const IOS_CIHAZ=/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+if(IOS_CIHAZ){document.documentElement.classList.add("ios");}
+
 function deviceHasSystemNavBar(){
 
-// iPhone/iPad'de sistem gezinme çubuğu yok: alt menü her zaman görünür.
-if(/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1)){
+if(IOS_CIHAZ){
 return false;
 }
 
@@ -158,7 +161,7 @@ let uiScaleWidth=0;
 function measureUsableHeight(){
 
 let probe=document.createElement("div");
-probe.style.cssText="position:fixed;left:0;width:0;visibility:hidden;pointer-events:none;top:env(safe-area-inset-top, 0px);bottom:env(safe-area-inset-bottom, 0px);";
+probe.style.cssText="position:fixed;left:0;width:0;visibility:hidden;pointer-events:none;top:env(safe-area-inset-top, 0px);bottom:var(--alt-guvenli);";
 document.body.appendChild(probe);
 let h=probe.getBoundingClientRect().height;
 document.body.removeChild(probe);
