@@ -5,7 +5,7 @@ import { Hata, kimlikUret, kullaniciBul, engelliMi, adlar } from "./ortak.js";
 import { BILGISAYAR, FORMATLAR } from "./duelloOdasi.js";
 import { bildirimGonder } from "./bildirim.js";
 
-const KUYRUK_SURESI = 2 * 86400000;
+const BEKLEME = 86400000;      // rastgele eşleşme isteği en fazla 24 saat bekler
 const EN_FAZLA_AYRINTI = 40;   // açılışta en fazla kaç düellonun ayrıntısı gelir (yeni telefonda)
 const EN_FAZLA_SONUCLANAN = 10;  // açılışta en fazla kaç süresi dolmuş düello sonuçlanır
 
@@ -38,7 +38,10 @@ function bicim(govde) {
    bilinen: telefonun elindeki düello ayrıntılarının sürümleri; yalnız eskimiş olanların ayrıntısı gelir. */
 export async function liste(env, uid, bilinen, simdi) {
   const benim = kullaniciOdasi(env, uid);
-  const kayitlar = await benim.duelloListesi(simdi);
+  const tumu = await benim.duelloListesi(simdi);
+  // Bekleyen rastgele istek düello değil, ayrı gider
+  const bekleyen = tumu.find((e) => e.d === "rastgele" && e.b > simdi);
+  const kayitlar = tumu.filter((e) => e.d !== "rastgele");
   const ayrinti = {};
 
   for (const e of kayitlar.filter((x) => x.d === "suruyor" && x.b < simdi).slice(0, EN_FAZLA_SONUCLANAN)) {
@@ -78,6 +81,7 @@ export async function liste(env, uid, bilinen, simdi) {
       };
     }),
     duelloAyrinti: ayrinti,
+    rastgele: bekleyen ? { bicim: bekleyen.f, bitis: bekleyen.b } : null,
   };
 }
 
@@ -148,46 +152,64 @@ export async function cevap({ env, uid, govde, simdi }) {
   return { bitis: k.b };
 }
 
-/* Rastgele rakip: bekleyen biri varsa hemen eşleşir, yoksa 48 saat sırada kalır */
+/* Rastgele rakip. bicim: 1 (1 oyun), 3 (3 oyun), 0 (herhangi biri).
+   Belirli biçim seçen, aynı biçimi ya da "herhangi biri"ni seçenle eşleşir; iki "herhangi biri" eşleşirse biçim rastgele.
+   Eşleşme yoksa istek 24 saat bekler (oyuncunun listesinde de "bekliyor" olarak durur, 20 düello sınırına sayılır).
+   Süresi dolan istekleri saatte bir çalışan iş siler ve oyuncuya bildirir. */
 export async function rastgele({ env, uid, govde, simdi, arka }) {
-  const f = bicim(govde);
-  const bekliyor = await env.DB.prepare("SELECT 1 FROM queue WHERE uid = ? AND created_at > ?").bind(uid, simdi - KUYRUK_SURESI).first();
-  if (bekliyor) return { bekliyor: true };
+  const bicim = Number(govde.bicim);
+  if (!(bicim === 0 || FORMATLAR[bicim])) throw new Hata("format-gecersiz");
+  const bekliyor = await env.DB.prepare("SELECT 1 FROM eslesme WHERE uid = ?").bind(uid).first();
+  if (bekliyor) throw new Hata("zaten-bekliyor");
 
   const { results } = await env.DB.prepare(
-    `SELECT uid, created_at FROM queue WHERE uid != ?1 AND created_at > ?2
+    `SELECT uid, bicim, created_at FROM eslesme WHERE uid != ?1 AND created_at > ?2
+       AND (?3 = 0 OR bicim = ?3 OR bicim = 0)
        AND uid NOT IN (SELECT blocked_uid FROM blocks WHERE uid = ?1)
        AND uid NOT IN (SELECT uid FROM blocks WHERE blocked_uid = ?1)
      ORDER BY created_at LIMIT 5`
-  ).bind(uid, simdi - KUYRUK_SURESI).all();
+  ).bind(uid, simdi - BEKLEME, bicim).all();
 
   const benim = kullaniciOdasi(env, uid);
   for (const r of results) {
     // Aynı kişiyi iki istek birden almasın
-    const alindi = await env.DB.prepare("DELETE FROM queue WHERE uid = ?").bind(r.uid).run();
+    const alindi = await env.DB.prepare("DELETE FROM eslesme WHERE uid = ?").bind(r.uid).run();
     if (alindi.meta.changes !== 1) continue;
+    const f = bicim || r.bicim || (Math.random() < 0.5 ? 1 : 3);
     const id = kimlikUret();
     const ben = await benim.duelloEkle(id, r.uid, f, simdi);
     if (ben.hata) {
-      await env.DB.prepare("INSERT OR IGNORE INTO queue (uid, created_at) VALUES (?, ?)").bind(r.uid, r.created_at).run();
+      await env.DB.prepare("INSERT OR IGNORE INTO eslesme (uid, bicim, created_at) VALUES (?, ?, ?)").bind(r.uid, r.bicim, r.created_at).run();
       throw new Hata(ben.hata);
     }
-    const o = await kullaniciOdasi(env, r.uid).duelloEkle(id, uid, f, simdi);
-    if (o.hata) {
-      await benim.duelloKabulGeriAl(id, simdi);
+    try {
+      await ikiKezDene(() => kullaniciOdasi(env, r.uid).rastgeleEslesti(id, uid, f, simdi));
+    } catch (e) {
+      try { await benim.duelloKabulGeriAl(id, simdi); } catch (x) {}
+      // Rakibin isteği geri konur, bu istek beklemeye geçer
+      await env.DB.prepare("INSERT OR IGNORE INTO eslesme (uid, bicim, created_at) VALUES (?, ?, ?)").bind(r.uid, r.bicim, r.created_at).run();
       continue;
     }
     const u = (await adlar(env, [r.uid]))[r.uid];
     if (arka) arka(bildirimGonder(env, r.uid, "oyun", "Rakip bulundu", "Rastgele düellon başladı."));
-    return { id, rakip: { username: u ? u.username : "Silinmiş kullanıcı", avatar: u ? u.avatar : null, kelimeSayisi: u ? u.found_words_count || 0 : 0 } };
+    return { id, f, rakip: { username: u ? u.username : "Silinmiş kullanıcı", avatar: u ? u.avatar : null, kelimeSayisi: u ? u.found_words_count || 0 : 0 } };
   }
 
-  await env.DB.prepare("INSERT OR REPLACE INTO queue (uid, created_at) VALUES (?, ?)").bind(uid, simdi).run();
-  return { bekliyor: true };
+  sonuc(await benim.rastgeleBekle(bicim, BEKLEME, simdi));
+  await env.DB.prepare("INSERT OR REPLACE INTO eslesme (uid, bicim, created_at) VALUES (?, ?, ?)").bind(uid, bicim, simdi).run();
+  return { bekliyor: true, bicim, bitis: simdi + BEKLEME };
 }
 
-export async function rastgeleIptal({ env, uid }) {
-  await env.DB.prepare("DELETE FROM queue WHERE uid = ?").bind(uid).run();
+/* Saatte bir: 24 saatte eşleşmeyen istekler iptal edilir, oyuncuya bildirilir */
+export async function rastgeleSuresiDolanlar(env) {
+  const simdi = Date.now();
+  const { results } = await env.DB.prepare("SELECT uid FROM eslesme WHERE created_at < ? LIMIT 500").bind(simdi - BEKLEME).all();
+  for (const r of results) {
+    const silindi = await env.DB.prepare("DELETE FROM eslesme WHERE uid = ? AND created_at < ?").bind(r.uid, simdi - BEKLEME).run();
+    if (silindi.meta.changes !== 1) continue;
+    try { await kullaniciOdasi(env, r.uid).rastgeleBitti(simdi); } catch (e) {}
+    await bildirimGonder(env, r.uid, "oyun", "Rakip bulunamadı", "24 saat içinde rakip bulunamadı, rastgele eşleşme isteğin iptal edildi.");
+  }
 }
 
 /* ---------- Oyunlar ---------- */

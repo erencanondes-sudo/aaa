@@ -34,7 +34,6 @@ const ISLEMLER = {
   "duello/istek": duello.istek,
   "duello/cevap": duello.cevap,
   "duello/rastgele": duello.rastgele,
-  "duello/rastgele-iptal": duello.rastgeleIptal,
   "duello/basla": duello.basla,
   "duello/bitir": duello.bitir,
   "duello/cik": duello.cik,
@@ -120,7 +119,8 @@ export default {
     }
   },
 
+  /* Gece 03:07 temizlik ve düello listesi; saatte bir süresi dolan rastgele eşleşme istekleri */
   async scheduled(olay, env, ctx) {
-    ctx.waitUntil(temizle(env));
+    ctx.waitUntil(olay.cron === "0 * * * *" ? duello.rastgeleSuresiDolanlar(env) : temizle(env));
   },
 };

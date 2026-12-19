@@ -657,8 +657,65 @@ showModalChallengeStart();
 
 /* ---------- Düello açma ve cevap ---------- */
 
-/* Şimdilik tek biçim: 3 oyun, 48 saat */
-const DUELLO_SURESI=48*3600000;
+/* Düello biçimleri ve süreleri (arkadaş, bilgisayar ve rastgele düellolarda aynı; süre kabul ya da eşleşme anında başlar) */
+const DUELLO_SURELERI={1:24*3600000,3:48*3600000};
+
+/* Bekleyen rastgele eşleşme isteği (süresi geçmişse yok sayılır) */
+function rastgeleBekleyen(){
+let r=sunucuDurumu && sunucuDurumu.rastgele;
+return r && r.bitis>Date.now() ? r : null;
+}
+
+/* 20 düello sınırı: süren düellolar ve bekleyen rastgele istek */
+function devamEdenSayisi(){
+return duelloKayitlari().filter(function(e){ return e.d==="suruyor"; }).length+(rastgeleBekleyen() ? 1 : 0);
+}
+
+/* ---------- Rastgele Oyna ---------- */
+
+const RASTGELE_DUGMELERI={1:"rastgeleCetrefilli1Btn",3:"rastgeleCetrefilli3Btn",0:"rastgeleHerhangiBtn"};
+const RASTGELE_ALT_YAZI={1:"1 oyun · 24 saat",3:"3 oyun · 48 saat",0:"1 ya da 3 oyun · hemen eşleş"};
+
+/* Bekleyen istek varsa o seçenek "Rakip aranıyor" olur, bütün seçenekler kapanır (istek eşleşince ya da 24 saat dolunca biter) */
+function rastgeleEkraniCiz(){
+let r=rastgeleBekleyen();
+Object.keys(RASTGELE_DUGMELERI).forEach(function(b){
+let dugme=document.getElementById(RASTGELE_DUGMELERI[b]);
+let bekleyen=r && String(r.bicim)===b;
+dugme.disabled=!!r;
+dugme.querySelector(".menu-copy span").textContent=bekleyen
+? "Rakip aranıyor… "+Math.max(1,Math.ceil((r.bitis-Date.now())/3600000))+" saat kaldı"
+: RASTGELE_ALT_YAZI[b];
+});
+}
+
+let rastgeleIsteniyor=false;
+
+function rastgeleSec(bicim){
+if(rastgeleIsteniyor || rastgeleBekleyen())return;
+if(devamEdenSayisi()>=20){ duelloGonderildiGoster(HATA_METINLERI["devam-eden-siniri"]); return; }
+bildirimIzniIste();
+rastgeleIsteniyor=true;
+sunucu("duello/rastgele",{bicim:bicim}).then(function(v){
+rastgeleIsteniyor=false;
+if(v.bekliyor){
+sunucuDurumu.rastgele={bicim:v.bicim,bitis:v.bitis};
+durumKaydet(sunucuDurumu);
+duelloGonderildiGoster("Rakip aranıyor… Eşleşince bildirim gelecek.<br>24 saat içinde rakip bulunamazsa istek iptal edilir.");
+return;
+}
+// Hemen eşleşti: liste sunucuya sorulmadan güncellenir
+let simdi=Date.now();
+duelloKayitlari().push({id:v.id,f:v.f,d:"suruyor",z:simdi,b:simdi+DUELLO_SURELERI[v.f],gs:0,rd:0,rp:{},sm:0,s:null,bz:null,rakip:v.rakip});
+durumKaydet(sunucuDurumu);
+oyunListeleriniCiz();
+duelloGonderildiGoster("Rakip bulundu: "+v.rakip.username+" ("+v.f+" oyunluk)<br>Oyunlarım menüsünden oynayabilirsin.");
+}).catch(function(e){
+rastgeleIsteniyor=false;
+duelloGonderildiGoster(hataMetni(e));
+});
+}
+
 
 function createChallenge(gamesCount,inModal){
 
@@ -667,7 +724,7 @@ let username=pendingChallenge.opponent;
 
 // Sınırlar telefonda yalnız görünüm için; asıl kontrol sunucuda
 let simdi=Date.now();
-if(duelloKayitlari().filter(function(e){ return e.d==="suruyor"; }).length>=20){
+if(devamEdenSayisi()>=20){
 duelloGonderildiGoster(HATA_METINLERI["devam-eden-siniri"],inModal);
 return;
 }
@@ -689,7 +746,7 @@ let mesaj=rakip==="bilgisayar"
 // Liste sunucuya sorulmadan telefonda güncellenir
 let arkadas=((sunucuDurumu.arkadaslik && sunucuDurumu.arkadaslik.arkadaslar)||[]).find(function(a){ return a.username===username; });
 duelloKayitlari().push(rakip==="bilgisayar"
-? {id:v.id,f:gamesCount,d:"suruyor",z:simdi,b:simdi+DUELLO_SURESI,gs:0,rd:0,rp:{},sm:0,s:null,bz:null,rakip:{bilgisayar:true,username:"Bilgisayar",avatar:null}}
+? {id:v.id,f:gamesCount,d:"suruyor",z:simdi,b:simdi+DUELLO_SURELERI[gamesCount],gs:0,rd:0,rp:{},sm:0,s:null,bz:null,rakip:{bilgisayar:true,username:"Bilgisayar",avatar:null}}
 : {id:v.id,f:gamesCount,d:"giden",z:simdi,b:simdi+7*86400000,gs:0,rd:0,rp:{},sm:0,s:null,bz:null,rakip:{username:username,avatar:arkadas ? arkadas.avatar : null,kelimeSayisi:0}});
 durumKaydet(sunucuDurumu);
 oyunListeleriniCiz();

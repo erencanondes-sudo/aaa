@@ -14,9 +14,10 @@ import { yeniTohum, TUR_SURESI, KALAN_SANIYE_PUANI } from "../../shared/oyun.js"
 export const BILGISAYAR = "bilgisayar";
 const BILGISAYAR_PUANI = 1000;   // bilgisayarın her oyundaki puanı (şimdilik sabit)
 
-/* Düello biçimleri: oyun sayısı, her oyunun modu, oyunlar her gece birer birer mi açılır, süre.
-   Şimdilik yalnız 3 oyun / 48 saat. */
+/* Düello biçimleri: oyun sayısı, her oyunun modu, oyunlar her gece birer birer mi açılır, süre (eşleşme ya da kabulden itibaren).
+   Arkadaş, bilgisayar ve rastgele düellolarda aynı. Kelime Serüveni düellosu (5 oyun, 72 saat) sonra eklenecek. */
 export const FORMATLAR = {
+  1: { n: 1, modlar: ["cetrefilli"], gunluk: false, sure: GUN },
   3: { n: 3, modlar: ["cetrefilli", "cetrefilli", "cetrefilli"], gunluk: false, sure: 2 * GUN },
 };
 

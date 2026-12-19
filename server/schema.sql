@@ -53,9 +53,11 @@ CREATE TABLE IF NOT EXISTS reports (
   created_at INTEGER NOT NULL
 );
 
--- Rastgele rakip bekleyenler (48 saat)
-CREATE TABLE IF NOT EXISTS queue (
+-- Rastgele rakip bekleyenler (24 saat); bicim: 1 = 1 oyun, 3 = 3 oyun, 0 = herhangi biri
+DROP TABLE IF EXISTS queue;
+CREATE TABLE IF NOT EXISTS eslesme (
   uid TEXT PRIMARY KEY,
+  bicim INTEGER NOT NULL,
   created_at INTEGER NOT NULL
 );
 

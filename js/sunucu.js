@@ -93,6 +93,7 @@ const HATA_METINLERI={
 "mesaj-gecersiz":"Mesaj en fazla 100 karakter olabilir.",
 "istek-yok":"Bu istek artık geçerli değil.",
 "format-gecersiz":"Geçersiz oyun biçimi.",
+"zaten-bekliyor":"Zaten bekleyen bir rastgele eşleşme isteğin var.",
 "sikayet-siniri":"Bugün daha fazla şikâyet gönderemezsin.",
 "profil-yok":"Profil bulunamadı.",
 "tur-durdu":"Bu oyun duraklatıldı, Oyunlarım'dan devam edebilirsin.",

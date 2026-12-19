@@ -8,7 +8,6 @@ import { liste as arkadasListesi } from "./arkadas.js";
 import { liste as duelloListesi } from "./duello.js";
 import { SURELER, TURKIYE } from "./oyunOdasi.js";
 
-const KUYRUK_SURESI = 2 * GUN;
 const GUNLUK_HAK = 1;          // günlük turnuvada oynama hakkı
 const EN_FAZLA_OKUNAN = 40;    // açılışta en fazla kaç oyunun ayrıntısı gelir
 
@@ -80,7 +79,6 @@ export async function acilis({ env, uid, govde, simdi, firebaseIle }) {
   // Düelloya açık oyuncular: gece hazırlanan 1000 satırdan rastgele biri (tek satır okunur).
   // Telefon önce 15'ini, "devamını gör" deyince 50'sini gösterir.
   const satir = await env.DB.prepare("SELECT data FROM duel_pool WHERE id = ?").bind(Math.floor(Math.random() * 1000)).first();
-  const kuyruk = await env.DB.prepare("SELECT 1 FROM queue WHERE uid = ? AND created_at > ?").bind(uid, simdi - KUYRUK_SURESI).first();
   const benimAdim = p.profil ? p.profil.username : null;
 
   return {
@@ -88,7 +86,7 @@ export async function acilis({ env, uid, govde, simdi, firebaseIle }) {
     oturum: firebaseIle && p.profil ? await oturumVer(env, uid) : undefined,
     profil: p.profil,
     arkadaslik,
-    rastgeleBekliyor: !!kuyruk,
+    rastgele: duello.rastgele,
     acikOyuncular: satir ? JSON.parse(satir.data).filter((o) => o.username !== benimAdim) : [],
     giden: giden.map((d) => Object.assign(kisi(harita, d.hedef, uid), {
       oyunId: d.oyunId, kind: d.kind, zaman: d.zaman,

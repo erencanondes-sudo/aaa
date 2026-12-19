@@ -208,6 +208,8 @@ export class KullaniciOdasi extends DurableObject {
               rd: rakibin bitirdiği oyun sayısı, rp: {oyun: rakibin puanı} (yalnız benim de bitirdiğim oyunlar),
               sm: son mesaj zamanı, nz: son bildirim zamanı, s: sonuç, bz: bitiş zamanı }
      durum: gelen | giden | red | dustu | suruyor | bitti | doldu (kimse oynamadan süresi doldu)
+     Bekleyen rastgele eşleşme isteği "rastgele" anahtarında durur (durum: rastgele, f: 1 | 3 | 0 = herhangi);
+     20 düello sınırına sayılır, aynı anda en fazla 1 tane olur.
      Sınırlar kayıtlar sayılarak kontrol edilir. Eskiyen kayıtlar ayrı silme işiyle değil, bir sonraki yazmada atılır. */
 
   async dYukle() {
@@ -221,6 +223,7 @@ export class KullaniciOdasi extends DurableObject {
       if (e.d === "gelen" && e.b < simdi) delete k[id];
       else if ((e.d === "giden" || e.d === "red" || e.d === "dustu") && e.b + DUELLO_ISTEK_GORUNUR < simdi) delete k[id];
       else if ((e.d === "bitti" || e.d === "doldu") && e.bz + DUELLO_SAKLAMA < simdi) delete k[id];
+      else if (e.d === "rastgele" && e.b < simdi) delete k[id];
     }
     const biten = Object.entries(k).filter(([, e]) => e.d === "bitti" || e.d === "doldu").sort((x, y) => y[1].bz - x[1].bz);
     for (const [id] of biten.slice(EN_FAZLA_BITEN)) delete k[id];
@@ -232,7 +235,7 @@ export class KullaniciOdasi extends DurableObject {
   }
 
   dDevamDolu(k, simdi) {
-    return Object.values(k).filter((e) => e.d === "suruyor").length >= EN_FAZLA_DEVAM_EDEN;
+    return Object.values(k).filter((e) => e.d === "suruyor" || (e.d === "rastgele" && e.b > simdi)).length >= EN_FAZLA_DEVAM_EDEN;
   }
 
   /* Telefona giden liste (okuma; yazma yok) */
@@ -337,6 +340,33 @@ export class KullaniciOdasi extends DurableObject {
   /* Kabulü bu listeye yazılamamış düello ("giden" kaldı): rakibin oyun bilgisi gelince düzelir */
   kabulDuzelt(e, bilgi) {
     if (e.d === "giden" || e.d === "dustu") Object.assign(e, { d: "suruyor", z: bilgi.z, b: bilgi.b });
+  }
+
+  /* Rastgele eşleşme isteği bekler (24 saat) */
+  async rastgeleBekle(bicim, sure, simdi) {
+    const k = await this.dYukle();
+    if (k.rastgele && k.rastgele.b > simdi) return { hata: "zaten-bekliyor" };
+    if (this.dDevamDolu(k, simdi)) return { hata: "devam-eden-siniri" };
+    k.rastgele = { d: "rastgele", f: bicim, z: simdi, b: simdi + sure };
+    await this.dKaydet(simdi);
+    return { tamam: true };
+  }
+
+  /* Bekleyen rastgele istek iptal edildi ya da süresi doldu */
+  async rastgeleBitti(simdi) {
+    const k = await this.dYukle();
+    if (!k.rastgele) return;
+    delete k.rastgele;
+    await this.dKaydet(simdi);
+  }
+
+  /* Bekleyen rastgele istek eşleşti: istek düelloya dönüşür (bekleyen istek sınıra zaten sayılıyordu) */
+  async rastgeleEslesti(id, r, f, simdi) {
+    const k = await this.dYukle();
+    delete k.rastgele;
+    k[id] = { r, f, d: "suruyor", z: simdi, b: simdi + FORMATLAR[f].sure };
+    await this.dKaydet(simdi);
+    return { tamam: true };
   }
 
   /* Düello odasından: rakip oynadı. Aynı düellodan 10 dakikada en fazla 1 bildirim (bilgi aynı kayıtta) */

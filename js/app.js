@@ -1746,12 +1746,18 @@ document.getElementById("challengeTypeScreen").style.display="block";
 
 }
 
-/* Rastgele Oyna: hangi oyun türüyle eşleşileceği seçilir */
+/* Rastgele Oyna: hangi oyun türüyle eşleşileceği seçilir (bekleyen istek varsa ekranda görünür) */
 function openRastgeleTur(){
 
 hideAllScreens();
 document.getElementById("rastgeleTurScreen").style.display="block";
+ekKodla(rastgeleEkraniCiz);
 
+}
+
+/* bicim: 1 (1 oyun), 3 (3 oyun), 0 (herhangi biri) */
+function rastgeleDokun(bicim){
+ekKodla(function(){ rastgeleSec(bicim); });
 }
 
 
@@ -1854,8 +1860,8 @@ function showModalFormatPicker(){
 let html="";
 
 html+="<p class=\"screen-title\" style=\"margin-top:0;\">Kaç oyunluk meydan okuma göndermek istersin?</p>";
-// Şimdilik yalnız 3 oyunluk düello var
-html+="<button class=\"menu-card full-card orange\" style=\"margin-top:16px;\" onclick=\"createChallenge(3,true)\"><div class=\"icon-circle\">3️⃣</div><div class=\"menu-copy\"><b>3 Oyun</b><span>48 saat içinde oynanır</span></div><div class=\"arrow\">›</div></button>";
+html+="<button class=\"menu-card full-card new\" style=\"margin-top:16px;\" onclick=\"createChallenge(1,true)\"><div class=\"icon-circle\">1️⃣</div><div class=\"menu-copy\"><b>Tek Oyun</b><span>24 saat içinde oynanır</span></div><div class=\"arrow\">›</div></button>";
+html+="<button class=\"menu-card full-card orange\" style=\"margin-top:14px;\" onclick=\"createChallenge(3,true)\"><div class=\"icon-circle\">3️⃣</div><div class=\"menu-copy\"><b>3 Oyun</b><span>48 saat içinde oynanır</span></div><div class=\"arrow\">›</div></button>";
 html+=modalBackCardHtml("modalFirstStepBack()");
 
 document.getElementById("detailModalContent").innerHTML=html;
