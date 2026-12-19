@@ -20,7 +20,7 @@ async function havuzHazirla(env, simdi) {
       basari: u.challenge_count ? Math.round((u.challenge_wins / u.challenge_count) * 100) : 0,
       ortalama: u.word_score_count ? Math.round(u.word_score_sum / u.word_score_count) : 0,
       kelime: u.found_words_count || 0,
-      madalya: u.madalya || 0,
+      madalya: u.madalya || 1, // kaydı olmayan ya da eski 0 olan oyuncu bronz
       dil: u.game_lang || "tr",
     };
     (u.last_seen > simdi - 30 * GUN ? yeni : eski).push(o);

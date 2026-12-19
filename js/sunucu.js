@@ -183,7 +183,7 @@ function duelloBekleyenSonuc(){
 return duelloOku("Bekleyen").id ? duelloOku("Bekleyen") : null;
 }
 
-/* Kelime Serüveni madalyası (oyuncunun oyun dilindeki ilerlemeden): 0 yok, 1 bronz (1-49 seviye), 2 gümüş (50-79), 3 altın (80-100).
+/* Kelime Serüveni madalyası (oyuncunun oyun dilindeki ilerlemeden): 1 bronz (0-49 seviye; yeni üye bronzla başlar), 2 gümüş (50-79), 3 altın (80-100).
    Serüven kodu henüz yüklenmediyse ve ilerleme eski biçimdeyse null (bir sonraki açılışta gönderilir). */
 function seruvenMadalyasi(){
 let n;
@@ -198,7 +198,7 @@ if(k==="surum" || !Array.isArray(v[k]))return;
 n+=v[k].filter(function(y){ return y>0; }).length;
 });
 }
-return n>=80 ? 3 : (n>=50 ? 2 : (n>=1 ? 1 : 0));
+return n>=80 ? 3 : (n>=50 ? 2 : 1);
 }
 
 /* Açılış: profil, oyun listesi (değişen oyunların ayrıntısıyla), giden davetler, düellolar, düello oyuncu listesi.

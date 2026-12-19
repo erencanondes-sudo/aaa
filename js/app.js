@@ -216,7 +216,7 @@ applyUiScale();
    Arada kalan yer öğeler arasındaki 4 boşluğa eşit eklenir (--ara-ek, sınırlı). Boşluklar en dardayken bile sığmıyorsa
    önce Kelime Serüveni düğmesinin fazladan boyu kısalır, yine sığmazsa ana sayfa bütün olarak küçültülür (üstten ortalı). Ölçüler ekran px'inden sayfa birimine çevrilir. */
 /* Ana sayfa kartlarındaki durum hapları (ana sayfa her görününce):
-   Kelime Serüveni: geçilen seviye / toplam, ilerleme çubuğu ve madalya (1-49 bronz, 50-79 gümüş, 80+ altın; seruven.js ile aynı);
+   Kelime Serüveni: geçilen seviye / toplam, ilerleme çubuğu ve madalya (0-49 bronz, 50-79 gümüş, 80+ altın; seruven.js ile aynı);
    Haftalık Turnuva: pazartesi 00:00'a (oyun dilinin turnuva saatiyle: Türkçe Türkiye saati, İngilizce UTC) kalan gün.
    Oyunlarım'ın hapı oyun listeleri yazılınca yazılır (duello.js). */
 const ANA_SERUVEN_TOPLAM=100; // 5 kısım × 20 seviye
@@ -230,7 +230,7 @@ try{ v=JSON.parse(localStorage.getItem(seruvenAnahtari())||"{}")||{}; }catch(e){
 Object.keys(v).forEach(function(k){ if(Array.isArray(v[k]))n+=v[k].filter(function(y){ return y>0; }).length; });
 s.textContent=n+" / "+ANA_SERUVEN_TOPLAM;
 document.getElementById("anaSeruvenCubuk").style.width=Math.min(100,n*100/ANA_SERUVEN_TOPLAM)+"%";
-document.getElementById("anaSeruvenMadalya").textContent=n>=80 ? "🥇" : n>=50 ? "🥈" : n>=1 ? "🥉" : "";
+document.getElementById("anaSeruvenMadalya").textContent=n>=80 ? "🥇" : n>=50 ? "🥈" : "🥉";
 }
 
 let h=document.getElementById("anaHaftalikDurum");
@@ -806,6 +806,7 @@ let name=document.getElementById("regName").value.trim();
 let email=document.getElementById("regEmail").value.trim();
 let username=kullaniciAdiCevir(document.getElementById("regUsername").value);
 let country=document.getElementById("regCountry").value;
+let gameLang=document.getElementById("regGameLang").value;
 let password=document.getElementById("regPassword").value;
 let passwordConfirm=document.getElementById("regPasswordConfirm").value;
 
@@ -847,7 +848,7 @@ kayitSuruyor=true;
 
 withTimeout(auth.createUserWithEmailAndPassword(email,password),15000).then(function(cred){
 
-return sunucu("profil/olustur",{username:username,name:name,country:country}).then(function(){
+return sunucu("profil/olustur",{username:username,name:name,country:country,gameLang:gameLang}).then(function(){
 
 kayitSuruyor=false;
 return girisSonrasi();
@@ -1221,6 +1222,13 @@ return "<img class=\"bayrak\" src=\"images/bayraklar/"+code.toLowerCase()+".webp
 
 }
 
+
+/* Kayıtta ülke seçilince oyun dili kendiliğinden seçilir (Türkiye ve Kıbrıs Türkçe, diğerleri İngilizce); oyuncu değiştirebilir.
+   Uygulama dili şimdilik yalnız Türkçe. */
+function kayitDilleriniSec(){
+let ulke=document.getElementById("regCountry").value;
+document.getElementById("regGameLang").value=(ulke==="TR" || ulke==="CY") ? "tr" : "en";
+}
 
 function getCountryName(code){
 

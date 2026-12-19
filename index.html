@@ -75,7 +75,9 @@ document.documentElement.style.setProperty("--ad-h",h+"px");
 <input type="text" id="regName" class="auth-input" placeholder="Ad Soyad">
 <input type="email" id="regEmail" class="auth-input" placeholder="E-posta" autocomplete="email" name="email">
 <input type="text" id="regUsername" class="auth-input" placeholder="Kullanıcı Adı" autocomplete="username" name="username">
-<select id="regCountry" class="auth-input"><option value="">Ülke seç...</option></select>
+<select id="regCountry" class="auth-input" onchange="kayitDilleriniSec()"><option value="">Ülke seç...</option></select>
+<select id="regAppLang" class="auth-input"><option value="tr">Uygulama dili: Türkçe</option><option value="en" disabled>Uygulama dili: English (yakında)</option></select>
+<select id="regGameLang" class="auth-input"><option value="tr">Oyun dili: Türkçe</option><option value="en">Oyun dili: English</option></select>
 <input type="password" id="regPassword" class="auth-input" placeholder="Şifre" autocomplete="new-password" name="new-password">
 <input type="password" id="regPasswordConfirm" class="auth-input" placeholder="Şifre Onayı" autocomplete="new-password" name="new-password-confirm" onkeydown="if(event.key==='Enter')registerUser();">
 

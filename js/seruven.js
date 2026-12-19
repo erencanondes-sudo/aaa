@@ -195,17 +195,16 @@ h+="</div>";
 
 document.getElementById("seruvenKisimlar").innerHTML=h;
 
-// Toplam ilerleme ve madalya: 1-49 bronz, 50-79 gümüş, 80-100 altın
+// Toplam ilerleme ve madalya: 0-49 bronz, 50-79 gümüş, 80-100 altın
 let toplam=seruvenToplamGecilen();
 let enCok=SERUVEN_KISIMLARI.length*SERUVEN_SEVIYE_SAYISI;
-let madalya=null;
+let madalya=["🥉","Bronz"];
 if(toplam>=80)madalya=["🥇","Altın"];
 else if(toplam>=50)madalya=["🥈","Gümüş"];
-else if(toplam>=1)madalya=["🥉","Bronz"];
 
 document.getElementById("seruvenOzet").innerHTML="<div class=\"seruven-ozet\"><div class=\"seruven-ozet-yildiz\">⭐</div>"
 +"<div class=\"seruven-ozet-govde\"><b>Toplam İlerleme</b><div class=\"seruven-kart-ilerleme\"><div class=\"seruven-bar\"><div class=\"seruven-bar-dolu\" style=\"width:"+Math.round(toplam/enCok*100)+"%;\"></div></div><span>"+toplam+" / "+enCok+"</span></div></div>"
-+(madalya ? "<div class=\"seruven-madalya\"><span>"+madalya[0]+"</span><small>"+madalya[1]+"</small></div>" : "")+"</div>";
++"<div class=\"seruven-madalya\"><span>"+madalya[0]+"</span><small>"+madalya[1]+"</small></div></div>";
 
 }
 

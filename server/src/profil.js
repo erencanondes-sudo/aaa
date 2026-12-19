@@ -47,9 +47,9 @@ export async function olustur({ env, uid, govde, simdi }) {
   const var1 = await env.DB.prepare("SELECT uid FROM users WHERE uid = ? OR username = ?").bind(uid, ad).first();
   if (var1) throw new Hata(var1.uid === uid ? "profil-var" : "ad-alinmis");
   await env.DB.prepare(
-    "INSERT INTO users (uid, username, name, country, avatar, created_at, last_seen) VALUES (?, ?, ?, ?, ?, ?, ?)"
+    "INSERT INTO users (uid, username, name, country, avatar, game_lang, created_at, last_seen) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
   )
-    .bind(uid, ad, String(govde.name || "").slice(0, 60), String(govde.country || "").slice(0, 8), avatarDuzelt(govde.avatar), simdi, simdi)
+    .bind(uid, ad, String(govde.name || "").slice(0, 60), String(govde.country || "").slice(0, 8), avatarDuzelt(govde.avatar), dilDuzelt(govde.gameLang), simdi, simdi)
     .run();
   return getir({ env, uid, simdi });
 }
