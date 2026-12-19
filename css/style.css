@@ -1628,17 +1628,14 @@ body.dark-mode #historyScreen .oy-avatar-ring .oy-avatar,
 body.dark-mode #friendsScreen .oy-avatar-ring .oy-avatar{border-color:#2e4570;}
 
 /* Koyu mod - Yeni Oyun alt ekranlarındaki renkli butonların dolgusu (anasayfadakiyle aynı) */
-body.dark-mode #randomWaitScreen .menu-card.new,
 body.dark-mode #challengeTypeScreen .menu-card.new,
 body.dark-mode #challengeFriendScreen .menu-card.new,
 body.dark-mode #challengeFormatScreen .menu-card.new{--menu-fill-color:#125f19;--menu-blur-color:rgba(0,0,0,.15);}
 body.dark-mode #challengeTypeScreen .menu-card.purple{--menu-fill-color:#4c2175;--menu-blur-color:rgba(0,0,0,.15);}
 body.dark-mode #challengeFormatScreen .menu-card.orange{--menu-fill-color:#8f4b03;--menu-blur-color:rgba(0,0,0,.15);}
-body.dark-mode #randomWaitScreen .menu-card.red,
 body.dark-mode #challengeTypeScreen .menu-card.red,
 body.dark-mode #challengeFormatScreen .menu-card.red{--menu-fill-color:#891e19;--menu-blur-color:rgba(0,0,0,.15);}
-body.dark-mode #challengeTypeScreen .menu-card.blue,
-body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--menu-blur-color:rgba(0,0,0,.15);}
+body.dark-mode #challengeTypeScreen .menu-card.blue{--menu-fill-color:#013b5a;--menu-blur-color:rgba(0,0,0,.15);}
 
 #homeScreen .welcome{
     min-height:80px;
@@ -1729,7 +1726,7 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
     max-height:34px;
 }
 
-#homeScreen .menu-card, #randomWaitScreen .menu-card, #challengeTypeScreen .menu-card, #challengeFriendScreen .menu-card, #challengeFormatScreen .menu-card, #profileScreen .menu-card{
+#homeScreen .menu-card, #challengeTypeScreen .menu-card, #challengeFriendScreen .menu-card, #challengeFormatScreen .menu-card, #profileScreen .menu-card{
     width:100%;
     min-height:68px;
     border-radius:18px;
@@ -1745,8 +1742,8 @@ body.dark-mode #randomWaitScreen .menu-card.blue{--menu-fill-color:#013b5a;--men
     position:relative;overflow:hidden;
     border:0;cursor:pointer;font-family:inherit;
 }
-#homeScreen .menu-card:active, #randomWaitScreen .menu-card:active, #challengeTypeScreen .menu-card:active, #challengeFriendScreen .menu-card:active, #challengeFormatScreen .menu-card:active, #profileScreen .menu-card:active{transform:translateY(3px);filter:brightness(.96)}
-#homeScreen .menu-card.new, #randomWaitScreen .menu-card.new, #challengeTypeScreen .menu-card.new, #challengeFriendScreen .menu-card.new, #challengeFormatScreen .menu-card.new, #profileScreen .menu-card.new{min-height:78px;background:linear-gradient(105deg,#35b233,#209c2b)}
+#homeScreen .menu-card:active, #challengeTypeScreen .menu-card:active, #challengeFriendScreen .menu-card:active, #challengeFormatScreen .menu-card:active, #profileScreen .menu-card:active{transform:translateY(3px);filter:brightness(.96)}
+#homeScreen .menu-card.new, #challengeTypeScreen .menu-card.new, #challengeFriendScreen .menu-card.new, #challengeFormatScreen .menu-card.new, #profileScreen .menu-card.new{min-height:78px;background:linear-gradient(105deg,#35b233,#209c2b)}
 /* Ana sayfa genişliği (cqw) ve alt pay */
 #homeScreen{container-type:inline-size;}
 /* Ana sayfa sayfanın 20 birimlik alt boşluğunun tamamını kullanır (yerleşim kodundaki ANA_ALT_PAY); boş kaydırma olmasın */
@@ -1824,8 +1821,7 @@ body.dark-mode #homeScreen .ana-kart-alt{color:#94a3b8;}
 /* Sürüm adı (önbellek adı), üstteki KONFETİ şeridinde adın yanında */
 .surum-adi{margin-left:0.5em;font-size:0.7em;letter-spacing:0.08em;opacity:0.8;}
 #challengeTypeScreen .menu-card.purple{min-height:78px;background:linear-gradient(105deg,#7f3dc2,#682bb1)}
-#challengeFriendScreen .menu-card.white,
-#randomWaitScreen .menu-card.white{
+#challengeFriendScreen .menu-card.white{
     min-height:60px;
     background:#fff;
     color:#1a2b52;
@@ -1893,14 +1889,10 @@ body.dark-mode #homeScreen .ana-kart-alt{color:#94a3b8;}
     box-shadow:0 3px 0 #dfe3ea;
 }
 #detailModalContent .modal-back-btn:active{transform:translate(-50%,2px);box-shadow:0 1px 0 #dfe3ea;}
-#challengeFriendScreen .menu-card.white:active,
-#randomWaitScreen .menu-card.white:active{transform:translateY(3px);filter:brightness(.97);}
-#challengeFriendScreen .menu-card.white .icon-circle,
-#randomWaitScreen .menu-card.white .icon-circle{background:#eef2f9;font-size:20px;}
-#challengeFriendScreen .menu-card.white .menu-copy b,
-#randomWaitScreen .menu-card.white .menu-copy b{color:#1a2b52;}
-#challengeFriendScreen .menu-card.white .arrow,
-#randomWaitScreen .menu-card.white .arrow{color:#c3cbdb;}
+#challengeFriendScreen .menu-card.white:active{transform:translateY(3px);filter:brightness(.97);}
+#challengeFriendScreen .menu-card.white .icon-circle{background:#eef2f9;font-size:20px;}
+#challengeFriendScreen .menu-card.white .menu-copy b{color:#1a2b52;}
+#challengeFriendScreen .menu-card.white .arrow{color:#c3cbdb;}
 .challenge-continue-btn{
     width:auto!important;
     min-width:140px;
@@ -1913,15 +1905,8 @@ body.dark-mode #homeScreen .ana-kart-alt{color:#94a3b8;}
 .challenge-continue-btn .arrow{margin-left:8px;}
 #challengeFormatScreen .menu-card.orange{min-height:78px;background:linear-gradient(105deg,#f89510,#f27d06)}
 #challengeTypeScreen .menu-card.blue{min-height:78px;background:linear-gradient(105deg,#38bdf8,#0284c7)}
-#randomWaitScreen .menu-card.blue{background:linear-gradient(105deg,#38bdf8,#0284c7);min-height:78px;}
-#randomWaitScreen .menu-card.pale-blue{background:linear-gradient(105deg,#cfeaf9,#bfe0f2);color:#2c5b78;min-height:78px;}
-#randomWaitScreen .menu-card.pale-blue .menu-copy b,
-#randomWaitScreen .menu-card.pale-blue .menu-copy span{color:#2c5b78;}
-#randomWaitScreen .menu-card.pale-blue .arrow{color:#5a8aa3;}
-#randomWaitScreen .menu-card.pale-blue .icon-circle{background:rgba(255,255,255,.4);}
 #profileScreen .menu-card.red{background:linear-gradient(105deg,#ee483d,#e8342b)}
-#randomWaitScreen .menu-card.red, #challengeTypeScreen .menu-card.red, #challengeFormatScreen .menu-card.red{min-height:78px;background:linear-gradient(105deg,#ee483d,#e8342b)}
-#homeScreen .home-divider, #randomWaitScreen .home-divider{border-top:2px solid #e7ebf1;margin:9px 0;}
+#challengeTypeScreen .menu-card.red, #challengeFormatScreen .menu-card.red{min-height:78px;background:linear-gradient(105deg,#ee483d,#e8342b)}
 
 #settingsScreen .settings-section{margin-top:24px;text-align:left;}
 #settingsScreen .settings-label{font-size:13px;font-weight:700;color:#53627d;margin:0 0 10px 4px;}
@@ -2130,7 +2115,7 @@ img.bayrak{display:inline-block;width:1.15em;height:0.86em;vertical-align:-0.1em
 #profileScreen .username-card .card-icon{background:#f0e8fc;border-radius:50%;}
 #profileScreen .logout-card .card-icon{background:#fde8e8;border-radius:50%;}
 
-#randomWaitScreen .icon-circle, #challengeTypeScreen .icon-circle, #challengeFriendScreen .icon-circle, #challengeFormatScreen .icon-circle{
+#challengeTypeScreen .icon-circle, #challengeFriendScreen .icon-circle, #challengeFormatScreen .icon-circle{
     width:42px;height:42px;border-radius:50%;
     flex:none;margin-right:15px;
     display:flex;align-items:center;justify-content:center;
@@ -2153,10 +2138,10 @@ img.bayrak{display:inline-block;width:1.15em;height:0.86em;vertical-align:-0.1em
     border-left:14px solid #209e32;
     transform:translateX(2px);
 }
-#homeScreen .menu-copy, #randomWaitScreen .menu-copy, #challengeTypeScreen .menu-copy, #challengeFriendScreen .menu-copy, #challengeFormatScreen .menu-copy{flex:1;min-width:0}
-#homeScreen .menu-copy b, #randomWaitScreen .menu-copy b, #challengeTypeScreen .menu-copy b, #challengeFriendScreen .menu-copy b, #challengeFormatScreen .menu-copy b, #profileScreen .menu-copy b{display:block;font-size:17px;font-weight:800}
-#homeScreen .menu-copy span, #randomWaitScreen .menu-copy span, #challengeTypeScreen .menu-copy span, #challengeFriendScreen .menu-copy span, #challengeFormatScreen .menu-copy span, #profileScreen .menu-copy span{display:block;font-size:11.5px;margin-top:2px;opacity:.95}
-#randomWaitScreen .arrow, #challengeTypeScreen .arrow, #challengeFriendScreen .arrow, #challengeFormatScreen .arrow{font-size:25px;font-weight:300;margin-left:6px;flex:none;line-height:1;}
+#homeScreen .menu-copy, #challengeTypeScreen .menu-copy, #challengeFriendScreen .menu-copy, #challengeFormatScreen .menu-copy{flex:1;min-width:0}
+#homeScreen .menu-copy b, #challengeTypeScreen .menu-copy b, #challengeFriendScreen .menu-copy b, #challengeFormatScreen .menu-copy b, #profileScreen .menu-copy b{display:block;font-size:17px;font-weight:800}
+#homeScreen .menu-copy span, #challengeTypeScreen .menu-copy span, #challengeFriendScreen .menu-copy span, #challengeFormatScreen .menu-copy span, #profileScreen .menu-copy span{display:block;font-size:11.5px;margin-top:2px;opacity:.95}
+#challengeTypeScreen .arrow, #challengeFriendScreen .arrow, #challengeFormatScreen .arrow{font-size:25px;font-weight:300;margin-left:6px;flex:none;line-height:1;}
 
 #homeScreen .badge{
     position:static!important;
@@ -2233,6 +2218,13 @@ img.bayrak{display:inline-block;width:1.15em;height:0.86em;vertical-align:-0.1em
     flex-direction:column;
     gap:10px;
 }
+/* Düelloya açık olanlar: profil resmi biraz büyük; bayrak adın solunda, madalya sağında */
+#randomWaitScreen .oy-avatar-ring{width:68px;height:68px;}
+#randomWaitScreen .oy-user-info{display:flex;align-items:center;gap:0.35em;}
+#randomWaitScreen .oy-dal-bayrak{flex:none;font-size:1.1em;line-height:1;display:flex;}
+#randomWaitScreen .oy-dal-bayrak img.bayrak{display:block;}
+#randomWaitScreen .oy-user-info .oy-username{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#randomWaitScreen .oy-dal-madalya{flex:none;font-size:1.25em;line-height:1;}
 #randomWaitScreen #challengeListUsersList .oy-word-count{font-size:max(9px, calc(7px / var(--k)));position:relative;left:-1px;white-space:nowrap;}
 
 #historyScreen .oy-card, #friendsScreen .oy-card, #randomWaitScreen .oy-card, #homeScreen .oy-card{

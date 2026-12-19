@@ -790,8 +790,6 @@ function openChallengeRandom(){
 
 hideAllScreens();
 document.getElementById("randomWaitScreen").style.display="block";
-syncRandomWaitScreenState();
-syncChallengeListJoinButton();
 renderChallengeListUsers();
 
 }
@@ -807,81 +805,6 @@ if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
 
 }
 
-function syncRandomWaitScreenState(){
-
-if(sunucuDurumu && sunucuDurumu.rastgeleBekliyor)showRandomWaitingState();
-else resetRandomModeButton();
-
-}
-
-function selectRandomMode(){
-
-if(sunucuDurumu && sunucuDurumu.rastgeleBekliyor){
-// Beklerken basılırsa bekleme iptal edilir
-sunucu("duello/rastgele-iptal").then(function(){
-sunucuDurumu.rastgeleBekliyor=false;
-resetRandomModeButton();
-});
-return;
-}
-
-showRandomWaitingState();
-bildirimIzniIste();
-
-sunucu("duello/rastgele",{format:DUELLO_BICIMI}).then(function(v){
-
-if(v.id){
-sunucuDurumu.rastgeleBekliyor=false;
-let simdi=Date.now();
-duelloKayitlari().push({id:v.id,f:DUELLO_BICIMI,d:"suruyor",z:simdi,b:simdi+DUELLO_SURESI,gs:0,rd:0,rp:{},sm:0,s:null,bz:null,rakip:v.rakip});
-durumKaydet(sunucuDurumu);
-oyunListeleriniCiz();
-resetRandomModeButton();
-showTopNotification("Rakip bulundu! Düellon başladı.");
-}
-else{
-sunucuDurumu.rastgeleBekliyor=true;
-}
-
-}).catch(function(e){
-
-resetRandomModeButton();
-showTopNotification(hataMetni(e));
-
-});
-
-}
-
-/* ---------- Düello oyuncu listesi (gece hazırlanan listeden 50 kişi) ---------- */
-
-function acikOyuncular(){
-
-return (sunucuDurumu ? sunucuDurumu.acikOyuncular : []).map(function(u){
-// Şimdilik: gelen listedeki profil resmi rastgele resimle değiştirilir; listenin göründüğü her yerde bu resim kullanılır
-return {username:u.username,avatarEmoji:panel2Avatari(u.username),country:panel2Ulkesi(u.username),successPct:u.basari,avgScore:u.ortalama,foundWords:u.kelime,madalya:panel2Madalyasi(u.username)};
-});
-
-}
-
-function syncChallengeListJoinButton(){
-
-let btn=document.getElementById("challengeListJoinBtn");
-let label=document.getElementById("challengeListJoinBtnLabel");
-if(!btn || !label || !sunucuDurumu || !sunucuDurumu.profil)return;
-
-if(sunucuDurumu.profil.duelOpen){
-label.innerHTML="Listeden Çık";
-btn.classList.add("pale-blue");
-btn.classList.remove("blue");
-}
-else{
-label.innerHTML="Listeye Katıl";
-btn.classList.add("blue");
-btn.classList.remove("pale-blue");
-}
-
-}
-
 function toggleChallengeList(){
 
 if(!sunucuDurumu || !sunucuDurumu.profil)return;
@@ -889,7 +812,6 @@ let acik=!sunucuDurumu.profil.duelOpen;
 
 sunucu("profil/duello-acik",{acik:acik}).then(function(){
 sunucuDurumu.profil.duelOpen=acik;
-syncChallengeListJoinButton();
 duelloListesiAyariniCiz();
 showTopNotification(acik ? "Listeye katıldın. Liste her gece yenilenir." : "Listeden çıktın.");
 }).catch(function(e){

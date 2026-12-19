@@ -1857,29 +1857,16 @@ document.getElementById("detailModalContent").innerHTML=html;
 let randomQueueUnsubscribe=null;
 
 
-function getRandomModeCardHtml(waiting){
-
-let title="Çetrefilli";
-
-if(waiting){
-title+=" - Eşleşme Bekleniyor...";
-}
-
-return "<div class=\"icon-circle\">💥</div><div class=\"menu-copy\"><b>"+title+"</b><span>Harf can sistemi</span></div><div class=\"arrow\">›</div>";
-
-}
-
-
 function buildChallengeListUserHtml(u){
 
 return "<div class=\"oy-card\">"
 +"<div class=\"oy-avatar-col\">"
 +"<div class=\"oy-avatar-ring\" onclick=\"viewUserProfile('"+u.username+"','challengeList')\"><div class=\"oy-avatar\">"+avatarHtml(u.avatarEmoji)+"</div></div>"
-+"<div class=\"oy-word-count\">"+madalyaEmoji(u.madalya)+(typeof u.successPct==="number" ? "%"+u.successPct : "–")+"</div>"
++"<div class=\"oy-word-count\">"+(typeof u.successPct==="number" ? "%"+u.successPct : "–")+"</div>"
 +"</div>"
 +"<div class=\"oy-content\">"
 +"<div class=\"oy-card-header\">"
-+"<div class=\"oy-user-info\"><span class=\"clickable-name oy-username\" onclick=\"viewUserProfile('"+u.username+"','challengeList')\">"+u.username+"</span></div>"
++"<div class=\"oy-user-info\"><span class=\"oy-dal-bayrak\">"+countryFlagHtml(u.country)+"</span><span class=\"clickable-name oy-username\" onclick=\"viewUserProfile('"+u.username+"','challengeList')\">"+u.username+"</span>"+(u.madalya ? "<span class=\"oy-dal-madalya\">"+madalyaEmoji(u.madalya).trim()+"</span>" : "")+"</div>"
 +"</div>"
 +"<div class=\"oy-actions\">"
 +"<button class=\"oy-btn oy-btn-view\" onclick=\"viewUserProfile('"+u.username+"','challengeList')\"><i class=\"fa-solid fa-eye\"></i> Görüntüle</button>"
@@ -2108,38 +2095,6 @@ scrollEl.scrollBy({left:220,behavior:"smooth"});
 function pauseHomeClcForModal(){}
 
 function resumeHomeClcAfterModal(){}
-
-
-new MutationObserver(function(){
-
-let el=document.getElementById("randomWaitScreen");
-if(el && el.style.display!=="none"){
-syncRandomWaitScreenState();
-}
-
-}).observe(document.getElementById("randomWaitScreen"),{attributes:true,attributeFilter:["style"]});
-
-
-function resetRandomModeButton(){
-
-let btn=document.getElementById("randomCetrefilliBtn");
-
-btn.disabled=false;
-btn.style.opacity="1";
-btn.innerHTML=getRandomModeCardHtml(false);
-
-}
-
-
-function showRandomWaitingState(){
-
-let btn=document.getElementById("randomCetrefilliBtn");
-
-btn.disabled=true;
-btn.style.opacity="0.6";
-btn.innerHTML=getRandomModeCardHtml(true);
-
-}
 
 
 function openChallengeComputer(){
