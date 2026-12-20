@@ -908,8 +908,11 @@ listEl.innerHTML=kisiler.length ? kisiler.map(buildChallengeListUserHtml).join("
 
 }
 
-/* Ana sayfadaki kaydırmalı liste: ilk 15 kişi, sonunda "Devamını gör" */
+/* Ana sayfadaki kaydırmalı liste: ilk 15 kişi, sonunda "Devamını gör".
+   Liste açılış boyunca sabit: önceki açılıştan kalan listeyle çizilir; sunucudan gelen yeni liste bir sonraki açılışta kullanılır
+   (telefonda hiç liste yoksa sunucudan gelen ilk liste çizilir). */
 let clcBosKartlar=null;
+let clcSabitListe=null; // {uid, kisiler}
 
 function renderHomeChallengeListCarousel(){
 
@@ -919,8 +922,12 @@ if(!scrollEl)return;
 // index.html'deki boş kartlar ilk çizimde saklanır
 if(clcBosKartlar===null)clcBosKartlar=scrollEl.innerHTML;
 
-// Önceki açılıştan kalan bilgi gösterilmez: sunucudan yeni liste gelene kadar boş kartlar (boş profil resmi) görünür
-let kisiler=(sunucuDurumu && sunucuDurumu.kayitli) ? [] : acikOyuncular().slice(0,15);
+let uid=currentUser ? currentUser.uid : null;
+if(!clcSabitListe || clcSabitListe.uid!==uid){
+let liste=acikOyuncular().slice(0,15);
+if(liste.length)clcSabitListe={uid:uid,kisiler:liste};
+}
+let kisiler=(clcSabitListe && clcSabitListe.uid===uid) ? clcSabitListe.kisiler : [];
 
 // Liste gelene kadar ya da liste boşsa boş kartlar görünür
 if(!kisiler.length){
