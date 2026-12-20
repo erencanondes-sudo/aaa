@@ -1,0 +1,104 @@
+# İspanyolca: sözlükte GEÇERLİ KALAN ama oyunun kendiliğinden göstermeyeceği kelimeler
+# (Serüven hedef kelimeleri ve oyunun kendisi seçip gösterdiği her liste). Sıradan küfürler, kaba sözler,
+# hakaret amaçlı da kullanılabilen sıradan kelimeler ve köken/din bildiren kelimeler.
+# İLK TASLAK: Yayından önce ana dili İspanyolca olan biri tarafından gözden geçirilmeli.
+#
+# Biçim es-cikar.txt ile aynı (kelime → yalnız bu yazılış; kelime+ → madde başı ve bütün biçimleri).
+
+# Küfür ve kaba sözler
+puta+
+mierda+
+coño+
+joder+
+jodido+
+cabrón+
+pendejo+
+culero+
+chingar+
+chingada+
+chingón+
+verga+
+pinche+
+carajo+
+polla+
+pija+
+concha+
+coger+
+follar+
+culo+
+cojón+
+gilipollas+
+hostia+
+ojete+
+pajero+
+zorra+
+putero+
+prostituta+
+ramera+
+hijoputa+
+malparido+
+huevón+
+boludo+
+pelotudo+
+conchudo+
+mamón+
+mamada+
+pito+
+picha+
+teta+
+chocho+
+cagar+
+mear+
+capullo+
+guarro+
+bastardo+
+
+# Hakaret olarak kullanılabilen sıradan kelimeler
+imbécil+
+idiota+
+estúpido+
+cretino+
+retrasado+
+tarado+
+
+# Köken, ırk ve din bildiren kelimeler (geçerli, ama oyun kendiliğinden göstermez)
+negro+
+negrito+
+indio+
+moro+
+judío+
+gringo+
+payo+
+mulato+
+zambo+
+chino+
+gitano+
+
+# Cinsellik, şiddet ve benzeri
+pene+
+vagina+
+semen+
+orgasmo+
+porno+
+sexo+
+violar+
+violación+
+nazi+
+gay+
+sexy
+
+# Sözlükte geçerli ama özel ad gibi görünen kelimeler (Serüven'de karışıklık olmasın)
+jane
+paul
+pete
+henry
+max
+cia
+
+# es-cikar.txt listesinden taşınanlar: sıradan anlamı da olduğu için sözlükte kalır, gösterilmez
+tortillera+             # tortilla yapan/satan kadın
+panchito+               # kızarmış yer fıstığı (İspanya)
+cholo+                  # Peru'da sıradan/sevgi sözcüğü
+mongólico+              # Moğol (sıfat)
+subnormal+              # matematik terimi
+machorra+               # kısır (dişi hayvan); machorro sıfatının dişili

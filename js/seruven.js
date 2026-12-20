@@ -8,7 +8,7 @@
 /* Harf Avı: hedef = tahtadaki av sayısı (hiç aşılmaz; avlanan avın yerine bir tane gelir), toplam = avlanacak toplam, can = avın canı,
    vurus = kelime avdan 5 harfliyse 1, 6 harfliyse 2, 7 harfliyse 3 can götürür (yoksa her kelime 1),
    bas = av kelimenin ilk harfiyse tek vuruşta avlanır, dev = vurulup avlanmayan av başka taşa kaçar,
-   denge = gizli: seviye başında tahtada yazılabilen 5+ harfli kelime azsa avların canı 1-2 azalır.
+   denge = gizli: seviye başında tahtada yazılabilen 5+ harfli kelime azsa (dil paketindeki avEsik) avların canı 1-2 azalır.
    Gizli yardımlar (her seviyede): av, yaygın bir kelimede kullanılabilen harfe konur; avla yaygın kelime kurulamıyorsa
    seviye başında ve kelimeden sonra yenilenen taşa gelen harf buna göre seçilir; 6 sn yine kurulamazsa bir taşın harfi değişir. */
 function seruvenAv(a){ return Object.assign({hedef:1,toplam:1,can:1,vurus:false,bas:false,dev:false,denge:false,sure:60},a); }
@@ -316,7 +316,8 @@ else if(o.tur==="av"){
 // Gizli denge: tahtada yazılabilen 5+ harfli kelime azsa avların canı azalır
 if(a.denge){
 let say=computeAchievableWords(seruvenTahtaHarfleri(-1),seruvenJokerSayisi()).filter(function(w){ return w.length>=5; }).length;
-o.avDenge=say<70 ? -2 : (say<150 ? -1 : 0);
+let esik=seruvenPaketi().avEsik;
+o.avDenge=say<esik[0] ? -2 : (say<esik[1] ? -1 : 0);
 }
 let n=0;
 for(let i=0;i<a.hedef;i++){ if(seruvenAvKoy())n++; }

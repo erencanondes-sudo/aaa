@@ -4,6 +4,13 @@
 
 import tr from "../diller/tr.js";
 import en from "../diller/en.js";
+import es from "../diller/es.js";
+import de from "../diller/de.js";
+import fr from "../diller/fr.js";
+import it from "../diller/it.js";
+import pt from "../diller/pt.js";
+import nl from "../diller/nl.js";
+import pl from "../diller/pl.js";
 
 export const TUR_SURESI = 120;
 export const JOKER = "★";
@@ -12,7 +19,30 @@ export const JOKER_IHTIMAL = 0.15;
 export const KALAN_SANIYE_PUANI = 2;
 
 /* Oyun dilleri: taşlar, sıklıklar, sesliler vb. diller/ klasöründeki paketlerde */
-export const DILLER = { tr: tr, en: en };
+export const DILLER = { tr: tr, en: en, es: es, de: de, fr: fr, it: it, pt: pt, nl: nl, pl: pl };
+
+/* Sözlük: sıralı kelime metni ("\nKELİME\nKELİME\n...\n") kelimelere bölünmeden, olduğu gibi tutulur.
+   Arama ikili aramadır (metindeki sıra JavaScript'in metin karşılaştırmasıyla aynı); telefon ve sunucu birlikte kullanır. */
+export function sozlukHazirla(metin){
+const son=metin.length-1;
+return {
+has:function(kelime){
+if(typeof kelime!=="string" || !kelime || kelime.includes("\n"))return false;
+let alt=0, ust=son;            // metin[alt] ve metin[ust] her zaman satır sonu
+while(alt<ust){
+let bas=metin.lastIndexOf("\n",(alt+ust)>>>1);
+let bit=metin.indexOf("\n",bas+1);
+let w=metin.slice(bas+1,bit);
+if(w===kelime)return true;
+if(w<kelime)alt=bit; else ust=bas;
+}
+return false;
+},
+forEach:function(fn){
+for(let bas=0, bit; (bit=metin.indexOf("\n",bas+1))>0; bas=bit)fn(metin.slice(bas+1,bit));
+}
+};
+}
 
 export function paket(dil){
 return DILLER[dil] || tr;
@@ -228,7 +258,7 @@ return this.taslar.filter(function(t){ return t.harf!==JOKER; }).map(function(t)
 }
 
 /* yerler: kullanılan taşların sırası (seçilme sırasıyla); jokerHarfi: joker hangi harfin yerine geçtiyse
-   sozluk: kelime listesi (Set). Geçerliyse puanı ekler ve tahtayı günceller. */
+   sozluk: has(kelime) yöntemi olan sözlük (sozlukHazirla). Geçerliyse puanı ekler ve tahtayı günceller. */
 kelimeYaz(yerler,jokerHarfi,sozluk){
 
 if(!Array.isArray(yerler) || yerler.length<2)return {tamam:false,sebep:"kisa"};

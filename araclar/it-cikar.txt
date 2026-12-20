@@ -1,0 +1,21 @@
+# İtalyanca: sözlükten ÇIKARILACAK kelimeler (ırk temelli ve ayrımcı aşağılamalar).
+# İLK TASLAK: Yayından önce ana dili İtalyanca olan biri tarafından gözden geçirilecek.
+# Sıradan anlamı yaygın olanlar (finocchio, marocchino, troia gibi) burada değil, it-gosterilmez.txt listesinde.
+#
+# Biçim: satır başına bir kelime; vurgulu ya da vurgusuz yazılabilir (karşılaştırma vurgusuz yapılır).
+#   kelime   → yalnız bu yazılış çıkar
+#   kelime+  → madde başı bu kelime olan bütün biçimler (çoğul, dişil, çekimler) çıkar
+# "#" ile başlayan satırlar açıklamadır.
+
+# Irk ve köken temelli aşağılamalar
+negro+
+negra+
+terrone+
+terrona+
+
+# Eşcinsellere yönelik aşağılamalar
+frocio+
+ricchione+
+culattone+
+
+# Engellilik temelli aşağılamalar

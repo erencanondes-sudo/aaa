@@ -76,7 +76,7 @@ document.documentElement.style.setProperty("--ad-h",h+"px");
 <input type="text" id="regUsername" class="auth-input" placeholder="Kullanıcı Adı" autocomplete="username" name="username">
 <select id="regCountry" class="auth-input" onchange="kayitDilleriniSec()"><option value="">Ülke seç...</option></select>
 <select id="regAppLang" class="auth-input"><option value="tr">Uygulama dili: Türkçe</option><option value="en" disabled>Uygulama dili: English (yakında)</option></select>
-<select id="regGameLang" class="auth-input"><option value="tr">Oyun dili: Türkçe</option><option value="en">Oyun dili: English</option></select>
+<select id="regGameLang" class="auth-input"><option value="tr">Oyun dili: Türkçe</option><option value="en">Oyun dili: English</option><option value="es">Oyun dili: Español</option><option value="de">Oyun dili: Deutsch</option><option value="fr">Oyun dili: Français</option><option value="it">Oyun dili: Italiano</option><option value="pt">Oyun dili: Português</option><option value="nl">Oyun dili: Nederlands</option><option value="pl">Oyun dili: Polski</option></select>
 <input type="password" id="regPassword" class="auth-input" placeholder="Şifre" autocomplete="new-password" name="new-password">
 <input type="password" id="regPasswordConfirm" class="auth-input" placeholder="Şifre Onayı" autocomplete="new-password" name="new-password-confirm" onkeydown="if(event.key==='Enter')registerUser();">
 
@@ -457,6 +457,13 @@ a3.5 3.5 0 0 1 0 7.5z"></path>
 <div class="theme-toggle-row">
 <button class="theme-toggle-btn" id="oyunDiliTrBtn" onclick="oyunDiliSec('tr')"><span class="theme-toggle-icon">🇹🇷</span>Türkçe</button>
 <button class="theme-toggle-btn" id="oyunDiliEnBtn" onclick="oyunDiliSec('en')"><span class="theme-toggle-icon">🇬🇧</span>English</button>
+<button class="theme-toggle-btn" id="oyunDiliEsBtn" onclick="oyunDiliSec('es')"><span class="theme-toggle-icon">🇪🇸</span>Español</button>
+<button class="theme-toggle-btn" id="oyunDiliDeBtn" onclick="oyunDiliSec('de')"><span class="theme-toggle-icon">🇩🇪</span>Deutsch</button>
+<button class="theme-toggle-btn" id="oyunDiliFrBtn" onclick="oyunDiliSec('fr')"><span class="theme-toggle-icon">🇫🇷</span>Français</button>
+<button class="theme-toggle-btn" id="oyunDiliItBtn" onclick="oyunDiliSec('it')"><span class="theme-toggle-icon">🇮🇹</span>Italiano</button>
+<button class="theme-toggle-btn" id="oyunDiliPtBtn" onclick="oyunDiliSec('pt')"><span class="theme-toggle-icon">🇵🇹</span>Português</button>
+<button class="theme-toggle-btn" id="oyunDiliNlBtn" onclick="oyunDiliSec('nl')"><span class="theme-toggle-icon">🇳🇱</span>Nederlands</button>
+<button class="theme-toggle-btn" id="oyunDiliPlBtn" onclick="oyunDiliSec('pl')"><span class="theme-toggle-icon">🇵🇱</span>Polski</button>
 </div>
 </div>
 
@@ -480,6 +487,59 @@ a3.5 3.5 0 0 1 0 7.5z"></path>
 <div id="infoScreen" class="tam-sayfa" style="display:none;">
 
 <h2>Bilgi</h2>
+
+<div class="kaynaklar">
+<h3>Kaynaklar ve lisanslar</h3>
+
+<h4>İngilizce sözlük</h4>
+<p>English Speller Database (ESDB, eski adı SCOWL) kullanılarak hazırlandı: en büyük boyut (95), ABD, İngiltere, Kanada ve Avustralya yazımları.</p>
+<div class="lisans">
+<p>Copyright 2000-2026 by Kevin Atkinson</p>
+<p>Permission to use, copy, modify, distribute, and sell any part of the English Speller Database (ESDB, previously known as SCOWLv2), or word lists created from it, is hereby granted without fee, provided that the above copyright notice appears in all copies and that both the above copyright notice and this notice appear in supporting documentation.  Kevin Atkinson makes no representations about the suitability of this database for any purpose.  It is provided "as is" without express or implied warranty.</p>
+<p>Data from the Corpus of Contemporary American English (COCA) was also used. Avustralya İngilizcesi ve büyük boyutlar için ek notlar (Kevin Atkinson, Benjamin Titze, UKACD) lisans dosyasındadır.</p>
+</div>
+<p>Yapılan değişiklikler: 2–8 harfli kelimeler alındı; özel adlar, kısaltmalar, Roma rakamları ve hakaret içeren kelimeler çıkarıldı; vurgular kaldırıldı. Değiştirilmiş liste ve onu üreten betik herkese açıktır.</p>
+<p><a href="https://github.com/en-wl/wordlist" target="_blank" rel="noopener">ESDB / SCOWL</a> · <a href="diller/SCOWL-Copyright.txt" target="_blank" rel="noopener">Lisans notunun tamamı (AU ve UKACD bölümleri dahil)</a> · <a href="https://github.com/erencanondes-sudo/aaa/tree/main/araclar" target="_blank" rel="noopener">Betik ve listeler</a> · <a href="https://github.com/erencanondes-sudo/aaa/blob/main/diller/en-kelimeler.js" target="_blank" rel="noopener">Değiştirilmiş sözlük</a></p>
+
+<h4>İspanyolca sözlük</h4>
+<p>RLA-ES (Recursos Lingüísticos Abiertos del Español) genel ve 23 bölge yazım sözlüğünden hazırlandı. Geliştiren: Santiago Bosio ve RLA-ES topluluğu. RLA-ES üç lisansla (GPL 3, LGPL 3, MPL 1.1) dağıtılır; Konfeti Mozilla Public License 1.1'i seçmiştir.</p>
+<p>Yapılan değişiklikler: çekimler açıldı; 2–8 harfli kelimeler alındı; özel adlar, kısaltmalar, Roma rakamları ve hakaret içeren kelimeler çıkarıldı; K ya da W içeren kelimeler çıkarıldı; vurgular kaldırıldı (Ñ korundu). Değiştirilmiş liste ve onu üreten betik herkese açıktır.</p>
+<p><a href="https://github.com/sbosio/rla-es" target="_blank" rel="noopener">RLA-ES</a> · <a href="diller/MPL-1.1.txt" target="_blank" rel="noopener">MPL 1.1</a> · <a href="https://github.com/erencanondes-sudo/aaa/tree/main/araclar" target="_blank" rel="noopener">Betik ve listeler</a> · <a href="https://github.com/erencanondes-sudo/aaa/blob/main/diller/es-kelimeler.js" target="_blank" rel="noopener">Değiştirilmiş sözlük</a></p>
+
+<h4>Almanca sözlük</h4>
+<p>LanguageTool german-pos-dict (Morphy ve korrekturen.de/flexion kaynaklı) kullanılarak hazırlandı. Lisans: Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0); değiştirilmiş liste de aynı lisansla paylaşılır.</p>
+<p>Yapılan değişiklikler: 2–8 harfli kelimeler alındı; özel adlar, kısaltmalar, Roma rakamları ve hakaret içeren kelimeler çıkarıldı; ß → SS yazıldı; Almanca dışı harflerin vurgusu kaldırıldı (Ä, Ö, Ü korundu). Değiştirilmiş liste ve onu üreten betik herkese açıktır.</p>
+<p><a href="https://github.com/languagetool-org/german-pos-dict" target="_blank" rel="noopener">german-pos-dict</a> · <a href="diller/CC-BY-SA-4.0.txt" target="_blank" rel="noopener">CC BY-SA 4.0</a> · <a href="https://github.com/erencanondes-sudo/aaa/tree/main/araclar" target="_blank" rel="noopener">Betik ve listeler</a> · <a href="https://github.com/erencanondes-sudo/aaa/blob/main/diller/de-kelimeler.js" target="_blank" rel="noopener">Değiştirilmiş sözlük</a></p>
+
+<h4>Fransızca sözlük</h4>
+<p>Grammalecte / Dicollecte Fransızca yazım sözlüklerinden (bütün yazım çeşitleri) hazırlandı. Geliştiren: Olivier R. ve katkıda bulunanlar. Lisans: Mozilla Public License 2.0.</p>
+<p>Yapılan değişiklikler: çekimler açıldı; 2–8 harfli kelimeler alındı; özel adlar, kısaltmalar, Roma rakamları ve hakaret içeren kelimeler çıkarıldı; vurgular kaldırıldı, Œ → OE, Æ → AE yazıldı. Değiştirilmiş liste ve onu üreten betik herkese açıktır.</p>
+<p><a href="https://grammalecte.net/" target="_blank" rel="noopener">Grammalecte</a> · <a href="diller/MPL-2.0.txt" target="_blank" rel="noopener">MPL 2.0</a> · <a href="https://github.com/erencanondes-sudo/aaa/tree/main/araclar" target="_blank" rel="noopener">Betik ve listeler</a> · <a href="https://github.com/erencanondes-sudo/aaa/blob/main/diller/fr-kelimeler.js" target="_blank" rel="noopener">Değiştirilmiş sözlük</a></p>
+
+<h4>İtalyanca sözlük</h4>
+<p>Morph-it! (Marco Baroni, Eros Zanchetta) verilerinden, LanguageTool'un derlediği hâliyle hazırlandı. Lisans: Creative Commons Attribution-ShareAlike 2.0 ve GNU Lesser General Public License.</p>
+<p>Yapılan değişiklikler: 2–8 harfli kelimeler alındı; özel adlar, kısaltmalar, Roma rakamları ve hakaret içeren kelimeler çıkarıldı; vurgular kaldırıldı; J, K, W, X, Y içeren kelimeler çıkarıldı. Değiştirilmiş liste ve onu üreten betik herkese açıktır.</p>
+<p><a href="http://sslmitdev-online.sslmit.unibo.it/linguistics/morph-it.php" target="_blank" rel="noopener">Morph-it!</a> · <a href="diller/CC-BY-SA-2.0.txt" target="_blank" rel="noopener">CC BY-SA 2.0</a> · <a href="diller/LGPL-2.1.txt" target="_blank" rel="noopener">LGPL</a> · <a href="https://github.com/erencanondes-sudo/aaa/tree/main/araclar" target="_blank" rel="noopener">Betik ve listeler</a> · <a href="https://github.com/erencanondes-sudo/aaa/blob/main/diller/it-kelimeler.js" target="_blank" rel="noopener">Değiştirilmiş sözlük</a></p>
+
+<h4>Portekizce sözlük</h4>
+<p>VERO (Brezilya Portekizcesi; Copyright © 2006-2013 Raimundo Santos Moura) ve Natura (Portekiz Portekizcesi; Copyright © 2006-2012 José João de Almeida, Rui Vilela, Alberto Simões, Universidade do Minho) yazım sözlüklerinden hazırlandı. VERO için Mozilla Public License 2.0, Natura için Mozilla Public License 1.1 seçilmiştir.</p>
+<p>Yapılan değişiklikler: çekimler açıldı; 2–8 harfli kelimeler alındı; özel adlar, kısaltmalar, Roma rakamları ve hakaret içeren kelimeler çıkarıldı; vurgular kaldırıldı (Ç → C); K, W ya da Y içeren kelimeler çıkarıldı. Değiştirilmiş liste ve onu üreten betik herkese açıktır.</p>
+<p><a href="diller/MPL-2.0.txt" target="_blank" rel="noopener">MPL 2.0</a> · <a href="diller/MPL-1.1.txt" target="_blank" rel="noopener">MPL 1.1</a> · <a href="https://github.com/erencanondes-sudo/aaa/tree/main/araclar" target="_blank" rel="noopener">Betik ve listeler</a> · <a href="https://github.com/erencanondes-sudo/aaa/blob/main/diller/pt-kelimeler.js" target="_blank" rel="noopener">Değiştirilmiş sözlük</a></p>
+
+<h4>Felemenkçe sözlük</h4>
+<p>OpenTaal Woordenlijst 2.20.23 (© Stichting OpenTaal) kullanılarak hazırlandı. OpenTaal iki lisansla (Revised BSD License, CC BY 3.0) dağıtılır; Konfeti Revised BSD License'ı seçmiştir.</p>
+<p>Yapılan değişiklikler: 2–8 harfli kelimeler alındı; özel adlar, kısaltmalar, Roma rakamları ve hakaret içeren kelimeler çıkarıldı; vurgular kaldırıldı; IJ iki harf (I, J) olarak yazıldı. Değiştirilmiş liste ve onu üreten betik herkese açıktır.</p>
+<p><a href="https://github.com/OpenTaal/opentaal-wordlist" target="_blank" rel="noopener">OpenTaal</a> · <a href="diller/OpenTaal-LICENSE.txt" target="_blank" rel="noopener">Lisans ve koşullar</a> · <a href="https://github.com/erencanondes-sudo/aaa/tree/main/araclar" target="_blank" rel="noopener">Betik ve listeler</a> · <a href="https://github.com/erencanondes-sudo/aaa/blob/main/diller/nl-kelimeler.js" target="_blank" rel="noopener">Değiştirilmiş sözlük</a></p>
+
+<h4>Lehçe sözlük</h4>
+<p>SJP.PL Lehçe yazım sözlüğünden (bakımı yapan: Marek Futrega) hazırlandı. SJP.PL birkaç lisansla dağıtılır; Konfeti Apache License 2.0'ı seçmiştir.</p>
+<p>Yapılan değişiklikler: çekimler açıldı; 2–8 harfli kelimeler alındı; özel adlar, kısaltmalar, Roma rakamları ve hakaret içeren kelimeler çıkarıldı; Q, V ya da X içeren kelimeler çıkarıldı (Ą Ć Ę Ł Ń Ó Ś Ź Ż korundu). Değiştirilmiş liste ve onu üreten betik herkese açıktır.</p>
+<p><a href="https://sjp.pl/slownik/en/" target="_blank" rel="noopener">SJP.PL</a> · <a href="diller/Apache-2.0.txt" target="_blank" rel="noopener">Apache 2.0</a> · <a href="https://github.com/erencanondes-sudo/aaa/tree/main/araclar" target="_blank" rel="noopener">Betik ve listeler</a> · <a href="https://github.com/erencanondes-sudo/aaa/blob/main/diller/pl-kelimeler.js" target="_blank" rel="noopener">Değiştirilmiş sözlük</a></p>
+
+<h4>Kelime Serüveni hedef kelimeleri</h4>
+<p>İspanyolca, Almanca, Fransızca, İtalyanca, Portekizce, Felemenkçe ve Lehçe hedef kelimeler Hermit Dave'in FrequencyWords projesindeki sıklık listelerinden (OpenSubtitles 2018) seçildi. Listeler Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0) lisanslıdır; seçilen hedef kelime listeleri de aynı lisansla paylaşılır. İngilizce hedef kelimeler İngilizce sözlüğün en yaygın kelimelerinden seçildi.</p>
+<p><a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener">FrequencyWords</a> · <a href="diller/FrequencyWords.txt" target="_blank" rel="noopener">Not</a> · <a href="diller/CC-BY-SA-4.0.txt" target="_blank" rel="noopener">CC BY-SA 4.0</a></p>
+</div>
 
 </div>
 

@@ -1,0 +1,23 @@
+# Portekizce: sözlükten ÇIKARILACAK kelimeler (yalnız aşağılama anlamı olan sözcükler ve ırk temelli aşağılamalar).
+# İLK TASLAK: Yayından önce ana dili Portekizce olan biri (tercihen Brezilyalı) tarafından gözden geçirilecek.
+# Sıradan anlamı yaygın olanlar (veado, bicha, sapatão gibi) burada değil, pt-gosterilmez.txt listesinde.
+#
+# Biçim: satır başına bir kelime; vurgulu ya da vurgusuz yazılabilir (karşılaştırma vurgusuz yapılır).
+#   kelime   → yalnız bu yazılış çıkar
+#   kelime+  → sözlükteki bu madde başı ve ondan türeyen bütün biçimler (çoğul, dişil, çekimler) çıkar
+#              (sözlükte madde başı değilse yalnız bu yazılış çıkar; çoğulunu ayrıca yaz)
+# "#" ile başlayan satırlar açıklamadır.
+
+# Irk temelli aşağılamalar
+negrada+
+
+# Eşcinsellere ve trans bireylere yönelik aşağılamalar
+viado+
+boiola+
+baitola
+baitolas
+bichona+
+traveco
+travecos
+
+# Engellilik temelli aşağılamalar

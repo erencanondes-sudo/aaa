@@ -1,0 +1,38 @@
+# Lehçe: sözlükten ÇIKARILACAK kelimeler (ırk, köken ve din temelli aşağılamalar, eşcinsellere ve engellilere yönelik aşağılamalar).
+# İLK TASLAK: Yayından önce ana dili Lehçe olan biri tarafından gözden geçirilecek.
+# Not: Lehçede halk adları büyük harfle yazılır (Murzyn, Cygan, Żyd, Mongoł); bunlar özel ad süzgecine takılır.
+# Burada küçük harfle yazılan, aşağılayıcı kullanımlar var.
+#
+# Biçim: satır başına bir kelime, küçük harf.
+#   kelime   → yalnız bu yazılış çıkar
+#   kelime+  → madde başı bu kelime olan bütün biçimler (çekimler) çıkar; aynı biçim başka bir madde başından da
+#              geliyorsa (masum bir kelimenin de biçimiyse) çıkmaz, kalır
+# "#" ile başlayan satırlar açıklamadır.
+
+# Irk, köken ve din temelli aşağılamalar
+murzyn+
+czarnuch+
+czarnucha+
+cygan+
+żyd+
+żydówa+
+żydzić+
+żydzenie+
+żydzieć+
+żydek+
+ciapaty+
+ciapata+
+kacap+
+szwab+
+
+# Eşcinsellere yönelik aşağılamalar
+ciota+
+pedzio+
+pedalski+
+lesba+
+cwel+
+cwela+
+cwelić+
+
+# Engellilik temelli aşağılamalar
+mongoł+

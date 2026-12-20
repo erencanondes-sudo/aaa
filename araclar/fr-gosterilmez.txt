@@ -1,0 +1,73 @@
+# Fransızca: sözlükte GEÇERLİ KALAN ama oyunun kendiliğinden göstermeyeceği kelimeler
+# (Serüven hedef kelimeleri ve oyunun kendisi seçip gösterdiği her liste). Sıradan küfürler, kaba sözler,
+# sıradan anlamı da olan aşağılayıcı kelimeler, köken/din/kimlik bildiren kelimeler ve cinsel sözcükler.
+# İLK TASLAK: Yayından önce ana dili Fransızca olan biri tarafından gözden geçirilecek.
+#
+# Biçim fr-cikar.txt ile aynı (kelime → yalnız bu yazılış; kelime+ → madde başı ve bütün biçimleri).
+
+# Küfür ve kaba sözler
+putain+
+pute+
+salope+
+connard+
+connasse+
+con+
+merde+
+chier+
+enculer+
+enculé+
+foutre+
+bite+
+couille+
+nichon+
+nibard+
+cul+
+niquer+
+nique+
+bordel+
+salaud+
+bâtard+
+pétasse+
+pouffiasse+
+grognasse+
+branleur+
+branler+
+zizi+
+
+# Sıradan anlamı da olan aşağılayıcı kelimeler
+tapette+
+pédale+
+raton+
+bamboula+
+bridé+
+mongol+
+
+# Hakaret olarak kullanılan kelimeler
+débile+
+attardé+
+trisomique+
+handicapé+
+
+# Köken, din ve kimlik bildiren kelimeler
+juif+
+arabe+
+gitan+
+romanichel+
+manouche+
+rebeu+
+beur+
+feuj+
+
+# Cinsellik, şiddet ve benzeri
+pénis+
+vagin+
+sexe+
+porno+
+viol+
+violer+
+sperme+
+orgasme+
+nazi+
+
+# fr-cikar.txt listesinden taşınanlar: sıradan anlamı da olduğu için sözlükte kalır, gösterilmez
+mongolien+              # tıp terimi (tache mongolienne)

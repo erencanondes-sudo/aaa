@@ -1,0 +1,67 @@
+# İtalyanca: sözlükte GEÇERLİ KALAN ama oyunun kendiliğinden göstermeyeceği kelimeler
+# (Serüven hedef kelimeleri ve oyunun kendisi seçip gösterdiği her liste). Sıradan küfürler, kaba sözler,
+# sıradan anlamı da olan aşağılayıcı kelimeler, köken/din bildiren kelimeler ve cinsel sözcükler.
+# Ayrıca betik, özel adla aynı yazılan sıradan kelimeleri kendiliğinden bu gruba katar (bu dosyaya yazılmaz).
+# İLK TASLAK: Yayından önce ana dili İtalyanca olan biri tarafından gözden geçirilecek.
+#
+# Biçim it-cikar.txt ile aynı.
+
+# Küfür ve kaba sözler
+cazzo+
+minchia+
+merda+
+stronzo+
+puttana+
+vaffanculo+
+fottere+
+coglione+
+figa+
+fica+
+culo+
+bastardo+
+troio+
+porco+
+porca+
+cagare+
+pisciare+
+scopare+
+sega+
+segaiolo+
+zoccola+
+mignotta+
+
+# Sıradan anlamı da olan aşağılayıcı kelimeler
+finocchio+
+marocchino+
+troia+
+polentone+
+
+# Hakaret olarak kullanılan kelimeler
+idiota+
+imbecille+
+cretino+
+deficiente+
+handicappato+
+ritardato+
+
+# Köken ve din bildiren kelimeler
+ebreo+
+ebrea+
+zingaresco+
+
+# Cinsellik, şiddet ve benzeri
+pene+
+vagina+
+sesso+
+porno+
+stupro+
+stuprare+
+sperma+
+orgasmo+
+nazi+
+nazista+
+
+# it-cikar.txt listesinden taşınanlar: sıradan anlamı da olduğu için sözlükte kalır, gösterilmez
+zingaro+                # çingene (müzik vb. sıradan kullanım)
+zingara+                # çingene (müzik vb. sıradan kullanım)
+mongoloide+             # antropoloji terimi

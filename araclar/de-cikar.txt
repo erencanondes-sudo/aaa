@@ -1,0 +1,49 @@
+# Almanca: sözlükten ÇIKARILACAK kelimeler (ırkçı, ayrımcı, aşağılayıcı sözcükler ve Nazi dönemi propaganda terimleri).
+# İLK TASLAK: Yayından önce ana dili Almanca olan biri tarafından gözden geçirilecek.
+# Şüpheli olanlar temkinli davranılarak çıkarıldı.
+#
+# Biçim: satır başına bir kelime (büyük/küçük harf fark etmez; ß → SS olarak karşılaştırılır).
+#   kelime   → yalnız bu yazılış çıkar
+#   kelime+  → madde başı bu kelime olan bütün biçimler (çoğul, çekim vb.) çıkar
+# "#" ile başlayan satırlar açıklamadır.
+
+# Irk ve köken temelli aşağılamalar
+Neger+
+Negerin+
+Negerkuss+
+Nigger+
+Kanake+
+Kanacke+
+Zigeuner+
+Zigeunerin+
+Zigeunerschnitzel+
+Mohr+
+Mohrenkopf+
+Kümmeltürke+
+Polacke+
+Itaker+
+Schlitzauge+
+Bimbo+
+Itzig+
+Judensau+
+
+# Eşcinsellere ve trans bireylere yönelik aşağılamalar
+Schwuchtel+
+Tunte+
+Kampflesbe+
+Transe+
+
+# Engellilik temelli aşağılamalar
+Spast+
+Spasti+
+Mongo+
+mongoloid+
+
+# Nazi dönemi propaganda terimleri
+Untermensch+
+Herrenrasse+
+Rassenschande+
+Volksschädling+
+Endlösung+
+judenfrei+
+lebensunwert+

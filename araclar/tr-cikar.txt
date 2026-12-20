@@ -1,0 +1,22 @@
+# Türkçe: sözlükten ÇIKARILACAK kelimeler (hakaret, ayrımcı ve aşağılayıcı sözcükler).
+# Şüpheli olanlar temkinli davranılarak çıkarıldı.
+#
+# Biçim: satır başına bir kelime; küçük ya da büyük harf yazılabilir (i → İ, ı → I kuralıyla büyütülür;
+# düzeltme işaretleri â, î, û kaldırılır).
+#   kelime   → yalnız bu kelime çıkar
+#   kelime+  → bu kelimeyle BAŞLAYAN bütün kelimeler çıkar (türemişler için; kısa köklerde kullanma:
+#              ör. "bok+" boks ve boksörü de götürür)
+# "#" ile başlayan satırlar açıklamadır.
+
+# Eşcinsellere yönelik aşağılamalar
+ibne+
+puşt+
+nonoş
+oğlancı
+
+# Irk, köken ve din temelli aşağılamalar
+gavur+
+zenci
+
+# Engellilik temelli aşağılamalar
+spastik

@@ -43,5 +43,8 @@ seruvenKelimeleri:{
 kufurler:["amk","amcik","orospu","yarrak","siktir","pezevenk","kahpe","ibne","gavat","kaltak"],
 
 /* Turnuva günü Türkiye saatiyle başlar (UTC+3) */
-gunFarki:3*3600000
+gunFarki:3*3600000,
+
+/* Serüven Av "denge": tahtada yazılabilen 5+ harfli kelime ilk sayıdan azsa avların canı 2, ikinciden azsa 1 azalır */
+avEsik:[70,150]
 };

@@ -1,0 +1,37 @@
+# İspanyolca: sözlükten ÇIKARILACAK kelimeler (hakaret, ayrımcı ve aşağılayıcı sözcükler).
+# İLK TASLAK: Yayından önce ana dili İspanyolca olan biri (tercihen hem İspanya hem Latin Amerika kullanımını bilen)
+# tarafından gözden geçirilmeli. Şüpheli olanlar temkinli davranılarak çıkarıldı.
+#
+# Biçim: satır başına bir kelime, küçük harf, vurgulu ya da vurgusuz yazılabilir (karşılaştırma vurgusuz yapılır).
+#   kelime   → yalnız bu yazılış çıkar
+#   kelime+  → sözlükteki bu madde başı ve ondan türeyen bütün biçimler (çoğul, dişil, çekimler) çıkar
+# "#" ile başlayan satırlar açıklamadır.
+
+# Eşcinsellere yönelik aşağılamalar
+maricón+
+maricona+
+marica+
+mariconada+
+mariconazo+
+mariposón+
+maricueca+
+maraco+
+joto+
+puto
+putos
+sarasa+
+bollera+
+marimacho+
+travelo+
+
+# Irk, köken ve din temelli aşağılamalar
+sudaca+
+negrata+
+moraco+
+gabacho+
+gitanada+
+judiada+
+
+# Engellilik ve hastalık temelli aşağılamalar
+mongolo+
+sidoso+

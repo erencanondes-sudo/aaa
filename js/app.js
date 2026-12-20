@@ -1239,11 +1239,12 @@ return "<img class=\"bayrak\" src=\"images/bayraklar/"+code.toLowerCase()+".webp
 }
 
 
-/* Kayıtta ülke seçilince oyun dili kendiliğinden seçilir (Türkiye ve Kıbrıs Türkçe, diğerleri İngilizce); oyuncu değiştirebilir.
-   Uygulama dili şimdilik yalnız Türkçe. */
+/* Kayıtta ülke seçilince oyun dili kendiliğinden seçilir (listede olmayan ülkeler İngilizce); oyuncu değiştirebilir.
+   İsviçre Almanca, Belçika Felemenkçe (çoğunluk dili). Uygulama dili şimdilik yalnız Türkçe. */
+const ULKE_OYUN_DILI={TR:"tr",CY:"tr",ES:"es",MX:"es",DE:"de",AT:"de",CH:"de",FR:"fr",IT:"it",PT:"pt",BR:"pt",NL:"nl",BE:"nl",PL:"pl"};
 function kayitDilleriniSec(){
 let ulke=document.getElementById("regCountry").value;
-document.getElementById("regGameLang").value=(ulke==="TR" || ulke==="CY") ? "tr" : "en";
+document.getElementById("regGameLang").value=ULKE_OYUN_DILI[ulke] || "en";
 }
 
 function getCountryName(code){
@@ -2644,8 +2645,9 @@ let p=sunucuDurumu && sunucuDurumu.profil;
 let goster=!!(p && currentUser && !currentUser.isGuest);
 document.getElementById("oyunDiliAyari").style.display=goster ? "block" : "none";
 if(!goster)return;
-document.getElementById("oyunDiliTrBtn").classList.toggle("active",oyunDili()==="tr");
-document.getElementById("oyunDiliEnBtn").classList.toggle("active",oyunDili()==="en");
+Object.keys(window.KonfetiOyun.DILLER).forEach(function(d){
+document.getElementById("oyunDili"+d.charAt(0).toUpperCase()+d.slice(1)+"Btn").classList.toggle("active",oyunDili()===d);
+});
 }
 
 function oyunDiliSec(dil){
@@ -3455,22 +3457,33 @@ let d=oyunDili();
 return d==="tr" ? "konfetiSeruven" : "konfetiSeruven_"+d;
 }
 
-let DICTIONARY = new Set();   // oynanan oyunun sözlüğü
-const SOZLUKLER={};           // yüklenen sözlükler (dil → Set)
+let DICTIONARY = new Set();   // oynanan oyunun sözlüğü (has ve forEach; sözlük gelene kadar boş)
+const SOZLUKLER={};           // yüklenen sözlükler (dil → sıralı metin üzerinde arama, KonfetiOyun.sozlukHazirla)
 const SOZLUK_YUKLENIYOR={};
 let dictionaryPendingAction=null;
 
+/* Bellekte yalnız oyun dilinin ve istenen dilin (başka dilde süren oyun için) sözlüğü kalır; ötekiler bırakılır.
+   Bırakılan sözlüğü kullanan oyun açıksa, o oyun bitene kadar bellekte kalır. */
+function sozlukleriBirak(dil){
+for(let d in SOZLUKLER){
+if(d!==dil && d!==oyunDili()){ delete SOZLUKLER[d]; delete SOZLUK_YUKLENIYOR[d]; }
+}
+}
+
 /* Sözlük (diller/<dil>-kelimeler.js) bir kez indirilir; inemezse 3 saniyede bir yeniden denenir */
 function sozlukYukle(dil){
+sozlukleriBirak(dil);
 if(SOZLUKLER[dil])return Promise.resolve(SOZLUKLER[dil]);
 if(!SOZLUK_YUKLENIYOR[dil]){
 SOZLUK_YUKLENIYOR[dil]=new Promise(function(tamam){
 (function dene(){
 let s=document.createElement("script");
 s.src="diller/"+dil+"-kelimeler.js";
-s.onload=function(){
-SOZLUKLER[dil]=new Set(self.KONFETI_SOZLUK[dil].trim().split("\n"));
+s.onload=function hazir(){
+if(!window.KonfetiOyun){ setTimeout(hazir,20); return; }   // oyun modülü henüz yüklenmediyse bekler
+SOZLUKLER[dil]=window.KonfetiOyun.sozlukHazirla(self.KONFETI_SOZLUK[dil]);
 delete self.KONFETI_SOZLUK[dil];
+s.remove();   // betiğin kaynağı da bellekten bırakılabilsin
 tamam(SOZLUKLER[dil]);
 };
 s.onerror=function(){
@@ -3499,7 +3512,16 @@ if(action)action();
 return true;
 }
 
-window.addEventListener("load",function(){ sozlukYukle(oyunDili()); });
+/* Oyun dilinin sözlüğü gelince bütün dillerin sözlükleri arka planda telefona indirilir (service worker önbelleği).
+   Uygulamada (APK) sözlükler zaten içinde olduğu için indirilmez. */
+window.addEventListener("load",function(){
+sozlukYukle(oyunDili()).then(function(){
+if(window.Capacitor || !navigator.serviceWorker)return;
+navigator.serviceWorker.ready.then(function(k){
+if(k.active)k.active.postMessage({t:"sozlukler",diller:Object.keys(window.KonfetiOyun.DILLER)});
+});
+});
+});
 
 
 // Harf seçiminde tarayıcının güçlü üreteci (crypto) kullanılır

@@ -1,0 +1,85 @@
+# Almanca: sözlükte GEÇERLİ KALAN ama oyunun kendiliğinden göstermeyeceği kelimeler
+# (Serüven hedef kelimeleri ve oyunun kendisi seçip gösterdiği her liste). Sıradan küfürler, kaba sözler,
+# hakaret olarak kullanılan kelimeler, köken/din/kimlik bildiren kelimeler, Nazi dönemiyle ilgili tarihsel kelimeler
+# ve cinsel sözcükler.
+# İLK TASLAK: Yayından önce ana dili Almanca olan biri tarafından gözden geçirilecek.
+#
+# Biçim de-cikar.txt ile aynı (kelime → yalnız bu yazılış; kelime+ → madde başı bu kelime olan bütün biçimler).
+
+# Küfür ve kaba sözler
+Scheiße+
+scheißen+
+Scheiß
+Arsch+
+Arschloch+
+ficken+
+Fick+
+Fotze+
+Hure+
+Nutte+
+Schlampe+
+Wichser+
+wichsen+
+Schwanz+
+Muschi+
+Möse+
+Titte+
+Sau+
+Kacke+
+kacken+
+pissen+
+Pisse+
+verdammt+
+Miststück+
+Drecksau+
+Hurensohn+
+Bastard+
+
+# Hakaret olarak kullanılan kelimeler
+Idiot+
+Vollidiot+
+Trottel+
+Depp+
+Blödmann+
+Dummkopf+
+Penner+
+Schwachkopf+
+behindert+
+
+# Köken, din ve kimlik bildiren kelimeler (geçerli, ama oyun kendiliğinden göstermez)
+Jude+
+Jüdin+
+jüdisch+
+Moslem+
+Türke+
+Asylant+
+schwul+
+Schwule+
+Schwuler+
+lesbisch+
+Lesbe+
+
+# Nazi dönemiyle ilgili tarihsel kelimeler
+Nazi+
+Führer+
+Hakenkreuz+
+Gaskammer+
+entartet+
+
+# Cinsellik, şiddet ve benzeri
+Penis+
+Vagina+
+Sex+
+sexy+
+Porno+
+Orgasmus+
+Sperma+
+vergewaltigen+
+Vergewaltigung+
+
+# de-cikar.txt listesinden taşınanlar: sıradan anlamı da olduğu için sözlükte kalır, gösterilmez
+Fidschi+                # Fiji (ülke)
+Krüppel+                # çarpık ağaç; tarihsel
+Arier+                  # dilbilim/tarih terimi
+arisch+                 # dilbilim/tarih terimi
+Volksgemeinschaft+      # tarih terimi

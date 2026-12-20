@@ -1,0 +1,100 @@
+# Portekizce: sözlükte GEÇERLİ KALAN ama oyunun kendiliğinden göstermeyeceği kelimeler
+# (Serüven hedef kelimeleri ve oyunun kendisi seçip gösterdiği her liste). Sıradan küfürler, kaba sözler,
+# sıradan anlamı da olan aşağılayıcı kelimeler, köken/din bildiren kelimeler ve cinsel sözcükler.
+# İLK TASLAK: Yayından önce ana dili Portekizce olan biri (tercihen Brezilyalı) tarafından gözden geçirilecek.
+#
+# Biçim pt-cikar.txt ile aynı.
+
+# Küfür ve kaba sözler
+puta
+putas
+puto+
+porra
+porras
+caralho+
+buceta
+bucetas
+boceta
+bocetas
+cu+
+foder+
+fodido
+fodida
+fodidos
+fodidas
+merda+
+cacete
+cacetes
+piroca
+pirocas
+xoxota+
+xereca+
+punheta
+punhetas
+punheteiro+
+arrombado
+arrombada
+babaca+
+otário+
+corno+
+vagabunda
+vagabundas
+safado
+safada
+safados
+safadas
+desgraçado
+desgraçada
+escroto+
+bosta
+bostas
+cagar+
+mijar+
+peido
+peidos
+filho-da-puta
+
+# Sıradan anlamı da olan aşağılayıcı kelimeler
+veado+
+bicha
+bichas
+sapatão+
+crioulo+
+judiar+
+
+# Hakaret olarak kullanılan kelimeler
+idiota
+idiotas
+imbecil+
+débil+
+retardado
+retardada
+retardados
+retardadas
+aleijado
+aleijada
+
+# Köken ve din bildiren kelimeler
+judeu+
+judia+
+cigano
+cigana
+ciganos
+ciganas
+índio+
+
+# Cinsellik, şiddet ve benzeri
+pênis
+vagina+
+sexo
+sexos
+pornô+
+estupro+
+estuprar+
+esperma+
+orgasmo+
+nazi+
+
+# pt-cikar.txt listesinden taşınanlar: sıradan anlamı da olduğu için sözlükte kalır, gösterilmez
+tição+                  # yanan odun, kor
+mongoloide+             # antropoloji terimi

@@ -1,0 +1,10 @@
+FrequencyWords (Hermit Dave) - Kelime Serüveni hedef kelimeleri (İspanyolca, Almanca, Fransızca, İtalyanca, Portekizce,
+Felemenkçe, Lehçe) bu projedeki OpenSubtitles 2018 sıklık listelerinden seçildi.
+
+Kaynak: https://github.com/hermitdave/FrequencyWords (commit 525f9b560de45753a5ea01069454e72e9aa541c6)
+İçerik (sıklık listeleri): Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0),
+https://creativecommons.org/licenses/by-sa/4.0/ ; lisans metninin tamamı: diller/CC-BY-SA-4.0.txt
+Seçilen hedef kelime listeleri (diller/<dil>.js içindeki seruvenKelimeleri) de CC BY-SA 4.0 ile paylaşılır.
+Değişiklik: listedeki en yaygın kelimelerden, oyun sözlüğünde bulunan ve gösterilmeyecekler listesinde olmayan
+2-8 harfli kelimeler seçildi; büyük harfe çevrildi, vurgular dilin kurallarına göre kaldırıldı.
+Alt yazı verisi: OpenSubtitles (http://www.opensubtitles.org/).

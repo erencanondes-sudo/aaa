@@ -1,0 +1,73 @@
+# Türkçe: sözlükte GEÇERLİ KALAN ama oyunun kendiliğinden göstermeyeceği kelimeler
+# (Serüven hedef kelimeleri ve oyunun kendisi seçip gösterdiği her liste). Sıradan küfürler, kaba sözler,
+# hakaret amaçlı kullanılan kelimeler, köken/din bildiren kelimeler ve cinsel sözcükler.
+#
+# Biçim tr-cikar.txt ile aynı (kelime → yalnız bu kelime; kelime+ → bu kelimeyle başlayan bütün kelimeler).
+
+# Küfür ve kaba sözler
+orospu+
+pezevenk+
+kahpe+
+fahişe+
+piç+
+taşak+
+göt
+sik
+sikmek
+çük
+bok
+boklu
+boktan
+sıçmak
+osur+
+kaltak+
+sürtük+
+yavşak+
+şıllık
+yosma
+kancık
+karı
+düzmek
+
+# Hakaret olarak kullanılan kelimeler
+şerefsiz+
+namussuz+
+salak+
+aptal+
+ahmak+
+enayi+
+dangalak+
+ebleh
+hödük
+maganda
+çomar
+yobaz+
+herif
+sapık+
+
+# Köken, din ve kimlik bildiren kelimeler (geçerli, ama oyun kendiliğinden göstermez)
+arap
+çingene+
+yahudi+
+ermeni+
+kürt
+laz
+alevi+
+sünni+
+kızılbaş+
+sakat
+sakatlık
+özürlü+
+
+# Cinsellik, şiddet ve benzeri
+seks
+seksi
+penis
+vajina
+meni
+döl
+meme
+orgazm
+porno+
+tecavüz+
+nazi

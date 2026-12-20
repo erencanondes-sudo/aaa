@@ -1,0 +1,81 @@
+# Felemenkçe: sözlükte GEÇERLİ KALAN ama oyunun kendiliğinden göstermeyeceği kelimeler
+# (Serüven hedef kelimeleri ve oyunun kendisi seçip gösterdiği her liste). Hastalık adlı küfürler, sıradan küfürler,
+# kaba sözler, köken/din/kimlik bildiren kelimeler ve cinsel sözcükler.
+# Ayrıca betik, özel ad ya da kısaltmayla aynı yazılan sıradan kelimeleri kendiliğinden bu gruba katar (bu dosyaya yazılmaz).
+# İLK TASLAK: Yayından önce ana dili Felemenkçe olan biri tarafından gözden geçirilecek.
+#
+# Biçim nl-cikar.txt ile aynı (kelime → yalnız bu yazılış; kelime+ → bu kelimeyle başlayan bütün kelimeler).
+
+# Hastalık adlı küfürler (aynı zamanda hastalık adları)
+kanker+
+tyfus+
+tering+
+pest
+pokken
+klere
+kolere
+
+# Sıradan küfürler ve kaba sözler
+kut
+kutje
+kutjes
+kutten
+lul
+lullen
+klootzak+
+hoer
+hoeren
+hoertje
+slet
+sletten
+godverdomme
+pik
+pikken
+neuken
+neukt
+neukte
+neukten
+geneukt
+eikel
+eikels
+trut
+trutten
+kloten
+geitenneuker+
+mocro+
+
+# Hakaret olarak kullanılan kelimeler
+debiel
+debielen
+idioot
+idioten
+sukkel
+sukkels
+
+# Köken, din ve kimlik bildiren kelimeler
+jood
+joden
+joods
+joodse
+moslim
+moslims
+homo
+homos
+lesbo
+lesbos
+
+# Cinsellik, şiddet ve benzeri
+penis
+vagina
+seks
+sexy
+porno
+verkrachting
+verkrachten
+sperma
+orgasme
+nazi
+nazis
+
+# nl-cikar.txt listesinden taşınanlar: sıradan anlamı da olduğu için sözlükte kalır, gösterilmez
+flikker                 # flikkeren (parıldamak, düşmek) fiilinin biçimi

@@ -1,4 +1,4 @@
-const CACHE_NAME = "konfeti-v173";
+const CACHE_NAME = "konfeti-v174";
 
 const APP_SHELL = [
   "./index.html",
@@ -67,6 +67,27 @@ self.addEventListener("fetch", function (event) {
           return Response.error();
         });
       });
+    })
+  );
+});
+
+/* Sayfa "sozlukler" mesajıyla bütün dillerin sözlüklerini ister: telefonda olmayanlar sırayla indirilip önbelleğe konur
+   (belleğe yüklenmez; oyun dili değişince internet beklemeden açılır) */
+self.addEventListener("message", function (event) {
+  if (!event.data || event.data.t !== "sozlukler") return;
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(function (cache) {
+      return event.data.diller.reduce(function (onceki, dil) {
+        const adres = new URL("diller/" + dil + "-kelimeler.js", self.registration.scope).href;
+        return onceki.then(function () {
+          return cache.match(adres).then(function (kopya) {
+            if (kopya) return;
+            return fetch(adres, { cache: "no-cache" }).then(function (yanit) {
+              if (yanit.ok && !yanit.redirected) return cache.put(adres, yanit);
+            });
+          }).catch(function () {});
+        });
+      }, Promise.resolve());
     })
   );
 });

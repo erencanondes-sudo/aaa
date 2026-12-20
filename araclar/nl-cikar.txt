@@ -1,0 +1,39 @@
+# Felemenkçe: sözlükten ÇIKARILACAK kelimeler (ırk temelli ve ayrımcı aşağılamalar).
+# İLK TASLAK: Yayından önce ana dili Felemenkçe olan biri tarafından gözden geçirilecek.
+# Sıradan anlamı yaygın olanlar ve hastalık adlı küfürler (kanker, tyfus, tering) burada değil, nl-gosterilmez.txt listesinde.
+#
+# Biçim: satır başına bir kelime; vurgulu ya da vurgusuz yazılabilir (karşılaştırma vurgusuz yapılır).
+# Kaynakta madde başı bilgisi olmadığı için:
+#   kelime   → yalnız bu yazılış çıkar (çoğul ve diğer biçimleri ayrıca yaz)
+#   kelime+  → bu kelimeyle BAŞLAYAN bütün kelimeler çıkar (kısa köklerde kullanma: ör. "neger+" negeren
+#              (görmezden gelmek) fiilini de götürür)
+# "#" ile başlayan satırlar açıklamadır.
+
+# Irk ve köken temelli aşağılamalar
+neger
+negers
+negerin
+negerinnen
+negertje
+negertjes
+negerhut
+negerhutten
+negerij
+negerras
+nikker+
+zigeuner+
+spleetoog+
+bruinwerker+
+
+# Eşcinsellere yönelik aşağılamalar (isim; "flikkeren" fiili kalır)
+flikkers
+flikkertje
+flikkertjes
+
+# Engellilik temelli aşağılamalar
+mongool
+mongolen
+mongooltje
+mongooltjes
+spast
+spasten

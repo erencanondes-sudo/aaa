@@ -1,0 +1,107 @@
+# İngilizce: sözlükten ÇIKARILACAK kelimeler (hakaret, ayrımcı ve aşağılayıcı sözcükler).
+# Şüpheli olanlar temkinli davranılarak çıkarıldı. Yayından önce ana dili İngilizce olan biri gözden geçirebilir.
+#
+# Biçim: satır başına bir kelime, küçük harf.
+#   kelime   → yalnız bu yazılış çıkar
+#   kelime+  → SCOWL'da madde başı bu kelime olan bütün biçimler (çoğul, çekim vb.) çıkar
+# "#" ile başlayan satırlar açıklamadır.
+
+# Irk, köken ve din temelli aşağılamalar
+nigger+
+nigga+
+niggaz
+wop+
+spic+
+spick+
+gook+
+kike+
+wetback+
+beaner+
+raghead+
+towelhead+
+dago+
+honky+
+redskin+
+squaw+
+jap+
+paki+
+coolie+
+darkie+
+darky+
+golliwog+
+hymie+
+yid+
+jigaboo+
+pickaninny+
+sambo+
+wigger+
+jewed
+jewing
+
+# Eşcinsellere ve trans bireylere yönelik aşağılamalar
+faggot+
+faggy
+tranny+
+shemale+
+poofter+
+
+# Engellilik temelli aşağılamalar
+spaz+
+
+# SCOWL 95 boyutuyla yeni gelen kelimelerden eklenenler (yalnız aşağılama anlamı olanlar)
+boong+
+boongs
+bohunk+
+bohunks
+darkey+
+darkeys
+gyppo+
+gyppos
+gippo+
+gippos
+pikey+
+taig+
+taigs
+ofay+
+ofays
+niggery
+chinkie+
+chinkies
+lez+
+lezes
+lezzes
+lezzie+
+lezzies
+lezzy
+lesbo+
+lesbos
+poove+
+pooves
+poovy
+poovery
+poofy
+pooftah+
+pooftahs
+bulldyke+
+spazz+
+spazzed
+spazzes
+spazzing
+mong+
+mongs
+honkie+
+honkies
+trannie
+gollywog+
+coonass
+faggery
+faggotry
+faggoty
+faggier
+faggiest
+dykey
+piccanin
+wog+
+wogs
+squawman
+squawmen

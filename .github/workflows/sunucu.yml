@@ -17,6 +17,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Telefon ve sunucu sözlükte ikili arama yapar: her sözlük sıralı olmalı (elle eklenen kelime sırasına konmalı)
+      - name: Sözlükler sıralı mı
+        run: |
+          python3 - <<'EOF'
+          import glob, sys
+          hata = False
+          for yol in sorted(glob.glob("diller/*-kelimeler.js")):
+              metin = open(yol, encoding="utf-8").read()
+              kelimeler = metin[metin.index("`") + 1: metin.rindex("`")].split("\n")[1:-1]
+              if kelimeler != sorted(set(kelimeler)):
+                  bozuk = next(a for a, b in zip(kelimeler, kelimeler[1:]) if not a < b)
+                  print("Sıralı değil ya da tekrar var:", yol, "(şu kelimeden sonra:", bozuk + ")")
+                  hata = True
+          sys.exit(1 if hata else 0)
+          EOF
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

@@ -1,0 +1,49 @@
+# Lehçe: sözlükte GEÇERLİ KALAN ama oyunun kendiliğinden göstermeyeceği kelimeler
+# (Serüven hedef kelimeleri ve oyunun kendisi seçip gösterdiği her liste). Sıradan küfürler, kaba sözler,
+# sıradan anlamı da olan aşağılayıcı kelimeler, hakaret olarak kullanılan kelimeler ve cinsel sözcükler.
+# Ayrıca betik, özel ad, kısaltma ya da Roma rakamıyla aynı yazılan sıradan kelimeleri kendiliğinden bu gruba katar
+# (bu dosyaya yazılmaz).
+# İLK TASLAK: Yayından önce ana dili Lehçe olan biri tarafından gözden geçirilecek.
+#
+# Biçim pl-cikar.txt ile aynı.
+
+# Küfür ve kaba sözler
+kurwa+
+kurewski+
+chuj+
+pierdolić+
+spierdalać+
+jebać+
+zjeb+
+pizda+
+skurwysyn+
+dupa+
+cipa+
+kutas+
+fiut+
+gówno+
+srać+
+szczać+
+dziwka+
+suka+
+
+# Sıradan anlamı da olan aşağılayıcı kelimeler
+pedał+
+pederasta+
+ruski+
+
+# Hakaret olarak kullanılan kelimeler
+debil+
+idiota+
+kretyn+
+
+# Cinsellik, şiddet ve benzeri
+penis+
+wagina+
+seks+
+porno
+gwałt+
+gwałcić+
+sperma+
+orgazm+
+nazista+

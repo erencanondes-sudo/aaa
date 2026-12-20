@@ -1,0 +1,33 @@
+# Fransızca: sözlükten ÇIKARILACAK kelimeler (ırkçı, ayrımcı ve aşağılayıcı sözcükler).
+# İLK TASLAK: Yayından önce ana dili Fransızca olan biri tarafından gözden geçirilecek.
+# Şüpheli olanlar temkinli davranılarak çıkarıldı. Sıradan anlamı yaygın olanlar (tapette, pédale, raton gibi)
+# burada değil, fr-gosterilmez.txt listesinde.
+#
+# Biçim: satır başına bir kelime; vurgulu ya da vurgusuz yazılabilir (karşılaştırma vurgusuz yapılır).
+#   kelime   → yalnız bu yazılış çıkar
+#   kelime+  → sözlükteki bu madde başı ve ondan türeyen bütün biçimler (çoğul, dişil, çekimler) çıkar
+# "#" ile başlayan satırlar açıklamadır.
+
+# Irk, köken ve din temelli aşağılamalar
+nègre+
+négresse+
+négro+
+bougnoule+
+youpin+
+bicot+
+crouille+
+chinetoque+
+rital+
+polack+
+boche+
+
+# Eşcinsellere ve trans bireylere yönelik aşağılamalar
+pédé+
+tarlouze+
+gouine+
+fiotte+
+tantouze+
+travelo+
+
+# Engellilik temelli aşağılamalar
+gogol+

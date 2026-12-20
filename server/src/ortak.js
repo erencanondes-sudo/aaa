@@ -30,7 +30,7 @@ export function kullaniciAdiCevir(ad) {
 export function kullaniciAdiDuzelt(ad) {
   const k = kullaniciAdiCevir(ad);
   if (!/^[a-z0-9_]{3,15}$/.test(k)) throw new Hata("ad-gecersiz");
-  if (KUFURLER.some((x) => k.includes(x))) throw new Hata("ad-uygunsuz");
+  if (KUFURLER.some((x) => (x[0] === "=" ? k === x.slice(1) : k.includes(x)))) throw new Hata("ad-uygunsuz"); // "=kelime": yalnız tam eşleşme
   return k;
 }
 

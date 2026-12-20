@@ -1,0 +1,236 @@
+# İngilizce: sözlükte GEÇERLİ KALAN ama oyunun kendiliğinden göstermeyeceği kelimeler
+# (Serüven hedef kelimeleri ve oyunun kendisi seçip gösterdiği her liste). Sıradan küfürler, kaba sözler,
+# hakaret amaçlı da kullanılabilen sıradan kelimeler, köken/din bildiren kelimeler ve cinsel sözcükler.
+#
+# Biçim en-cikar.txt ile aynı (kelime → yalnız bu yazılış; kelime+ → bütün biçimleri).
+
+# Küfür ve kaba sözler
+fuck+
+fucker+
+shit+
+shitty
+cunt+
+cock+
+dick+
+piss+
+pissed
+twat+
+bollocks
+bastard+
+bitch+
+bitchy
+whore+
+slut+
+slutty
+pussy+
+arse+
+ass+
+asshole+
+arsehole+
+wank+
+wanker+
+bugger+
+crap+
+crappy
+damn+
+goddamn
+tit+
+tits
+titty+
+boob+
+booby+
+turd+
+douche+
+jerk+
+prick+
+skank+
+hoe+
+ho
+pimp+
+butt+
+
+# Hakaret olarak kullanılabilen sıradan kelimeler
+idiot+
+moron+
+imbecile+
+cretin+
+dumbass+
+loser+
+cripple+
+lame
+freak+
+nutcase+
+
+# Köken, ırk, din ve kimlik bildiren kelimeler (geçerli, ama oyun kendiliğinden göstermez)
+jew+
+negro+
+mulatto+
+gypsy+
+gringo+
+cracker+
+chav+
+redneck+
+hillbilly+
+gay+
+queer+
+homo+
+lesbian+
+
+# Cinsellik, şiddet ve benzeri
+sex+
+sexy
+penis+
+vagina+
+vulva+
+semen
+sperm+
+orgasm+
+porn+
+porno+
+rape+
+rapist+
+nazi+
+
+# en-cikar.txt listesinden taşınanlar: sıradan anlamı da olduğu için sözlükte kalır, gösterilmez
+coon+                   # rakun
+kraut+                  # lahana turşusu
+chink+                  # yarık, aralık
+gyp+                    # ağrı (İngiltere argosu)
+fag+                    # sigara; angarya (İngiltere)
+dyke+                   # set, bent (dike çeşidi)
+poof+                   # ünlem: puf
+retard+                 # yavaşlatmak
+retarded                # yavaşlatılmış
+spastic+                # tıp terimi
+mongoloid+              # antropoloji terimi
+
+# SCOWL 95 boyutuyla yeni gelen ya da gözden geçirmede bulunan kelimelerden eklenenler
+# (sıradan anlamı da olan, kaba ya da cinsel kelimeler)
+dinge+                  # çukur, ezik (İngiltere)
+chinky                  # çatlaklı
+chinkier
+gooky                   # yapışkan
+goy+
+goys
+goyim
+shiksa+
+shiksas
+shegetz
+buckra+
+kanaka+
+kanakas
+gweilo
+octoroon+
+quadroon+
+ladyboy+
+kafir+
+kafirs
+negroids
+negroism
+mulatta+
+mulattas
+faggings                # angarya (İngiltere)
+jizz+
+jizzes
+pedo+
+paedo+
+nonce+
+nonces
+limey+
+limeys
+papist+
+papists
+whitey+
+whiteys
+greaser+
+greasers
+batty
+gimp+
+gimps
+schizo+
+schizos
+psycho+
+bimbo+
+sissy+
+niggard+
+niggardly
+bullshit+
+fuckhead+
+fuckface+
+fuckoff+
+fuckoffs
+fuckup+
+fuckups
+fucking+
+fuckings
+fistfuck+
+mindfuck+
+shithead+
+shitload+
+shitty+
+shittier
+shite+
+shites
+shitted
+shithole+
+shitless
+shitlist+
+shitwork
+apeshit
+ratshit
+dipshit+
+dipshits
+gobshite+
+crapper+
+crappers
+fart+
+farted
+farting
+farts
+pisser+
+pissers
+pissant+
+pissants
+pisshead+
+pisspot+
+pisspots
+handjob+
+handjobs
+minge+
+minged
+minger+
+mingers
+skank+
+skanks
+skanked
+skanking
+skanky
+skanker+
+skankers
+whoreson+
+whoredom
+whored
+bitchery
+bitchin
+bitchen
+outbitch
+boobie+
+tittie+
+porny
+pornier
+porniest
+porn+
+porns
+pornos
+sodomist+
+sodomies
+bollock+
+dildoe
+dildo+
+dildos
+coldcock+
+sluttery
+queerish
+queerity
+clit+
+cum
