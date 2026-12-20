@@ -445,7 +445,7 @@ if(currentUser && !currentUser.isGuest){
 erkenOturumuKapat();
 document.getElementById("loginError").innerHTML="Tekrar giriş yapman gerekiyor.";
 }
-document.getElementById("sessionCheckScreen").style.display="none";
+yuklemeEkraniniKapat();
 document.getElementById("authScreen").style.display="block";
 }
 
@@ -466,7 +466,7 @@ firebaseHatali=true;
 firebaseCevapGeldi();
 
 if(!currentUser){
-document.getElementById("sessionCheckScreen").style.display="none";
+yuklemeEkraniniKapat();
 document.getElementById("authScreen").style.display="block";
 }
 
@@ -644,6 +644,12 @@ document.getElementById("seruvenHedefBolumu").style.display=acik ? "" : "none";
 if(!acik)document.getElementById("wordTargetLabel").innerHTML="KALAN KELİME";
 }
 
+/* "Yükleniyor" ekranı kapanır; Android uygulamasında açılış logosu da (logo o zamana kadar ekranda kalır) */
+function yuklemeEkraniniKapat(){
+document.getElementById("sessionCheckScreen").style.display="none";
+try{ if(window.Capacitor && Capacitor.Plugins.SplashScreen)Capacitor.Plugins.SplashScreen.hide(); }catch(e){}
+}
+
 /* Firebase hazır değilken giriş düğmelerine basılırsa */
 function firebaseBekleMetni(){
 return firebaseHatali ? "Bağlantı kurulamadı. İnternet bağlantını kontrol edip uygulamayı yeniden aç." : "Bağlanıyor, birkaç saniye sonra tekrar dene.";
@@ -662,7 +668,7 @@ if(uid)kayitli=JSON.parse(localStorage.getItem("konfetiProfil_"+uid)||"null");
 
 if(uid && kayitli){
 sunucuDurumu=kayitliDurum();
-document.getElementById("sessionCheckScreen").style.display="none";
+yuklemeEkraniniKapat();
 onLoginSuccess(uid,kayitli,true);
 if(kayitliBelge())acilisIste().then(function(v){ acilisUygula(uid,v); }).catch(function(){});
 }
@@ -976,7 +982,7 @@ if(e.kod!=="giris-gerekli")throw e;
 try{ localStorage.removeItem("konfetiBelge"); }catch(err){}
 v=await acilisIste();
 }
-document.getElementById("sessionCheckScreen").style.display="none";
+yuklemeEkraniniKapat();
 
 if(!v.profil){
 // Kayıt yarıda kalmış: profil yok
@@ -1006,7 +1012,7 @@ acilisSozu=null;
 catch(e){
 
 console.error("Açılış bilgisi alınamadı:",e);
-document.getElementById("sessionCheckScreen").style.display="none";
+yuklemeEkraniniKapat();
 if(erkenAcik)return;
 
 let kayitli=null;
@@ -1071,7 +1077,7 @@ if(!isGuest)oyunListeleriniCiz();
 
 function continueAsGuest(){
 
-document.getElementById("sessionCheckScreen").style.display="none";
+yuklemeEkraniniKapat();
 onLoginSuccess(null,{});
 
 }

@@ -1,5 +1,6 @@
-# Android uygulaması (deneme APK'sı). GitHub → Actions → APK → Run workflow ile elle başlatılır.
-# Bitince çalışmanın sayfasındaki "Artifacts" bölümünden konfeti-apk indirilir (içinde app-debug.apk).
+# Android uygulaması (yayın sürümü APK, şimdilik deneme imzasıyla: telefona kurulur, mağazaya konamaz).
+# GitHub → Actions → APK → Run workflow ile elle başlatılır.
+# Bitince çalışmanın sayfasındaki "Artifacts" bölümünden konfeti-apk indirilir (içinde app-release.apk).
 # Uygulama ayarları: uygulama/capacitor.config.json
 
 name: APK
@@ -48,9 +49,12 @@ jobs:
 
       - name: APK derle
         working-directory: uygulama/android
-        run: ./gradlew assembleDebug
+        run: |
+          sed -i 's/minifyEnabled false/minifyEnabled false\n            signingConfig signingConfigs.debug/' app/build.gradle
+          grep -q "signingConfig signingConfigs.debug" app/build.gradle
+          ./gradlew assembleRelease
 
       - uses: actions/upload-artifact@v4
         with:
           name: konfeti-apk
-          path: uygulama/android/app/build/outputs/apk/debug/app-debug.apk
+          path: uygulama/android/app/build/outputs/apk/release/app-release.apk
