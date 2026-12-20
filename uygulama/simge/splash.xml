@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Açılış ekranı: düz beyaz (Capacitor'ın kendi resmi yerine) -->
+<!-- Açılış ekranı: düz siyah (Capacitor'ın kendi resmi yerine) -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="#FFFFFF"/>
+    <solid android:color="#000000"/>
 </shape>

@@ -320,29 +320,32 @@ window.addEventListener("load",function(){ setTimeout(anaSayfaYerlestir,400); })
 if(document.fonts && document.fonts.ready)document.fonts.ready.then(anaSayfaYerlestir);
 
 
-/* Yapay reklam (deneme, gerçek AdMob gelene kadar): reklam alanına gerçekteki gibi biraz geç yüklenir
-   (o sırada alan ana renkte boş durur) ve AdMob'daki gibi 60 saniyede bir yenilenir. Markalar uydurmadır. */
-const yapayReklamlar=[
-{renk:"linear-gradient(135deg,#e17055,#d63031)",ikon:"🍕",baslik:"Pizzacı Dede",alt:"İlk siparişe %20 indirim",dugme:"Sipariş ver"},
-{renk:"linear-gradient(135deg,#00b894,#00876a)",ikon:"📚",baslik:"Kitap Kurdu",alt:"Haftanın kitapları burada",dugme:"İncele"},
-{renk:"linear-gradient(135deg,#6c5ce7,#4834d4)",ikon:"🏨",baslik:"Bulut Oteller",alt:"Hafta sonu kaçamağı",dugme:"Yer ayırt"}
-];
-let yapayReklamSira=Math.floor(Math.random()*yapayReklamlar.length);
+/* Yapay reklam (deneme, gerçek AdMob gelene kadar): sayfa açıldıktan sonra GitHub'dan istenir (uygulamada ve telefonda kopyası
+   tutulmaz), 30 saniyede bir yenisi istenir. İnternet yoksa ya da gelmezse alan boş (ana renkte) kalır, varsa önceki reklam durur.
+   Reklamlar reklam/ klasöründe (reklamlar.json ve resimler); markalar uydurmadır. */
+const YAPAY_REKLAM_ADRESI="https://erencanondes-sudo.github.io/aaa/reklam/";
+let yapayReklamSira=Math.floor(Math.random()*1000);
+let yapayReklamBasladi=false;
 
-function yapayReklamGoster(){
-let r=yapayReklamlar[yapayReklamSira];
-yapayReklamSira=(yapayReklamSira+1)%yapayReklamlar.length;
-document.getElementById("reklamAlani").innerHTML=
-'<div class="yapay-reklam" style="background:'+r.renk+';">'+
-'<span class="yapay-reklam-etiket">Reklam</span>'+
-'<span class="yapay-reklam-ikon">'+r.ikon+'</span>'+
-'<span class="yapay-reklam-yazi"><b>'+r.baslik+'</b><small>'+r.alt+'</small></span>'+
-'<span class="yapay-reklam-dugme">'+r.dugme+'</span>'+
-'</div>';
+function yapayReklamIste(){
+fetch(YAPAY_REKLAM_ADRESI+"reklamlar.json?t="+Date.now(),{cache:"no-store"}).then(function(y){ return y.json(); }).then(function(v){
+let liste=v.reklamlar||[];
+if(!liste.length)return;
+let src=YAPAY_REKLAM_ADRESI+liste[yapayReklamSira++%liste.length];
+let img=new Image();
+img.className="yapay-reklam";
+img.alt="Reklam";
+img.onload=function(){ let alan=document.getElementById("reklamAlani"); alan.innerHTML=""; alan.appendChild(img); };
+img.src=src;
+}).catch(function(){});
 }
 
-setTimeout(yapayReklamGoster,800);
-setInterval(yapayReklamGoster,60000);
+function yapayReklamBaslat(){
+if(yapayReklamBasladi)return;
+yapayReklamBasladi=true;
+yapayReklamIste();
+setInterval(yapayReklamIste,30000);
+}
 
 function syncAdBanner(){
 
@@ -644,9 +647,10 @@ document.getElementById("seruvenHedefBolumu").style.display=acik ? "" : "none";
 if(!acik)document.getElementById("wordTargetLabel").innerHTML="KALAN KELİME";
 }
 
-/* Açılış ekranı (logo) kapanır */
+/* Açılış ekranı (logo) kapanır; sayfa açıldığı için reklam istenmeye başlar */
 function yuklemeEkraniniKapat(){
 document.getElementById("sessionCheckScreen").style.display="none";
+yapayReklamBaslat();
 }
 
 /* Firebase hazır değilken giriş düğmelerine basılırsa */

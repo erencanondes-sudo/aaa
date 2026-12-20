@@ -1,4 +1,4 @@
-const CACHE_NAME = "konfeti-v169";
+const CACHE_NAME = "konfeti-v170";
 
 const APP_SHELL = [
   "./index.html",
@@ -39,8 +39,8 @@ self.addEventListener("activate", function (event) {
 self.addEventListener("fetch", function (event) {
   const url = new URL(event.request.url);
 
-  // Sunucu, Firebase ve başka sitelere giden istekler ile GET olmayan istekler hiç karışmadan ağa gider.
-  if (event.request.method !== "GET" || url.origin !== self.location.origin) {
+  // Sunucu, Firebase ve başka sitelere giden istekler, GET olmayan istekler ve yapay reklamlar hiç karışmadan ağa gider.
+  if (event.request.method !== "GET" || url.origin !== self.location.origin || url.pathname.indexOf("/reklam/") !== -1) {
     return;
   }
 

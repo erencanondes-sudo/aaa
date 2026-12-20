@@ -46,6 +46,9 @@ jobs:
           cp ../../../../../simge/ic_launcher.xml mipmap-anydpi-v26/ic_launcher_round.xml
           rm drawable*/splash.png
           cp ../../../../../simge/splash.xml drawable/splash.xml
+          # Android 12 ve sonrası açılış ekranının zemini siyah
+          sed -i 's|parent="Theme.SplashScreen">|parent="Theme.SplashScreen">\n        <item name="windowSplashScreenBackground">#000000</item>|' values/styles.xml
+          grep -q "windowSplashScreenBackground" values/styles.xml
 
       - name: APK derle
         working-directory: uygulama/android
