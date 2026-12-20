@@ -50,6 +50,9 @@ jobs:
           sed -i 's|parent="Theme.SplashScreen">|parent="Theme.SplashScreen">\n        <item name="windowSplashScreenBackground">#000000</item>|' values/styles.xml
           grep -q "windowSplashScreenBackground" values/styles.xml
 
+      - name: Açılış ekranı sayfa yüklenene kadar kalsın
+        run: cp uygulama/yerel/MainActivity.java uygulama/android/app/src/main/java/com/konfeti/deneme/MainActivity.java
+
       - name: APK derle
         working-directory: uygulama/android
         run: |
