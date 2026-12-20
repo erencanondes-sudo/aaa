@@ -648,10 +648,10 @@ document.getElementById("seruvenHedefBolumu").style.display=acik ? "" : "none";
 if(!acik)document.getElementById("wordTargetLabel").innerHTML="KALAN KELİME";
 }
 
-/* Açılış ekranı (logo) kapanır; sayfa açıldığı için reklam istenmeye başlar */
+/* Açılış ekranı (logo) kapanır; açılan sayfa çizilip ekrana geldikten sonra (iki kare sonra) reklam istenmeye başlar */
 function yuklemeEkraniniKapat(){
 document.getElementById("sessionCheckScreen").style.display="none";
-yapayReklamBaslat();
+requestAnimationFrame(function(){ requestAnimationFrame(yapayReklamBaslat); });
 }
 
 /* Firebase hazır değilken giriş düğmelerine basılırsa */
