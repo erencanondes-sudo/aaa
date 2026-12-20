@@ -320,33 +320,6 @@ window.addEventListener("load",function(){ setTimeout(anaSayfaYerlestir,400); })
 if(document.fonts && document.fonts.ready)document.fonts.ready.then(anaSayfaYerlestir);
 
 
-/* Yapay reklam (deneme, gerçek AdMob gelene kadar): sayfa açıldıktan sonra GitHub'dan istenir (uygulamada ve telefonda kopyası
-   tutulmaz), 30 saniyede bir yenisi istenir. İnternet yoksa ya da gelmezse alan boş (ana renkte) kalır, varsa önceki reklam durur.
-   Reklamlar reklam/ klasöründe (reklamlar.json ve resimler); markalar uydurmadır. */
-const YAPAY_REKLAM_ADRESI="https://erencanondes-sudo.github.io/aaa/reklam/";
-let yapayReklamSira=Math.floor(Math.random()*1000);
-let yapayReklamBasladi=false;
-
-function yapayReklamIste(){
-fetch(YAPAY_REKLAM_ADRESI+"reklamlar.json?t="+Date.now(),{cache:"no-store"}).then(function(y){ return y.json(); }).then(function(v){
-let liste=v.reklamlar||[];
-if(!liste.length)return;
-let src=YAPAY_REKLAM_ADRESI+liste[yapayReklamSira++%liste.length];
-let img=new Image();
-img.className="yapay-reklam";
-img.alt="Reklam";
-img.onload=function(){ let alan=document.getElementById("reklamAlani"); alan.innerHTML=""; alan.appendChild(img); };
-img.src=src;
-}).catch(function(){});
-}
-
-function yapayReklamBaslat(){
-if(yapayReklamBasladi)return;
-yapayReklamBasladi=true;
-yapayReklamIste();
-setInterval(yapayReklamIste,30000);
-}
-
 function syncAdBanner(){
 
 let anyMenuVisible=adMenuScreenIds.some(function(id){
@@ -377,6 +350,34 @@ new MutationObserver(syncAdBanner).observe(el,{attributes:true,attributeFilter:[
 });
 
 })();
+
+
+/* Yapay reklam (deneme, gerçek AdMob gelene kadar): sayfa açıldıktan sonra GitHub'dan istenir (uygulamada ve telefonda kopyası
+   tutulmaz), 30 saniyede bir yenisi istenir. İnternet yoksa ya da gelmezse alan boş (ana renkte) kalır, varsa önceki reklam durur.
+   Reklamlar reklam/ klasöründe (reklamlar.json ve resimler); markalar uydurmadır. */
+const YAPAY_REKLAM_ADRESI="https://erencanondes-sudo.github.io/aaa/reklam/";
+let yapayReklamSira=Math.floor(Math.random()*1000);
+let yapayReklamBasladi=false;
+
+function yapayReklamIste(){
+fetch(YAPAY_REKLAM_ADRESI+"reklamlar.json?t="+Date.now(),{cache:"no-store"}).then(function(y){ return y.json(); }).then(function(v){
+let liste=v.reklamlar||[];
+if(!liste.length)return;
+let src=YAPAY_REKLAM_ADRESI+liste[yapayReklamSira++%liste.length];
+let img=new Image();
+img.className="yapay-reklam";
+img.alt="Reklam";
+img.onload=function(){ let alan=document.getElementById("reklamAlani"); alan.innerHTML=""; alan.appendChild(img); };
+img.src=src;
+}).catch(function(){});
+}
+
+function yapayReklamBaslat(){
+if(yapayReklamBasladi)return;
+yapayReklamBasladi=true;
+yapayReklamIste();
+setInterval(yapayReklamIste,30000);
+}
 
 
 const firebaseConfig={
