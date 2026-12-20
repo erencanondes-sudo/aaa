@@ -382,6 +382,9 @@ button{
     padding:50px 0;
     gap:15px;
 }
+/* Açılış: Android açılış ekranı gibi beyaz zemin, ortada logo (kayıtlı bilgi yoksa sunucu beklenirken de görünür) */
+#sessionCheckScreen{position:fixed;inset:0;z-index:10000;padding:0;background:#fff;}
+#sessionCheckScreen img{width:30vw;max-width:9rem;}
 
 .spinner{
     width:55px;

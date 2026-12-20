@@ -644,10 +644,9 @@ document.getElementById("seruvenHedefBolumu").style.display=acik ? "" : "none";
 if(!acik)document.getElementById("wordTargetLabel").innerHTML="KALAN KELİME";
 }
 
-/* "Yükleniyor" ekranı kapanır; Android uygulamasında açılış logosu da (logo o zamana kadar ekranda kalır) */
+/* Açılış ekranı (logo) kapanır */
 function yuklemeEkraniniKapat(){
 document.getElementById("sessionCheckScreen").style.display="none";
-try{ if(window.Capacitor && Capacitor.Plugins.SplashScreen)Capacitor.Plugins.SplashScreen.hide(); }catch(e){}
 }
 
 /* Firebase hazır değilken giriş düğmelerine basılırsa */

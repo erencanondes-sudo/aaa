@@ -1,11 +1,5 @@
 {
     "appId": "com.konfeti.deneme",
     "appName": "Konfeti",
-    "webDir": "www",
-    "plugins": {
-        "SplashScreen": {
-            "launchShowDuration": 3000,
-            "launchAutoHide": true
-        }
-    }
+    "webDir": "www"
 }
