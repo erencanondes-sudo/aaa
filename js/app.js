@@ -648,15 +648,34 @@ document.getElementById("seruvenHedefBolumu").style.display=acik ? "" : "none";
 if(!acik)document.getElementById("wordTargetLabel").innerHTML="KALAN KELİME";
 }
 
-/* Açılış ekranı (logo) kapanır; açılan sayfa çizilip ekrana geldikten sonra (iki kare sonra) reklam istenmeye başlar
-   ve uygulamaya (APK) haber verilir: Android'in açılış ekranı o ana kadar kalır */
+/* Açılış ekranı (logo) kapanır; açılan sayfa ekrana oturunca reklam istenmeye başlar
+   ve uygulamaya (APK) haber verilir: Android'in logo ekranı o ana kadar kalır */
 function yuklemeEkraniniKapat(){
 document.getElementById("sessionCheckScreen").style.display="none";
-requestAnimationFrame(function(){ requestAnimationFrame(function(){
+cizimOturunca(function(){
 window.konfetiCizildi=true;
 yapayReklamBaslat();
-}); });
+});
 }
+
+/* Ekran kareleri düzenli akana kadar bekler (art arda 5 kare, her biri 25 ms'den kısa): telefon sayfayı boyamayı yetiştirmiş olur.
+   En fazla 1 saniye bekler. */
+function cizimOturunca(fn){
+let bas=performance.now(), once=bas, duzgun=0;
+requestAnimationFrame(function kare(t){
+duzgun=(t-once<25) ? duzgun+1 : 0;
+once=t;
+if(duzgun>=5 || t-bas>=1000){ fn(); return; }
+requestAnimationFrame(kare);
+});
+}
+
+/* APK: uygulamanın logo katmanı kalkınca uygulama bunu çağırır; açılışta bekletilen ana sayfa konfetisi o zaman başlar */
+let acilisKonfetisiBekliyor=false;
+window.acilisBitti=function(){
+window.acilisBitti=null;
+if(acilisKonfetisiBekliyor){ acilisKonfetisiBekliyor=false; burstHomeConfetti(); }
+};
 
 /* Firebase hazır değilken giriş düğmelerine basılırsa */
 function firebaseBekleMetni(){
@@ -1047,8 +1066,9 @@ document.body.classList.add("home-active");
 
 setBottomNavActive("home");
 
-
-burstHomeConfetti();
+// APK'da açılış logosu kalkmadan konfeti başlamaz (logonun arkasında boşa gider, boyamayı da yavaşlatır)
+if(window.Capacitor && window.acilisBitti)acilisKonfetisiBekliyor=true;
+else burstHomeConfetti();
 
 // Bildirime basılarak açıldıysa Oyunlarım gösterilir
 if(location.search.indexOf("oyunlarim")>=0){

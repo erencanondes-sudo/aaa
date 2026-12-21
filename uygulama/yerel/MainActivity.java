@@ -13,8 +13,8 @@ import com.getcapacitor.BridgeActivity;
 
 /* Açılış: Android'in açılış ekranı (siyah zemin, logo) ve altında uygulamanın kendi aynı görünüşteki logo katmanı.
    Bazı telefonlar (Xiaomi/Poco gibi) Android'in açılış ekranını erken kapatır; katman o zaman da ekranı örter.
-   Sayfa ana sayfayı ya da giriş ekranını çizince window.konfetiCizildi=true yapar (uygulama 0,1 saniyede bir sorar);
-   katman, sayfanın o görüntüsü ekrana basılmaya hazır olunca kalkar. Sayfa 6 saniyede haber vermezse yine kalkar. */
+   Sayfa ana sayfayı ya da giriş ekranını çizip ekrana oturunca window.konfetiCizildi=true yapar (uygulama 0,1 saniyede bir sorar);
+   katman, sayfanın o görüntüsü ekrana basılmaya hazır olunca yumuşakça kalkar. Sayfa 6 saniyede haber vermezse yine kalkar. */
 public class MainActivity extends BridgeActivity {
     private volatile boolean hazir = false;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -63,9 +63,12 @@ public class MainActivity extends BridgeActivity {
         ((ViewGroup) getWindow().getDecorView()).addView(katman, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     }
 
+    /* Katman 0,15 saniyede kaybolur; sayfaya haber verilir (bekleyen açılış konfetisi başlar) */
     private void katmanKaldir() {
         if (katman == null) return;
-        ((ViewGroup) getWindow().getDecorView()).removeView(katman);
+        FrameLayout giden = katman;
         katman = null;
+        bridge.getWebView().evaluateJavascript("window.acilisBitti&&acilisBitti()", null);
+        giden.animate().alpha(0f).setDuration(150).withEndAction(() -> ((ViewGroup) getWindow().getDecorView()).removeView(giden));
     }
 }
