@@ -10,6 +10,7 @@ ENLİK   | ben, Test 13
 NALET   | ben, Test 13
 YATLI   | ben, Test 14
 DİZLİ   | ben, Test 18
+BAKAR   | ben, Test2 4
 
 TDK'ya bakılanlar (22.12.2026)
 SAMYELİ | ben, Test 7 | ayrı yazılıyor: "sam yeli"
@@ -26,3 +27,4 @@ DİLAN   | ben, Test 13
 DİLA    | ben, Test 13
 SAMİR   | ben, Test 12
 MİLAN   | ben, Test 20
+HAMİT   | ben, Test2 4
