@@ -3,7 +3,7 @@
    index.html'deki <script src="js/testoyunu.js"> satırını kaldırmak yeter.
 
    Klasik modun aynısı (aynı harf üretimi, kelime ve puan kuralları), şu farklarla:
-   harfler oyun boyunca sabit, süre 120 sn, oyun yalnız süre dolunca biter, "kelimeleri göster" yok.
+   harfler oyun boyunca sabit, süre 120 sn, oyun süre dolunca ya da "Oyunu bitir" ile biter, "kelimeleri göster" yok.
    Sunucuya, serüven ilerlemesine, madalyaya, istatistiğe hiçbir şey yazılmaz.
    Biten oyunlar yalnız bu telefonda (localStorage: konfetiTestOyunlari) kalıcı saklanır; uygulama kapanınca ya da
    yeni sürüm gelince silinmez, test numarası kaldığı yerden sürer. Yarım bırakılan oyun kaydedilmez.
@@ -15,14 +15,17 @@ const ANAHTAR="konfetiTestOyunlari";
 const SURE=120;
 
 let testAktif=false;   // şu anki oyun test oyunu mu
-let kayit=null;        // süren test oyununun kelimeleri: {kelimeler:[[kelime,sn]], gecersiz:[[kelime,sn]]}
+let kayit=null;        // süren test oyununun kelimeleri: {kelimeler:[[kelime,ilk harf sn,kabul sn]], gecersiz:[...]}
+let ilkHarf=null;      // yazılan kelimenin ilk harfine dokunulan an (sn); kelime silinince sıfırlanır
+let bitis=null;        // oyun nasıl bitti: null = süre doldu, sayı = o saniyede "Oyunu bitir"e basıldı
 
 function kayitlar(){
 try{ return JSON.parse(localStorage.getItem(ANAHTAR)) || []; }catch(e){ return []; }
 }
 
+/* Oyun başından geçen süre, saniyenin onda biriyle */
 function gecenSaniye(){
-return Math.max(0,Math.min(SURE,Math.round(SURE-(gameEndTime-Date.now())/1000)));
+return Math.round(Math.max(0,Math.min(SURE,SURE-(gameEndTime-Date.now())/1000))*10)/10;
 }
 
 /* ---------- Serüven sayfasının en altındaki kart (sayfa her çizildiğinde yeniden eklenir) ---------- */
@@ -67,9 +70,12 @@ let eskiNewGame=newGame;
 window.newGame=function(presetData){
 testAktif=!!(presetData && presetData.testOyunu);
 kayit=testAktif ? {kelimeler:[],gecersiz:[]} : null;
+ilkHarf=null;
+bitis=null;
 document.body.classList.toggle("test-oyunu",testAktif);
 let panel=document.getElementById("testOyunuSonuc");
 if(panel)panel.remove();
+bitirDugmesi(testAktif);
 return eskiNewGame.apply(this,arguments);
 };
 
@@ -93,6 +99,16 @@ if(testAktif)return;
 return eskiHarfLogAdd.apply(this,arguments);
 };
 
+// İlk harfe dokunma anı: yazılan kelime boşken ilk harf gelince alınır; kelime silinip boşalınca yeniden alınır
+let eskiUpdateWordOperationText=updateWordOperationText;
+window.updateWordOperationText=function(){
+if(testAktif && kayit){
+if(!wordSequence.length)ilkHarf=null;
+else if(ilkHarf===null)ilkHarf=gecenSaniye();
+}
+return eskiUpdateWordOperationText.apply(this,arguments);
+};
+
 let eskiCheckWord=checkWord;
 window.checkWord=function(){
 if(!testAktif || resultRecorded || !wordSequence.length)return eskiCheckWord.apply(this,arguments);
@@ -101,6 +117,8 @@ let kelime=wordSequence.map(function(s){ return s.value; }).join("");
 let zatenVardi=wordFound.has(kelime);
 let onceki=wordFound.size;
 let sn=gecenSaniye();
+let ilk=(ilkHarf===null) ? sn : ilkHarf;
+ilkHarf=null;   // kontrol edilince yazılan kelime boşalır
 
 // Harfler sabit: taşların canı bu kelimede bitmesin diye geçici olarak yükseltilir, sonra geri konur
 let canlar=wordTiles.map(function(t){ return t.life; });
@@ -118,8 +136,8 @@ updateWordTarget();
 }
 
 if(!kayit)return;
-if(wordFound.size>onceki)kayit.kelimeler.push([kelime,sn]);
-else if(!zatenVardi)kayit.gecersiz.push([kelime,sn]);
+if(wordFound.size>onceki)kayit.kelimeler.push([kelime,ilk,sn]);
+else if(!zatenVardi)kayit.gecersiz.push([kelime,ilk,sn]);
 };
 
 // Süre dolunca Klasik'in puan penceresi yerine test sonucu görünür
@@ -132,10 +150,12 @@ return eskiAnimate.apply(this,arguments);
 let eskiRecordGameEnd=recordGameEnd;
 window.recordGameEnd=function(finalScore){
 eskiRecordGameEnd.apply(this,arguments);
+if(testAktif)bitirDugmesi(false);
 if(!testAktif || !kayit)return;
 let ekran=document.getElementById("wordGameContent");
 if(!ekran || ekran.offsetParent===null){ kayit=null; return; }   // oyun ekranı açık değilse yarım sayılır
-let oyun={dil:aktifDil,sure:SURE,puan:finalScore,harfler:wordBaseLetters.slice(),kelimeler:kayit.kelimeler,gecersiz:kayit.gecersiz};
+let oyun={dil:aktifDil,sure:SURE,puan:finalScore,harfler:wordBaseLetters.slice(),kelimeler:kayit.kelimeler,gecersiz:kayit.gecersiz,
+tarih:Date.now(),surum:document.getElementById("surumAdi").textContent || "-",bitis:bitis};
 kayit=null;
 let hepsi=kayitlar();
 hepsi.push(oyun);
@@ -143,10 +163,48 @@ try{ localStorage.setItem(ANAHTAR,JSON.stringify(hepsi)); }catch(e){}
 sonucGoster(oyun,hepsi.length);
 };
 
+/* ---------- "Oyunu bitir" ---------- */
+
+/* Kontrol Et'in altında, arada o düğmenin boyu kadar boşlukla; yalnız süren test oyununda */
+function bitirDugmesi(goster){
+let kutu=document.getElementById("testOyunuBitirKutu");
+if(!goster){ if(kutu)kutu.remove(); return; }
+if(kutu)return;
+kutu=document.createElement("div");
+kutu.id="testOyunuBitirKutu";
+kutu.className="bottom-buttons";
+kutu.innerHTML="<button class=\"equal word-check-btn\" id=\"testOyunuBitir\" onclick=\"testOyunuBitir()\">Oyunu bitir</button>";
+document.querySelector("#wordGameContent .bottom-buttons").after(kutu);
+}
+
+/* Süresi dolmuş gibi biter (aynı puan ve kayıt), yalnız nasıl bittiği farklı yazılır */
+window.testOyunuBitir=function(){
+if(!testAktif || !kayit || resultRecorded)return;
+bitis=Math.floor(gecenSaniye());
+clearInterval(timer);
+let finalScore=computeFinalWordScore(score,wordAchievable.length,wordShowListBonus);
+document.getElementById("wordMessage").innerHTML=getWordScoreRatingInfo(finalScore).text || "Oyun bitti";
+recordGameEnd(finalScore);
+};
+
 /* ---------- Sonuç ve kopyalama ---------- */
 
+/* Kelime ve zamanlar: yeni kayıtta "ilk harf-kabul" (KALEM 0.9-2.1), eski kayıtta ilk harf yok ("-") */
 function liste(dizi){
-return dizi.length ? dizi.map(function(k){ return k[0]+" "+k[1]; }).join(", ") : "-";
+return dizi.length ? dizi.map(function(k){
+return k.length>2 ? k[0]+" "+k[1].toFixed(1)+"-"+k[2].toFixed(1) : k[0]+" --"+k[1];
+}).join(", ") : "-";
+}
+
+function tarihYaz(t){
+if(!t)return "-";
+let d=new Date(t), iki=function(n){ return (n<10 ? "0" : "")+n; };
+return iki(d.getDate())+"."+iki(d.getMonth()+1)+"."+d.getFullYear()+" "+iki(d.getHours())+":"+iki(d.getMinutes());
+}
+
+function bitisYaz(o){
+if(!("bitis" in o))return "-";
+return o.bitis===null ? "süre doldu" : o.bitis+". saniyede kendisi bitirdi";
 }
 
 function sonucGoster(oyun,no){
@@ -192,7 +250,8 @@ return onceki.then(function(){ return sozlukYukle(dil); }).then(function(s){ soz
 },Promise.resolve()).then(function(){
 metin=secilen.map(function(o,i){
 let paket=window.KonfetiOyun.DILLER[o.dil];
-return "Test "+(bas+i+1)+" | "+(paket ? paket.ad : o.dil)+" | "+o.sure+" sn | puan "+o.puan+"\n"
+return "Test "+(bas+i+1)+" | "+(paket ? paket.ad : o.dil)+" | "+o.sure+" sn | puan "+o.puan+" | "+tarihYaz(o.tarih)+" | "+(o.surum || "-")+"\n"
++"Bitiş: "+bitisYaz(o)+"\n"
 +"Harfler: "+o.harfler.join(" ")+"\n"
 +"Bulunan: "+sayilar(o.kelimeler.map(function(k){ return k[0]; }))+"\n"
 +"Olası: "+sayilar(olasiKelimeler(sozlukler[o.dil],o.harfler))+"\n"
@@ -224,6 +283,9 @@ stil.textContent=
 "body.test-oyunu #wordCards .tile-life,body.test-oyunu #showWordsBtn{visibility:hidden!important;}"
 // Test oyununda "🧪 Harf kaydı" görünmez (diğer oyunlarda olduğu gibi kalır)
 +"body.test-oyunu #harfLogBtn,body.test-oyunu #harfLogPanel{display:none!important;}"
+// "Oyunu bitir": Kontrol Et ile aynı boyda ve görünümde, altında; arada Kontrol Et'in boyu kadar boşluk
++"#wordGameContent #testOyunuBitirKutu{margin-top:calc(var(--oyun-g) * 0.2);}"
++"#testOyunuBitir{grid-column:2;background:#e74c3c;box-shadow:0 calc(var(--oyun-g) * 0.012) 0 #b03a2e;}"
 +"#testOyunuSonuc{margin:0.8em auto;padding:0.8em 1em;width:85%;background:#fff;border-radius:0.8em;color:#1e293b;font-size:0.8em;text-align:left;box-shadow:0 0.1em 0.4em rgba(15,23,42,.15);}"
 +"#testOyunuSonuc p{margin:0.4em 0;line-height:1.4;word-break:break-word;}"
 +"#testOyunuSonuc div{display:flex;gap:0.6em;margin-top:0.6em;}"
