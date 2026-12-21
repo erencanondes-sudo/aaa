@@ -1,0 +1,28 @@
+LİSTEDE OLMAYAN, ŞÜPHELİ KELİMELER
+Oyuncunun yazdığı, oyunun sözlüğünde olmayan ama geçerli olabilecek kelimeler.
+Özel adlar ve açık yazım hataları alınmadı.
+
+TDK'ya bakılacaklar
+BALİ    | ben, Test 6
+SENLİK  | ben, Test 10
+MİLİ    | ben, Test 12
+ENLİK   | ben, Test 13
+NALET   | ben, Test 13
+YATLI   | ben, Test 14
+DİZLİ   | ben, Test 18
+
+TDK'ya bakılanlar (22.12.2026)
+SAMYELİ | ben, Test 7 | ayrı yazılıyor: "sam yeli"
+FESLİ   | ben, Test 10 | yok
+İPLİ    | ben, Test 12 | yok
+KODLU   | ben, Test 4 | yok
+EFİL    | ben, Test 10 | tek başına yok
+PAR     | ben, Test 12 | tek başına yok
+
+Özel adlar
+ŞAKİR   | ben, Test 3
+CEVAT   | ben, Test 5
+DİLAN   | ben, Test 13
+DİLA    | ben, Test 13
+SAMİR   | ben, Test 12
+MİLAN   | ben, Test 20

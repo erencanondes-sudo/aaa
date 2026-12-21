@@ -1,0 +1,11 @@
+{
+  "botlar": {
+    "kötü":    { "bilgi": 10,  "bulma": 0.35, "hiz": 9.0 },
+    "orta":    { "bilgi": 3,   "bulma": 0.50, "hiz": 6.5 },
+    "iyi":     { "bilgi": 1,   "bulma": 0.65, "hiz": 4.5 },
+    "çok iyi": { "bilgi": 0.2, "bulma": 0.80, "hiz": 3.5 }
+  },
+  "uzunlukCarpani": 0.85,
+  "seyreklikCarpani": 0.80,
+  "enCokYavaslama": 4
+}
