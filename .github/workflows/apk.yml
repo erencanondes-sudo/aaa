@@ -52,8 +52,13 @@ jobs:
           # Açılış ekranından sonra Capacitor'ın teması (açılış ekranı kütüphanesi bunu bekler)
           sed -i 's|parent="Theme.SplashScreen">|parent="Theme.SplashScreen">\n        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>|' values/styles.xml
           grep -q "postSplashScreenTheme" values/styles.xml
+          # Açılış ekranında siyah zemin üstünde logo (Android 12 ve sonrası yuvarlak alana sığdırır; resimde kenar boşluğu var)
+          mkdir -p drawable-nodpi
+          cp ../../../../../simge/acilis_logo.png drawable-nodpi/acilis_logo.png
+          sed -i 's|parent="Theme.SplashScreen">|parent="Theme.SplashScreen">\n        <item name="windowSplashScreenAnimatedIcon">@drawable/acilis_logo</item>|' values/styles.xml
+          grep -q "windowSplashScreenAnimatedIcon" values/styles.xml
 
-      - name: Açılış ekranı sayfa yüklenene kadar kalsın
+      - name: Açılış ekranı sayfa çizilene kadar kalsın
         run: cp uygulama/yerel/MainActivity.java uygulama/android/app/src/main/java/com/konfeti/deneme/MainActivity.java
 
       - name: APK derle

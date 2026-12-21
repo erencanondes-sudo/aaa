@@ -648,10 +648,14 @@ document.getElementById("seruvenHedefBolumu").style.display=acik ? "" : "none";
 if(!acik)document.getElementById("wordTargetLabel").innerHTML="KALAN KELİME";
 }
 
-/* Açılış ekranı (logo) kapanır; açılan sayfa çizilip ekrana geldikten sonra (iki kare sonra) reklam istenmeye başlar */
+/* Açılış ekranı (logo) kapanır; açılan sayfa çizilip ekrana geldikten sonra (iki kare sonra) reklam istenmeye başlar
+   ve uygulamaya (APK) haber verilir: Android'in açılış ekranı o ana kadar kalır */
 function yuklemeEkraniniKapat(){
 document.getElementById("sessionCheckScreen").style.display="none";
-requestAnimationFrame(function(){ requestAnimationFrame(yapayReklamBaslat); });
+requestAnimationFrame(function(){ requestAnimationFrame(function(){
+window.konfetiCizildi=true;
+yapayReklamBaslat();
+}); });
 }
 
 /* Firebase hazır değilken giriş düğmelerine basılırsa */
