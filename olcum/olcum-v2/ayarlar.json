@@ -1,0 +1,73 @@
+{
+  "TAHMIN": "Aşağıdaki seviyeler bölümü tahmindir (iyi dışında kayda dayanmaz). Öteki bölümler oyun kayıtlarından çıkarıldı.",
+  "seviyeler": {
+    "adlar": [
+      "kötü",
+      "orta",
+      "iyi",
+      "çok iyi"
+    ],
+    "hedefPuanOrani": [
+      0.375,
+      0.675,
+      1,
+      1.325
+    ],
+    "kendiSeviyesi": [
+      0.575,
+      0.575,
+      0.7,
+      0.7
+    ],
+    "bilgiKaymasi": [
+      1,
+      0.5,
+      0,
+      -0.7
+    ],
+    "dusunmeCarpani": [
+      3.7392,
+      1.6689,
+      1,
+      0.6704
+    ]
+  },
+  "bilgi": {
+    "yariBilinen": 0.7227,
+    "egim": 0.9767,
+    "enAz": 0.1083
+  },
+  "arama": {
+    "harf3": 0.8419,
+    "harf4": 0.6127,
+    "fazlaHarf": 0.7256,
+    "joker": 0.1929,
+    "enAz": 1.6232,
+    "zorluk": 14.3589,
+    "yavaslama": 2.15625
+  },
+  "zincir": {
+    "sonaEkle": 0.7419,
+    "ekle": 0.1379,
+    "degistir": 0.1446,
+    "cikar": 0.0319,
+    "dusunme": 0.6805,
+    "dusunmeOynama": 1.1021
+  },
+  "ikili": {
+    "sabit": -52.446,
+    "carpan": 27.6633,
+    "sapma": 13.3712,
+    "enCokKalan": 416,
+    "bulma": 0.9007,
+    "bilgiKolayligi": 2,
+    "dusunme": 0.5259,
+    "dusunmeOynama": 0.7403
+  },
+  "yazma": {
+    "sabit": -0.2398,
+    "harf": 0.341,
+    "joker": 0.604,
+    "oynama": 0.3765
+  }
+}
