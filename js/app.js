@@ -649,13 +649,23 @@ if(!acik)document.getElementById("wordTargetLabel").innerHTML="KALAN KELİME";
 }
 
 /* Açılış ekranı (logo) kapanır; açılan sayfa ekrana oturunca reklam istenmeye başlar
-   ve uygulamaya (APK) haber verilir: Android'in logo ekranı o ana kadar kalır */
+   ve uygulamaya (APK) doğrudan haber verilir: Android'in logo ekranı o ana kadar kalır */
 function yuklemeEkraniniKapat(){
 document.getElementById("sessionCheckScreen").style.display="none";
 cizimOturunca(function(){
+if(window.konfetiCizildi)return;
 window.konfetiCizildi=true;
+if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.KonfetiAcilis)Capacitor.Plugins.KonfetiAcilis.hazir();
 yapayReklamBaslat();
+acilisSonrasi.splice(0).forEach(function(f){ f(); });
 });
+}
+
+/* Telefonu yoran yüklemeler (Firebase, düello/turnuva kodu, sözlük) sayfa ekrana oturduktan sonra başlar */
+const acilisSonrasi=[];
+function acilistanSonra(f){
+if(window.konfetiCizildi)f();
+else acilisSonrasi.push(f);
 }
 
 /* Ekran kareleri düzenli akana kadar bekler (art arda 5 kare, her biri 25 ms'den kısa): telefon sayfayı boyamayı yetiştirmiş olur.
@@ -700,9 +710,16 @@ onLoginSuccess(uid,kayitli,true);
 if(kayitliBelge())acilisIste().then(function(v){ acilisUygula(uid,v); }).catch(function(){});
 }
 
-// Düello/turnuva kodu ve Firebase ana ekran çizildikten sonra yüklenir
+// Düello/turnuva kodu ve Firebase: kayıtlı girişte ana sayfa ekrana oturduktan sonra yüklenir;
+// kayıt yoksa hemen (giriş ekranı Firebase'i bekler)
+if(uid && kayitli){
+acilistanSonra(ekKodYukle);
+acilistanSonra(firebaseYukle);
+}
+else{
 ekKodYukle();
 firebaseYukle();
+}
 
 });
 
@@ -3536,9 +3553,9 @@ if(action)action();
 return true;
 }
 
-/* Oyun dilinin sözlüğü gelince bütün dillerin sözlükleri arka planda telefona indirilir (service worker önbelleği).
-   Uygulamada (APK) sözlükler zaten içinde olduğu için indirilmez. */
-window.addEventListener("load",function(){
+/* Oyun dilinin sözlüğü açılış bitince yüklenir; gelince bütün dillerin sözlükleri arka planda telefona indirilir
+   (service worker önbelleği). Uygulamada (APK) sözlükler zaten içinde olduğu için indirilmez. */
+acilistanSonra(function(){
 sozlukYukle(oyunDili()).then(function(){
 if(window.Capacitor || !navigator.serviceWorker)return;
 navigator.serviceWorker.ready.then(function(k){

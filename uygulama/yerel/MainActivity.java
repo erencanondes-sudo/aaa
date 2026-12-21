@@ -10,43 +10,51 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import androidx.core.splashscreen.SplashScreen;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
 
 /* Açılış: Android'in açılış ekranı (siyah zemin, logo) ve altında uygulamanın kendi aynı görünüşteki logo katmanı.
    Bazı telefonlar (Xiaomi/Poco gibi) Android'in açılış ekranını erken kapatır; katman o zaman da ekranı örter.
-   Sayfa ana sayfayı ya da giriş ekranını çizip ekrana oturunca window.konfetiCizildi=true yapar (uygulama 0,1 saniyede bir sorar);
+   Sayfa ana sayfayı ya da giriş ekranını çizip ekrana oturunca KonfetiAcilis.hazir() ile doğrudan haber verir;
    katman, sayfanın o görüntüsü ekrana basılmaya hazır olunca yumuşakça kalkar. Sayfa 6 saniyede haber vermezse yine kalkar. */
 public class MainActivity extends BridgeActivity {
     private volatile boolean hazir = false;
-    private final Handler handler = new Handler(Looper.getMainLooper());
     private FrameLayout katman;
+
+    /* Sayfanın "ekrana oturdum" haberi */
+    @CapacitorPlugin(name = "KonfetiAcilis")
+    public static class AcilisEklentisi extends Plugin {
+        @PluginMethod
+        public void hazir(PluginCall call) {
+            MainActivity etkinlik = (MainActivity) getActivity();
+            etkinlik.runOnUiThread(etkinlik::sayfaHazir);
+            call.resolve();
+        }
+    }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(AcilisEklentisi.class);
         // Koşul, Capacitor kurulduktan sonra verilir: önce verilirse pencere erken oluşur ve uygulama kapanır
         SplashScreen acilis = SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
         katmanKoy();
         acilis.setKeepOnScreenCondition(() -> !hazir);
-        handler.postDelayed(() -> {
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
             hazir = true;
             katmanKaldir();
         }, 6000);
-        handler.post(new Runnable() {
+    }
+
+    private void sayfaHazir() {
+        if (hazir) return;
+        hazir = true;
+        bridge.getWebView().postVisualStateCallback(0, new WebView.VisualStateCallback() {
             @Override
-            public void run() {
-                if (hazir) return;
-                WebView webView = bridge.getWebView();
-                webView.evaluateJavascript("window.konfetiCizildi===true", (sonuc) -> {
-                    if (hazir || !"true".equals(sonuc)) return;
-                    hazir = true;
-                    webView.postVisualStateCallback(0, new WebView.VisualStateCallback() {
-                        @Override
-                        public void onComplete(long istek) {
-                            katmanKaldir();
-                        }
-                    });
-                });
-                handler.postDelayed(this, 100);
+            public void onComplete(long istek) {
+                katmanKaldir();
             }
         });
     }
