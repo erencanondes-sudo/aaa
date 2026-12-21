@@ -939,10 +939,29 @@ return;
 scrollEl.innerHTML=kisiler.map(function(u){ return buildHomeClcCardHtml(u); }).join("")
 +"<div class=\"clc-more-card\" onclick=\"openChallengeRandom()\"><span>Devamını gör<br>&gt;&gt;</span></div>";
 clcAdlariKisalt();
+ilkResimleriBirlikteGoster(scrollEl);
 
 scrollEl.onscroll=updateHomeClcArrow;
 updateHomeClcArrow();
 
+}
+
+/* Şeridin ilk 3 resmi üçü de hazır olunca birlikte belirir (hazırsa beklemeden görünür);
+   ötekiler kaydırmayı beklemeden, telefon boşta kalınca yüklenir */
+function ilkResimleriBirlikteGoster(scrollEl){
+let resimler=[].slice.call(scrollEl.querySelectorAll(".clc-avatar .av-img"));
+let ilk=resimler.slice(0,3), kalan=resimler.slice(3);
+let hazir=ilk.every(function(r){ return r.complete && r.naturalWidth>0; });
+ilk.forEach(function(r){
+r.loading="eager";
+if(!hazir)r.classList.add("bekliyor");
+});
+Promise.all(ilk.map(function(r){ return r.decode().catch(function(){}); })).then(function(){
+ilk.forEach(function(r){ r.classList.remove("bekliyor"); });
+(window.requestIdleCallback||setTimeout)(function(){
+kalan.forEach(function(r){ r.loading="eager"; });
+});
+});
 }
 
 /* ---------- Düello ayrıntısı ---------- */
