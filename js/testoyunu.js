@@ -159,21 +159,49 @@ panel.innerHTML="<b>Test "+no+" · puan "+oyun.puan+"</b>"
 document.querySelector("#wordGameContent .word-info").after(panel);
 }
 
+/* Kelime sayısı, toplam ve harf sayısına göre: "33 (2 harfli 16, 3 harfli 5, ...)" */
+function sayilar(kelimeler){
+let say={};
+kelimeler.forEach(function(k){ say[k.length]=(say[k.length]||0)+1; });
+let boylar=Object.keys(say).map(Number).sort(function(a,b){ return a-b; });
+return kelimeler.length+(boylar.length ? " ("+boylar.map(function(n){ return n+" harfli "+say[n]; }).join(", ")+")" : "");
+}
+
+/* Olası: o harfler ve bir jokerle oyunun kurallarına göre yazılabilen bütün kelimeler (kopyalarken hesaplanır) */
+function olasiKelimeler(sozluk,harfler){
+let sonuc=[];
+sozluk.forEach(function(k){ if(window.KonfetiOyun.kurulabilir(k,harfler,1))sonuc.push(k); });
+return sonuc;
+}
+
 /* son verilirse son o kadar oyun (azsa hepsi), verilmezse hepsi; test numaraları kayıttaki sırayla */
 window.testOyunuKopyala=function(dugme,son){
 let hepsi=kayitlar();
 let bas=son ? Math.max(0,hepsi.length-son) : 0;
-let metin=hepsi.slice(bas).map(function(o,i){
+let secilen=hepsi.slice(bas);
+let yazi=dugme.querySelector("b") || dugme;
+let eskiYazi=yazi.textContent;
+let metin="";
+function tamam(){ yazi.textContent=metin ? "Kopyalandı" : "Kayıtlı test yok"; setTimeout(function(){ yazi.textContent=eskiYazi; },1500); }
+if(!secilen.length){ tamam(); return; }
+yazi.textContent="Hazırlanıyor…";
+let diller=Array.from(new Set(secilen.map(function(o){ return o.dil; })));
+let sozlukler={};
+diller.reduce(function(onceki,dil){
+return onceki.then(function(){ return sozlukYukle(dil); }).then(function(s){ sozlukler[dil]=s; });
+},Promise.resolve()).then(function(){
+metin=secilen.map(function(o,i){
 let paket=window.KonfetiOyun.DILLER[o.dil];
 return "Test "+(bas+i+1)+" | "+(paket ? paket.ad : o.dil)+" | "+o.sure+" sn | puan "+o.puan+"\n"
 +"Harfler: "+o.harfler.join(" ")+"\n"
++"Bulunan: "+sayilar(o.kelimeler.map(function(k){ return k[0]; }))+"\n"
++"Olası: "+sayilar(olasiKelimeler(sozlukler[o.dil],o.harfler))+"\n"
 +"Kelimeler: "+liste(o.kelimeler)+"\n"
 +"Geçersiz: "+liste(o.gecersiz);
 }).join("\n\n");
-let yazi=dugme.querySelector("b") || dugme;
-let eskiYazi=yazi.textContent;
-function tamam(){ yazi.textContent=metin ? "Kopyalandı" : "Kayıtlı test yok"; setTimeout(function(){ yazi.textContent=eskiYazi; },1500); }
-if(!metin){ tamam(); return; }
+kopyala();
+});
+function kopyala(){
 function eskiYol(){
 let alan=document.createElement("textarea");
 alan.value=metin;
@@ -185,6 +213,7 @@ tamam();
 }
 if(navigator.clipboard && navigator.clipboard.writeText)navigator.clipboard.writeText(metin).then(tamam,eskiYol);
 else eskiYol();
+}
 };
 
 /* ---------- Görünüm ---------- */
@@ -193,6 +222,8 @@ let stil=document.createElement("style");
 stil.textContent=
 // Harfler sabit olduğu için taş canları ve "kelimeleri göster" düğmesi gizli
 "body.test-oyunu #wordCards .tile-life,body.test-oyunu #showWordsBtn{visibility:hidden!important;}"
+// Test oyununda "🧪 Harf kaydı" görünmez (diğer oyunlarda olduğu gibi kalır)
++"body.test-oyunu #harfLogBtn,body.test-oyunu #harfLogPanel{display:none!important;}"
 +"#testOyunuSonuc{margin:0.8em auto;padding:0.8em 1em;width:85%;background:#fff;border-radius:0.8em;color:#1e293b;font-size:0.8em;text-align:left;box-shadow:0 0.1em 0.4em rgba(15,23,42,.15);}"
 +"#testOyunuSonuc p{margin:0.4em 0;line-height:1.4;word-break:break-word;}"
 +"#testOyunuSonuc div{display:flex;gap:0.6em;margin-top:0.6em;}"
