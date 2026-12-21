@@ -15,7 +15,7 @@ const ANAHTAR="konfetiTestOyunlari";
 const SURE=120;
 
 let testAktif=false;   // şu anki oyun test oyunu mu
-let kayit=null;        // süren test oyununun kelimeleri: {kelimeler:[[kelime,ilk harf sn,kabul sn]], gecersiz:[...]}
+let kayit=null;        // süren test oyunu: {kelimeler:[[kelime,ilk harf sn,kabul sn]], gecersiz:[...], dizilis, karistirma:[[sn,diziliş]]}
 let ilkHarf=null;      // yazılan kelimenin ilk harfine dokunulan an (sn); kelime silinince sıfırlanır
 let bitis=null;        // oyun nasıl bitti: null = süre doldu, sayı = o saniyede "Oyunu bitir"e basıldı
 
@@ -69,7 +69,7 @@ newGame({testOyunu:true});
 let eskiNewGame=newGame;
 window.newGame=function(presetData){
 testAktif=!!(presetData && presetData.testOyunu);
-kayit=testAktif ? {kelimeler:[],gecersiz:[]} : null;
+kayit=testAktif ? {kelimeler:[],gecersiz:[],dizilis:"-",karistirma:[]} : null;
 ilkHarf=null;
 bitis=null;
 document.body.classList.toggle("test-oyunu",testAktif);
@@ -82,7 +82,24 @@ return eskiNewGame.apply(this,arguments);
 // Harfler Klasik'teki gibi üretilir (generateWordGameData)
 let eskiStartWordRound=startWordRound;
 window.startWordRound=function(presetData){
-return eskiStartWordRound.call(this,(presetData && presetData.testOyunu) ? null : presetData);
+let sonuc=eskiStartWordRound.call(this,(presetData && presetData.testOyunu) ? null : presetData);
+if(testAktif && kayit)kayit.dizilis=dizilis();   // oyun başındaki diziliş
+return sonuc;
+};
+
+/* Taşların ekrandaki sırası: soldan sağa, yukarıdan aşağıya (4 sütun), satırlar " / " ile; joker ★ */
+function dizilis(){
+let harfler=wordTiles.map(function(t){ return t.letter; }), satirlar=[];
+for(let i=0;i<harfler.length;i+=4)satirlar.push(harfler.slice(i,i+4).join(" "));
+return satirlar.join(" / ");
+}
+
+// Karıştırma tuşu: her basıştan sonraki diziliş, basıldığı saniyeyle
+let eskiShuffleWordTiles=shuffleWordTiles;
+window.shuffleWordTiles=function(){
+let sonuc=eskiShuffleWordTiles.apply(this,arguments);
+if(testAktif && kayit && !resultRecorded)kayit.karistirma.push([gecenSaniye(),dizilis()]);
+return sonuc;
 };
 
 // Oyundan çıkılırsa (sayfa değişirse) yarım oyun kaydedilmez
@@ -155,7 +172,7 @@ if(!testAktif || !kayit)return;
 let ekran=document.getElementById("wordGameContent");
 if(!ekran || ekran.offsetParent===null){ kayit=null; return; }   // oyun ekranı açık değilse yarım sayılır
 let oyun={dil:aktifDil,sure:SURE,puan:finalScore,harfler:wordBaseLetters.slice(),kelimeler:kayit.kelimeler,gecersiz:kayit.gecersiz,
-tarih:Date.now(),surum:document.getElementById("surumAdi").textContent || "-",bitis:bitis};
+dizilis:kayit.dizilis,karistirma:kayit.karistirma,tarih:Date.now(),surum:document.getElementById("surumAdi").textContent || "-",bitis:bitis};
 kayit=null;
 let hepsi=kayitlar();
 hepsi.push(oyun);
@@ -200,6 +217,13 @@ function tarihYaz(t){
 if(!t)return "-";
 let d=new Date(t), iki=function(n){ return (n<10 ? "0" : "")+n; };
 return iki(d.getDate())+"."+iki(d.getMonth()+1)+"."+d.getFullYear()+" "+iki(d.getHours())+":"+iki(d.getMinutes());
+}
+
+/* Diziliş ve karıştırmalar; eski kayıtlarda bu bilgi yok ("-") */
+function karistirmaYaz(o){
+if(!("dizilis" in o))return "Diziliş: -\nKarıştırma: -";
+return "Diziliş: 0.0 "+o.dizilis+"\nKarıştırma: "+o.karistirma.length+" kez"
++o.karistirma.map(function(k){ return "\n"+k[0].toFixed(1)+" "+k[1]; }).join("");
 }
 
 function bitisYaz(o){
@@ -253,6 +277,7 @@ let paket=window.KonfetiOyun.DILLER[o.dil];
 return "Test "+(bas+i+1)+" | "+(paket ? paket.ad : o.dil)+" | "+o.sure+" sn | puan "+o.puan+" | "+tarihYaz(o.tarih)+" | "+(o.surum || "-")+"\n"
 +"Bitiş: "+bitisYaz(o)+"\n"
 +"Harfler: "+o.harfler.join(" ")+"\n"
++karistirmaYaz(o)+"\n"
 +"Bulunan: "+sayilar(o.kelimeler.map(function(k){ return k[0]; }))+"\n"
 +"Olası: "+sayilar(olasiKelimeler(sozlukler[o.dil],o.harfler))+"\n"
 +"Kelimeler: "+liste(o.kelimeler)+"\n"
