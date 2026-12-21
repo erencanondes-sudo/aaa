@@ -15,8 +15,10 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        SplashScreen.installSplashScreen(this).setKeepOnScreenCondition(() -> !hazir);
+        // Koşul, Capacitor kurulduktan sonra verilir: önce verilirse pencere erken oluşur ve uygulama kapanır
+        SplashScreen acilis = SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
+        acilis.setKeepOnScreenCondition(() -> !hazir);
         bridge.addWebViewListener(new WebViewListener() {
             @Override
             public void onPageLoaded(WebView webView) {
