@@ -193,12 +193,12 @@ h+="<span class=\"oy-status\">"+durum+"</span>";
 h+="</div>";
 
 let oyna="";
-if(sira)oyna="<button class=\"oy-btn "+(sira.basladi ? "oy-btn-continue" : "oy-btn-play")+"\" onclick=\"playChallenge('"+d.oyun.id+"')\"><i class=\"fa-solid fa-play\"></i> "+(sira.basladi ? "Devam Et" : "Oyna")+"</button>";
+if(sira)oyna=btnHtml({tema:sira.basladi ? "turuncu" : "yesil",baslik:sira.basladi ? "Devam Et" : "Oyna",ok:false,onclick:"playChallenge('"+d.oyun.id+"')"});
 
 h+="<div class=\"oy-actions\">";
-h+="<button class=\"oy-btn oy-btn-view\" onclick=\"openChallengeDetail('"+d.oyun.id+"',null,null,'ongoing')\"><i class=\"fa-solid fa-eye\"></i> Görüntüle</button>";
+h+=btnHtml({tema:"mavi",baslik:"Görüntüle",ok:false,onclick:"openChallengeDetail('"+d.oyun.id+"',null,null,'ongoing')"});
 h+=oyna;
-h+="<button class=\"oy-btn oy-btn-msg\" onclick=\"openChallengeDetail('"+d.oyun.id+"',null,null,'ongoing')\"><i class=\"fa-solid fa-comment-dots\"></i> Mesaj"+mesajRozeti(d)+"</button>";
+h+=btnHtml({tema:"turkuaz",baslik:"Mesaj",ok:false,rozet:mesajRozeti(d),onclick:"openChallengeDetail('"+d.oyun.id+"',null,null,'ongoing')"});
 h+="</div>";
 h+="</div>";
 h+="</div>";
@@ -238,9 +238,9 @@ h+="<div class=\"oy-user-info\"><span class=\"clickable-name oy-username\""+tik+
 h+="<span class=\"oy-status\">"+sonuc+(d.oyun.status==="doldu" ? "" : " · "+t.benim+"-"+t.rakibin)+"</span>";
 h+="</div>";
 h+="<div class=\"oy-actions\">";
-h+="<button class=\"oy-btn oy-btn-view\" onclick=\"openChallengeDetail('"+d.oyun.id+"',null,null,'oyunlarim')\"><i class=\"fa-solid fa-eye\"></i> Görüntüle</button>";
-h+="<button class=\"oy-btn oy-btn-brown\" onclick=\""+meydanOku+"\">⚔️ Meydan Oku</button>";
-h+="<button class=\"oy-btn oy-btn-msg\" onclick=\"openChallengeDetail('"+d.oyun.id+"',null,null,'oyunlarim')\"><i class=\"fa-solid fa-comment-dots\"></i> Mesaj"+mesajRozeti(d)+"</button>";
+h+=btnHtml({tema:"mavi",baslik:"Görüntüle",ok:false,onclick:"openChallengeDetail('"+d.oyun.id+"',null,null,'oyunlarim')"});
+h+=btnHtml({tema:"mor",baslik:"Meydan Oku",ok:false,onclick:meydanOku});
+h+=btnHtml({tema:"turkuaz",baslik:"Mesaj",ok:false,rozet:mesajRozeti(d),onclick:"openChallengeDetail('"+d.oyun.id+"',null,null,'oyunlarim')"});
 h+="</div>";
 h+="</div>";
 h+="</div>";
@@ -271,8 +271,8 @@ h+="<div class=\"oy-status\" style=\"text-align:left;white-space:normal;margin-t
 }
 else if(o.durum==="bekliyor" && o.gelen){
 h+="<div class=\"oy-actions\">";
-h+="<button class=\"oy-btn oy-btn-accept\" onclick=\"respondChallenge('"+o.id+"',true)\">✅ Kabul Et</button>";
-h+="<button class=\"oy-btn oy-btn-decline\" onclick=\"respondChallenge('"+o.id+"',false)\">❌ Reddet</button>";
+h+=btnHtml({tema:"yesil",baslik:"Kabul Et",ok:false,onclick:"respondChallenge('"+o.id+"',true)"});
+h+=btnHtml({tema:"kirmizi",baslik:"Reddet",ok:false,onclick:"respondChallenge('"+o.id+"',false)"});
 h+="</div>";
 }
 else if(o.durum==="bekliyor"){
@@ -296,7 +296,7 @@ let tur=gecmis ? "tournament-past" : (davet ? "tournament-invite" : "tournament-
 let sira2=davet ? "" : " style=\"order:"+oyOrder(gecmis ? false : !sira,Math.floor(((gecmis ? d.oyun.endsAt : d.oyun.createdAt)||0)/1000))+"\"";
 
 let h="<div class=\"oy-card\""+sira2+" data-lp-id=\""+d.oyun.id+"\" data-lp-type=\""+tur+"\">";
-h+="<div class=\"oy-shield\"><div class=\"oy-shield-inner\"><span class=\"oy-swords\">🏆</span></div></div>";
+h+=ikonHtml("bireysel-turnuva","oy-turnuva-ikon");
 h+="<div class=\"oy-content\">";
 h+="<div class=\"oy-card-header\">";
 h+="<div class=\"oy-user-info\"><span class=\"oy-username\">"+baslik+"</span></div>";
@@ -307,8 +307,8 @@ if(davet){
 
 if(kurucu)h+="<div class=\"oy-status\" style=\"text-align:left;white-space:normal;margin-top:2px;margin-bottom:8px;\">"+kurucu.username+" seni turnuvaya davet etti.</div>";
 h+="<div class=\"oy-actions\">";
-h+="<button class=\"oy-btn oy-btn-accept\" onclick=\"respondChallenge('"+d.oyun.id+"',true)\"><i class=\"fa-solid fa-trophy\"></i> Katıl</button>";
-h+="<button class=\"oy-btn oy-btn-decline\" onclick=\"respondChallenge('"+d.oyun.id+"',false)\"><i class=\"fa-solid fa-xmark\"></i> Reddet</button>";
+h+=btnHtml({tema:"yesil",baslik:"Katıl",ok:false,onclick:"respondChallenge('"+d.oyun.id+"',true)"});
+h+=btnHtml({tema:"kirmizi",baslik:"Reddet",ok:false,onclick:"respondChallenge('"+d.oyun.id+"',false)"});
 h+="</div>";
 
 }
@@ -319,12 +319,12 @@ let kilitli=false;
 for(let i=d.oyun.acikOyun;i<d.oyun.format;i++){ if(!(turBul(ben,i) && turBul(ben,i).bitti))kilitli=true; }
 
 h+="<div class=\"oy-actions\">";
-h+="<button class=\"oy-btn oy-btn-view\" onclick=\"kisiselTurnuvaAc('"+d.oyun.id+"')\"><i class=\"fa-solid fa-eye\"></i> Görüntüle</button>";
+h+=btnHtml({tema:"mavi",baslik:"Görüntüle",ok:false,onclick:"kisiselTurnuvaAc('"+d.oyun.id+"')"});
 if(!gecmis){
-if(sira)h+="<button class=\"oy-btn oy-btn-play\" onclick=\"playChallenge('"+d.oyun.id+"')\"><i class=\"fa-solid fa-play\"></i> Oyna</button>";
-else h+="<button class=\"oy-btn oy-btn-play\" disabled><i class=\"fa-solid fa-check\"></i> "+(kilitli ? "Bugün tamam" : "Oynadın")+"</button>";
+if(sira)h+=btnHtml({tema:"yesil",baslik:"Oyna",ok:false,onclick:"playChallenge('"+d.oyun.id+"')"});
+else h+=btnHtml({tema:"yesil",baslik:kilitli ? "Bugün tamam" : "Oynadın",ok:false,kapali:true});
 }
-h+="<button class=\"oy-btn oy-btn-msg\" onclick=\"kisiselTurnuvaAc('"+d.oyun.id+"')\"><i class=\"fa-solid fa-comment-dots\"></i> Mesaj<span class=\"badge\" style=\"display:none;\">0</span></button>";
+h+=btnHtml({tema:"turkuaz",baslik:"Mesaj",ok:false,onclick:"kisiselTurnuvaAc('"+d.oyun.id+"')"});
 h+="</div>";
 
 }
@@ -685,7 +685,7 @@ Object.keys(RASTGELE_DUGMELERI).forEach(function(b){
 let dugme=document.getElementById(RASTGELE_DUGMELERI[b]);
 let bekleyen=r && String(r.bicim)===b;
 dugme.style.opacity=bekleyen ? "0.55" : "";
-dugme.querySelector(".menu-copy span").textContent=bekleyen
+dugme.querySelector(".btn-alt").textContent=bekleyen
 ? "Rakip aranıyor… "+Math.max(1,Math.ceil((r.bitis-Date.now())/3600000))+" saat kaldı"
 : RASTGELE_ALT_YAZI[b];
 });
@@ -697,7 +697,7 @@ let rastgeleIsteniyor=false;
 function rastgeleUyariGoster(r,secili){
 let ad=r.bicim===1 ? "Çetrefilli 1 oyun" : r.bicim===3 ? "Çetrefilli 3 oyun" : "Herhangi biri";
 let html="<div style=\"text-align:center;padding:6px 4px 2px 4px;\">";
-html+="<div style=\"font-size:34px;margin-bottom:8px;\">⚠️</div>";
+html+=ikonHtml("uyari","pencere-ikon");
 if(secili)html+="<p style=\"font-size:16px;font-weight:800;color:#192a56;margin:0;\">Rastgele eşleşme isteği iptal edilemez</p>";
 else{
 html+="<p style=\"font-size:16px;font-weight:800;color:#192a56;margin:0 0 10px 0;\">Zaten rakip aranıyor</p>";
@@ -785,7 +785,7 @@ if(inModal){
 
 let html="<div id=\"modalChallengeEnvelope\" class=\"envelope-anim\" style=\"font-size:60px;margin:10px 0;text-align:center;\">✉️</div>";
 html+="<p class=\"screen-title\">"+mesaj+"</p>";
-html+="<button class=\"menu-card full-card purple\" style=\"margin-top:16px;\" onclick=\"closeDetailModal();goToHistoryFromChallengeDone();\"><div class=\"icon-circle\">🎮</div><div class=\"menu-copy\"><b>Oyunlarım</b><span>Devam eden oyunların</span></div><div class=\"arrow\">›</div></button>";
+html+=btnHtml({tema:"mavi",ikonHtml:"<img src=\"images/ana/oyunlarim.webp\" alt=\"\">",baslik:"Oyunlarım",alt:"Devam eden oyunların",onclick:"closeDetailModal();goToHistoryFromChallengeDone();"});
 document.getElementById("detailModalContent").innerHTML=html;
 zarfUcur(document.getElementById("modalChallengeEnvelope"));
 
@@ -937,7 +937,7 @@ return;
 }
 
 scrollEl.innerHTML=kisiler.map(function(u){ return buildHomeClcCardHtml(u); }).join("")
-+"<div class=\"clc-more-card\" onclick=\"openChallengeRandom()\"><span>Devamını gör<br>&gt;&gt;</span></div>";
++btnHtml({tema:"mor",sinif:"clc-devami",baslik:"Devamını gör",onclick:"openChallengeRandom()"});
 clcAdlariKisalt();
 
 scrollEl.onscroll=updateHomeClcArrow;
@@ -961,7 +961,7 @@ document.getElementById("challengeDetailBottomSection").innerHTML="";
 // Telefondaki bilgiyle çizilir; sohbet bağlantısı açılınca güncel ayrıntı da gelir (ayrı istek yok)
 let e=duelloKaydi(id);
 if(e)ayrintiCiz(duelloD(e));
-else document.getElementById("challengeDetailContent").innerHTML="<p style=\"color:#7b8fae;font-size:0.85em;\">"+HATA_METINLERI["oyun-yok"]+"</p>";
+else document.getElementById("challengeDetailContent").innerHTML="<p class=\"oda-bos\">"+HATA_METINLERI["oyun-yok"]+"</p>";
 
 sohbetAc(id);
 
@@ -972,24 +972,8 @@ function ayrintiCiz(d){
 let g=rakipGorunumu(d);
 let ben=benBul(d),r=rakipBul(d);
 let myAvatar=(currentUser && currentUser.avatarEmoji)||"👤";
-
-document.getElementById("challengeDetailTitle").innerHTML="<span class=\"cd-title-avatar\">"+avatarHtml(g.avatar)+"</span><span class=\"cd-title-text\">"+g.ad+dilEtiketi(g.dil)+" ile Düello</span>";
-
-let top="";
 let kalanMs=d.oyun.endsAt-Date.now();
 let bitti=d.oyun.status!=="suruyor" || kalanMs<=0;
-
-top+="<div class=\"td-card td-timer-card\">";
-top+="<span class=\"td-trophy-icon\">🏆</span>";
-top+="<span class=\"td-timer-subtitle\">Düello</span>";
-if(bitti){
-top+="<span class=\"td-timer-title\">Süre doldu</span>";
-}
-else{
-top+="<span class=\"td-timer-title\">Kalan süre</span>";
-top+="<div class=\"td-timer-clock\">"+Math.floor(kalanMs/3600000)+"<span class=\"td-timer-unit\">saat</span> "+Math.floor((kalanMs%3600000)/60000)+"<span class=\"td-timer-unit\">dk</span></div>";
-}
-top+="</div>";
 
 let hepsiBitti=true;
 for(let i=0;i<d.oyun.format;i++){
@@ -998,83 +982,56 @@ if(!(a && a.bitti && b && b.bitti))hepsiBitti=false;
 }
 let sira=siradakiTurum(d);
 
-if(hepsiBitti || d.oyun.status==="bitti"){
-top+="<button class=\"td-day-card played\" disabled><div class=\"td-day-icon-circle\">✓</div><div class=\"td-day-label\">Tamamlandı</div></button>";
-}
-else if(!sira){
-top+="<button class=\"td-day-card played\" disabled><div class=\"td-day-icon-circle\">✓</div><div class=\"td-day-label\">Oynadın</div></button>";
-}
-else{
-top+="<button class=\"td-day-card playable\" onclick=\"playChallenge('"+d.oyun.id+"')\"><div class=\"td-day-icon-circle\"><div class=\"td-day-triangle\"></div></div><div class=\"td-day-label\">"+(sira.basladi ? "Devam Et" : "Oyna")+"</div><div class=\"td-day-arrow\">›</div></button>";
-}
-
-// Arkadaş düellosu turnuvaya çevrilebilir (bitmemiş ve süresi dolmamış)
-if(d.oyun.opponent==="arkadas" && !hepsiBitti && !bitti){
-top+="<button class=\"td-btn-purple td-btn-row\" onclick=\"openChallengeAddFriend('"+d.oyun.id+"')\"><span>Arkadaş<br>Ekle</span><span class=\"td-play-icon\">👤+</span></button>";
-}
-
-document.getElementById("challengeDetailContent").innerHTML=top;
+let eylem;
+if(hepsiBitti || d.oyun.status==="bitti")eylem={yazi:"Tamamlandı",kapali:true};
+else if(!sira)eylem={yazi:"Oynadın",kapali:true};
+else eylem={yazi:sira.basladi ? "Devam Et" : "Oyna",onclick:"playChallenge('"+d.oyun.id+"')"};
 
 let t=duelloToplamlari(d);
 let ortBen=t.oynadigim ? Math.round(t.benim/t.oynadigim) : 0;
 let ortRakip=t.oynadigim ? Math.round(t.rakibin/t.oynadigim) : 0;
-
-let satirlar=[
-{ad:currentUser.username,avatar:myAvatar,puan:t.benim,ort:ortBen},
-{ad:g.ad,avatar:g.avatar,puan:t.rakibin,ort:ortRakip}
+let siralama=[
+{ad:currentUser.username,avatar:myAvatar,puan:t.benim,alt:t.oynadigim+"/"+d.oyun.format+" · ort. "+ortBen,ben:true},
+{ad:g.ad,avatar:g.avatar,avatarHtml:g.bilgisayar ? "<img src=\"images/ikon/bilgisayar.webp\" alt=\"\">" : null,puan:t.rakibin,alt:t.oynadigim+"/"+d.oyun.format+" · ort. "+ortRakip}
 ];
-satirlar.sort(function(a,b){ return b.puan-a.puan; });
+siralama.sort(function(a,b){ return b.puan-a.puan; });
 
-let alt="<div class=\"td-section-title\">SIRALAMA</div>";
-alt+="<div class=\"td-leaderboard-list\">";
-satirlar.forEach(function(s,idx){
-alt+="<div class=\"td-leaderboard-item\">";
-alt+="<div class=\"td-user-info-group\">";
-alt+="<div class=\"td-rank-badge "+(idx===0 ? "td-rank-1" : "td-rank-2")+"\">"+(idx+1)+"</div>";
-alt+="<div class=\"td-avatar\">"+avatarHtml(s.avatar)+"</div>";
-alt+="<div class=\"td-user-details\"><span class=\"td-user-name\">"+s.ad+"</span><span style=\"display:block;font-size:max(9.5px, calc(7px / var(--k)));color:#7b8fae;font-weight:600;\">"+t.oynadigim+"/"+d.oyun.format+" ort. "+s.ort+"</span></div>";
-alt+="</div>";
-alt+="<div class=\"td-score-info\">Puan <span class=\"td-score-number\">"+s.puan+"</span></div>";
-alt+="</div>";
-});
-alt+="</div>";
-
-alt+="<div class=\"td-section-title\">OYUN BİLGİSİ</div>";
-
+let oyunlar=[];
 for(let i=0;i<d.oyun.format;i++){
-
 let bt=turBul(ben,i),rt=turBul(r,i);
 let benOynadi=!!(bt && bt.bitti),rakipOynadi=!!(rt && rt.bitti);
-
-alt+="<div class=\"td-card\" style=\"text-align:left;\">";
-alt+="<div style=\"font-weight:800;font-size:11.5px;color:#fff;margin-bottom:3px;\">"+(i+1)+". Oyun</div>";
-
+let o={baslik:(i+1)+". Oyun",satirlar:[]};
 if(!benOynadi){
-alt+="<div style=\"font-size:10.5px;color:#7b8fae;\">Henüz oynamadın.</div>";
+o.durum="Henüz oynamadın";
 }
 else{
-
-alt+="<div style=\"font-size:10.5px;color:#d1d5db;\">Harfler: "+(bt.harfler && bt.harfler.length ? bt.harfler.join(", ") : "-")+"</div>";
-alt+="<div style=\"font-size:10.5px;color:#d1d5db;margin-top:3px;\">Senin Puanın: <b style=\"color:#fff;\">"+bt.puan+"</b></div>";
-
-if(rakipOynadi)alt+="<div style=\"font-size:10.5px;color:#d1d5db;\">Rakip Puanı: <b style=\"color:#fff;\">"+rt.puan+"</b></div>";
-else alt+="<div style=\"font-size:10.5px;color:#7b8fae;\">Rakip henüz oynamadı.</div>";
-
-let benimKelimeler=bt.kelimeler||[];
-if(benimKelimeler.length)alt+="<div style=\"font-size:10.5px;color:#d1d5db;margin-top:3px;\">Senin Bulduğun Kelimeler: "+benimKelimeler.join(", ")+"</div>";
-
+o.durum="Sen "+bt.puan+" · Rakip "+(rakipOynadi ? rt.puan : "–");
+o.satirlar.push("Harfler: "+(bt.harfler && bt.harfler.length ? bt.harfler.join(", ") : "-"));
+if(!rakipOynadi)o.satirlar.push("Rakip henüz oynamadı.");
+if(bt.kelimeler && bt.kelimeler.length)o.satirlar.push("Senin kelimelerin: "+bt.kelimeler.join(", "));
 // Oyunu bitirince rakibin bütün kelimeleri görünür
-if(rakipOynadi && rt.kelimeler && rt.kelimeler.length){
-alt+="<div style=\"font-size:10.5px;color:#d1d5db;\">Rakibin Bulduğu Kelimeler: "+rt.kelimeler.join(", ")+"</div>";
+if(rakipOynadi && rt.kelimeler && rt.kelimeler.length)o.satirlar.push("Rakibin kelimeleri: "+rt.kelimeler.join(", "));
+}
+oyunlar.push(o);
 }
 
-}
-
-alt+="</div>";
-
-}
-
-document.getElementById("challengeDetailBottomSection").innerHTML=alt;
+odaCiz("challengeDetailScreen",{
+tema:"mor",
+ikonHtml:g.bilgisayar ? null : avatarHtml(g.avatar),
+ikon:"bilgisayar",
+baslik:g.ad+dilEtiketi(g.dil),
+alt:(g.bilgisayar ? "Bilgisayar ile Düello" : (d.oyun.opponent==="arkadas" ? "Arkadaş Düellosu" : "Rastgele Düello"))+(d.oyun.format>1 ? " · "+d.oyun.format+" oyun" : ""),
+eylem:eylem,
+bilgi:[
+bitti ? {etiket:"Durum",deger:"Süre doldu"} : {etiket:"Kalan süre",deger:kalanSureYazi(kalanMs)},
+{etiket:"Oyun",deger:t.oynadigim+"/"+d.oyun.format}
+],
+// Arkadaş düellosu turnuvaya çevrilebilir (bitmemiş ve süresi dolmamış)
+ikincil:(d.oyun.opponent==="arkadas" && !hepsiBitti && !bitti) ? [{baslik:"Arkadaş Ekle",ikon:"arkadas-ekle",onclick:"openChallengeAddFriend('"+d.oyun.id+"')"}] : [],
+siralamaBaslik:"SIRALAMA",
+siralama:siralama,
+oyunlar:oyunlar
+});
 
 }
 
@@ -1090,10 +1047,8 @@ acikTurnuva=null;
 
 hideAllScreens();
 document.getElementById("tournamentDetailScreen").style.display="block";
-document.getElementById("tournamentDetailContent").innerHTML="<p>Yükleniyor...</p>";
-document.getElementById("tournamentTopRow").innerHTML="";
+document.getElementById("tournamentDetailContent").innerHTML="<p class=\"oda-bos\">Yükleniyor...</p>";
 document.getElementById("tournamentLeaderboardSection").innerHTML="";
-document.getElementById("tournamentDetailScreen").classList.remove("td-custom");
 
 let kayitli=sunucuDurumu && sunucuDurumu.oyunlar[id];
 if(kayitli)kisiselTurnuvaCiz(kayitli);
@@ -1117,60 +1072,38 @@ let katildim=ben && ben.status==="katildi";
 let kalanMs=d.oyun.endsAt-Date.now();
 let bitti=d.oyun.status!=="suruyor" || kalanMs<=0;
 
-let title=document.getElementById("tournamentDetailTitle");
-title.innerHTML=d.oyun.name ? "🏆 "+d.oyun.name : (kurucu ? kurucu.username : "?")+"'in Turnuvası";
+let oynadigim=0;
+for(let i=0;i<d.oyun.format;i++){ if(turBul(ben,i) && turBul(ben,i).bitti)oynadigim++; }
 
-document.getElementById("tournamentDetailScreen").classList.add("td-custom");
+let eylem=null;
+if(katildim && bitti)eylem={yazi:"Turnuva sona erdi",kapali:true};
+else if(katildim){
+let sira=siradakiTurum(d);
+if(sira)eylem={yazi:sira.basladi ? "Devam Et" : (d.oyun.format===1 ? "Oyna" : (sira.idx+1)+". Oyunu oyna"),onclick:"playChallenge('"+d.oyun.id+"')"};
+else eylem={yazi:oynadigim>=d.oyun.format ? "Bütün oyunları oynadın" : "Bugünkü oyunu oynadın",kapali:true};
+}
 
-let top="<div class=\"td-card td-timer-card\">";
-top+="<span class=\"td-trophy-icon\">🏆</span>";
-top+="<span class=\"td-timer-subtitle\">"+d.oyun.format+" oyunluk</span>";
-if(bitti){
-top+="<span class=\"td-timer-title\">Sona erdi</span>";
-}
-else{
-top+="<span class=\"td-timer-title\">Kalan süre</span>";
-top+="<div class=\"td-timer-clock\">"+Math.floor(kalanMs/86400000)+"<span class=\"td-timer-unit\">gün</span> "+Math.floor((kalanMs%86400000)/3600000)+"<span class=\"td-timer-unit\">saat</span> "+Math.floor((kalanMs%3600000)/60000)+"<span class=\"td-timer-unit\">dk</span></div>";
-}
-top+="</div>";
-top+="<div class=\"td-top-right\">";
-if(katildim && !bitti)top+="<button class=\"td-top-card td-top-invite\" onclick=\"openTournamentInvite('"+d.oyun.id+"')\"><span class=\"td-top-card-icon\">👤+</span><span>Arkadaş Ekle</span></button>";
-top+="<div class=\"td-top-card td-top-orange\"></div>";
-top+="</div>";
-document.getElementById("tournamentTopRow").innerHTML=top;
-
-let sol="";
-if(katildim && !bitti){
-for(let i=0;i<d.oyun.format;i++){
-let oynadi=!!(turBul(ben,i) && turBul(ben,i).bitti);
-let acik=i<d.oyun.acikOyun;
-let etiket=(d.oyun.format===1 ? "Oyna" : (i+1)+". Oyun")+(oynadi ? " ✓" : (acik ? "" : " 🔒"));
-sol+="<button class=\"td-btn-green\" "+(oynadi||!acik ? "disabled" : "")+" onclick=\"playChallenge('"+d.oyun.id+"')\"><span>"+etiket+"</span>"+(oynadi||!acik ? "" : "<span class=\"td-play-icon\">▶</span>")+"</button>";
-}
-}
-document.getElementById("tournamentDetailContent").innerHTML=sol;
-
-let sirali=katilanlar.slice().sort(function(a,b){ return b.total-a.total; });
-let tablo="<div class=\"td-section-title\">SIRALAMA</div>";
-tablo+="<div class=\"td-leaderboard-list\">";
-sirali.forEach(function(p,idx){
+let siralama=katilanlar.slice().sort(function(a,b){ return b.total-a.total; }).map(function(p){
 let oynanan=p.turlar.filter(function(t){ return t.bitti; }).length;
 let ort=oynanan>0 ? Math.round(p.total/oynanan) : 0;
-let rankClass=idx===0?"td-rank-1":(idx===1?"td-rank-2":(idx===2?"td-rank-3":""));
-tablo+="<div class=\"td-leaderboard-item\">";
-tablo+="<div class=\"td-user-info-group\">";
-tablo+="<div class=\"td-rank-badge "+rankClass+"\">"+(idx+1)+"</div>";
-tablo+="<div class=\"td-avatar\">"+avatarHtml(p.avatar||"👤")+"</div>";
-tablo+="<div class=\"td-user-details\">";
-tablo+="<span class=\"td-user-name\" onclick=\"viewUserProfile('"+p.username+"','oyunlarim')\">"+p.username+"</span>";
-tablo+="<span class=\"td-user-subtext\">"+oynanan+"/"+d.oyun.format+" ort.puan:"+ort+"</span>";
-tablo+="</div>";
-tablo+="</div>";
-tablo+="<div class=\"td-score-info\">Puan <span class=\"td-score-number\">"+p.total+"</span></div>";
-tablo+="</div>";
+return {ad:p.username,avatar:p.avatar,puan:p.total,ben:p.ben,alt:oynanan+"/"+d.oyun.format+" · ort. "+ort,onclick:"viewUserProfile('"+p.username+"','oyunlarim')"};
 });
-tablo+="</div>";
-document.getElementById("tournamentLeaderboardSection").innerHTML=tablo;
+
+odaCiz("tournamentDetailScreen",{
+tema:"turkuaz",
+ikon:"bireysel-turnuva",
+baslik:d.oyun.name || (kurucu ? kurucu.username : "?")+"'in Turnuvası",
+alt:"Bireysel Turnuva · "+d.oyun.format+" oyun",
+eylem:eylem,
+bilgi:[
+bitti ? {etiket:"Durum",deger:"Sona erdi"} : {etiket:"Kalan süre",deger:kalanSureYazi(kalanMs)},
+{etiket:"Oyun",deger:oynadigim+"/"+d.oyun.format},
+{etiket:"Oyuncu",deger:katilanlar.length}
+],
+ikincil:(katildim && !bitti) ? [{baslik:"Arkadaş Ekle",ikon:"arkadas-ekle",onclick:"openTournamentInvite('"+d.oyun.id+"')"}] : [],
+siralamaBaslik:"SIRALAMA",
+siralama:siralama
+});
 
 }
 
@@ -1179,7 +1112,7 @@ function openChallengeAddFriend(id){
 
 let html="<p class=\"screen-title\" style=\"margin-top:0;\">Turnuva aç</p><p>Bu düellodan bir turnuva açılır; sonra arkadaşlarını davet edebilirsin.</p>";
 [[1,"1 Oyun","24 saat"],[3,"3 Oyun","48 saat"],[7,"7 Oyun","1 hafta, her gece bir oyun açılır"]].forEach(function(b){
-html+="<button class=\"menu-card new\" style=\"margin-top:8px;\" onclick=\"createTournamentFromDuel('"+id+"',"+b[0]+")\"><div class=\"menu-copy\"><b>"+b[1]+"</b><span>"+b[2]+"</span></div><div class=\"arrow\">›</div></button>";
+html+=btnHtml({tema:"turkuaz",baslik:b[1],alt:b[2],onclick:"createTournamentFromDuel('"+id+"',"+b[0]+")"});
 });
 openDetailModal(html);
 
@@ -1207,9 +1140,9 @@ sohbetKapat();
 
 let panel=document.getElementById(panelId||"challengeDetailSidePanel");
 sohbetRenkli=(panelId==="tournamentSidePanel");
-panel.innerHTML="<div class=\"td-chat-header\">SOHBET</div>"
-+"<div id=\"sohbetMesajlar\" class=\"td-chat-messages\"><p style=\"color:#7b8fae;font-size:0.85em;\">Yükleniyor...</p></div>"
-+"<div class=\"td-chat-input-container\"><input type=\"text\" id=\"sohbetYazi\" maxlength=\"100\" placeholder=\"Mesajını yaz...\" class=\"td-chat-input\" onkeydown=\"if(event.key==='Enter')sohbetGonder()\"><button class=\"td-chat-send\" onclick=\"sohbetGonder()\">&#10148;</button></div>";
+panel.innerHTML="<div class=\"oda-bolum-baslik\">SOHBET</div>"
++"<div id=\"sohbetMesajlar\" class=\"oda-sohbet-mesajlar\"><p class=\"oda-bos\">Yükleniyor...</p></div>"
++"<div class=\"oda-sohbet-yaz\"><input type=\"text\" id=\"sohbetYazi\" maxlength=\"100\" placeholder=\"Mesajını yaz...\" onkeydown=\"if(event.key==='Enter')sohbetGonder()\"><button class=\"oda-sohbet-gonder\" onclick=\"sohbetGonder()\" aria-label=\"Gönder\">&#10148;</button></div>";
 
 sohbetOyunu=id;
 if(!panelId && duelloKaydi(id))duelloSohbetBaglan(id);
@@ -1255,7 +1188,7 @@ b=x;
 duelloSohbeti=x;
 }).catch(function(err){
 let kutu=document.getElementById("sohbetMesajlar");
-if(kutu)kutu.innerHTML="<p style=\"color:#7b8fae;font-size:0.85em;\">"+hataMetni(err)+"</p>";
+if(kutu)kutu.innerHTML="<p class=\"oda-bos\">"+hataMetni(err)+"</p>";
 });
 
 }
@@ -1280,7 +1213,7 @@ oyunListeleriniCiz();
 function sohbetCiz(l){
 let kutu=document.getElementById("sohbetMesajlar");
 if(!kutu)return;
-kutu.innerHTML=l.length ? l.map(mesajHtml).join("") : "<p class=\"sohbet-bos\" style=\"color:#7b8fae;font-size:0.85em;\">Henüz mesaj yok, ilk mesajı sen yaz.</p>";
+kutu.innerHTML=l.length ? l.map(mesajHtml).join("") : "<p class=\"oda-bos sohbet-bos\">Henüz mesaj yok, ilk mesajı sen yaz.</p>";
 kutu.scrollTop=kutu.scrollHeight;
 }
 
@@ -1295,7 +1228,7 @@ let kutu=document.getElementById("sohbetMesajlar");
 if(!kutu)return;
 
 if(v.t==="gecmis"){
-kutu.innerHTML=v.mesajlar.length ? v.mesajlar.map(mesajHtml).join("") : "<p class=\"sohbet-bos\" style=\"color:#7b8fae;font-size:0.85em;\">"+(sohbetRenkli ? "Henüz mesaj yok." : "Henüz mesaj yok, ilk mesajı sen yaz.")+"</p>";
+kutu.innerHTML=v.mesajlar.length ? v.mesajlar.map(mesajHtml).join("") : "<p class=\"oda-bos sohbet-bos\">"+(sohbetRenkli ? "Henüz mesaj yok." : "Henüz mesaj yok, ilk mesajı sen yaz.")+"</p>";
 kutu.scrollTop=kutu.scrollHeight;
 }
 else if(v.t==="mesaj"){
@@ -1322,7 +1255,7 @@ b=x;
 duelloSohbeti=x;
 }).catch(function(e){
 let kutu=document.getElementById("sohbetMesajlar");
-if(kutu)kutu.innerHTML="<p style=\"color:#7b8fae;font-size:0.85em;\">"+hataMetni(e)+"</p>";
+if(kutu)kutu.innerHTML="<p class=\"oda-bos\">"+hataMetni(e)+"</p>";
 });
 
 }
@@ -1383,10 +1316,10 @@ function mesajHtml(m){
 let saat=new Date(m.zaman);
 let zaman=("0"+saat.getHours()).slice(-2)+":"+("0"+saat.getMinutes()).slice(-2);
 let ad=m.ben ? currentUser.username : m.ad;
-let renk=sohbetRenkli ? getTournamentChatUserColor(ad) : (m.ben ? "#0088ff" : "#7b8fae");
+let renk=sohbetRenkli ? sohbetAdRengi(ad) : (m.ben ? "#0b72d9" : "#64748b");
 // Mesaj metni sayfaya yazı olarak eklenir (HTML olarak değil)
 let metin=String(m.metin).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-return "<div class=\"td-chat-msg\"><div><span class=\"td-chat-user\" style=\"color:"+renk+";\">"+ad+":</span><span class=\"td-chat-text\">"+metin+"</span></div><span class=\"td-chat-time\">"+zaman+"</span></div>";
+return "<div class=\"oda-mesaj\"><div><b style=\"color:"+renk+";\">"+ad+":</b> <span>"+metin+"</span></div><small>"+zaman+"</small></div>";
 
 }
 

@@ -320,7 +320,28 @@ window.addEventListener("load",function(){ setTimeout(anaSayfaYerlestir,400); })
 if(document.fonts && document.fonts.ready)document.fonts.ready.then(anaSayfaYerlestir);
 
 
+/* Alt menüde bulunulan sayfanın ikonu seçili: turnuva sayfalarında kupa, düello sayfalarında ve Oyunlarım'da oyun kolu */
+const ALT_MENU_SAYFALARI={
+homeScreen:"home",
+tournamentDetailScreen:"tournament",
+historyScreen:"games",challengeTypeScreen:"games",rastgeleTurScreen:"games",randomWaitScreen:"games",challengeFriendScreen:"games",challengeFormatScreen:"games",challengeDoneScreen:"games",challengeDetailScreen:"games",
+friendsScreen:"profile"
+};
+
+function altMenuSecimiGuncelle(){
+let secili=null;
+for(let id in ALT_MENU_SAYFALARI){
+let el=document.getElementById(id);
+if(el.style.display && el.style.display!=="none"){ secili=ALT_MENU_SAYFALARI[id]; break; }
+}
+document.querySelectorAll(".bn-item").forEach(function(el){
+el.classList.toggle("active",!!secili && el.classList.contains("bn-"+secili));
+});
+}
+
 function syncAdBanner(){
+
+altMenuSecimiGuncelle();
 
 let anyMenuVisible=adMenuScreenIds.some(function(id){
 let el=document.getElementById(id);
@@ -1081,8 +1102,6 @@ document.getElementById("authScreen").style.display="none";
 document.getElementById("homeScreen").style.display="block";
 document.body.classList.add("home-active");
 
-setBottomNavActive("home");
-
 // APK'da açılış logosu kalkmadan konfeti başlamaz (logonun arkasında boşa gider, boyamayı da yavaşlatır)
 if(window.Capacitor && window.acilisBitti)acilisKonfetisiBekliyor=true;
 else burstHomeConfetti();
@@ -1133,11 +1152,9 @@ function showMemberRequiredBanner(){
 let html="";
 
 html+="<div style=\"text-align:center;padding:6px 4px 2px 4px;\">";
-html+="<div style=\"font-size:34px;margin-bottom:8px;\">⚠️</div>";
+html+=ikonHtml("uyari","pencere-ikon");
 html+="<p style=\"font-size:16px;font-weight:800;color:#192a56;margin:0 0 16px 0;\">Üye girişi yapmanız gerekiyor</p>";
-html+="<button class=\"menu-card new\" style=\"margin:0 auto 14px auto;\" onclick=\"goToSignupFromBanner()\">";
-html+="<div class=\"menu-copy\" style=\"text-align:center;\"><b>Üye Ol</b></div>";
-html+="</button>";
+html+=btnHtml({tema:"yesil",baslik:"Üye Ol",onclick:"goToSignupFromBanner()"});
 html+="<p style=\"font-size:12.5px;color:#57606f;line-height:1.5;margin:0;\">Üye girişi yaparak düello oyunlarına ve turnuvalara katılarak diğer kişilerle oynayabilir ve sohbet edebilirsin</p>";
 html+="</div>";
 
@@ -1549,18 +1566,6 @@ setTimeout(function(){ bitir(); },450);
 }
 
 
-function setBottomNavActive(name){
-
-document.querySelectorAll(".bn-item").forEach(function(el){
-el.classList.remove("active");
-});
-
-let el=document.querySelector(".bn-"+name);
-if(el)el.classList.add("active");
-
-}
-
-
 const SCREEN_PARENT_MAP={
 historyScreen:"home",
 profileScreen:"home",
@@ -1570,21 +1575,6 @@ infoScreen:"home",
 seruvenScreen:"home",
 tournamentDetailScreen:"home"
 };
-
-function syncBottomNavForScreen(screenId){
-
-if(screenId==="homeScreen")setBottomNavActive("home");
-else if(screenId==="historyScreen")setBottomNavActive("games");
-else if(screenId==="tournamentDetailScreen")setBottomNavActive("tournament");
-else if(screenId==="friendsScreen")setBottomNavActive("profile");
-else{
-document.querySelectorAll(".bn-item").forEach(function(el){
-el.classList.remove("active");
-});
-}
-
-}
-
 
 function bottomNavBack(){
 
@@ -1721,8 +1711,6 @@ animatedNav(el,callback);
 
 function goHome(){
 
-setBottomNavActive("home");
-
 revealSessionToken++;
 
 hideScoreBannerNow();
@@ -1850,7 +1838,7 @@ return;
 let arkadaslar=(sunucuDurumu && sunucuDurumu.arkadaslik) ? sunucuDurumu.arkadaslik.arkadaslar : [];
 
 listEl.innerHTML=arkadaslar.map(function(r){
-return "<button class=\"menu-card white\" style=\"margin-top:8px;\" onclick=\"document.getElementById('challengeUsername').value='"+r.username+"';\"><div class=\"icon-circle\">"+avatarHtml(r.avatar)+"</div><div class=\"menu-copy\"><b>"+r.username+"</b></div><div class=\"arrow\">›</div></button>";
+return btnHtml({tema:"mor",ikonHtml:avatarHtml(r.avatar),baslik:r.username,onclick:"document.getElementById('challengeUsername').value='"+r.username+"';"});
 }).join("");
 
 }
@@ -1915,7 +1903,7 @@ showModalFormatPicker();
 
 function modalBackCardHtml(onclickJs){
 
-return "<button class=\"modal-back-btn\" onclick=\""+onclickJs+"\">‹ Geri</button>";
+return btnHtml({tema:"gri",baslik:"Geri",ok:false,onclick:onclickJs});
 
 }
 
@@ -1937,8 +1925,8 @@ function showModalFormatPicker(){
 let html="";
 
 html+="<p class=\"screen-title\" style=\"margin-top:0;\">Kaç oyunluk meydan okuma göndermek istersin?</p>";
-html+="<button class=\"menu-card full-card new\" style=\"margin-top:16px;\" onclick=\"createChallenge(1,true)\"><div class=\"icon-circle\">1️⃣</div><div class=\"menu-copy\"><b>Tek Oyun</b><span>24 saat içinde oynanır</span></div><div class=\"arrow\">›</div></button>";
-html+="<button class=\"menu-card full-card orange\" style=\"margin-top:14px;\" onclick=\"createChallenge(3,true)\"><div class=\"icon-circle\">3️⃣</div><div class=\"menu-copy\"><b>3 Oyun</b><span>48 saat içinde oynanır</span></div><div class=\"arrow\">›</div></button>";
+html+=btnHtml({tema:"mor",ikon:"tek-oyun",baslik:"Tek Oyun",alt:"24 saat içinde oynanır",onclick:"createChallenge(1,true)"});
+html+=btnHtml({tema:"eflatun",ikon:"uc-oyun",baslik:"3 Oyun",alt:"48 saat içinde oynanır",onclick:"createChallenge(3,true)"});
 html+=modalBackCardHtml("modalFirstStepBack()");
 
 document.getElementById("detailModalContent").innerHTML=html;
@@ -1961,8 +1949,8 @@ return "<div class=\"oy-card\">"
 +"<div class=\"oy-user-info\"><span class=\"oy-dal-bayrak\">"+countryFlagHtml(u.country)+"</span><span class=\"clickable-name oy-username\" onclick=\"viewUserProfile('"+u.username+"','challengeList')\">"+u.username+"</span>"+(u.madalya ? "<span class=\"oy-dal-madalya\">"+madalyaEmoji(u.madalya).trim()+"</span>" : "")+dilEtiketi(u.dil)+"</div>"
 +"</div>"
 +"<div class=\"oy-actions\">"
-+"<button class=\"oy-btn oy-btn-view\" onclick=\"viewUserProfile('"+u.username+"','challengeList')\"><i class=\"fa-solid fa-eye\"></i> Görüntüle</button>"
-+"<button class=\"oy-btn oy-btn-brown\" onclick=\"challengeFromProfile('"+u.username+"')\">⚔️ Meydan Oku</button>"
++btnHtml({tema:"mavi",baslik:"Görüntüle",ok:false,onclick:"viewUserProfile('"+u.username+"','challengeList')"})
++btnHtml({tema:"mor",baslik:"Meydan Oku",ok:false,onclick:"challengeFromProfile('"+u.username+"')"})
 +"</div>"
 +"</div>"
 +"</div>";
@@ -2475,15 +2463,18 @@ function madalyaEmoji(m){
 return ["","🥉 ","🥈 ","🥇 "][m]||"";
 }
 
+/* Varsayılan profil resmi (resmi olmayan, resmi yüklenemeyen ya da silinmiş hesap): sade silüet, kareyi de doldurur */
+const VARSAYILAN_PROFIL_HTML="<img class=\"av-img\" src=\"images/ikon/varsayilan-profil.svg\" alt=\"\">";
+
 function avatarHtml(v){
 
-v=v||"👤";
+if(!v || v==="👤")return VARSAYILAN_PROFIL_HTML;
 
 if(typeof v==="string" && v.indexOf("img:")===0){
 let name=v.slice(4).replace(/[^a-zA-Z0-9_-]/g,"");
-// Artık olmayan eski resim numaraları (AVATAR_IMAGE_COUNT'tan büyük) varsayılan simgeyle gösterilir
+// Artık olmayan eski resim numaraları (AVATAR_IMAGE_COUNT'tan büyük) varsayılan resimle gösterilir
 let no=/^avatar-(\d+)$/.exec(name);
-if(!no || +no[1]<1 || +no[1]>AVATAR_IMAGE_COUNT)return "👤";
+if(!no || +no[1]<1 || +no[1]>AVATAR_IMAGE_COUNT)return VARSAYILAN_PROFIL_HTML;
 return "<img class=\"av-img\" src=\"avatars/"+name+".webp\" alt=\"\" loading=\"lazy\" decoding=\"async\">";
 }
 
@@ -2621,19 +2612,17 @@ let isMe=profile.username===currentUser.username;
 // Arkadaşlık düğmesi: arkadaşsa çıkar, istek geldiyse kabul et, istek gönderildiyse bekliyor, yoksa istek gönder
 let friendCardHtml="";
 if(!isFromChallengeList && !isMe){
-let stil="margin-bottom:22px;width:160px;padding:1px 6px;min-height:42px;justify-self:center;justify-content:center;";
 if(profile.arkadaslik==="arkadas"){
-friendCardHtml="<div class=\"settings-card\" style=\"background:linear-gradient(105deg,#ee483d,#e8342b);"+stil+"\" onclick=\"removeFriend('"+profile.username+"')\"><div class=\"card-icon\" style=\"background:transparent;width:auto;margin-right:3px;\">💔</div><div class=\"card-content\" style=\"flex:none;\"><div class=\"card-title\" style=\"color:#fff;font-size:13px;\">Arkadaşlıktan Çıkar</div></div></div>";
+friendCardHtml=btnHtml({tema:"kirmizi",ikon:"arkadas-cikar",baslik:"Arkadaşlıktan Çıkar",ok:false,onclick:"removeFriend('"+profile.username+"')"});
 }
 else if(profile.arkadaslik==="istek-gonderildi"){
 friendCardHtml="<div class=\"already-friend\">⏳ İstek gönderildi</div>";
 }
 else{
 let yazi=profile.arkadaslik==="istek-geldi" ? "İsteği Kabul Et" : "Arkadaş Ekle";
-friendCardHtml="<div class=\"settings-card\" style=\"background:linear-gradient(105deg,#35b233,#209c2b);"+stil+"\" onclick=\"addFriend('"+profile.username+"',this)\"><div class=\"card-icon\" style=\"background:transparent;width:auto;margin-right:3px;\">➕</div><div class=\"card-content\" style=\"flex:none;\"><div class=\"card-title\" style=\"color:#fff;font-size:13px;\">"+yazi+"</div></div></div>";
+friendCardHtml=btnHtml({tema:"yesil",ikon:"arkadas-ekle",baslik:yazi,ok:false,onclick:"addFriend('"+profile.username+"',this)"});
 }
 }
-let hasSecondCard=friendCardHtml!=="";
 
 let countryHtml=profile.country ? ("<div class=\"profile-info-row\"><div class=\"profile-info-icon\" style=\"background:#7c9cf5;\">🌍</div><div class=\"profile-info-label\">Ülke</div><div class=\"profile-info-value\">"+countryFlagHtml(profile.country)+" "+getCountryName(profile.country)+"</div></div>") : "";
 
@@ -2648,8 +2637,8 @@ countryHtml+
 "<div class=\"profile-info-row\"><div class=\"profile-info-icon\" style=\"background:#e8342b;\">⭐</div><div class=\"profile-info-label\">Puan Ortalaması</div><div class=\"profile-info-value\">"+profile.avgScoreWord+"</div></div>"+
 "<div class=\"profile-info-row\"><div class=\"profile-info-icon\" style=\"background:#eab308;\">🔤</div><div class=\"profile-info-label\">Bulunan Benzersiz Kelime Sayısı</div><div class=\"profile-info-value\">"+(profile.foundWordsCount||0)+"</div></div>"+
 "</div>"+
-"<div class=\"settings-info-section\" style=\"grid-template-columns:"+(hasSecondCard ? "1fr 1fr" : "1fr")+";margin-top:0;\" onclick=\"event.stopPropagation();\">"+
-(isMe ? "" : "<div class=\"friends-card\" style=\"background:#16a34a;margin-bottom:22px;width:160px;padding:1px 6px;min-height:42px;justify-self:center;justify-content:center;padding-right:14px;\" onclick=\"challengeFromProfile('"+profile.username+"','"+(from||"profile")+"')\"><div class=\"card-icon\" style=\"background:transparent;width:auto;margin-right:1px;\">⚔️</div><div class=\"card-content\" style=\"flex:none;\"><div class=\"card-title\" style=\"color:#fff;font-size:13px;\">Meydan Oku</div></div></div>")+
+"<div class=\"btn-sira\">"+
+(isMe ? "" : btnHtml({tema:"mor",ikon:"meydan-oku",baslik:"Meydan Oku",ok:false,onclick:"challengeFromProfile('"+profile.username+"','"+(from||"profile")+"')"}))+
 friendCardHtml+
 "</div>";
 
@@ -2657,8 +2646,6 @@ friendCardHtml+
 
 
 function showFriends(){
-
-setBottomNavActive("profile");
 
 hideAllScreens();
 document.getElementById("friendsScreen").style.display="block";
@@ -2753,7 +2740,7 @@ return h;
 if(v.gelen.length){
 html+="<p class=\"screen-title\">Gelen İstekler</p>";
 v.gelen.forEach(function(a){
-html+=kart(a,"<div class=\"oy-actions\" onclick=\"event.stopPropagation();\"><button class=\"oy-btn-accept\" onclick=\"answerFriendRequest('"+a.username+"',true)\">Kabul</button><button class=\"oy-btn-decline\" onclick=\"answerFriendRequest('"+a.username+"',false)\">Reddet</button></div>");
+html+=kart(a,"<div class=\"oy-actions\" onclick=\"event.stopPropagation();\">"+btnHtml({tema:"yesil",baslik:"Kabul",ok:false,onclick:"answerFriendRequest('"+a.username+"',true)"})+btnHtml({tema:"kirmizi",baslik:"Reddet",ok:false,onclick:"answerFriendRequest('"+a.username+"',false)"})+"</div>");
 });
 }
 
@@ -2853,8 +2840,6 @@ suppressScreenPush=false;
 
 
 function showHistory(){
-
-setBottomNavActive("games");
 
 hideAllScreens();
 document.getElementById("historyScreen").style.display="block";
@@ -3917,7 +3902,7 @@ timeBarEl.style.width=timePct+"%";
 }
 
 if(time<=90 && !seruvenOyunu){
-document.getElementById("showWordsBtn").style.display="inline-block";
+document.getElementById("showWordsBtn").style.display="flex";
 }
 
 // Kelime Serüveni: zamanla olanlar (kaçan av, saniyeli bomba, yayılan gri)
@@ -4153,27 +4138,6 @@ el.addEventListener("pointercancel",onCancel);
 }
 
 
-function findWordTileIndexAtPoint(x,y,excludeIndex){
-
-let cards=document.querySelectorAll("#wordCards .card");
-
-for(let i=0;i<cards.length;i++){
-
-if(i===excludeIndex)continue;
-
-let rect=cards[i].getBoundingClientRect();
-
-if(x>=rect.left && x<=rect.right && y>=rect.top && y<=rect.bottom){
-return i;
-}
-
-}
-
-return null;
-
-}
-
-
 function updateWordTarget(){
 
 if(seruvenOyunu){
@@ -4193,21 +4157,6 @@ targetBarEl.style.width=pct+"%";
 
 let breakdownEl=document.getElementById("wordLengthBreakdown");
 if(breakdownEl.style.visibility==="visible"){
-renderWordLengthBreakdown();
-}
-
-}
-
-
-function toggleWordLengthBreakdown(){
-
-let el=document.getElementById("wordLengthBreakdown");
-
-if(el.style.display==="block"){
-el.style.display="none";
-}
-else{
-el.style.display="block";
 renderWordLengthBreakdown();
 }
 
@@ -4338,104 +4287,6 @@ return "<div class=\"dist-row word-length-line\" data-length=\""+len+"\"><span c
 }
 
 
-function positionWordLengthBreakdown(){
-
-if(wordBreakdownDragged)return;
-
-let el=document.getElementById("wordLengthBreakdown");
-let container=document.getElementById("wordGameContent");
-let cardsEl=document.getElementById("wordCards");
-let targetEl=document.getElementById("wordTarget");
-let operationEl=document.getElementById("wordOperation");
-
-if(!cardsEl || !targetEl || !operationEl)return;
-
-let containerRect=container.getBoundingClientRect();
-let cardsRect=cardsEl.getBoundingClientRect();
-let targetRect=targetEl.getBoundingClientRect();
-let operationRect=operationEl.getBoundingClientRect();
-
-let rightOffset=containerRect.right-cardsRect.right;
-
-let gapTop=targetRect.bottom-containerRect.top-4;
-let gapBottom=operationRect.top-containerRect.top-3;
-let gapHeight=gapBottom-gapTop;
-
-let elHeight=el.getBoundingClientRect().height;
-
-let topPos=gapTop+Math.max(0,(gapHeight-elHeight)/2);
-
-el.style.right=(rightOffset/uiK)+"px";
-el.style.top=(topPos/uiK)+"px";
-
-}
-
-
-let wordBreakdownDragged=false;
-
-function initWordBreakdownDrag(){
-
-let el=document.getElementById("wordLengthBreakdown");
-if(!el || el.dataset.dragInit)return;
-el.dataset.dragInit="1";
-
-let dragging=false;
-let startX=0,startY=0;
-let startLeft=0,startTop=0;
-
-el.addEventListener("pointerdown",function(e){
-
-dragging=true;
-
-let rect=el.getBoundingClientRect();
-let containerRect=document.getElementById("wordGameContent").getBoundingClientRect();
-
-startX=e.clientX;
-startY=e.clientY;
-startLeft=rect.left-containerRect.left;
-startTop=rect.top-containerRect.top;
-
-el.setPointerCapture(e.pointerId);
-
-});
-
-el.addEventListener("pointermove",function(e){
-
-if(!dragging)return;
-
-let dx=e.clientX-startX;
-let dy=e.clientY-startY;
-
-if(Math.abs(dx)>3 || Math.abs(dy)>3){
-wordBreakdownDragged=true;
-}
-
-if(!wordBreakdownDragged)return;
-
-el.style.left=((startLeft+dx)/uiK)+"px";
-el.style.top=((startTop+dy)/uiK)+"px";
-el.style.right="auto";
-
-});
-
-el.addEventListener("pointerup",function(e){
-dragging=false;
-});
-
-el.addEventListener("pointercancel",function(e){
-dragging=false;
-});
-
-}
-
-
-function wordSaveState(){
-
-wordHistory.push(JSON.stringify({sequence:wordSequence,tilesUsed:wordTiles.map(t=>t.used)}));
-
-}
-
-
 function tapWordTile(i){
 
 // Turnuvada taşı henüz gelmemiş karo seçilemez
@@ -4526,15 +4377,6 @@ return;
 }
 
 playUndoSound();
-
-wordSequence=[];
-wordTiles.forEach(t=>t.used=false);
-renderWordCards();
-updateWordOperationText();
-
-}
-
-function clearWordSequence(){
 
 wordSequence=[];
 wordTiles.forEach(t=>t.used=false);
@@ -5170,7 +5012,7 @@ timeBarEl.style.width=timePct+"%";
 }
 
 if(time<=90 && !seruvenOyunu){
-document.getElementById("showWordsBtn").style.display="inline-block";
+document.getElementById("showWordsBtn").style.display="flex";
 }
 
 // Kelime Serüveni: zamanla olanlar (kaçan av, saniyeli bomba, yayılan gri)
@@ -5452,7 +5294,6 @@ else{
 document.body.classList.remove("home-active");
 }
 
-syncBottomNavForScreen(targetId);
 
 if(targetId==="homeScreen"){
 renderHomeStats();

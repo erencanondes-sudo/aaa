@@ -236,10 +236,10 @@ h+="<b>"+(s+1)+"</b><span>"+(y ? "★".repeat(y)+"☆".repeat(3-y) : "")+"</span
 h+="</div>";
 
 if(siradaki===SERUVEN_RASTGELE_SEVIYE){
-h+="<button class=\"menu-card full-card new\" style=\"margin-top:1em;\" onclick=\"seruvenOyna("+k+","+SERUVEN_RASTGELE_SEVIYE+")\"><div class=\"icon-circle\">🎲</div><div class=\"menu-copy\"><b>Rastgele Oyun</b><span>"+(SERUVEN_KISIMLARI[k].tur==="hedef" ? "Rastgele 2 kelime" : "Rastgele bir seviye")+"</span></div><div class=\"arrow\">›</div></button>";
+h+=btnHtml({tema:"yesil",ikon:"rastgele",baslik:"Rastgele Oyun",alt:SERUVEN_KISIMLARI[k].tur==="hedef" ? "Rastgele 2 kelime" : "Rastgele bir seviye",onclick:"seruvenOyna("+k+","+SERUVEN_RASTGELE_SEVIYE+")"});
 }
 
-h+="<button class=\"menu-card full-card white\" style=\"margin-top:1em;\" onclick=\"seruvenSifirlaSor("+k+")\"><div class=\"icon-circle\">🔄</div><div class=\"menu-copy\"><b>Sıfırla</b><span>Bu kısmın ilerlemesini sil</span></div><div class=\"arrow\">›</div></button>";
+h+=btnHtml({tema:"gri",ikon:"sifirla",baslik:"Sıfırla",alt:"Bu kısmın ilerlemesini sil",onclick:"seruvenSifirlaSor("+k+")"});
 
 document.getElementById("seruvenSeviyeler").innerHTML=h;
 
@@ -247,8 +247,8 @@ document.getElementById("seruvenSeviyeler").innerHTML=h;
 
 function seruvenSifirlaSor(k){
 openDetailModal("<p class=\"screen-title\">"+SERUVEN_KISIMLARI[k].ad+" ilerlemesi silinsin mi?</p>"
-+"<button class=\"menu-card full-card red\" style=\"margin-top:1em;\" onclick=\"seruvenSifirla("+k+")\"><div class=\"menu-copy\"><b>Evet, sıfırla</b></div></button>"
-+"<button class=\"menu-card full-card white\" style=\"margin-top:0.8em;\" onclick=\"closeDetailModal()\"><div class=\"menu-copy\"><b>Vazgeç</b></div></button>");
++btnHtml({tema:"kirmizi",baslik:"Evet, sıfırla",ok:false,onclick:"seruvenSifirla("+k+")"})
++btnHtml({tema:"gri",baslik:"Vazgeç",ok:false,onclick:"closeDetailModal()"}));
 }
 
 function seruvenSifirla(k){
@@ -936,7 +936,7 @@ let sonraki=rastgele ? SERUVEN_RASTGELE_SEVIYE : seruvenSiradakiSeviye(k);
 
 h="<p class=\"screen-title\">"+(rastgele ? "Tebrikler! 🎉" : (s+1)+". seviye geçildi! 🎉")+"</p>";
 if(!rastgele)h+="<p class=\"seruven-sonuc-yildiz\">"+"★".repeat(yildiz)+"☆".repeat(3-yildiz)+"</p>";
-h+="<button class=\"menu-card full-card new\" style=\"margin-top:1em;\" onclick=\"closeDetailModal();seruvenOyna("+k+","+sonraki+")\"><div class=\"icon-circle\">▶️</div><div class=\"menu-copy\"><b>"+(sonraki===SERUVEN_RASTGELE_SEVIYE ? "Rastgele Oyun" : (sonraki+1)+". Seviye")+"</b></div><div class=\"arrow\">›</div></button>";
+h+=btnHtml({tema:"yesil",ikon:"oyna",baslik:sonraki===SERUVEN_RASTGELE_SEVIYE ? "Rastgele Oyun" : (sonraki+1)+". Seviye",onclick:"closeDetailModal();seruvenOyna("+k+","+sonraki+")"});
 
 }
 else{
@@ -946,11 +946,11 @@ playErrorSound();
 h="<p class=\"screen-title\">"+(sebep || "Süre bitti ⏱️")+"</p>";
 if(o.tur==="hedef")h+="<p>"+o.bulunan.size+" / "+o.ayar.kelimeler.length+" kelime bulundu.</p>";
 else if(o.tur==="klasik" || o.tur==="cetrefilli")h+="<p>"+o.puan+" / "+o.ayar.hedef+(o.ayar.sayim==="uzun" ? " puan" : " kelime")+"</p>";
-h+="<button class=\"menu-card full-card new\" style=\"margin-top:1em;\" onclick=\"closeDetailModal();seruvenOyna("+k+","+s+")\"><div class=\"icon-circle\">🔁</div><div class=\"menu-copy\"><b>Tekrar</b></div><div class=\"arrow\">›</div></button>";
+h+=btnHtml({tema:"yesil",ikon:"tekrar",baslik:"Tekrar",onclick:"closeDetailModal();seruvenOyna("+k+","+s+")"});
 
 }
 
-h+="<button class=\"menu-card full-card white\" style=\"margin-top:0.8em;\" onclick=\"seruvenSeviyelereDon("+k+")\"><div class=\"icon-circle\">🗺️</div><div class=\"menu-copy\"><b>Seviyeler</b></div><div class=\"arrow\">›</div></button>";
+h+=btnHtml({tema:"gri",ikon:"seviyeler",baslik:"Seviyeler",onclick:"seruvenSeviyelereDon("+k+")"});
 
 openDetailModal(h);
 
@@ -979,7 +979,7 @@ document.getElementById("playArea").insertAdjacentHTML("beforeend",
 +"<p class=\"seruven-bilgi-baslik\">"+baslik+"</p>"
 +"<p class=\"seruven-bilgi-kural\">"+seruvenKuralMetni()+"</p>"
 +"<p class=\"seruven-bilgi-hedef\">🎯 "+seruvenHedefMetni()+" · ⏱️ "+o.ayar.sure+" sn</p>"
-+"<button class=\"seruven-bilgi-tamam\" onclick=\"seruvenBilgiKapat()\">Tamam</button>"
++btnHtml({tema:"yesil",baslik:"Tamam",ok:false,onclick:"seruvenBilgiKapat()"})
 +"</div></div>");
 }
 
