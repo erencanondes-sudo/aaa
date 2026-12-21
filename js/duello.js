@@ -1376,10 +1376,6 @@ duelloSohbeti=null;
 
 }
 
-const TOURNAMENT_CHAT_COLORS=["#00d2ff","#ff6b6b","#ffd93d","#6bff8a","#c77dff","#ff9f43","#4ecdc4","#ff5da2","#a0e426","#7f9cf5"];
-let tournamentChatUserColors={};
-let tournamentChatColorIndex=0;
-
 function getTournamentChatUserColor(username){
 
 if(!tournamentChatUserColors[username]){
