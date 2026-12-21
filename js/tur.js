@@ -260,7 +260,7 @@ else duelloBekleyeniGonder();
 function duelloSonrakiGoster(){
 let kutu=document.getElementById("wordNewGameBtn");
 if(!kutu || document.getElementById("duelloSonrakiBtn"))return;
-kutu.insertAdjacentHTML("beforeend",btnHtml({tema:"yesil",id:"duelloSonrakiBtn",baslik:"Sonraki Oyun",onclick:"duelloSonrakiOyun()"}));
+kutu.insertAdjacentHTML("beforeend","<button class=\"yeni-oyun-btn\" id=\"duelloSonrakiBtn\" onclick=\"duelloSonrakiOyun()\"><span class=\"yeni-oyun-ikon\"></span>Sonraki Oyun</button>");
 kutu.style.display="flex";
 }
 

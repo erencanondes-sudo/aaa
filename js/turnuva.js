@@ -20,9 +20,10 @@ return;
 
 hideAllScreens();
 document.getElementById("tournamentDetailScreen").style.display="block";
-document.getElementById("tournamentDetailContent").innerHTML="<p class=\"oda-bos\">Yükleniyor...</p>";
+document.getElementById("tournamentDetailContent").innerHTML="<p style=\"color:#7b8fae;font-size:0.85em;\">Yükleniyor...</p>";
 document.getElementById("tournamentLeaderboardSection").innerHTML="";
 document.getElementById("tournamentSidePanel").innerHTML="";
+document.getElementById("tournamentTopRow").innerHTML="";
 
 sunucu("turnuva/sayfa",{tur:tur,dil:oyunDili()}).then(function(v){
 acikTurnuva=v.oyun.oyun.id;
@@ -50,52 +51,61 @@ function turnuvaSayfasiniCiz(d){
 let g=d.oyun;
 let haftalik=g.kind==="haftalik";
 let bitti=g.status!=="suruyor" || Date.now()>=g.endsAt;
+
+let title=document.getElementById("tournamentDetailTitle");
+title.innerHTML=haftalik ? "📅 Haftalık Turnuva" : "☀️ Günlük Turnuva";
+title.style.display="block";
+
+let h="<div class=\"td-card td-timer-card\">";
+h+="<span class=\"td-trophy-icon\">🏆</span>";
+h+="<span class=\"td-timer-subtitle\">"+(haftalik ? "7 günlük" : "Bugünün turnuvası")+"</span>";
+if(bitti)h+="<span class=\"td-timer-title\">Sona erdi</span>";
+else{
+let ms=g.endsAt-Date.now();
+h+="<span class=\"td-timer-title\">Kalan süre</span>";
+h+="<div class=\"td-timer-clock\">"+(haftalik ? Math.floor(ms/86400000)+"<span class=\"td-timer-unit\">gün</span> " : "")+Math.floor((ms%86400000)/3600000)+"<span class=\"td-timer-unit\">saat</span> "+Math.floor((ms%3600000)/60000)+"<span class=\"td-timer-unit\">dk</span></div>";
+}
+h+="</div>";
+
+h+="<div class=\"td-days-list\">";
+h+="<button class=\"td-lastweek-btn\" onclick=\"gecmisTurnuva('"+g.kind+"')\">"+(haftalik ? "Geçen Haftanın Turnuvası" : "Dünün Turnuvası")+"</button>";
+
 let benimTurlar=d.ben ? d.ben.turlar : [];
-
-// Ana eylem: açık olup oynanmamış ilk oyun
-let sira=null,oynanan=0;
 for(let i=0;i<g.format;i++){
+let ad=haftalik ? GUN_ADLARI[i] : "Bugünün oyunu";
 let t=benimTurlar.find(function(x){ return x.idx===i; });
-if(t && t.bitti)oynanan++;
-else if(!sira && i<g.acikOyun && !bitti)sira={idx:i,basladi:!!t};
+if(t && t.bitti){
+h+="<button class=\"td-day-card played\" disabled><div class=\"td-day-icon-circle\">✓</div><div class=\"td-day-label\">"+ad+" · "+t.puan+"</div></button>";
 }
-let eylem;
-if(sira)eylem={yazi:sira.basladi ? "Devam et" : (haftalik ? GUN_ADLARI[sira.idx]+" oyununu oyna" : "Bugünün oyunu"),onclick:"turnuvaTuruOyna('"+g.id+"',"+sira.idx+")"};
-else if(bitti)eylem={yazi:"Turnuva sona erdi",kapali:true};
-else eylem={yazi:!haftalik ? "Bugünün oyununu oynadın" : (oynanan>=g.format ? "Bütün oyunları oynadın" : "Bugünkü oyunu oynadın"),kapali:true};
+else if(i>=g.acikOyun || bitti){
+h+="<button class=\"td-day-card locked\"><div class=\"td-day-icon-circle\">🔒</div><div class=\"td-day-label\">"+ad+"</div></button>";
+}
+else{
+h+="<button class=\"td-day-card playable\" onclick=\"turnuvaTuruOyna('"+g.id+"',"+i+")\"><div class=\"td-day-icon-circle\"><div class=\"td-day-triangle\"></div></div><div class=\"td-day-label\">"+ad+(t ? " · devam et" : "")+"</div><div class=\"td-day-arrow\">›</div></button>";
+}
+}
+h+="</div>";
 
-let oyunlar=[];
-if(haftalik){
-for(let i=0;i<g.format;i++){
-let t=benimTurlar.find(function(x){ return x.idx===i; });
-let durum=(t && t.bitti) ? t.puan+" puan" : (bitti ? "Oynanmadı" : (i<g.acikOyun ? "Oynanabilir" : "Kilitli"));
-oyunlar.push({baslik:GUN_ADLARI[i],durum:durum});
-}
-}
+document.getElementById("tournamentDetailContent").innerHTML=h;
 
+// İlk 100
+let b="<div class=\"td-section-title\">İLK 100 · "+d.oyuncuSayisi+" oyuncu</div>";
+b+="<div class=\"td-leaderboard-list\">";
+if(!d.siralama.length)b+="<p style=\"color:#7b8fae;font-size:0.85em;\">Henüz kimse oynamadı.</p>";
 let benListede=false;
-let siralama=d.siralama.map(function(o){
+d.siralama.forEach(function(o,i){
 if(o.ben)benListede=true;
-return {ad:o.username,avatar:o.avatar,puan:o.total,ben:o.ben,onclick:"viewUserProfile('"+o.username+"','oyunlarim')"};
+let derece=i===0 ? "td-rank-1" : (i===1 ? "td-rank-2" : (i===2 ? "td-rank-3" : ""));
+b+="<div class=\"td-leaderboard-item"+(o.ben ? " td-me" : "")+"\">";
+b+="<div class=\"td-user-info-group\"><div class=\"td-rank-badge "+derece+"\">"+(i+1)+"</div><div class=\"td-avatar\">"+avatarHtml(o.avatar)+"</div>";
+b+="<div class=\"td-user-details\"><span class=\"td-user-name\" onclick=\"viewUserProfile('"+o.username+"','oyunlarim')\">"+o.username+"</span></div></div>";
+b+="<div class=\"td-score-info\">Puan <span class=\"td-score-number\">"+o.total+"</span></div>";
+b+="</div>";
 });
+b+="</div>";
+if(d.ben && !benListede)b+="<p class=\"td-not-in-list\">İlk 100'de değilsin · Puanın: "+d.ben.total+"</p>";
 
-odaCiz("tournamentDetailScreen",{
-tema:haftalik ? "turuncu" : "sari",
-ikonHtml:"<img src=\"images/ana/"+(haftalik ? "haftalik" : "gunluk")+".webp\" alt=\"\">",
-baslik:haftalik ? (bitti ? "Geçen Haftanın Turnuvası" : "Bu Haftanın Turnuvası") : (bitti ? "Dünün Turnuvası" : "Bugünün Turnuvası"),
-alt:haftalik ? "Haftalık Turnuva" : "Günlük Turnuva",
-eylem:eylem,
-bilgi:[
-bitti ? {etiket:"Durum",deger:"Sona erdi"} : {etiket:"Kalan süre",deger:kalanSureYazi(g.endsAt-Date.now())},
-{etiket:"Oyun",deger:oynanan+"/"+g.format},
-{etiket:"Puanın",deger:d.ben ? d.ben.total : 0}
-],
-ikincil:bitti ? [] : [{baslik:haftalik ? "Geçen Hafta" : "Dünün Turnuvası",onclick:"gecmisTurnuva('"+g.kind+"')"}],
-siralamaBaslik:"İLK 100 · "+d.oyuncuSayisi+" oyuncu",
-siralama:siralama,
-siralamaNot:(d.ben && !benListede) ? "İlk 100'de değilsin · Puanın: "+d.ben.total : "",
-oyunlar:oyunlar
-});
+document.getElementById("tournamentLeaderboardSection").innerHTML=b;
 
 }
 
@@ -167,7 +177,7 @@ let arkadaslar=(sunucuDurumu ? sunucuDurumu.arkadaslik.arkadaslar : []).filter(f
 let h="<p class=\"screen-title\" style=\"margin-top:0;\">Arkadaş Davet Et</p>";
 if(!arkadaslar.length)h+="<p>Davet edilecek arkadaşın yok.</p>";
 arkadaslar.forEach(function(a){
-h+=btnHtml({tema:"turkuaz",ikonHtml:avatarHtml(a.avatar),baslik:a.username,onclick:"sendTournamentInviteTo('"+id+"','"+a.username+"',this)"});
+h+="<button class=\"menu-card white\" style=\"margin-top:8px;\" onclick=\"sendTournamentInviteTo('"+id+"','"+a.username+"',this)\"><div class=\"icon-circle\">"+avatarHtml(a.avatar)+"</div><div class=\"menu-copy\"><b>"+a.username+"</b></div><div class=\"arrow\">›</div></button>";
 });
 openDetailModal(h);
 
