@@ -182,7 +182,7 @@ sonucGoster(oyun,hepsi.length);
 
 /* ---------- "Oyunu bitir" ---------- */
 
-/* Kontrol Et'in altında, arada o düğmenin boyu kadar boşlukla; yalnız süren test oyununda */
+/* Kontrol Et'in altında, arada o düğmenin boyunun iki katı boşlukla; yalnız süren test oyununda */
 function bitirDugmesi(goster){
 let kutu=document.getElementById("testOyunuBitirKutu");
 if(!goster){ if(kutu)kutu.remove(); return; }
@@ -206,10 +206,10 @@ recordGameEnd(finalScore);
 
 /* ---------- Sonuç ve kopyalama ---------- */
 
-/* Kelime ve zamanlar: yeni kayıtta "ilk harf-kabul" (KALEM 0.9-2.1), eski kayıtta ilk harf yok ("-") */
+/* Kelime ve zamanlar: yeni kayıtta "ilk harf-kabul" (KALEM 0.9-2.1), ilk harf zamanı olmayan eski kayıtta yalnız kabul (KALEM 4) */
 function liste(dizi){
 return dizi.length ? dizi.map(function(k){
-return k.length>2 ? k[0]+" "+k[1].toFixed(1)+"-"+k[2].toFixed(1) : k[0]+" --"+k[1];
+return k.length>2 ? k[0]+" "+k[1].toFixed(1)+"-"+k[2].toFixed(1) : k[0]+" "+k[1];
 }).join(", ") : "-";
 }
 
@@ -308,8 +308,10 @@ stil.textContent=
 "body.test-oyunu #wordCards .tile-life,body.test-oyunu #showWordsBtn{visibility:hidden!important;}"
 // Test oyununda "🧪 Harf kaydı" görünmez (diğer oyunlarda olduğu gibi kalır)
 +"body.test-oyunu #harfLogBtn,body.test-oyunu #harfLogPanel{display:none!important;}"
-// "Oyunu bitir": Kontrol Et ile aynı boyda ve görünümde, altında; arada Kontrol Et'in boyu kadar boşluk
-+"#wordGameContent #testOyunuBitirKutu{margin-top:calc(var(--oyun-g) * 0.2);}"
+// "Oyunu bitir": Kontrol Et ile aynı boyda ve görünümde, altında; arada Kontrol Et'in boyunun iki katı boşluk
++"#wordGameContent #testOyunuBitirKutu{margin-top:calc(var(--oyun-g) * 0.4);}"
+// Harf sayısına göre kelime dağılımı görünmez (kalan kelime sayısı görünür)
++"body.test-oyunu #wordDagilimBolumu,body.test-oyunu #wordLengthBreakdown{visibility:hidden!important;}"
 +"#testOyunuBitir{grid-column:2;background:#e74c3c;box-shadow:0 calc(var(--oyun-g) * 0.012) 0 #b03a2e;}"
 +"#testOyunuSonuc{margin:0.8em auto;padding:0.8em 1em;width:85%;background:#fff;border-radius:0.8em;color:#1e293b;font-size:0.8em;text-align:left;box-shadow:0 0.1em 0.4em rgba(15,23,42,.15);}"
 +"#testOyunuSonuc p{margin:0.4em 0;line-height:1.4;word-break:break-word;}"
