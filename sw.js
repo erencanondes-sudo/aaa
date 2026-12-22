@@ -35,7 +35,8 @@ self.addEventListener("activate", function (event) {
 
 /* Sayfa ve kod/tasarım dosyaları telefondaki kopyayla hemen açılır; yeni hâli arka planda indirilir ve
    bir sonraki açılışta kullanılır. Telefonda kopya yoksa internetten indirilir.
-   Resimler ve sözlükler (diller/*-kelimeler.js) seyrek değiştiği için yalnızca telefonda yoksa indirilir. */
+   Resimler, sözlükler (diller/*-kelimeler.js) ve kelime çevirileri (diller/ceviri/*-ceviri.js) seyrek değiştiği için
+   yalnızca telefonda yoksa indirilir (çeviriler önceden yüklenmez; ilk kullanımda iner). */
 self.addEventListener("fetch", function (event) {
   const url = new URL(event.request.url);
 
@@ -46,7 +47,7 @@ self.addEventListener("fetch", function (event) {
 
   const sayfa = event.request.mode === "navigate";
   const anahtar = sayfa ? "./index.html" : event.request;
-  const yenilenir = sayfa || ((url.pathname.endsWith(".js") || url.pathname.endsWith(".css")) && !url.pathname.endsWith("-kelimeler.js"));
+  const yenilenir = sayfa || ((url.pathname.endsWith(".js") || url.pathname.endsWith(".css")) && !url.pathname.endsWith("-kelimeler.js") && !url.pathname.endsWith("-ceviri.js"));
 
   event.respondWith(
     caches.open(CACHE_NAME).then(function (cache) {

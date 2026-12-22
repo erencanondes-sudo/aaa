@@ -956,6 +956,7 @@ function openChallengeDetail(id,mySide,otherName,source){
 
 returnToScreen=source||"ongoing";
 acikAyrinti=id;
+anlamDurumu={};   // ekran her açılışta anlamlar gizli
 
 hideAllScreens();
 document.getElementById("challengeDetailScreen").style.display="block";
@@ -1066,9 +1067,9 @@ else alt+="<div style=\"font-size:10.5px;color:#7b8fae;\">Rakip henüz oynamadı
 let benimKelimeler=bt.kelimeler||[];
 if(benimKelimeler.length)alt+="<div style=\"font-size:10.5px;color:#d1d5db;margin-top:3px;\">Senin Bulduğun Kelimeler: "+benimKelimeler.join(", ")+"</div>";
 
-// Oyunu bitirince rakibin bütün kelimeleri görünür
+// Oyunu bitirince rakibin bütün kelimeleri görünür; rakibin dili farklıysa üstünde "Anlamlarını göster"
 if(rakipOynadi && rt.kelimeler && rt.kelimeler.length){
-alt+="<div style=\"font-size:10.5px;color:#d1d5db;\">Rakibin Bulduğu Kelimeler: "+rt.kelimeler.join(", ")+"</div>";
+alt+=rakipKelimeleriHtml(i,rt.kelimeler,r.dil);
 }
 
 }
@@ -1079,6 +1080,112 @@ alt+="</div>";
 
 document.getElementById("challengeDetailBottomSection").innerHTML=alt;
 
+}
+
+/* ---------- Rakibin kelimelerinin anlamları (telefonda, sabit çeviri dosyalarıyla: diller/ceviri/<dil>-ceviri.js) ----------
+   Yol: rakibin kelimesi → rakibin dosyası → İngilizce anlamlar (en fazla 3) → okuyanın dosyası → okuyanın dilinde karşılıklar.
+   Dosyalar yalnız "Anlamlarını göster"e basılınca ve yalnız gereken iki dil için yüklenir; oturum boyunca bellekte
+   ham metin olarak kalır (ayrıca tablo kurulmaz), kelimeler metin içinde aranır, bulunan sonuç da saklanır. */
+let anlamDurumu={};          // oyun sırası → "acik" | "yukleniyor" (yoksa gizli)
+let ANLAM_DOSYALARI={};      // dil → {kelime, ingilizce}
+let ANLAM_YUKLENIYOR={};     // dil → yükleme sözü
+let ANLAM_SONUCLARI={};      // "rakipDil|okuyanDil|KELİME" → karşılıklar
+
+function rakipKelimeleriHtml(i,kelimeler,rakipDil){
+let yazi=function(x){ return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); };
+let okuyan=oyunDili();
+let farkli=!!rakipDil && rakipDil!==okuyan;
+let durum=farkli ? anlamDurumu[i] : null;
+let h="<div style=\"font-size:10.5px;color:#d1d5db;\">";
+if(farkli){
+h+="<button style=\"display:block;background:none;border:0;padding:0.3em 0;color:#0088ff;font-weight:700;font-size:1em;\" onclick=\"anlamlariDegistir("+i+")\""+(durum==="yukleniyor" ? " disabled" : "")+">"
++(durum==="yukleniyor" ? "Yükleniyor…" : durum==="acik" ? "Anlamlarını gizle" : "Anlamlarını göster")+"</button>";
+}
+if(durum==="acik"){
+h+="Rakibin Bulduğu Kelimeler:";
+kelimeler.forEach(function(k){
+let a=kelimeAnlamlari(k,rakipDil,okuyan);
+h+="<div style=\"margin-top:0.2em;\">"+yazi(k)+(a.length ? " <span style=\"color:#7b8fae;font-size:0.85em;\">"+yazi(a.join(", "))+"</span>" : "")+"</div>";
+});
+}
+else h+="Rakibin Bulduğu Kelimeler: "+kelimeler.map(yazi).join(", ");
+return h+"</div>";
+}
+
+function anlamlariDegistir(i){
+if(anlamDurumu[i]==="yukleniyor")return;
+let id=acikAyrinti;
+function ciz(){ let e=duelloKaydi(id); if(e && acikAyrinti===id)ayrintiCiz(duelloD(e)); }
+if(anlamDurumu[i]==="acik"){ delete anlamDurumu[i]; ciz(); return; }
+let e=duelloKaydi(id), rakip=e && duelloD(e).oyuncular[1].dil;
+anlamDurumu[i]="yukleniyor";
+ciz();
+Promise.all([anlamDosyasi(rakip),anlamDosyasi(oyunDili())]).then(function(){
+if(anlamDurumu[i]==="yukleniyor")anlamDurumu[i]="acik";
+},function(){
+delete anlamDurumu[i];
+showTopNotification(HATA_METINLERI["baglanti-yok"]);
+}).then(ciz);
+}
+
+/* Dosya bir kez yüklenir; betiğin kendisi sayfadan kaldırılır, metin bellekte kalır */
+function anlamDosyasi(dil){
+if(ANLAM_DOSYALARI[dil])return Promise.resolve(ANLAM_DOSYALARI[dil]);
+if(!ANLAM_YUKLENIYOR[dil]){
+ANLAM_YUKLENIYOR[dil]=new Promise(function(tamam,hata){
+let s=document.createElement("script");
+s.src="diller/ceviri/"+dil+"-ceviri.js";
+s.onload=function(){
+let v=self.KONFETI_CEVIRI[dil];
+delete self.KONFETI_CEVIRI[dil];
+s.remove();
+// Aramada satır başı "\n" ile bulunur: iki metnin başına da satır sonu eklenir
+ANLAM_DOSYALARI[dil]={kelime:"\n"+v.kelime,ingilizce:"\n"+v.ingilizce};
+tamam(ANLAM_DOSYALARI[dil]);
+};
+s.onerror=function(){
+s.remove();
+delete ANLAM_YUKLENIYOR[dil];
+hata(new Error(dil));
+};
+document.body.appendChild(s);
+});
+}
+return ANLAM_YUKLENIYOR[dil];
+}
+
+/* Kelimenin okuyanın dilindeki karşılıkları (en fazla 3, tekrarsız; bulunamazsa boş) */
+function kelimeAnlamlari(kelime,rakipDil,okuyanDil){
+let anahtar=rakipDil+"|"+okuyanDil+"|"+kelime;
+if(ANLAM_SONUCLARI[anahtar])return ANLAM_SONUCLARI[anahtar];
+let r=ANLAM_DOSYALARI[rakipDil], o=ANLAM_DOSYALARI[okuyanDil], sonuc=[];
+// Rakibin dosyası: satır "İngilizce|İngilizce|İngilizce,KELİME,KELİME,"; kelime yalnız virgülden sonra geçer
+let yer=r.kelime.indexOf(","+kelime+",");
+if(yer>=0){
+let bas=r.kelime.lastIndexOf("\n",yer)+1;
+r.kelime.slice(bas,r.kelime.indexOf(",",bas)).split("|").forEach(function(ing){
+let k;
+if(okuyanDil==="en")k=ing;   // İngilizce oyuncuya İngilizce anlamın kendisi
+else{
+k=karsilikBul(o.ingilizce,ing);
+if(k===null && /#\d+$/.test(ing))k=karsilikBul(o.ingilizce,ing.replace(/#\d+$/,""));
+}
+if(!k)return;   // satırı yok ya da boş: bu anlamın karşılığı yok
+k=k.replace(/~/g,"").replace(/#\d+/g,"").trim();
+if(k && sonuc.indexOf(k)<0 && sonuc.length<3)sonuc.push(k);
+});
+}
+ANLAM_SONUCLARI[anahtar]=sonuc;
+return sonuc;
+}
+
+/* Okuyanın dosyasında "İngilizce=karşılık" satırı: yoksa null, boşsa "" */
+function karsilikBul(metin,ing){
+let ara="\n"+ing+"=";
+let yer=metin.indexOf(ara);
+if(yer<0)return null;
+let bas=yer+ara.length, son=metin.indexOf("\n",bas);
+return metin.slice(bas,son<0 ? metin.length : son);
 }
 
 /* ---------- Kişisel turnuva sayfası ---------- */
