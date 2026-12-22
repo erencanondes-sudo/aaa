@@ -160,7 +160,7 @@ sonucYaz(d.id,alan,v);
 },function(e){ sonucYaz(d.id,alan,hata(e)); });
 }
 function gemma(dusunerek){
-return sunucu("cevir",{metin:metin,kaynak:kaynak,hedef:hedef,dusunerek:dusunerek}).then(function(v){
+return sunucu("cevir",{metin:metin,kaynak:kaynak,hedef:hedef,dusunerek:dusunerek,deneme:!dusunerek}).then(function(v){
 return {metin:v.ceviri,giris:v.giris,cikis:v.cikis,dusunce:v.dusunce};
 });
 }
