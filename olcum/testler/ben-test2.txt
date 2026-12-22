@@ -449,3 +449,181 @@ SAĞIM 111.8-113.9 | yerler 2 3 6 1 7 → yeni: T1 R3 O3 | tahta: H3 O3 S4 T1 T4
 Geçersiz: YARAK 6.2-9.8, KARAK 15.3-16.8, KİĞ 70.5-71.1, SAĞIŞ 107.3-110.7, TORT 116.3-117.2, SOR 118.6-119.6
 Diziliş: 0.0 A I K A / P P K ★
 Karıştırma: 0 kez
+
+Test2 14 | Türkçe | Çetrefilli | 120 sn | puan 970 | 22.12.2026 15:48 | v193
+Tohum: 123fc124f0a868368f258b175836bc20 | Zorluk: 39
+Bitiş: süre doldu
+Açılış: İ2 B1 N5 Ö2 K2 E4 U2 ★9 | olası 114
+Kelimeler:
+BÖN 1.8-4.5 | yerler 1 3 2 → yeni: T3 | tahta: İ2 T3 N4 Ö1 K2 E4 U2 ★9 | olası 179
+KENET 6.3-8.7 | yerler 4 5 2 7 1 → yeni: - | tahta: İ2 T2 N3 Ö1 K1 E3 U2 ★8 | olası 179
+KETEN 10.4-12.8 | yerler 4 5 1 7 2 → yeni: M3 | tahta: İ2 T1 N2 Ö1 M3 E2 U2 ★7 | olası 159
+METAN 14.5-16.3 | yerler 4 5 1 7 2 → yeni: L3 | tahta: İ2 L3 N1 Ö1 M2 E1 U2 ★6 | olası 178
+MENİ 18.6-20.6 | yerler 4 5 2 0 → yeni: E4 K1 | tahta: İ1 L3 K1 Ö1 M1 E4 U2 ★6 | olası 240
+KELAM 22.5-24.1 | yerler 2 5 1 7 4 → yeni: G1 K3 | tahta: İ1 L2 G1 Ö1 K3 E3 U2 ★5 | olası 131
+GÖK 26.3-28.2 | yerler 2 3 4 → yeni: C2 Ü3 | tahta: İ1 L2 C2 Ü3 K2 E3 U2 ★5 | olası 129
+KELLİ 35.6-37.6 | yerler 4 5 1 7 0 → yeni: Z4 | tahta: Z4 L1 C2 Ü3 K1 E2 U2 ★4 | olası 64
+CÜZ 42.5-44.9 | yerler 2 3 0 → yeni: - | tahta: Z3 L1 C1 Ü2 K1 E2 U2 ★4 | olası 64
+KULE 50.4-51.3 | yerler 4 6 1 5 → yeni: T2 U3 | tahta: Z3 U3 C1 Ü2 T2 E1 U1 ★4 | olası 32
+TUZLU 53.6-55.6 | yerler 4 1 0 7 6 → yeni: I4 | tahta: Z2 U2 C1 Ü2 T1 E1 I4 ★3 | olası 27
+CIZ 59.4-60.0 | yerler 2 6 0 → yeni: N4 | tahta: Z1 U2 N4 Ü2 T1 E1 I3 ★3 | olası 46
+TIN 61.8-62.9 | yerler 4 6 2 → yeni: S1 | tahta: Z1 U2 N3 Ü2 S1 E1 I2 ★3 | olası 47
+SÜZME 67.2-68.8 | yerler 4 3 0 7 5 → yeni: L2 S1 A2 | tahta: S1 U2 N3 Ü1 L2 A2 I2 ★2 | olası 154
+SULANIŞ 72.9-75.5 | yerler 0 1 4 5 2 6 7 → yeni: R2 | tahta: R2 U1 N2 Ü1 L1 A1 I1 ★1 | olası 133
+URLA 83.3-84.2 | yerler 1 0 4 5 → yeni: T2 M1 D2 | tahta: R1 T2 N2 Ü1 M1 D2 I1 ★1 | olası 47
+DÜRTME 86.3-88.0 | yerler 5 3 0 1 4 7 → yeni: E5 Z4 M3 K1 | tahta: Z4 T1 N2 E5 M3 D1 I1 K1 | olası 35
+DEK 91.3-93.0 | yerler 5 3 7 → yeni: ★9 S1 | tahta: Z4 T1 N2 E4 M3 S1 I1 ★9 | olası 97
+SITMA 95.5-97.0 | yerler 5 6 1 4 7 → yeni: Y4 U3 E1 | tahta: Z4 E1 N2 E4 M2 Y4 U3 ★8 | olası 106
+YENMEK 98.7-100.6 | yerler 5 1 2 4 3 7 → yeni: Ç3 | tahta: Z4 Ç3 N1 E3 M1 Y3 U3 ★7 | olası 64
+YENME 103.8-105.2 | yerler 5 3 2 4 7 → yeni: M5 H3 | tahta: Z4 Ç3 M5 E2 H3 Y2 U3 ★6 | olası 43
+YEM 109.5-110.2 | yerler 5 3 2 → yeni: - | tahta: Z4 Ç3 M4 E1 H3 Y1 U3 ★6 | olası 43
+HEY 111.1-111.7 | yerler 4 3 5 → yeni: A5 V3 | tahta: Z4 Ç3 M4 A5 H2 V3 U3 ★6 | olası 95
+UZ 112.6-112.9 | yerler 6 0 → yeni: - | tahta: Z3 Ç3 M4 A5 H2 V3 U2 ★6 | olası 95
+UÇ 113.5-113.8 | yerler 6 1 → yeni: - | tahta: Z3 Ç2 M4 A5 H2 V3 U1 ★6 | olası 95
+AH 114.5-115.4 | yerler 3 4 → yeni: - | tahta: Z3 Ç2 M4 A4 H1 V3 U1 ★6 | olası 95
+AV 116.1-116.8 | yerler 3 5 → yeni: - | tahta: Z3 Ç2 M4 A3 H1 V2 U1 ★6 | olası 95
+VAH 117.9-118.4 | yerler 5 3 4 → yeni: L2 | tahta: Z3 Ç2 M4 A2 L2 V1 U1 ★6 | olası 116
+Geçersiz: -
+Diziliş: 0.0 İ B N Ö / K E U ★
+Karıştırma: 0 kez
+
+Test2 15 | Türkçe | Çetrefilli | 120 sn | puan 975 | 22.12.2026 15:50 | v193
+Tohum: 75ccb67c489adace2315df68077b3c70 | Zorluk: 38
+Bitiş: süre doldu
+Açılış: C2 A4 D2 N2 K5 I3 S4 ★9 | olası 212
+Kelimeler:
+KISMA 0.6-2.6 | yerler 4 5 6 7 1 → yeni: - | tahta: C2 A3 D2 N2 K4 I2 S3 ★8 | olası 212
+CADI 4.1-4.8 | yerler 0 1 2 5 → yeni: - | tahta: C1 A2 D1 N2 K4 I1 S3 ★8 | olası 212
+SAKIN 7.8-9.0 | yerler 6 1 4 5 3 → yeni: E3 | tahta: C1 A1 D1 N1 K3 E3 S2 ★8 | olası 181
+CADDE 11.8-13.5 | yerler 0 1 2 7 5 → yeni: C1 Ü1 İ2 | tahta: C1 Ü1 İ2 N1 K3 E2 S2 ★7 | olası 228
+CÜSSE 15.6-17.4 | yerler 0 1 6 7 5 → yeni: B4 H2 | tahta: B4 H2 İ2 N1 K3 E1 S1 ★6 | olası 222
+KESİN 21.3-22.4 | yerler 4 5 6 2 3 → yeni: İ2 A4 K1 | tahta: B4 H2 İ1 K1 K2 İ2 A4 ★6 | olası 79
+BAKİR 25.1-28.0 | yerler 0 6 3 2 7 → yeni: N1 Ş2 | tahta: B3 H2 Ş2 N1 K2 İ2 A3 ★5 | olası 197
+BİNA 29.9-36.0 | yerler 0 5 3 6 → yeni: M4 | tahta: B2 H2 Ş2 M4 K2 İ1 A2 ★5 | olası 192
+HAKİM 37.2-38.3 | yerler 1 6 4 5 3 → yeni: Ü1 | tahta: B2 H1 Ş2 M3 K1 Ü1 A1 ★5 | olası 71
+BÜK 46.2-46.7 | yerler 0 5 4 → yeni: I3 T4 | tahta: B1 H1 Ş2 M3 T4 I3 A1 ★5 | olası 149
+IH 48.6-49.0 | yerler 5 1 → yeni: E1 | tahta: B1 E1 Ş2 M3 T4 I2 A1 ★5 | olası 166
+TAKIM 50.6-54.8 | yerler 4 6 7 5 3 → yeni: S4 | tahta: B1 E1 Ş2 M2 T3 I1 S4 ★4 | olası 55
+SITMA 56.6-58.0 | yerler 6 5 4 3 7 → yeni: A1 | tahta: B1 E1 Ş2 M1 T2 A1 S3 ★3 | olası 188
+SATEN 60.4-62.0 | yerler 6 5 4 1 7 → yeni: E5 E4 | tahta: B1 E4 Ş2 M1 T1 E5 S2 ★2 | olası 133
+BETER 67.1-69.2 | yerler 0 1 4 5 7 → yeni: O2 O1 | tahta: O2 E3 Ş2 M1 O1 E4 S2 ★1 | olası 55
+SOM 72.0-73.4 | yerler 6 4 3 → yeni: O2 Ş4 | tahta: O2 E3 Ş2 Ş4 O2 E4 S1 ★1 | olası 12
+ŞEŞ 79.1-79.8 | yerler 2 5 3 → yeni: - | tahta: O2 E3 Ş1 Ş3 O2 E3 S1 ★1 | olası 12
+ES 80.9-81.2 | yerler 5 6 → yeni: M1 | tahta: O2 E3 Ş1 Ş3 O2 E2 M1 ★1 | olası 22
+ŞE 86.0-86.5 | yerler 2 5 → yeni: T3 | tahta: O2 E3 T3 Ş3 O2 E1 M1 ★1 | olası 64
+OT 89.7-90.1 | yerler 4 2 → yeni: - | tahta: O2 E3 T2 Ş3 O1 E1 M1 ★1 | olası 64
+OM 93.0-93.3 | yerler 4 6 → yeni: E3 R5 | tahta: O2 E3 T2 Ş3 E3 E1 R5 ★1 | olası 72
+TERME 95.2-97.9 | yerler 2 1 6 7 5 → yeni: M3 İ3 | tahta: O2 E2 T1 Ş3 E3 İ3 R4 M3 | olası 78
+ERİTME 100.3-101.9 | yerler 1 6 5 2 7 4 → yeni: R1 | tahta: O2 E1 R1 Ş3 E2 İ2 R3 M2 | olası 35
+ERİME 104.0-105.1 | yerler 1 2 5 7 4 → yeni: I4 Ü3 | tahta: O2 I4 Ü3 Ş3 E1 İ1 R3 M1 | olası 33
+IR 110.9-111.3 | yerler 1 6 → yeni: - | tahta: O2 I3 Ü3 Ş3 E1 İ1 R2 M1 | olası 33
+İŞ 113.3-113.7 | yerler 5 3 → yeni: A4 | tahta: O2 I3 Ü3 Ş2 E1 A4 R2 M1 | olası 43
+MERA 115.7-117.7 | yerler 7 4 6 5 → yeni: B3 ★9 | tahta: O2 I3 Ü3 Ş2 B3 A3 R1 ★9 | olası 97
+Geçersiz: ŞEME 83.3-83.9, MOT 91.1-92.2
+Diziliş: 0.0 C A D N / K I S ★
+Karıştırma: 0 kez
+
+Test2 16 | Türkçe | Çetrefilli | 120 sn | puan 1130 | 22.12.2026 15:52 | v193
+Tohum: 8b622b4165631997307e20e2487ddde0 | Zorluk: 59
+Bitiş: süre doldu
+Açılış: Ç2 A5 A3 K2 R3 Ş3 N1 ★9 | olası 288
+Kelimeler:
+ÇAKMA 0.6-2.9 | yerler 0 1 3 7 2 → yeni: - | tahta: Ç1 A4 A2 K1 R3 Ş3 N1 ★8 | olası 288
+ÇAKIŞ 4.2-6.0 | yerler 0 1 3 7 5 → yeni: U1 L3 | tahta: U1 A3 A2 L3 R3 Ş2 N1 ★7 | olası 177
+ŞAN 12.3-14.0 | yerler 5 2 6 → yeni: Ç2 | tahta: U1 A3 A1 L3 R3 Ş1 Ç2 ★7 | olası 151
+ÇALAR 16.7-18.1 | yerler 6 2 3 1 4 → yeni: R2 | tahta: U1 A2 R2 L2 R2 Ş1 Ç1 ★7 | olası 65
+URLA 20.4-21.1 | yerler 0 2 3 1 → yeni: I3 | tahta: I3 A1 R1 L1 R2 Ş1 Ç1 ★7 | olası 141
+KAÇIŞ 24.6-25.8 | yerler 7 1 6 0 5 → yeni: A3 K1 K1 | tahta: I2 A3 R1 L1 R2 K1 K1 ★6 | olası 227
+KALIM 27.7-30.1 | yerler 6 1 3 0 7 → yeni: U2 L4 | tahta: I1 A2 R1 L4 R2 K1 U2 ★5 | olası 234
+KULAK 32.0-33.5 | yerler 5 6 3 1 7 → yeni: L4 | tahta: I1 A1 R1 L3 R2 L4 U1 ★4 | olası 57
+ARI 39.7-41.3 | yerler 1 2 0 → yeni: A5 A3 E2 | tahta: E2 A5 A3 L3 R2 L4 U1 ★4 | olası 80
+LALA 43.6-44.7 | yerler 5 2 3 1 → yeni: - | tahta: E2 A4 A2 L2 R2 L3 U1 ★4 | olası 80
+ELA 50.1-51.0 | yerler 0 5 2 → yeni: - | tahta: E1 A4 A1 L2 R2 L2 U1 ★4 | olası 80
+LE 53.4-54.1 | yerler 5 0 → yeni: E5 | tahta: E5 A4 A1 L2 R2 L1 U1 ★4 | olası 80
+LAL 57.5-58.2 | yerler 5 2 3 → yeni: D1 A2 | tahta: E5 A4 A2 L1 R2 D1 U1 ★4 | olası 165
+DULDA 59.9-62.3 | yerler 5 6 3 7 2 → yeni: K5 K4 A3 | tahta: E5 A4 A1 A3 R2 K5 K4 ★3 | olası 171
+KARMAK 64.5-67.5 | yerler 6 2 4 7 1 5 → yeni: K3 | tahta: E5 A3 K3 A3 R1 K4 K3 ★2 | olası 145
+KARMA 72.6-74.3 | yerler 6 3 4 7 1 → yeni: A5 | tahta: E5 A2 K3 A2 A5 K4 K2 ★1 | olası 38
+KAKMA 75.8-78.1 | yerler 6 3 2 7 1 → yeni: L4 | tahta: E5 A1 K2 A1 A5 K4 K1 L4 | olası 27
+KAL 79.9-81.6 | yerler 6 3 7 → yeni: ★9 Ç2 | tahta: E5 A1 K2 Ç2 A5 K4 L3 ★9 | olası 216
+ÇALMAK 83.3-85.3 | yerler 3 1 6 7 4 5 → yeni: J1 | tahta: E5 J1 K2 Ç1 A4 K3 L2 ★8 | olası 100
+JAK 87.2-90.5 | yerler 1 4 2 → yeni: A3 | tahta: E5 A3 K1 Ç1 A3 K3 L2 ★8 | olası 216
+ÇALMA 92.6-95.8 | yerler 3 1 6 7 4 → yeni: I3 | tahta: E5 A2 K1 I3 A2 K3 L1 ★7 | olası 252
+KAKILMA 98.8-100.7 | yerler 2 1 5 3 6 7 4 → yeni: Z4 S1 | tahta: E5 A1 Z4 I2 A1 K2 S1 ★6 | olası 211
+SAKIZ 102.8-105.7 | yerler 6 1 5 3 2 → yeni: Z1 H1 | tahta: E5 H1 Z3 I1 A1 K1 Z1 ★6 | olası 81
+HAKSIZ 108.5-110.9 | yerler 1 4 5 7 3 6 → yeni: H2 İ1 G2 A1 E2 | tahta: E5 H2 Z3 A1 İ1 G2 E2 ★5 | olası 97
+GEZİŞ 112.9-114.4 | yerler 5 6 2 4 7 → yeni: T5 | tahta: E5 H2 Z2 A1 T5 G1 E1 ★4 | olası 79
+GEZ 116.2-116.9 | yerler 5 6 2 → yeni: İ4 U1 | tahta: E5 H2 Z1 A1 T5 İ4 U1 ★4 | olası 197
+AZ 118.1-118.6 | yerler 3 2 → yeni: P3 T2 | tahta: E5 H2 T2 P3 T5 İ4 U1 ★4 | olası 67
+Geçersiz: ARLIK 36.2-37.8
+Diziliş: 0.0 Ç A A K / R Ş N ★
+Karıştırma: 0 kez
+
+Test2 17 | Türkçe | Çetrefilli | 120 sn | puan 1210 | 22.12.2026 15:54 | v193
+Tohum: 4d107c4d1553a4b1a85ce72d21a04444 | Zorluk: 25
+Bitiş: süre doldu
+Açılış: N2 A2 A1 Ş1 H1 R3 T2 ★9 | olası 255
+Kelimeler:
+HARAM 0.6-2.7 | yerler 4 2 5 1 7 → yeni: İ1 A3 | tahta: N2 A1 A3 Ş1 İ1 R2 T2 ★8 | olası 331
+TARLA 4.6-6.5 | yerler 6 2 5 7 1 → yeni: T2 | tahta: N2 T2 A2 Ş1 İ1 R1 T1 ★7 | olası 215
+JANTİ 12.1-13.1 | yerler 7 2 0 6 4 → yeni: A2 I2 | tahta: N1 T2 A1 Ş1 I2 R1 A2 ★6 | olası 345
+ŞATIR 18.1-19.2 | yerler 3 2 1 4 5 → yeni: H2 E4 Ç4 | tahta: N1 T1 E4 H2 I1 Ç4 A2 ★6 | olası 155
+ÇATIK 21.1-23.2 | yerler 5 6 1 4 7 → yeni: P1 A4 | tahta: N1 P1 E4 H2 A4 Ç3 A1 ★5 | olası 118
+PAÇA 27.5-28.4 | yerler 1 6 5 4 → yeni: G1 E5 | tahta: N1 G1 E4 H2 A3 Ç2 E5 ★5 | olası 92
+GEÇME 30.3-32.1 | yerler 1 6 5 7 2 → yeni: A1 | tahta: N1 A1 E3 H2 A3 Ç1 E4 ★4 | olası 79
+HEMEN 33.6-36.0 | yerler 3 2 7 6 0 → yeni: R4 | tahta: R4 A1 E2 H1 A3 Ç1 E3 ★3 | olası 115
+HANÇER 37.7-40.7 | yerler 3 1 7 5 2 0 → yeni: N2 L5 C1 | tahta: R3 L5 E1 N2 A3 C1 E3 ★2 | olası 170
+ACE 46.2-46.8 | yerler 4 5 2 → yeni: L5 T4 | tahta: R3 L5 T4 N2 A2 L5 E3 ★2 | olası 211
+TELA 49.8-52.0 | yerler 2 6 5 4 → yeni: - | tahta: R3 L5 T3 N2 A1 L4 E2 ★2 | olası 211
+ANTEN 54.6-56.6 | yerler 4 3 2 6 7 → yeni: I1 | tahta: R3 L5 T2 N1 I1 L4 E1 ★1 | olası 56
+TERLİ 62.7-65.4 | yerler 2 6 0 5 7 → yeni: İ3 İ2 | tahta: R2 L5 T1 N1 I1 L3 İ3 İ2 | olası 20
+İTİ 69.0-70.2 | yerler 6 2 7 → yeni: ★9 | tahta: R2 L5 İ1 N1 I1 L3 İ2 ★9 | olası 44
+IR 73.8-74.2 | yerler 4 0 → yeni: K4 | tahta: R1 L5 İ1 N1 K4 L3 İ2 ★9 | olası 147
+KİRLİ 75.7-77.6 | yerler 4 2 0 5 6 → yeni: E1 I2 | tahta: I2 L5 E1 N1 K3 L2 İ1 ★9 | olası 163
+KILLI 79.4-81.0 | yerler 4 0 5 1 7 → yeni: - | tahta: I1 L4 E1 N1 K2 L1 İ1 ★8 | olası 163
+KIN 83.2-84.4 | yerler 4 0 3 → yeni: İ2 A3 | tahta: İ2 L4 E1 A3 K1 L1 İ1 ★8 | olası 335
+KİLLİ 86.7-87.7 | yerler 4 0 1 5 6 → yeni: D3 H2 A1 | tahta: İ1 L3 E1 A3 D3 H2 A1 ★8 | olası 253
+DAHİL 89.6-91.0 | yerler 4 6 5 0 1 → yeni: O3 A2 | tahta: A2 L2 E1 A3 D2 H1 O3 ★8 | olası 131
+DOLMA 93.1-95.0 | yerler 4 6 1 7 0 → yeni: - | tahta: A1 L1 E1 A3 D1 H1 O2 ★7 | olası 131
+DALAK 97.0-99.3 | yerler 4 0 1 3 7 → yeni: N1 L4 İ2 | tahta: L4 İ2 E1 A2 N1 H1 O2 ★6 | olası 289
+HAMİLE 104.2-106.6 | yerler 5 3 7 1 0 2 → yeni: K2 F1 | tahta: L3 İ1 F1 A1 N1 K2 O2 ★5 | olası 334
+KAFİLE 108.8-110.6 | yerler 5 3 2 1 0 7 → yeni: K1 Ü1 Ğ2 | tahta: L2 Ğ2 Ü1 K1 N1 K1 O2 ★4 | olası 35
+KOL 114.0-114.7 | yerler 3 6 0 → yeni: D2 | tahta: L1 Ğ2 Ü1 D2 N1 K1 O1 ★4 | olası 48
+DONUK 116.2-119.4 | yerler 3 6 4 7 5 → yeni: A4 E3 R2 | tahta: L1 Ğ2 Ü1 D1 E3 R2 A4 ★3 | olası 89
+Geçersiz: -
+Diziliş: 0.0 N A A Ş / H R T ★
+Karıştırma: 0 kez
+
+Test2 18 | Türkçe | Çetrefilli | 120 sn | puan 830 | 22.12.2026 15:56 | v193
+Tohum: 8991e8dd7b2c94d9fa984c1cd4b20899 | Zorluk: 59
+Bitiş: süre doldu
+Açılış: İ5 Y4 L5 Ü1 R5 T4 R1 ★9 | olası 23
+Kelimeler:
+TÜRLÜ 0.6-2.6 | yerler 5 3 6 2 7 → yeni: I3 R4 | tahta: İ5 Y4 L4 I3 R5 T3 R4 ★8 | olası 24
+YATIR 4.9-7.1 | yerler 1 7 5 3 6 → yeni: - | tahta: İ5 Y3 L4 I2 R5 T2 R3 ★7 | olası 24
+IR 10.9-11.7 | yerler 3 6 → yeni: - | tahta: İ5 Y3 L4 I1 R5 T2 R2 ★7 | olası 24
+YIR 12.9-13.5 | yerler 1 3 6 → yeni: U1 | tahta: İ5 Y2 L4 U1 R5 T2 R1 ★7 | olası 30
+TUL 16.0-16.7 | yerler 5 3 2 → yeni: A4 | tahta: İ5 Y2 L3 A4 R5 T1 R1 ★7 | olası 152
+YAR 20.6-27.8 | yerler 1 3 6 → yeni: H1 | tahta: İ5 Y1 L3 A3 R5 T1 H1 ★7 | olası 311
+HATIR 29.5-31.6 | yerler 6 3 5 7 4 → yeni: T2 I2 | tahta: İ5 Y1 L3 A2 R4 I2 T2 ★6 | olası 305
+ALTIN 36.8-38.7 | yerler 3 2 6 5 7 → yeni: - | tahta: İ5 Y1 L2 A1 R4 I1 T1 ★5 | olası 305
+ALTLI 41.6-44.0 | yerler 3 2 6 7 5 → yeni: C3 R4 A2 | tahta: İ5 Y1 L1 C3 R4 A2 R4 ★4 | olası 81
+CARİ 46.2-47.1 | yerler 3 5 6 0 → yeni: - | tahta: İ4 Y1 L1 C2 R4 A1 R3 ★4 | olası 81
+İCAR 48.8-49.8 | yerler 0 3 5 6 → yeni: I1 | tahta: İ3 Y1 L1 C1 R4 I1 R2 ★4 | olası 10
+İL 56.7-57.2 | yerler 0 2 → yeni: T1 | tahta: İ2 Y1 T1 C1 R4 I1 R2 ★4 | olası 15
+TIR 58.7-59.3 | yerler 2 5 6 → yeni: T1 İ4 | tahta: İ2 Y1 T1 C1 R4 İ4 R1 ★4 | olası 36
+İT 66.3-66.7 | yerler 0 2 → yeni: A4 | tahta: İ1 Y1 A4 C1 R4 İ4 R1 ★4 | olası 60
+İRİ 73.7-74.2 | yerler 5 6 0 → yeni: F1 A4 | tahta: A4 Y1 A4 C1 R4 İ3 F1 ★4 | olası 160
+KAFİR 81.3-82.6 | yerler 7 2 6 5 4 → yeni: Ş2 | tahta: A4 Y1 A3 C1 R3 İ2 Ş2 ★3 | olası 152
+ŞAYAN 85.6-87.3 | yerler 6 2 1 0 7 → yeni: T1 | tahta: A3 T1 A2 C1 R3 İ2 Ş1 ★2 | olası 204
+KATAR 91.0-92.1 | yerler 7 2 1 0 4 → yeni: E2 | tahta: A2 E2 A1 C1 R2 İ2 Ş1 ★1 | olası 180
+CER 95.0-97.1 | yerler 3 1 4 → yeni: N1 | tahta: A2 E1 A1 N1 R1 İ2 Ş1 ★1 | olası 274
+AN 101.3-102.6 | yerler 2 3 → yeni: E4 S3 | tahta: A2 E1 E4 S3 R1 İ2 Ş1 ★1 | olası 239
+SERME 105.1-106.7 | yerler 3 2 4 7 1 → yeni: L2 İ4 R5 | tahta: A2 R5 E3 S2 L2 İ2 Ş1 İ4 | olası 93
+SERİŞ 108.5-109.6 | yerler 3 2 1 5 6 → yeni: T1 | tahta: A2 R4 E2 S1 L2 İ1 T1 İ4 | olası 136
+SERİLİ 110.9-112.2 | yerler 3 2 1 5 4 7 → yeni: Z1 E3 | tahta: A2 R3 E1 Z1 L1 E3 T1 İ3 | olası 103
+ZAR 114.9-115.4 | yerler 3 0 1 → yeni: D3 | tahta: A1 R2 E1 D3 L1 E3 T1 İ3 | olası 99
+TEL 116.4-117.7 | yerler 6 5 4 → yeni: S3 A2 | tahta: A1 R2 E1 D3 A2 E2 S3 İ3 | olası 63
+Geçersiz: CIR 54.3-54.9, TİR 63.6-64.2
+Diziliş: 0.0 İ Y L Ü / R T R ★
+Karıştırma: 0 kez
