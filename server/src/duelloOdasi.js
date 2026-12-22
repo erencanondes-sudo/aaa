@@ -1,7 +1,7 @@
 /* Düello odası: her düelloya 1 oda. Oda, düellonun ilk oyunu başlatılınca kurulur (davette ve kabulde kurulmaz).
    Kayıtlar:
    "o": düello bilgisi (oyuncular, biçim, oyunların tohumları, başlama zamanları, sonuçlar)
-   "m:<sıra numarası>": her mesaj ayrı satır (en fazla son 5.000'i saklanır; oyuncuya son 100'ü gider).
+   "m:<sıra numarası>": her mesaj ayrı satır (düello başına en fazla 1.000 mesaj; oyuncuya son 100'ü gider).
    1 numaralı mesaj iki oyuncunun numarasını da taşır (oda kurulmadan önce kimin üye olduğu buradan bilinir).
    Telefona hiçbir kayıt olduğu gibi gitmez: rakibin puanı ve kelimeleri iki taraf o oyunu bitirene kadar,
    tohum da yalnız oyuncu o oyunu başlatınca gönderilir.
@@ -26,7 +26,7 @@ export const DAVET_SURESI = 7 * GUN;
 export const TURKIYE = 3 * 3600000;
 const SAKLAMA = 90 * GUN;
 const GORUNEN_MESAJ = 100;
-const EN_FAZLA_MESAJ = 5000;     // saklanan mesaj sınırı (aşılınca en eskisi silinir)
+const EN_FAZLA_MESAJ = 1000;     // düello başına mesaj sınırı (dolunca yeni mesaj kabul edilmez)
 export const EN_UZUN_MESAJ = 100;   // sohbet çevirisi de bu sınırı kullanır
 const MESAJ_PENCERESI = 10000;   // 10 saniyede en fazla 5 mesaj
 const MESAJ_SINIRI = 5;
@@ -493,12 +493,12 @@ export class DuelloOdasi extends DurableObject {
     this.mesajZamanlari[kim.uid] = zamanlar;
 
     // Her mesaj ayrı satır (tek yazma); oyun satırına dokunulmaz
-    const x = { n: (await this.sonNumara()) + 1, u: kim.uid, a: kim.ad, t: metin, z: simdi, d: kim.dil };
+    const n = (await this.sonNumara()) + 1;
+    if (n > EN_FAZLA_MESAJ) return ws.send(JSON.stringify({ t: "hata", hata: "sohbet-doldu" }));
+    const x = { n, u: kim.uid, a: kim.ad, t: metin, z: simdi, d: kim.dil };
     if (x.n === 1) x.uy = kim.uyeler;
     await this.ctx.storage.put(mesajAnahtari(x.n), x);
     this.son = x.n;
-    // 5.000'i aşınca en eski mesaj silinir
-    if (x.n > EN_FAZLA_MESAJ) await this.ctx.storage.delete(mesajAnahtari(x.n - EN_FAZLA_MESAJ));
 
     const baglilar = new Set();
     for (const d of this.ctx.getWebSockets()) {

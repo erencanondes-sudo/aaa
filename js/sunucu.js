@@ -97,6 +97,7 @@ const HATA_METINLERI={
 "tur-kapali":"Bu oyun henüz açılmadı.",
 "cok-hizli":"Biraz yavaş.",
 "mesaj-gecersiz":"Mesaj en fazla 100 karakter olabilir.",
+"sohbet-doldu":"Bu düellonun sohbeti doldu.",
 "istek-yok":"Bu istek artık geçerli değil.",
 "format-gecersiz":"Geçersiz oyun biçimi.",
 "zaten-bekliyor":"Zaten bekleyen bir rastgele eşleşme isteğin var.",
