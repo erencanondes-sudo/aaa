@@ -1412,7 +1412,8 @@ alt="<button onclick=\"ceviriGoster("+m.n+",false)\">Aslını göster</button>";
 }
 else if(ceviri && durum==="asil")alt="<button onclick=\"ceviriGoster("+m.n+",true)\">Çeviriyi göster</button>";
 else alt="<button onclick=\"ceviriIste("+m.n+")\">Çevir</button>"+(durum==="hata" ? "<span>Şu an çevrilemedi</span>" : "");
-alt="<div class=\"sohbet-ceviri\">"+alt+"</div>";
+// Yanında: mesajın aslını kopyala
+alt="<div class=\"sohbet-ceviri\">"+alt+"<button class=\"sohbet-kopyala\" onclick=\"sohbetKopyala("+m.n+",this)\" aria-label=\"Kopyala\"><i class=\"fa-solid fa-copy\"></i></button></div>";
 }
 
 return "<div class=\"td-chat-msg\" data-n=\""+m.n+"\"><div><span class=\"td-chat-user\" style=\"color:"+renk+";\">"+ad+":</span><span class=\"td-chat-text\">"+metin+"</span>"+alt+"</div><span class=\"td-chat-time\">"+zaman+"</span></div>";
@@ -1455,6 +1456,28 @@ ceviriDurumu[anahtar]="hata";
 }).then(function(){
 ceviriMesajiCiz(id,n);
 });
+}
+
+/* Mesajın aslı panoya kopyalanır; simge kısa süre onay işaretine döner */
+function sohbetKopyala(n,dugme){
+let m=(duelloOku("Mesaj")[sohbetOyunu]||[]).find(function(x){ return x.n===n; });
+if(!m)return;
+let simge=dugme.querySelector("i");
+function tamam(){
+simge.className="fa-solid fa-check";
+setTimeout(function(){ simge.className="fa-solid fa-copy"; },1500);
+}
+function eskiYol(){
+let alan=document.createElement("textarea");
+alan.value=m.metin;
+document.body.appendChild(alan);
+alan.select();
+document.execCommand("copy");
+alan.remove();
+tamam();
+}
+if(navigator.clipboard && navigator.clipboard.writeText)navigator.clipboard.writeText(m.metin).then(tamam,eskiYol);
+else eskiYol();
 }
 
 function ceviriGoster(n,goster){
