@@ -254,26 +254,36 @@ panel.innerHTML="<b>Test2 "+no+" · puan "+oyun.puan+"</b>"
 document.querySelector("#wordGameContent .word-info").after(panel);
 }
 
+/* Kayıttaki bilgiler bozuk ya da eksik olabilir: okunamayan kısım "-" yazılır, metnin geri kalanı sürer */
+function yaz(x){ return (x===undefined || x===null || x==="") ? "-" : String(x); }
+
 /* Taşlar "A3 K1 ... ★9" (harf ve can) */
 function tasYaz(liste){
-return liste.length ? liste.map(function(t){ return t[0]+t[1]; }).join(" ") : "-";
+if(!Array.isArray(liste) || !liste.length)return "-";
+return liste.map(function(t){ return Array.isArray(t) ? yaz(t[0])+(typeof t[1]==="number" ? t[1] : "") : "-"; }).join(" ");
 }
 
-function sure(x){ return x.toFixed(1); }
+function sure(x){ return typeof x==="number" ? x.toFixed(1) : "-"; }
+
+/* İlk harf ve kabul anı "3.1-5.0"; ikisi de yoksa "-" */
+function zaman(ilk,kabul){ return (typeof ilk!=="number" && typeof kabul!=="number") ? "-" : sure(ilk)+"-"+sure(kabul); }
 
 function tarihYaz(t){
+if(typeof t!=="number")return "-";
 let d=new Date(t), iki=function(n){ return (n<10 ? "0" : "")+n; };
 return iki(d.getDate())+"."+iki(d.getMonth()+1)+"."+d.getFullYear()+" "+iki(d.getHours())+":"+iki(d.getMinutes());
 }
 
 function bitisYaz(b){
 if(!b)return "süre doldu";
-if(b.tur==="kendi")return b.sn+". saniyede kendisi bitirdi";
-return b.sn+". saniyede bütün kelimeler bulundu";
+if(b.tur==="kendi")return yaz(b.sn)+". saniyede kendisi bitirdi";
+if(b.tur==="hepsi")return yaz(b.sn)+". saniyede bütün kelimeler bulundu";
+return "-";
 }
 
 /* Olası: tahtadaki harfler ve jokerlerle oyunun kurallarına göre yazılabilen bütün kelimeler (kopyalarken hesaplanır) */
 function olasiSay(sozluk,tahta,onbellek){
+if(!sozluk || !Array.isArray(tahta) || !tahta.length || !tahta.every(Array.isArray))return "-";
 let harfler=tahta.filter(function(t){ return t[0]!=="★"; }).map(function(t){ return t[0]; });
 let joker=tahta.length-harfler.length;
 let anahtar=harfler.slice().sort().join("")+"|"+joker;
@@ -285,24 +295,38 @@ onbellek[anahtar]=n;
 return onbellek[anahtar];
 }
 
+/* Her satır ayrı yazılır: bir satır hata verirse o satırın okunamayan kısmı "-" olur, metin sürer */
+function satir(satirlar,uret){
+try{ satirlar.push(uret()); }
+catch(e){ satirlar.push("-"); }
+}
+
+function liste(x){ return Array.isArray(x) ? x : []; }
+
 function oyunMetni(o,no,sozluk){
+o=o || {};
 let paket=window.KonfetiOyun.DILLER[o.dil];
 let onbellek={};
-let satirlar=[
-"Test2 "+no+" | "+(paket ? paket.ad : o.dil)+" | Çetrefilli | "+o.sure+" sn | puan "+o.puan+" | "+tarihYaz(o.tarih)+" | "+o.surum,
-"Tohum: "+o.tohum+" | Zorluk: "+o.zorluk,
-"Bitiş: "+bitisYaz(o.bitis),
-"Açılış: "+tasYaz(o.acilis)+" | olası "+olasiSay(sozluk,o.acilis,onbellek)
-];
+let satirlar=[];
+satir(satirlar,function(){ return "Test2 "+no+" | "+(paket ? paket.ad : yaz(o.dil))+" | Çetrefilli | "+yaz(o.sure)+" sn | puan "+yaz(o.puan)+" | "+tarihYaz(o.tarih)+" | "+yaz(o.surum); });
+satir(satirlar,function(){ return "Tohum: "+yaz(o.tohum)+" | Zorluk: "+yaz(o.zorluk); });
+satir(satirlar,function(){ return "Bitiş: "+bitisYaz(o.bitis); });
+satir(satirlar,function(){ return "Açılış: "+tasYaz(o.acilis)+" | olası "+olasiSay(sozluk,o.acilis,onbellek); });
 // Her kelime: ilk harf-kabul, kullanılan taş yerleri (tahtadaki sıra, 0-7), sıradan gelen yeni taşlar, kelimeden sonraki tahta
-satirlar.push("Kelimeler:"+(o.kelimeler.length ? "" : " -"));
-o.kelimeler.forEach(function(k){
-satirlar.push(k.k+" "+sure(k.ilk)+"-"+sure(k.sn)+" | yerler "+k.yerler.join(" ")+" → yeni: "+tasYaz(k.yeni)+" | tahta: "+tasYaz(k.tahta)+" | olası "+olasiSay(sozluk,k.tahta,onbellek));
+let kelimeler=liste(o.kelimeler);
+satirlar.push("Kelimeler:"+(kelimeler.length ? "" : " -"));
+kelimeler.forEach(function(k){
+satir(satirlar,function(){
+k=k || {};
+return yaz(k.k)+" "+zaman(k.ilk,k.sn)+" | yerler "+(Array.isArray(k.yerler) ? k.yerler.join(" ") : "-")+" → yeni: "+tasYaz(k.yeni)+" | tahta: "+tasYaz(k.tahta)+" | olası "+olasiSay(sozluk,k.tahta,onbellek);
 });
-satirlar.push("Geçersiz: "+(o.gecersiz.length ? o.gecersiz.map(function(g){ return g[0]+" "+sure(g[1])+"-"+sure(g[2]); }).join(", ") : "-"));
-satirlar.push("Diziliş: 0.0 "+o.dizilis);
-satirlar.push("Karıştırma: "+o.karistirma.length+" kez");
-o.karistirma.forEach(function(k){ satirlar.push(sure(k[0])+" "+k[1]); });
+});
+let gecersiz=liste(o.gecersiz);
+satir(satirlar,function(){ return "Geçersiz: "+(gecersiz.length ? gecersiz.map(function(g){ return Array.isArray(g) ? yaz(g[0])+" "+zaman(g[1],g[2]) : "-"; }).join(", ") : "-"); });
+satir(satirlar,function(){ return "Diziliş: 0.0 "+yaz(o.dizilis); });
+let karistirma=liste(o.karistirma);
+satirlar.push("Karıştırma: "+karistirma.length+" kez");
+karistirma.forEach(function(k){ satir(satirlar,function(){ return sure(k[0])+" "+yaz(k[1]); }); });
 return satirlar.join("\n");
 }
 
@@ -317,12 +341,16 @@ let metin="";
 function tamam(){ yazi.textContent=metin ? "Kopyalandı" : "Kayıtlı test yok"; setTimeout(function(){ yazi.textContent=eskiYazi; },1500); }
 if(!secilen.length){ tamam(); return; }
 yazi.textContent="Hazırlanıyor…";
-let diller=Array.from(new Set(secilen.map(function(o){ return o.dil; })));
+let diller=Array.from(new Set(secilen.map(function(o){ return o && o.dil; }))).filter(function(d){ return window.KonfetiOyun.DILLER[d]; });
 let sozlukler={};
 diller.reduce(function(onceki,dil){
 return onceki.then(function(){ return sozlukYukle(dil); }).then(function(s){ sozlukler[dil]=s; });
 },Promise.resolve()).then(function(){
-metin=secilen.map(function(o,i){ return oyunMetni(o,bas+i+1,sozlukler[o.dil]); }).join("\n\n");
+// Bir oyunun metni hata verse de sonraki oyunlarla sürer
+metin=secilen.map(function(o,i){
+try{ return oyunMetni(o,bas+i+1,sozlukler[o && o.dil]); }
+catch(e){ return "Test2 "+(bas+i+1)+" | -"; }
+}).reverse().join("\n\n");   // en yeni oyun başta: metin bir yerde kesilirse en eskiler kaybolur
 kopyala();
 });
 function kopyala(){

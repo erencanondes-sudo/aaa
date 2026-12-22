@@ -282,7 +282,7 @@ return "Test "+(bas+i+1)+" | "+(paket ? paket.ad : o.dil)+" | "+o.sure+" sn | pu
 +"Olası: "+sayilar(olasiKelimeler(sozlukler[o.dil],o.harfler))+"\n"
 +"Kelimeler: "+liste(o.kelimeler)+"\n"
 +"Geçersiz: "+liste(o.gecersiz);
-}).join("\n\n");
+}).reverse().join("\n\n");   // en yeni oyun başta: metin bir yerde kesilirse en eskiler kaybolur
 kopyala();
 });
 function kopyala(){
