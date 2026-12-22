@@ -1396,9 +1396,78 @@ let zaman=("0"+saat.getHours()).slice(-2)+":"+("0"+saat.getMinutes()).slice(-2);
 let ad=m.ben ? currentUser.username : m.ad;
 let renk=sohbetRenkli ? getTournamentChatUserColor(ad) : (m.ben ? "#0088ff" : "#7b8fae");
 // Mesaj metni sayfaya yazı olarak eklenir (HTML olarak değil)
-let metin=String(m.metin).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-return "<div class=\"td-chat-msg\"><div><span class=\"td-chat-user\" style=\"color:"+renk+";\">"+ad+":</span><span class=\"td-chat-text\">"+metin+"</span></div><span class=\"td-chat-time\">"+zaman+"</span></div>";
+let yazi=function(x){ return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); };
+let metin=yazi(m.metin);
 
+// Düello sohbetinde rakibin dili okuyanınkinden farklıysa "Çevir"
+let alt="";
+let kaynak=(!m.ben && !sohbetRenkli && duelloKaydi(sohbetOyunu)) ? ceviriKaynakDili(sohbetOyunu,m) : null;
+if(kaynak && kaynak!==oyunDili()){
+let durum=ceviriDurumu[sohbetOyunu+"|"+m.n];
+let ceviri=(duelloOku("Ceviri")[sohbetOyunu]||{})[m.n+"|"+oyunDili()];
+if(durum==="bekliyor")alt="<button disabled>Çevriliyor…</button>";
+else if(ceviri && durum==="goster"){
+metin=yazi(ceviri);
+alt="<button onclick=\"ceviriGoster("+m.n+",false)\">Aslını göster</button>";
+}
+else if(ceviri && durum==="asil")alt="<button onclick=\"ceviriGoster("+m.n+",true)\">Çeviriyi göster</button>";
+else alt="<button onclick=\"ceviriIste("+m.n+")\">Çevir</button>"+(durum==="hata" ? "<span>Şu an çevrilemedi</span>" : "");
+alt="<div class=\"sohbet-ceviri\">"+alt+"</div>";
+}
+
+return "<div class=\"td-chat-msg\" data-n=\""+m.n+"\"><div><span class=\"td-chat-user\" style=\"color:"+renk+";\">"+ad+":</span><span class=\"td-chat-text\">"+metin+"</span>"+alt+"</div><span class=\"td-chat-time\">"+zaman+"</span></div>";
+
+}
+
+/* ---------- Düello sohbeti çevirisi ----------
+   Mesajın dili, gönderenin mesajı yazdığı andaki oyun dili (mesajla birlikte saklanır; bu bilgisi olmayan eski mesajlarda
+   rakibin şu anki oyun dili), hedef okuyanın oyun dili. Çeviri sunucuda (Workers AI) yapılır ve
+   telefonda düello numarasıyla saklanır: aynı mesaj aynı dile ikinci kez istenmez, kayıttan gelir.
+   Hangi mesajda çevirinin ya da aslının gösterildiği, beklendiği, başarısız olduğu yalnız bu oturumda tutulur. */
+let ceviriDurumu={};   // "düello|mesaj no" → "goster" | "asil" | "bekliyor" | "hata"
+
+function ceviriKaynakDili(id,m){
+if(m.dil)return m.dil;
+let e=duelloKaydi(id), g=duelloAyrintisi(id);
+return (g && g.rakipDil) || (e && e.rakip && e.rakip.dil) || null;
+}
+
+function ceviriIste(n){
+let id=sohbetOyunu, hedef=oyunDili(), anahtar=id+"|"+n;
+if(ceviriDurumu[anahtar]==="bekliyor")return;
+if((duelloOku("Ceviri")[id]||{})[n+"|"+hedef]){
+ceviriDurumu[anahtar]="goster";
+ceviriMesajiCiz(id,n);
+return;
+}
+let m=(duelloOku("Mesaj")[id]||[]).find(function(x){ return x.n===n; });
+if(!m)return;
+ceviriDurumu[anahtar]="bekliyor";
+ceviriMesajiCiz(id,n);
+sunucu("cevir",{metin:m.metin,kaynak:ceviriKaynakDili(id,m),hedef:hedef}).then(function(v){
+let k=duelloOku("Ceviri");
+if(!k[id])k[id]={};
+k[id][n+"|"+hedef]=v.ceviri;
+duelloYaz("Ceviri",k);
+ceviriDurumu[anahtar]="goster";
+}).catch(function(){
+ceviriDurumu[anahtar]="hata";
+}).then(function(){
+ceviriMesajiCiz(id,n);
+});
+}
+
+function ceviriGoster(n,goster){
+ceviriDurumu[sohbetOyunu+"|"+n]=goster ? "goster" : "asil";
+ceviriMesajiCiz(sohbetOyunu,n);
+}
+
+/* Yalnız o mesaj yeniden çizilir (sohbetin kaydırması değişmez) */
+function ceviriMesajiCiz(id,n){
+if(sohbetOyunu!==id)return;
+let el=document.querySelector("#sohbetMesajlar [data-n=\""+n+"\"]");
+let m=(duelloOku("Mesaj")[id]||[]).find(function(x){ return x.n===n; });
+if(el && m)el.outerHTML=mesajHtml(m);
 }
 
 function sohbetGonder(){

@@ -2554,6 +2554,11 @@ body.dark-mode #historyScreen .oy-yeni-duello{background:#1e2f4d;border-color:#3
 #tournamentDetailScreen .td-chat-user, #challengeDetailScreen .td-chat-user{color:#0088ff;font-weight:800;margin-right:3px;}
 #tournamentDetailScreen .td-chat-text, #challengeDetailScreen .td-chat-text{color:#d1d5db;word-break:break-word;}
 #tournamentDetailScreen .td-chat-time, #challengeDetailScreen .td-chat-time{color:#4b5563;font-size:max(8.5px, calc(7px / var(--k)));flex:none;white-space:nowrap;padding-top:1px;}
+/* Düello sohbeti çevirisi: mesajın altında küçük "Çevir" / "Aslını göster" */
+.sohbet-ceviri{font-size:0.8em;margin-top:0.2em;}
+.sohbet-ceviri button{background:none;border:0;padding:0;color:#0088ff;font-weight:700;font-size:1em;cursor:pointer;}
+.sohbet-ceviri button:disabled{color:#7b8fae;cursor:default;}
+.sohbet-ceviri span{color:#e74c3c;margin-left:0.5em;}
 #tournamentDetailScreen .td-chat-input-container, #challengeDetailScreen .td-chat-input-container{display:flex;gap:5px;margin-top:7px;}
 #tournamentDetailScreen .td-chat-input, #challengeDetailScreen .td-chat-input{
     background:#0b1329;border:1px solid #1c2b54;border-radius:16px;

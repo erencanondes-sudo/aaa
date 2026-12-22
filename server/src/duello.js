@@ -254,11 +254,11 @@ export async function gizle({ env, uid, govde, simdi }) {
 
 export async function baglan(istek, env, uid) {
   const id = new URL(istek.url).searchParams.get("duello") || "";
-  const u = await env.DB.prepare("SELECT username FROM users WHERE uid = ?").bind(uid).first();
+  const u = await env.DB.prepare("SELECT username, game_lang FROM users WHERE uid = ?").bind(uid).first();
   if (!u) return new Response("profil-yok", { status: 404 });
   const { results } = await env.DB.prepare("SELECT blocked_uid FROM blocks WHERE uid = ?").bind(uid).all();
   const basliklar = {
-    upgrade: "websocket", "x-uid": uid, "x-id": id, "x-ad": encodeURIComponent(u.username),
+    upgrade: "websocket", "x-uid": uid, "x-id": id, "x-ad": encodeURIComponent(u.username), "x-dil": u.game_lang || "tr",
     "x-engelli": JSON.stringify(results.map((r) => r.blocked_uid)),
   };
   const oda = duelloOdasi(env, id);

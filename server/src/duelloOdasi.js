@@ -26,7 +26,7 @@ export const TURKIYE = 3 * 3600000;
 const SAKLAMA = 90 * GUN;
 const GORUNEN_MESAJ = 100;
 const EN_FAZLA_MESAJ = 5000;     // satır çok büyümesin diye (3 ayda bu kadar mesaj sınırı)
-const EN_UZUN_MESAJ = 100;
+export const EN_UZUN_MESAJ = 100;   // sohbet çevirisi de bu sınırı kullanır
 const MESAJ_PENCERESI = 10000;   // 10 saniyede en fazla 5 mesaj
 const MESAJ_SINIRI = 5;
 const PAY = 5000;                // ağ gecikmesi için süre payı
@@ -444,7 +444,8 @@ export class DuelloOdasi extends DurableObject {
     const engelli = JSON.parse(istek.headers.get("x-engelli") || "[]");
     const [telefon, oda] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(oda);
-    oda.serializeAttachment({ uid, ad: decodeURIComponent(istek.headers.get("x-ad") || ""), id: istek.headers.get("x-id"), uyeler, engelli });
+    // dil: gönderenin oyun dili (bağlanırken); mesajla birlikte saklanır, sohbet çevirisinde mesajın dili olur
+    oda.serializeAttachment({ uid, ad: decodeURIComponent(istek.headers.get("x-ad") || ""), id: istek.headers.get("x-id"), uyeler, engelli, dil: istek.headers.get("x-dil") || null });
     const mesajlar = m ? m.liste.slice(-GORUNEN_MESAJ).filter((x) => x.n > son && !engelli.includes(x.u)) : [];
     oda.send(JSON.stringify({
       t: "durum",
@@ -455,7 +456,7 @@ export class DuelloOdasi extends DurableObject {
   }
 
   disMesaj(x, bakan) {
-    return { n: x.n, ben: x.u === bakan, ad: x.a, metin: x.t, zaman: x.z };
+    return { n: x.n, ben: x.u === bakan, ad: x.a, metin: x.t, zaman: x.z, dil: x.d };
   }
 
   async webSocketMessage(ws, ham) {
@@ -475,7 +476,7 @@ export class DuelloOdasi extends DurableObject {
 
     // Mesajlar tek satırda; oyun satırına dokunulmaz
     const m = (await this.mesajlariYukle()) || { id: kim.id, uyeler: kim.uyeler, son: 0, liste: [] };
-    const x = { n: m.son + 1, u: kim.uid, a: kim.ad, t: metin, z: simdi };
+    const x = { n: m.son + 1, u: kim.uid, a: kim.ad, t: metin, z: simdi, d: kim.dil };
     m.son = x.n;
     m.liste.push(x);
     if (m.liste.length > EN_FAZLA_MESAJ) m.liste.splice(0, m.liste.length - EN_FAZLA_MESAJ);

@@ -17,6 +17,10 @@ type = "Text"
 globs = ["**/*-kelimeler.js"]
 fallthrough = false
 
+# Sohbet çevirisi (Workers AI)
+[ai]
+binding = "AI"
+
 # Odalar: her oyun için bir oyun odası, her oyuncu için bir kullanıcı odası
 [[durable_objects.bindings]]
 name = "OYUN_ODASI"
