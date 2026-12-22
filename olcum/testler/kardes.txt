@@ -1,0 +1,200 @@
+Test 1 | Türkçe | 120 sn | puan 175 | 22.12.2026 14:07 | v191
+Bitiş: süre doldu
+Harfler: V E T E N A D
+Diziliş: 0.0 V A E T / N E D ★
+Karıştırma: 1 kez
+54.5 T E V D / E N A ★
+Bulunan: 7 (3 harfli 3, 4 harfli 3, 5 harfli 1)
+Olası: 177 (2 harfli 12, 3 harfli 15, 4 harfli 14, 5 harfli 101, 6 harfli 30, 7 harfli 5)
+Kelimeler: VEDA 20.4-21.8, TEN 25.0-25.6, VAN 27.4-28.3, DAVET 45.1-46.6, NET 65.7-66.5, DEVA 76.0-79.1, EVET 86.7-87.6
+Geçersiz: N 30.6-31.3, TEVA 34.1-40.8, ANTE 94.2-96.8, VETA 110.5-112.1
+
+Test 2 | Türkçe | 120 sn | puan 85 | 22.12.2026 14:10 | v191
+Bitiş: süre doldu
+Harfler: D Ü T E Ş I A
+Diziliş: 0.0 I E A T / D Ş Ü ★
+Karıştırma: 0 kez
+Bulunan: 7 (2 harfli 4, 3 harfli 3)
+Olası: 77 (2 harfli 10, 3 harfli 9, 4 harfli 6, 5 harfli 44, 6 harfli 8)
+Kelimeler: TAŞ 1.9-2.7, ET 21.7-22.3, AD 24.8-25.3, TA 27.8-28.2, AŞ 37.0-37.4, ŞAT 72.2-80.3, DÜŞ 83.8-84.5
+Geçersiz: DA 25.9-26.4, ÜT 30.2-30.8, ŞATO 49.3-52.1, ŞÜD 91.6-95.3, AŞK 108.2-110.8
+
+Test 3 | Türkçe | 120 sn | puan 470 | 22.12.2026 14:13 | v191
+Bitiş: süre doldu
+Harfler: P T A E T L İ
+Diziliş: 0.0 P E T A / T L İ ★
+Karıştırma: 0 kez
+Bulunan: 16 (2 harfli 4, 3 harfli 5, 4 harfli 1, 5 harfli 6)
+Olası: 265 (2 harfli 15, 3 harfli 22, 4 harfli 17, 5 harfli 160, 6 harfli 40, 7 harfli 10, 8 harfli 1)
+Kelimeler: ELİT 4.1-6.2, PET 10.4-11.3, PELİT 12.6-14.0, TELİF 19.8-23.9, ATLET 29.4-42.0, TELAŞ 46.7-50.5, TAT 67.2-68.2, TATLI 69.7-72.0, İT 81.2-81.7, İLA 84.2-85.1, ALİ 87.3-87.9, EL 92.6-93.1, PEDAL 95.9-99.7, TEL 104.7-105.2, AT 109.8-111.8, TA 112.7-113.1
+Geçersiz: TELİK 15.9-19.0, LİT 107.0-107.6
+
+Test 4 | Türkçe | 120 sn | puan 245 | 22.12.2026 14:15 | v191
+Bitiş: süre doldu
+Harfler: L N E I İ R M
+Diziliş: 0.0 N E R L / M I İ ★
+Karıştırma: 0 kez
+Bulunan: 12 (2 harfli 5, 3 harfli 1, 4 harfli 5, 5 harfli 1)
+Olası: 233 (2 harfli 13, 3 harfli 10, 4 harfli 16, 5 harfli 163, 6 harfli 29, 7 harfli 2)
+Kelimeler: ER 6.7-7.1, MİL 26.2-26.9, ELİM 38.8-41.0, LİME 43.6-44.5, EMİN 47.3-49.3, NE 54.6-55.1, EN 55.7-56.2, ENLİ 86.8-88.8, LİNET 90.8-93.6, EM 97.0-97.7, MENİ 103.2-106.3, İM 109.1-109.6
+Geçersiz: -
+
+Test 5 | Türkçe | 120 sn | puan 195 | 22.12.2026 14:18 | v191
+Bitiş: süre doldu
+Harfler: İ V P L M D İ
+Diziliş: 0.0 L D İ M / V İ P ★
+Karıştırma: 0 kez
+Bulunan: 7 (3 harfli 4, 4 harfli 1, 5 harfli 2)
+Olası: 81 (2 harfli 6, 3 harfli 7, 4 harfli 8, 5 harfli 52, 6 harfli 7, 7 harfli 1)
+Kelimeler: PİM 16.3-18.0, MİL 23.0-24.8, DİMİ 33.0-33.9, LİM 80.8-82.1, DİL 88.2-90.2, DİLİM 97.2-98.9, DİKİM 113.2-116.7
+Geçersiz: VİP 41.6-42.1, MİDİL 46.3-50.1, DİKİL 103.9-108.2
+
+Test 6 | Türkçe | 120 sn | puan 450 | 22.12.2026 14:20 | v191
+Bitiş: süre doldu
+Harfler: F K S T M A A
+Diziliş: 0.0 F A T M / K A S ★
+Karıştırma: 0 kez
+Bulunan: 11 (2 harfli 1, 3 harfli 2, 4 harfli 1, 5 harfli 7)
+Olası: 347 (2 harfli 8, 3 harfli 21, 4 harfli 20, 5 harfli 238, 6 harfli 55, 7 harfli 5)
+Kelimeler: TASMA 4.1-5.6, PASTA 21.1-22.8, SAKAT 27.5-29.5, TAKAS 30.8-31.9, AS 37.0-37.7, SAF 39.4-40.1, SAKA 43.8-44.9, MAKAS 53.5-55.7, TAS 68.7-71.1, AKTAŞ 89.5-99.1, KATAR 103.3-108.7
+Geçersiz: FATMA 120.0-1.5, SA 38.4-38.8, SAT 66.7-67.9, MATAS 113.8-117.5
+
+Test 7 | Türkçe | 120 sn | puan 440 | 22.12.2026 14:22 | v191
+Bitiş: süre doldu
+Harfler: A L E D P A S
+Diziliş: 0.0 A P L S / E D A ★
+Karıştırma: 0 kez
+Bulunan: 11 (2 harfli 1, 3 harfli 3, 5 harfli 7)
+Olası: 202 (2 harfli 11, 3 harfli 17, 4 harfli 16, 5 harfli 134, 6 harfli 23, 7 harfli 1)
+Kelimeler: PAS 7.8-9.1, SALEP 19.5-21.4, AS 33.4-38.5, SALAM 44.5-47.7, KALAS 58.6-61.1, SALAK 62.5-65.7, DALAK 68.2-71.9, SAPAN 82.6-85.6, LADES 88.1-90.3, PAL 97.8-99.4, SAL 103.6-104.2
+Geçersiz: L 41.1-43.7, AP 95.8-96.3
+
+Test 8 | Türkçe | 120 sn | puan 60 | 22.12.2026 14:24 | v191
+Bitiş: süre doldu
+Harfler: F T S U T E L
+Diziliş: 0.0 U T S E / T F L ★
+Karıştırma: 0 kez
+Bulunan: 4 (3 harfli 4)
+Olası: 75 (2 harfli 12, 3 harfli 13, 4 harfli 3, 5 harfli 45, 6 harfli 2)
+Kelimeler: SEL 0.2-1.1, TUT 5.5-6.3, TEL 11.8-13.2, FEL 103.2-104.3
+Geçersiz: F 106.0-107.0
+
+Test 9 | Türkçe | 120 sn | puan 225 | 22.12.2026 19:53 | v191
+Bitiş: süre doldu
+Harfler: J İ A H Z H E
+Diziliş: 0.0 İ Z H E / J H A ★
+Karıştırma: 0 kez
+Bulunan: 6 (2 harfli 2, 4 harfli 1, 5 harfli 2, 6 harfli 1)
+Olası: 55 (2 harfli 8, 3 harfli 4, 4 harfli 5, 5 harfli 35, 6 harfli 3)
+Kelimeler: HA 4.1-6.8, AH 7.7-8.1, ZAHİR 13.6-17.5, HAZİN 21.5-28.3, HİZA 36.7-38.0, HAZİNE 90.2-97.3
+Geçersiz: H 32.0-32.7, HİZ 34.2-35.1, ZEJİ 42.8-47.4, EHİ 62.7-69.4, ZAHEL 71.2-83.3, JAH 85.2-86.8, EZ 104.3-106.6, EZAN 108.6-113.3
+
+Test 10 | Türkçe | 120 sn | puan 170 | 22.12.2026 19:55 | v191
+Bitiş: süre doldu
+Harfler: I T I M Z I A
+Diziliş: 0.0 T A Z I / I I M ★
+Karıştırma: 0 kez
+Bulunan: 9 (2 harfli 3, 3 harfli 4, 4 harfli 1, 5 harfli 1)
+Olası: 74 (2 harfli 5, 3 harfli 6, 4 harfli 3, 5 harfli 48, 6 harfli 12)
+Kelimeler: AZ 8.2-10.3, ZAM 13.6-14.4, MAT 15.6-19.2, TAM 20.1-20.8, ZIMBA 22.0-24.7, TAZI 31.3-32.5, ZIT 34.1-35.0, AT 62.0-64.8, TA 65.9-66.3
+Geçersiz: ATMAZ 44.8-55.1, MIZ 69.2-69.8, ZAMTI 87.7-101.4
+
+Test 11 | Türkçe | 120 sn | puan 170 | 22.12.2026 19:57 | v191
+Bitiş: süre doldu
+Harfler: E M K H O F R
+Diziliş: 0.0 O K F M / E R H ★
+Karıştırma: 0 kez
+Bulunan: 8 (3 harfli 6, 4 harfli 1, 5 harfli 1)
+Olası: 116 (2 harfli 13, 3 harfli 19, 4 harfli 7, 5 harfli 71, 6 harfli 6)
+Kelimeler: KORE 4.8-10.9, ROK 16.0-18.3, KOR 20.3-21.2, HOR 22.0-22.8, FER 24.6-26.3, FOK 62.7-69.9, HER 91.0-103.8, REFİK 111.7-114.8
+Geçersiz: MORSE 76.7-82.3
+
+Test 12 | Türkçe | 120 sn | puan 205 | 22.12.2026 19:59 | v191
+Bitiş: süre doldu
+Harfler: K P İ E D C I
+Diziliş: 0.0 İ D P I / K C E ★
+Karıştırma: 0 kez
+Bulunan: 6 (3 harfli 2, 4 harfli 2, 5 harfli 1, 6 harfli 1)
+Olası: 88 (2 harfli 9, 3 harfli 13, 4 harfli 12, 5 harfli 50, 6 harfli 3, 7 harfli 1)
+Kelimeler: PİDE 3.8-7.0, PİDECİ 8.5-13.0, DİKEN 31.2-36.4, DİK 58.0-58.7, CEP 95.6-96.3, PİKE 107.3-108.6
+Geçersiz: CEK 44.6-46.2, CİD 60.7-70.2, KERPİC 77.4-88.4
+
+Test 13 | Türkçe | 120 sn | puan 145 | 22.12.2026 20:01 | v191
+Bitiş: süre doldu
+Harfler: A R S İ M J Ü
+Diziliş: 0.0 J S İ M / A R Ü ★
+Karıştırma: 0 kez
+Bulunan: 7 (2 harfli 2, 3 harfli 3, 4 harfli 1, 5 harfli 1)
+Olası: 138 (2 harfli 11, 3 harfli 12, 4 harfli 13, 5 harfli 91, 6 harfli 10, 7 harfli 1)
+Kelimeler: MİS 0.1-2.9, SİM 3.9-4.7, MARS 18.0-20.2, RAM 51.2-53.2, AR 89.6-90.6, RA 91.1-91.7, SÜRME 94.9-99.5
+Geçersiz: MERSİ 24.0-26.8, MÜRSAL 29.8-37.8, RASİM 46.7-47.9, SÜR 58.0-58.6
+
+Test 14 | Türkçe | 120 sn | puan 740 | 22.12.2026 20:04 | v191
+Bitiş: süre doldu
+Harfler: S L A A İ N M
+Diziliş: 0.0 S A L N / M İ A ★
+Karıştırma: 0 kez
+Bulunan: 24 (2 harfli 4, 3 harfli 7, 4 harfli 4, 5 harfli 9)
+Olası: 477 (2 harfli 12, 3 harfli 28, 4 harfli 40, 5 harfli 276, 6 harfli 97, 7 harfli 23, 8 harfli 1)
+Kelimeler: SAL 0.9-1.8, NAS 3.6-5.1, SAM 6.8-8.0, MASAL 9.8-11.3, SALAM 19.7-22.5, İLA 25.8-27.1, ALİ 28.3-29.6, ALİM 30.5-31.3, MALİ 32.7-34.2, SALAK 37.4-44.3, KALAS 48.0-49.9, LAMA 60.5-62.3, LİMAN 65.8-68.1, SİLAH 71.9-74.6, HALİS 77.1-79.6, MİLAS 82.5-83.5, SANAL 94.5-96.8, AN 101.3-101.8, LA 103.1-103.6, AL 104.2-104.6, AS 105.8-106.3, MAL 110.3-111.0, MALA 112.7-113.5, NAL 115.3-116.3
+Geçersiz: SA 107.0-107.5
+
+Test 15 | Türkçe | 120 sn | puan 320 | 22.12.2026 20:06 | v191
+Bitiş: süre doldu
+Harfler: O K M A M L I
+Diziliş: 0.0 L A I K / O M M ★
+Karıştırma: 0 kez
+Bulunan: 10 (3 harfli 5, 4 harfli 1, 5 harfli 4)
+Olası: 238 (2 harfli 8, 3 harfli 13, 4 harfli 10, 5 harfli 163, 6 harfli 36, 7 harfli 8)
+Kelimeler: KAMIŞ 2.3-6.5, KIMIL 10.7-16.2, MAL 18.5-20.3, KAL 21.6-22.5, LAK 32.9-33.8, ALO 53.5-54.3, ALIK 66.6-69.0, KALMA 70.8-73.5, KIL 93.4-94.2, KAMİL 103.1-106.8
+Geçersiz: KALMIŞ 23.3-29.5, MALO 62.0-65.7
+
+Test 16 | Türkçe | 120 sn | puan 395 | 22.12.2026 20:08 | v191
+Bitiş: süre doldu
+Harfler: G M D A M A K
+Diziliş: 0.0 A M A D / G K M ★
+Karıştırma: 0 kez
+Bulunan: 12 (2 harfli 1, 3 harfli 4, 4 harfli 2, 5 harfli 5)
+Olası: 115 (2 harfli 4, 3 harfli 7, 4 harfli 9, 5 harfli 89, 6 harfli 4, 7 harfli 2)
+Kelimeler: DAM 0.1-1.0, DAMAT 2.1-5.1, KAM 7.2-8.7, MAKAS 9.5-12.5, AK 15.9-17.1, DAMAK 18.8-24.1, GAM 25.7-28.1, GAK 30.8-31.5, MAMAK 35.5-38.0, MAMA 39.1-41.3, GAMA 43.7-45.3, MADAM 98.9-101.2
+Geçersiz: DAK 51.4-54.4, ÇAMAK 72.9-82.1, KAD 90.5-92.3
+
+Test 17 | Türkçe | 120 sn | puan 405 | 22.12.2026 20:10 | v191
+Bitiş: süre doldu
+Harfler: N A A S E İ D
+Diziliş: 0.0 E A İ S / N D A ★
+Karıştırma: 0 kez
+Bulunan: 12 (2 harfli 2, 3 harfli 3, 4 harfli 2, 5 harfli 4, 6 harfli 1)
+Olası: 274 (2 harfli 12, 3 harfli 16, 4 harfli 23, 5 harfli 179, 6 harfli 31, 7 harfli 12, 8 harfli 1)
+Kelimeler: SEN 5.5-7.6, NESİL 9.4-12.1, AD 14.4-14.9, SANAL 17.9-23.1, SANA 24.2-25.4, ANA 26.8-29.5, ANEMİ 39.9-43.6, NİSAN 58.9-60.5, SANDAL 62.6-67.1, AN 72.4-72.9, ADİ 98.4-99.2, NİDA 101.7-103.0
+Geçersiz: SİNAN 45.8-54.7, SİNEM 78.2-83.5, MİDAS 106.4-108.3
+
+Test 18 | Türkçe | 120 sn | puan 510 | 22.12.2026 20:12 | v191
+Bitiş: süre doldu
+Harfler: Z N İ L S M A
+Diziliş: 0.0 L A İ Z / N M S ★
+Karıştırma: 0 kez
+Bulunan: 19 (2 harfli 3, 3 harfli 7, 4 harfli 4, 5 harfli 5)
+Olası: 332 (2 harfli 14, 3 harfli 31, 4 harfli 34, 5 harfli 198, 6 harfli 51, 7 harfli 4)
+Kelimeler: MAL 3.4-4.1, NİZAM 5.7-7.0, ZAMAN 9.0-12.1, NAMAZ 13.3-16.2, ASİL 19.3-20.5, ZALİM 21.5-22.8, SALİM 24.9-29.6, NAL 33.1-34.9, ZAM 35.9-36.6, MAZİ 37.8-39.9, NAZ 46.9-47.7, SAL 60.5-61.3, MANİ 65.6-67.6, İSAL 71.9-73.1, İS 91.4-92.5, İN 94.2-94.8, İZ 95.5-96.1, ZİL 98.0-98.8, LAM 104.6-105.4
+Geçersiz: SİL 49.5-50.3, LAS 53.8-58.9
+
+Test 19 | Türkçe | 120 sn | puan 175 | 22.12.2026 20:14 | v191
+Bitiş: süre doldu
+Harfler: H E M Ş E U S
+Diziliş: 0.0 E M S Ş / E U H ★
+Karıştırma: 0 kez
+Bulunan: 6 (2 harfli 2, 3 harfli 2, 5 harfli 1, 6 harfli 1)
+Olası: 92 (2 harfli 12, 3 harfli 8, 4 harfli 7, 5 harfli 58, 6 harfli 7)
+Kelimeler: MEŞHUR 1.7-6.1, MUŞ 10.3-11.2, MESİH 19.6-21.7, ŞU 53.4-53.9, ES 59.1-59.6, ŞEM 75.8-76.7
+Geçersiz: MES 15.4-18.3, HUM 26.1-31.3, MES 38.4-39.3, HES 45.6-46.5, ŞEH 99.2-102.4, ESEM 109.4-113.1, MEE 114.1-115.4, MES 116.1-116.9
+
+Test 20 | Türkçe | 120 sn | puan 535 | 22.12.2026 20:16 | v191
+Bitiş: süre doldu
+Harfler: E N A I T L K
+Diziliş: 0.0 K T I L / N A E ★
+Karıştırma: 0 kez
+Bulunan: 18 (2 harfli 4, 3 harfli 5, 4 harfli 3, 5 harfli 5, 6 harfli 1)
+Olası: 448 (2 harfli 14, 3 harfli 27, 4 harfli 33, 5 harfli 278, 6 harfli 79, 7 harfli 16, 8 harfli 1)
+Kelimeler: AT 0.8-1.4, ET 2.2-2.8, KALIN 3.7-5.5, TAL 8.1-11.1, LATİN 14.4-16.9, AL 21.3-21.9, KEL 25.7-26.7, ALIK 28.5-29.7, KALİTE 30.8-35.3, KANT 43.0-49.7, LAN 54.4-55.3, NAL 55.9-57.3, KATI 63.6-64.6, KAN 78.5-79.2, KANIT 81.4-83.2, KALEM 87.5-91.9, KELAM 94.1-97.3, EL 119.3-119.7
+Geçersiz: KATIL 60.9-62.7, KETIL 70.6-72.1, LAT 75.3-77.0, SELAN 103.7-110.1
