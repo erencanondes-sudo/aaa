@@ -1,7 +1,8 @@
 /* Düello odası: her düelloya 1 oda. Oda, düellonun ilk oyunu başlatılınca kurulur (davette ve kabulde kurulmaz).
-   İki kayıt (satır) tutar:
+   Kayıtlar:
    "o": düello bilgisi (oyuncular, biçim, oyunların tohumları, başlama zamanları, sonuçlar)
-   "m": bütün mesajlar (her mesajın sıra numarası var; oyuncuya son 100'ü gider)
+   "m:<sıra numarası>": her mesaj ayrı satır (en fazla son 5.000'i saklanır; oyuncuya son 100'ü gider).
+   1 numaralı mesaj iki oyuncunun numarasını da taşır (oda kurulmadan önce kimin üye olduğu buradan bilinir).
    Telefona hiçbir kayıt olduğu gibi gitmez: rakibin puanı ve kelimeleri iki taraf o oyunu bitirene kadar,
    tohum da yalnız oyuncu o oyunu başlatınca gönderilir.
    Düello bitince 3 ay sonrasına tek alarm kurulur, oda kendini siler. Başka alarm yoktur. */
@@ -25,7 +26,7 @@ export const DAVET_SURESI = 7 * GUN;
 export const TURKIYE = 3 * 3600000;
 const SAKLAMA = 90 * GUN;
 const GORUNEN_MESAJ = 100;
-const EN_FAZLA_MESAJ = 5000;     // satır çok büyümesin diye (3 ayda bu kadar mesaj sınırı)
+const EN_FAZLA_MESAJ = 5000;     // saklanan mesaj sınırı (aşılınca en eskisi silinir)
 export const EN_UZUN_MESAJ = 100;   // sohbet çevirisi de bu sınırı kullanır
 const MESAJ_PENCERESI = 10000;   // 10 saniyede en fazla 5 mesaj
 const MESAJ_SINIRI = 5;
@@ -73,6 +74,11 @@ function karsilastirmaPuani(puan, dil) {
   return puan;
 }
 
+/* Mesaj satırının anahtarı: numara sıfırla doldurulur, anahtarlar numara sırasında dizilir */
+function mesajAnahtari(n) {
+  return "m:" + String(n).padStart(10, "0");
+}
+
 /* ---------- Oda ---------- */
 
 export class DuelloOdasi extends DurableObject {
@@ -91,9 +97,18 @@ export class DuelloOdasi extends DurableObject {
     await this.ctx.storage.put("o", this.o);
   }
 
-  async mesajlariYukle() {
-    if (this.m === undefined) this.m = (await this.ctx.storage.get("m")) || null;
-    return this.m;
+  /* Son mesajlar, eskiden yeniye (en fazla adet kadar) */
+  async sonMesajlar(adet) {
+    return [...(await this.ctx.storage.list({ prefix: "m:", reverse: true, limit: adet })).values()].reverse();
+  }
+
+  /* Son mesajın numarası: oda uyanınca bir kez son satırdan bulunur, sonra bellekte tutulur */
+  async sonNumara() {
+    if (this.son === undefined) {
+      const l = await this.sonMesajlar(1);
+      this.son = l.length ? l[0].n : 0;
+    }
+    return this.son;
   }
 
   oyuncu(uid) {
@@ -421,7 +436,7 @@ export class DuelloOdasi extends DurableObject {
   async alarm() {
     await this.ctx.storage.deleteAll();
     this.o = null;
-    this.m = null;
+    this.son = undefined;
   }
 
   /* ---------- Sohbet (yalnız sohbet ekranı açıkken bağlantı kurulur) ---------- */
@@ -430,9 +445,12 @@ export class DuelloOdasi extends DurableObject {
      Adresteki "son": telefonun elindeki son mesajın numarası; yalnız sonrakiler gönderilir. */
   async fetch(istek) {
     await this.yukle();
-    const m = await this.mesajlariYukle();
     const uid = istek.headers.get("x-uid");
-    let uyeler = this.o ? this.o.oyuncular.map((p) => p.uid) : (m ? m.uyeler : null);
+    let uyeler = this.o ? this.o.oyuncular.map((p) => p.uid) : null;
+    if (!uyeler) {
+      const ilk = await this.ctx.storage.get(mesajAnahtari(1));
+      uyeler = ilk ? ilk.uy : null;
+    }
     if (!uyeler) {
       const rakip = istek.headers.get("x-rakip");
       if (!rakip) return new Response("uyeler-gerekli", { status: 428 });
@@ -446,7 +464,7 @@ export class DuelloOdasi extends DurableObject {
     this.ctx.acceptWebSocket(oda);
     // dil: gönderenin oyun dili (bağlanırken); mesajla birlikte saklanır, sohbet çevirisinde mesajın dili olur
     oda.serializeAttachment({ uid, ad: decodeURIComponent(istek.headers.get("x-ad") || ""), id: istek.headers.get("x-id"), uyeler, engelli, dil: istek.headers.get("x-dil") || null });
-    const mesajlar = m ? m.liste.slice(-GORUNEN_MESAJ).filter((x) => x.n > son && !engelli.includes(x.u)) : [];
+    const mesajlar = (await this.sonMesajlar(GORUNEN_MESAJ)).filter((x) => x.n > son && !engelli.includes(x.u));
     oda.send(JSON.stringify({
       t: "durum",
       oyun: this.o ? this.gorunum(uid, Date.now()) : null,
@@ -474,14 +492,13 @@ export class DuelloOdasi extends DurableObject {
     zamanlar.push(simdi);
     this.mesajZamanlari[kim.uid] = zamanlar;
 
-    // Mesajlar tek satırda; oyun satırına dokunulmaz
-    const m = (await this.mesajlariYukle()) || { id: kim.id, uyeler: kim.uyeler, son: 0, liste: [] };
-    const x = { n: m.son + 1, u: kim.uid, a: kim.ad, t: metin, z: simdi, d: kim.dil };
-    m.son = x.n;
-    m.liste.push(x);
-    if (m.liste.length > EN_FAZLA_MESAJ) m.liste.splice(0, m.liste.length - EN_FAZLA_MESAJ);
-    this.m = m;
-    await this.ctx.storage.put("m", m);
+    // Her mesaj ayrı satır (tek yazma); oyun satırına dokunulmaz
+    const x = { n: (await this.sonNumara()) + 1, u: kim.uid, a: kim.ad, t: metin, z: simdi, d: kim.dil };
+    if (x.n === 1) x.uy = kim.uyeler;
+    await this.ctx.storage.put(mesajAnahtari(x.n), x);
+    this.son = x.n;
+    // 5.000'i aşınca en eski mesaj silinir
+    if (x.n > EN_FAZLA_MESAJ) await this.ctx.storage.delete(mesajAnahtari(x.n - EN_FAZLA_MESAJ));
 
     const baglilar = new Set();
     for (const d of this.ctx.getWebSockets()) {
@@ -492,12 +509,12 @@ export class DuelloOdasi extends DurableObject {
     }
 
     // Alıcı sohbetteyse mesajı zaten gördü: listesine yazılmaz, bildirim gitmez
-    const alici = m.uyeler.find((u) => u !== kim.uid);
+    const alici = kim.uyeler.find((u) => u !== kim.uid);
     if (!alici || alici === BILGISAYAR || baglilar.has(alici)) return;
     const engelledi = await this.env.DB.prepare("SELECT 1 FROM blocks WHERE uid = ? AND blocked_uid = ?").bind(alici, kim.uid).first();
     if (engelledi) return;
     try {
-      await this.kullaniciOdasi(alici).duelloMesaj(m.id, alici, kim.ad, simdi);
+      await this.kullaniciOdasi(alici).duelloMesaj(kim.id, alici, kim.ad, simdi);
     } catch (e) {}
     // Gönderenin rakibe yazılamamış oyun bilgisi varsa şimdi yazılır
     if (this.o && this.oyuncu(kim.uid) && this.oyuncu(kim.uid).bekleyen) await this.rakibeHaber(kim.uid, simdi);
