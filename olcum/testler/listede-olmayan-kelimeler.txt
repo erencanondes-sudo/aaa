@@ -12,6 +12,8 @@ YATLI   | ben, Test 14
 DİZLİ   | ben, Test 18
 BAKAR   | ben, Test2 4
 SAĞIŞ   | ben, Test2 13
+EDİNİŞ  | ben, Test2 20
+MALLI   | ben, Test2 21
 
 TDK'ya bakılanlar (22.12.2026)
 SAMYELİ | ben, Test 7 | ayrı yazılıyor: "sam yeli"
@@ -30,3 +32,4 @@ SAMİR   | ben, Test 12
 MİLAN   | ben, Test 20
 HAMİT   | ben, Test2 4
 BANU    | ben, Test2 10
+BAMBİ   | ben, Test2 19
