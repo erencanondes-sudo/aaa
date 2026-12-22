@@ -48,7 +48,7 @@ new MutationObserver(kartEkle).observe(document.getElementById("seruvenKisimlar"
 window.testOyunuMenu=function(){
 openDetailModal("<p class=\"screen-title\">Test Oyunu</p><p>Kayıtlı test: "+kayitlar().length+"</p>"
 +"<button class=\"menu-card full-card new\" style=\"margin-top:1em;\" onclick=\"closeDetailModal();testOyunuBaslat()\"><div class=\"menu-copy\"><b>Yeni test</b></div></button>"
-+"<button class=\"menu-card full-card white\" style=\"margin-top:0.8em;\" onclick=\"testOyunuKopyala(this,10)\"><div class=\"menu-copy\"><b>Son 10'u kopyala</b></div></button>"
++"<button class=\"menu-card full-card white\" style=\"margin-top:0.8em;\" onclick=\"testOyunuKopyala(this,5)\"><div class=\"menu-copy\"><b>Son 5'i kopyala</b></div></button>"
 +"<button class=\"menu-card full-card white\" style=\"margin-top:0.8em;\" onclick=\"testOyunuKopyala(this)\"><div class=\"menu-copy\"><b>Tümünü kopyala</b></div></button>");
 };
 
@@ -237,7 +237,7 @@ panel.id="testOyunuSonuc";
 panel.innerHTML="<b>Test "+no+" · puan "+oyun.puan+"</b>"
 +"<p>Harfler: "+oyun.harfler.join(" ")+"</p>"
 +"<p>Kelimeler ("+oyun.kelimeler.length+"): "+liste(oyun.kelimeler)+"</p>"
-+"<div><button onclick=\"testOyunuKopyala(this,10)\">Son 10'u kopyala</button><button onclick=\"testOyunuKopyala(this)\">Tümünü kopyala</button><button onclick=\"testOyunuBaslat()\">Yeni test</button></div>";
++"<div><button onclick=\"testOyunuKopyala(this,5)\">Son 5'i kopyala</button><button onclick=\"testOyunuKopyala(this)\">Tümünü kopyala</button><button onclick=\"testOyunuBaslat()\">Yeni test</button></div>";
 document.querySelector("#wordGameContent .word-info").after(panel);
 }
 
