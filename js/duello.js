@@ -1406,7 +1406,6 @@ if(kaynak && kaynak!==oyunDili()){
 let durum=ceviriDurumu[sohbetOyunu+"|"+m.n];
 let ceviri=(duelloOku("Ceviri")[sohbetOyunu]||{})[m.n+"|"+oyunDili()];
 if(durum==="bekliyor")alt="<button disabled>Çevriliyor…</button>";
-else if(durum==="indiriliyor")alt="<button disabled>Model indiriliyor…</button>";
 else if(ceviri && durum==="goster"){
 metin=yazi(ceviri);
 alt="<button onclick=\"ceviriGoster("+m.n+",false)\">Aslını göster</button>";
@@ -1423,10 +1422,10 @@ return "<div class=\"td-chat-msg\" data-n=\""+m.n+"\"><div><span class=\"td-chat
 
 /* ---------- Düello sohbeti çevirisi ----------
    Mesajın dili, gönderenin mesajı yazdığı andaki oyun dili (mesajla birlikte saklanır; bu bilgisi olmayan eski mesajlarda
-   rakibin şu anki oyun dili), hedef okuyanın oyun dili. Çeviri sunucuda (Workers AI) yapılır ve
+   rakibin şu anki oyun dili), hedef okuyanın oyun dili. Çeviri sunucuda (Workers AI, Gemma 4) yapılır ve
    telefonda düello numarasıyla saklanır: aynı mesaj aynı dile ikinci kez istenmez, kayıttan gelir.
    Hangi mesajda çevirinin ya da aslının gösterildiği, beklendiği, başarısız olduğu yalnız bu oturumda tutulur. */
-let ceviriDurumu={};   // "düello|mesaj no" → "goster" | "asil" | "bekliyor" | "indiriliyor" | "hata"
+let ceviriDurumu={};   // "düello|mesaj no" → "goster" | "asil" | "bekliyor" | "hata"
 
 function ceviriKaynakDili(id,m){
 if(m.dil)return m.dil;
@@ -1436,7 +1435,7 @@ return (g && g.rakipDil) || (e && e.rakip && e.rakip.dil) || null;
 
 function ceviriIste(n){
 let id=sohbetOyunu, hedef=oyunDili(), anahtar=id+"|"+n;
-if(ceviriDurumu[anahtar]==="bekliyor" || ceviriDurumu[anahtar]==="indiriliyor")return;
+if(ceviriDurumu[anahtar]==="bekliyor")return;
 if((duelloOku("Ceviri")[id]||{})[n+"|"+hedef]){
 ceviriDurumu[anahtar]="goster";
 ceviriMesajiCiz(id,n);
@@ -1446,12 +1445,8 @@ let m=(duelloOku("Mesaj")[id]||[]).find(function(x){ return x.n===n; });
 if(!m)return;
 ceviriDurumu[anahtar]="bekliyor";
 ceviriMesajiCiz(id,n);
-let kaynak=ceviriKaynakDili(id,m);
-// APK'da telefonun kendi çevirisi (ML Kit), sitede sunucu (Cloudflare)
-let istek=mlkit()
-? mlkitCevir(m.metin,kaynak,hedef,function(indiriyor){ ceviriDurumu[anahtar]=indiriyor ? "indiriliyor" : "bekliyor"; ceviriMesajiCiz(id,n); })
-: sunucu("cevir",{metin:m.metin,kaynak:kaynak,hedef:hedef}).then(function(v){ return v.ceviri; });
-istek.then(function(ceviri){
+sunucu("cevir",{metin:m.metin,kaynak:ceviriKaynakDili(id,m),hedef:hedef}).then(function(v){
+let ceviri=v.ceviri;
 let k=duelloOku("Ceviri");
 if(!k[id])k[id]={};
 k[id][n+"|"+hedef]=ceviri;
@@ -1462,32 +1457,6 @@ ceviriDurumu[anahtar]="hata";
 }).then(function(){
 ceviriMesajiCiz(id,n);
 });
-}
-
-/* ---------- Telefonun kendi çevirisi (Google ML Kit; yalnız APK'da, @capacitor-mlkit/translation) ----------
-   Dil modelleri telefona bir kez indirilir (dil başına ~30 MB, eklenti yalnız Wi-Fi'de indirir), çeviri telefonda yapılır. */
-function mlkit(){
-return (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Translation) || null;
-}
-
-/* Kaynak, hedef ve İngilizce (ML Kit başka diller arasında İngilizce üzerinden çevirir) modellerinin telefonda olduğundan emin olur */
-function mlkitModelleriHazirla(diller,indiriliyor){
-let p=mlkit();
-return p.getDownloadedModels().then(function(r){
-let eksik=diller.filter(function(d){ return r.languages.indexOf(d)<0; });
-if(!eksik.length)return;
-if(indiriliyor)indiriliyor();
-return eksik.reduce(function(onceki,d){ return onceki.then(function(){ return p.downloadModel({language:d}); }); },Promise.resolve());
-});
-}
-
-/* adim(true): model indiriliyor, adim(false): çeviriliyor */
-function mlkitCevir(metin,kaynak,hedef,adim){
-let gerekli=[kaynak,hedef,"en"].filter(function(d,i,a){ return a.indexOf(d)===i; });
-return mlkitModelleriHazirla(gerekli,function(){ if(adim)adim(true); }).then(function(){
-if(adim)adim(false);
-return mlkit().translate({text:metin,sourceLanguage:kaynak,targetLanguage:hedef});
-}).then(function(r){ return r.text; });
 }
 
 /* Mesajın aslı panoya kopyalanır; simge kısa süre onay işaretine döner */

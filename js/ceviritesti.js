@@ -1,8 +1,6 @@
 /* ==========================================================================
-   GEÇİCİ: Ayarlar'da "🧪 Çeviri testi" (Gemma 4, ML Kit ve Azure çevirilerini karşılaştırmak için).
-   Silmek için bu dosyayı ve index.html'deki <script src="js/ceviritesti.js"> satırını kaldırmak yeter
-   (sunucudaki cevir/azure ucu da yalnız bu panel içindir).
-   ML Kit işlevleri (mlkit, mlkitModelleriHazirla) düello kodundadır (duello.js); sayfa açılırken o kod yüklenir.
+   GEÇİCİ: Ayarlar'da "🧪 Çeviri testi" (düello sohbetinin Gemma 4 çevirisini denemek için; süre ve token sayılarıyla).
+   Silmek için bu dosyayı ve index.html'deki <script src="js/ceviritesti.js"> satırını kaldırmak yeter.
    Denemeler telefonda saklanır (localStorage: konfetiCeviriTesti), en yeni başta.
    ========================================================================== */
 (function(){
@@ -10,9 +8,6 @@
 const ANAHTAR="konfetiCeviriTesti";
 const DILLER=["tr","en","es","de","fr","it","pt","nl","pl"];
 const ADLAR={tr:"Türkçe",en:"İngilizce",es:"İspanyolca",de:"Almanca",fr:"Fransızca",it:"İtalyanca",pt:"Portekizce",nl:"Felemenkçe",pl:"Lehçe"};
-// Sonuç kutuları, sırasıyla. Her sonuç: {metin, sn (süre), giris/cikis (token), dusunce} ya da bekleme/hata yazısı.
-// "cf" yalnız önceki sürümün (m2m100) kayıtlı denemelerinde vardır.
-const YOLLAR=[["gemma","Gemma 4"],["gemmaD","Gemma 4 (düşünerek)"],["dogrudan","ML Kit doğrudan"],["iki","ML Kit iki adım"],["azure","Azure"],["cf","Cloudflare (m2m100)"]];
 
 function denemeler(){
 try{ return JSON.parse(localStorage.getItem(ANAHTAR)) || []; }catch(e){ return []; }
@@ -71,44 +66,31 @@ h.value=x;
 
 /* ---------- Denemeler (kartlar) ---------- */
 
-/* Kartta gösterilecek yollar: "cf" yalnız eski kayıtta varsa */
-function yollar(d){
-return YOLLAR.filter(function(y){ return y[0]!=="cf" || d.sonuclar.cf; });
-}
+/* Sonuç: {metin, sn (süre), giris/cikis (token)} ya da bekleme/hata yazısı.
+   Önceki sürümün kayıtlarında sonuç sonuclar.gemma'dadır; o kayıtların öteki çevirileri gösterilmez. */
+function sonuc(d){ return d.sonuc || (d.sonuclar && d.sonuclar.gemma) || "-"; }
 
-function sonucMetni(x){ return (x && typeof x==="object") ? x.metin : (x||"-"); }
+function sonucMetni(x){ return typeof x==="object" ? x.metin : x; }
 
-/* "1,2 sn · 98 giriş / 24 çıkış · düşünme yok" (token ve düşünme bilgisi yalnız Gemma'da) */
+/* "1,2 sn · 98 giriş / 24 çıkış" */
 function ayrinti(x){
-if(!x || typeof x!=="object")return "";
-let p=[String(x.sn.toFixed(1)).replace(".",",")+" sn"];
-if(x.giris!==undefined)p.push((x.giris ?? "?")+" giriş / "+(x.cikis ?? "?")+" çıkış");
-if(x.dusunce!==undefined)p.push(x.dusunce ? "düşünme var" : "düşünme yok");
-return p.join(" · ");
+if(typeof x!=="object")return "";
+return String(x.sn.toFixed(1)).replace(".",",")+" sn · "+(x.giris ?? "?")+" giriş / "+(x.cikis ?? "?")+" çıkış";
 }
 
 function kartMetni(d){
-let s=d.sonuclar;
-let satirlar=[ADLAR[d.kaynak]+" → "+ADLAR[d.hedef]+" | "+d.saat,"Cümle: "+d.metin];
-yollar(d).forEach(function(y){
-let x=sonucMetni(s[y[0]]);
-if(y[0]==="iki" && s.ara)x+=" (ara İngilizce: "+s.ara+")";
-let a=ayrinti(s[y[0]]);
-satirlar.push(y[1]+": "+x+(a ? " ["+a+"]" : ""));
-});
-return satirlar.join("\n");
+let x=sonuc(d), a=ayrinti(x);
+return [ADLAR[d.kaynak]+" → "+ADLAR[d.hedef]+" | "+d.saat,"Cümle: "+d.metin,"Gemma 4: "+sonucMetni(x)+(a ? " ["+a+"]" : "")].join("\n");
 }
 
 function kartHtml(d,i){
 return "<div class=\"ct-kart\"><div class=\"ct-kart-ust\"><span>"+ADLAR[d.kaynak]+" → "+ADLAR[d.hedef]+" · "+d.saat+"</span>"
 +"<button onclick=\"ceviriTestiKartKopyala("+i+",this)\" aria-label=\"Kartı kopyala\"><i class=\"fa-solid fa-copy\"></i></button></div>"
 +"<p class=\"ct-cumle\">"+yazi(d.metin)+"</p>"
-+yollar(d).map(function(y){
-let s=d.sonuclar[y[0]];
-let ara=(y[0]==="iki" && d.sonuclar.ara) ? "<span class=\"ct-ara\">Ara İngilizce: "+yazi(d.sonuclar.ara)+"</span>" : "";
-let a=ayrinti(s);
-return "<div class=\"ct-sonuc\"><span class=\"ct-yol\">"+y[1]+"</span>"+yazi(sonucMetni(s))+ara+(a ? "<span class=\"ct-ayrinti\">"+yazi(a)+"</span>" : "")+"</div>";
-}).join("")
++(function(){
+let x=sonuc(d), a=ayrinti(x);
+return "<div class=\"ct-sonuc\"><span class=\"ct-yol\">Gemma 4</span>"+yazi(sonucMetni(x))+(a ? "<span class=\"ct-ayrinti\">"+yazi(a)+"</span>" : "")+"</div>";
+})()
 +"</div>";
 }
 
@@ -117,25 +99,17 @@ let l=denemeler();
 document.getElementById("ctListe").innerHTML=l.length ? l.map(kartHtml).join("") : "<p class=\"ct-bos\">Henüz deneme yok.</p>";
 }
 
-/* Bir sonucu kaydedip listeyi yeniler (sonuçlar geldikçe görünür) */
-function sonucYaz(id,alan,deger){
+/* Sonucu kaydedip listeyi yeniler */
+function sonucYaz(id,deger){
 let l=denemeler();
 let d=l.find(function(x){ return x.id===id; });
 if(!d)return;   // bu arada liste silindiyse
-d.sonuclar[alan]=deger;
+d.sonuc=deger;
 kaydet(l);
 if(sayfa.classList.contains("acik"))listeCiz();
 }
 
 function hata(e){ return "Hata: "+((e && (e.kod || e.message)) || e); }
-
-/* ML Kit: gereken modeller yoksa önce indirilir (o kutuda "Model indiriliyor…") */
-function mlkitCevir(id,alan,metin,kaynak,hedef){
-let p=mlkit();
-return mlkitModelleriHazirla([kaynak,hedef,"en"].filter(function(x,i,a){ return a.indexOf(x)===i; }),function(){ sonucYaz(id,alan,"Model indiriliyor…"); })
-.then(function(){ return p.translate({text:metin,sourceLanguage:kaynak,targetLanguage:hedef}); })
-.then(function(r){ return r.text; });
-}
 
 window.ceviriTestiCevir=function(){
 let metin=document.getElementById("ctMetin").value.trim();
@@ -144,46 +118,18 @@ if(!metin)return;
 let simdi=new Date(), iki=function(n){ return (n<10 ? "0" : "")+n; };
 let d={id:Date.now(),metin:metin,kaynak:kaynak,hedef:hedef,
 saat:iki(simdi.getDate())+"."+iki(simdi.getMonth()+1)+"."+simdi.getFullYear()+" "+iki(simdi.getHours())+":"+iki(simdi.getMinutes()),
-sonuclar:{gemma:"Çevriliyor…",gemmaD:"Çevriliyor…",dogrudan:"Çevriliyor…",iki:"Çevriliyor…",azure:"Çevriliyor…"}};
+sonuc:"Çevriliyor…"};
 let bas=performance.now();
 let l=denemeler();
 l.unshift(d);
 kaydet(l);
 listeCiz();
-
-// Sonuç süresiyle kaydedilir (Çevir'e basıldığından beri; ML Kit'te model indirme de dahil)
-function sonra(alan,p){
-p.then(function(x){
-let v=(typeof x==="object") ? x : {metin:x};
-v.sn=(performance.now()-bas)/1000;
-sonucYaz(d.id,alan,v);
-},function(e){ sonucYaz(d.id,alan,hata(e)); });
-}
-function gemma(dusunerek){
-return sunucu("cevir",{metin:metin,kaynak:kaynak,hedef:hedef,dusunerek:dusunerek,deneme:!dusunerek}).then(function(v){
-return {metin:v.ceviri,giris:v.giris,cikis:v.cikis,dusunce:v.dusunce};
+// Süre: Çevir'e basıldığından sonuç gelene kadar
+sunucu("cevir",{metin:metin,kaynak:kaynak,hedef:hedef}).then(function(v){
+sonucYaz(d.id,{metin:v.ceviri,sn:(performance.now()-bas)/1000,giris:v.giris,cikis:v.cikis});
+},function(e){
+sonucYaz(d.id,hata(e));
 });
-}
-
-sonra("gemma",gemma(false));
-sonra("gemmaD",gemma(true));
-sonra("azure",sunucu("cevir/azure",{metin:metin,kaynak:kaynak,hedef:hedef}).then(function(v){ return v.ceviri; }));
-
-if(!mlkit()){
-sonucYaz(d.id,"dogrudan","Yalnız APK'da");
-sonucYaz(d.id,"iki","Yalnız APK'da");
-return;
-}
-let dogrudan=mlkitCevir(d.id,"dogrudan",metin,kaynak,hedef);
-sonra("dogrudan",dogrudan);
-if(kaynak==="en" || hedef==="en"){
-sonucYaz(d.id,"iki","—");
-return;
-}
-// İki adım: önce kaynak → İngilizce, sonra o İngilizce → hedef (modeller doğrudan çeviride indirilir)
-let ingilizce=dogrudan.catch(function(){}).then(function(){ return mlkitCevir(d.id,"iki",metin,kaynak,"en"); });
-ingilizce.then(function(en){ sonucYaz(d.id,"ara",en); },function(){});
-sonra("iki",ingilizce.then(function(en){ return mlkitCevir(d.id,"iki",en,"en",hedef); }));
 };
 
 /* ---------- Kopyalama ve silme ---------- */
@@ -245,7 +191,6 @@ stil.textContent=
 +"#ceviriTesti .ct-cumle{margin:0.4em 0 0.6em;font-weight:800;word-break:break-word;}"
 +"#ceviriTesti .ct-sonuc{padding:0.5em 0;border-top:0.06em solid #e2e8f0;word-break:break-word;line-height:1.4;}"
 +"#ceviriTesti .ct-yol{display:block;color:#0984e3;font-size:0.75em;font-weight:800;margin-bottom:0.15em;}"
-+"#ceviriTesti .ct-ara{display:block;color:#64748b;font-size:0.85em;margin-top:0.2em;}"
 +"#ceviriTesti .ct-ayrinti{display:block;color:#94a3b8;font-size:0.75em;margin-top:0.2em;}"
 +"#ceviriTesti .ct-bos{color:#64748b;text-align:center;}";
 document.head.appendChild(stil);
