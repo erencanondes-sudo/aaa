@@ -7,7 +7,7 @@ import * as arkadas from "./arkadas.js";
 import * as oyun from "./oyun.js";
 import * as duello from "./duello.js";
 import { temizle } from "./temizlik.js";
-import { cevir } from "./ceviri.js";
+import { cevir, cevirAzure } from "./ceviri.js";
 
 export { OyunOdasi } from "./oyunOdasi.js";
 export { KullaniciOdasi } from "./kullaniciOdasi.js";
@@ -48,6 +48,7 @@ const ISLEMLER = {
   "turnuva/sayfa": oyun.sayfa,
   "turnuva/gecmis": oyun.gecmis,
   "cevir": cevir,
+  "cevir/azure": cevirAzure,
 };
 
 function cors(env) {
