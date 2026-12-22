@@ -41,19 +41,25 @@ localStorage.setItem("konfetiBelge",JSON.stringify({uid:p[1],belge:belge,bitis:N
 }
 
 /* arkada: uygulama arka plana geçerken gönderilen istek (sayfa kapansa da tamamlanır) */
-async function sunucu(islem,govde,arkada){
-let yanit;
+/* sinir (ms, isteğe bağlı): cevap bu sürede başlamazsa istek bırakılır ("zaman-asimi") */
+async function sunucu(islem,govde,arkada,sinir){
+let yanit, durdur=sinir ? new AbortController() : null;
+let sayac=durdur ? setTimeout(function(){ durdur.abort(); },sinir) : 0;
 try{
 yanit=await fetch(SUNUCU_ADRESI+"/api/"+islem,{
 method:"POST",
 headers:{"authorization":"Bearer "+(await girisBelgesi()),"content-type":"application/json"},
 body:JSON.stringify(govde||{}),
-keepalive:!!arkada
+keepalive:!!arkada,
+signal:durdur ? durdur.signal : undefined
 });
 }
 catch(e){
 if(e instanceof SunucuHatasi)throw e;
-throw new SunucuHatasi("baglanti-yok");
+throw new SunucuHatasi(durdur && durdur.signal.aborted ? "zaman-asimi" : "baglanti-yok");
+}
+finally{
+clearTimeout(sayac);
 }
 let veri={};
 try{ veri=await yanit.json(); }catch(e){}

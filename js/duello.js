@@ -1445,7 +1445,12 @@ let m=(duelloOku("Mesaj")[id]||[]).find(function(x){ return x.n===n; });
 if(!m)return;
 ceviriDurumu[anahtar]="bekliyor";
 ceviriMesajiCiz(id,n);
-sunucu("cevir",{metin:m.metin,kaynak:ceviriKaynakDili(id,m),hedef:hedef}).then(function(v){
+// 5 saniyede gelmezse istek bırakılıp bir kez yeniden denenir; o da gelmezse "Şu an çevrilemedi"
+let govde={metin:m.metin,kaynak:ceviriKaynakDili(id,m),hedef:hedef};
+sunucu("cevir",govde,false,5000).catch(function(e){
+if(e.kod!=="zaman-asimi")throw e;
+return sunucu("cevir",govde,false,5000);
+}).then(function(v){
 let ceviri=v.ceviri;
 let k=duelloOku("Ceviri");
 if(!k[id])k[id]={};
