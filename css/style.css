@@ -2295,6 +2295,9 @@ img.bayrak{display:inline-block;width:1.15em;height:0.86em;vertical-align:-0.1em
 #friendsScreen .oy-card-header, #randomWaitScreen .oy-card-header, #homeScreen .oy-card-header{align-items:flex-end;}
 #friendsScreen .oy-avatar, #randomWaitScreen .oy-avatar, #homeScreen .oy-avatar{width:44px;height:44px;font-size:21px;}
 #friendsScreen .oy-card, #randomWaitScreen .oy-card, #homeScreen .oy-card{padding:8px;}
+/* Oyunlarım: bildirim olan kart (sıra bende ya da okunmamış mesaj) hafif yeşil */
+#historyScreen .oy-card.oy-bildirim{background:#e6f7ea;}
+body.dark-mode #historyScreen .oy-card.oy-bildirim{background:#24503f;}
 #historyScreen .oy-username, #friendsScreen .oy-username, #randomWaitScreen .oy-username, #homeScreen .oy-username{
     font-size:15px;font-weight:700;color:#0b2b6b;line-height:1.1;
     text-decoration:none;

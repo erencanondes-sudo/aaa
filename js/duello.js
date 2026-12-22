@@ -181,7 +181,9 @@ let saat=kalanSaat(d.oyun.endsAt);
 let durum=oynadim ? (simdiki+1)+". oyun ⏳ "+saat+" saat" : simdiki+"/"+toplam+" ⏳ "+saat+" saat";
 let tik=profilTiki(g,"ongoing");
 
-let h="<div class=\"oy-card\" style=\"order:"+oyOrder(!sira,Math.floor((d.oyun.createdAt||0)/1000))+"\" data-lp-id=\""+d.oyun.id+"\" data-lp-type=\"ongoing\">";
+// Bildirim olan kart (sıra bende ya da okunmamış mesaj var) hafif yeşil
+let bildirim=sira || (d.kayit && mesajOkunmadi(d.kayit));
+let h="<div class=\"oy-card"+(bildirim ? " oy-bildirim" : "")+"\" style=\"order:"+oyOrder(!sira,Math.floor((d.oyun.createdAt||0)/1000))+"\" data-lp-id=\""+d.oyun.id+"\" data-lp-type=\"ongoing\">";
 h+="<div class=\"oy-avatar-col\">";
 h+="<div class=\"oy-avatar-ring\""+tik+"><div class=\"oy-avatar\">"+avatarHtml(g.avatar)+"</div></div>";
 if(!g.bilgisayar)h+="<div class=\"oy-word-count\">"+g.kelimeSayisi+"</div>";
@@ -295,7 +297,8 @@ let sira=siradakiTurum(d);
 let tur=gecmis ? "tournament-past" : (davet ? "tournament-invite" : "tournament-ongoing");
 let sira2=davet ? "" : " style=\"order:"+oyOrder(gecmis ? false : !sira,Math.floor(((gecmis ? d.oyun.endsAt : d.oyun.createdAt)||0)/1000))+"\"";
 
-let h="<div class=\"oy-card\""+sira2+" data-lp-id=\""+d.oyun.id+"\" data-lp-type=\""+tur+"\">";
+// Devam eden turnuvada sıra bendeyse kart hafif yeşil
+let h="<div class=\"oy-card"+(!gecmis && !davet && sira ? " oy-bildirim" : "")+"\""+sira2+" data-lp-id=\""+d.oyun.id+"\" data-lp-type=\""+tur+"\">";
 h+="<div class=\"oy-shield\"><div class=\"oy-shield-inner\"><span class=\"oy-swords\">🏆</span></div></div>";
 h+="<div class=\"oy-content\">";
 h+="<div class=\"oy-card-header\">";
