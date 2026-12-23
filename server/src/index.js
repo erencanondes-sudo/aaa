@@ -8,6 +8,7 @@ import * as oyun from "./oyun.js";
 import * as duello from "./duello.js";
 import { temizle } from "./temizlik.js";
 import { cevir } from "./ceviri.js";
+import { avatarDene } from "./avatar.js";
 
 export { OyunOdasi } from "./oyunOdasi.js";
 export { KullaniciOdasi } from "./kullaniciOdasi.js";
@@ -48,6 +49,7 @@ const ISLEMLER = {
   "turnuva/sayfa": oyun.sayfa,
   "turnuva/gecmis": oyun.gecmis,
   "cevir": cevir,
+  "avatar/deneme": avatarDene,
 };
 
 function cors(env) {

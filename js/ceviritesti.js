@@ -22,6 +22,7 @@ function yazi(x){ return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").re
 
 let bolum=document.createElement("div");
 bolum.className="settings-section";
+bolum.id="denemeAyari";
 bolum.innerHTML="<p class=\"settings-label\">Deneme</p><div class=\"theme-toggle-row\">"
 +"<button class=\"theme-toggle-btn\" onclick=\"ceviriTestiAc()\"><span class=\"theme-toggle-icon\">🧪</span>Çeviri testi</button></div>";
 document.getElementById("settingsScreen").insertBefore(bolum,document.getElementById("kaynaklarAyari"));
