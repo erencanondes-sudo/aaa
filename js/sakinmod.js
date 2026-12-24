@@ -3,7 +3,7 @@
    Giriş ana sayfadaki Sakin Mod kartı; bu dosya karta ilk dokunuşta yüklenir (app.js sakinKartAc).
 
    Oyun ekranı, harfler ve kurallar oyunun kendisinden: harfler düellonun motoruyla (tur.js motorKur, shared/oyun.js),
-   tohum telefonda, zorluk 0–30. Taşlar, kutu, düğmeler, joker klavyesi, animasyonlar, sesler ve mesajlar oyundaki gibi.
+   tohum telefonda, zorluk 0–30. Oyun dili değişince yarım tablo yeni dilde yeni harflerle sürer (açılan yerler kalır). Taşlar, kutu, düğmeler, joker klavyesi, animasyonlar, sesler ve mesajlar oyundaki gibi.
    Bu dosya oyunun işlevlerini dışarıdan sarar; bu modda süre, puan gösterimi ve oyun sonu kaydı çalışmaz.
    Sunucuya hiçbir şey gitmez; istatistiğe ve oyun listesine yazılmaz.
    Yarım kalan tablo telefonda saklanır (localStorage: konfetiSakinMod): dil, tohum, zorluk, kelimelerin taş yerleri,
@@ -223,6 +223,14 @@ oyunAlani.style.display="block";
 modAcik=true;
 let kayitli=yukle();
 if(!kayitli)yeniDurum();
+else if(!d.bitti && d.dil!==oyunDili()){
+// Oyun dili değiştiyse yarım tablo yeni dilde, yeni harflerle sürer; tablo ve açılan yerler kalır
+d.dil=oyunDili();
+d.tohum=window.KonfetiOyun.yeniTohum();
+d.zorluk=ras(31);
+d.hamleler=[];
+sakla();
+}
 tabloAc();
 if(d.bitti){
 // Bitmiş tablo: doğrudan tam ekran, "Yeni tablo" ile devam
