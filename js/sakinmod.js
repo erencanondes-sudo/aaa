@@ -87,6 +87,8 @@ stil.textContent=
 +"#sakinSon .sakin-kaydet{background:#44bd32;box-shadow:0 .2em 0 #2f8a22;}"
 +"#sakinSon .sakin-kapat{background:#ffffff2e;box-shadow:0 .2em 0 #00000040;}"
 +"#sakinBittiSatiri{display:none;}"
++"body.sakin-kaydet-yok .sakin-kaydet{display:none !important;}"
++".sakin-kaydet:disabled{opacity:.75;}"
 +"body.sakin-mod .word-info-bottom{height:calc(var(--oyun-g) * 0.13);}"
 +"body.sakin-bitti .word-info-bottom > div:not(#sakinBittiSatiri),body.sakin-bitti #wordMessage{display:none !important;}"
 +"body.sakin-bitti .word-info-bottom > #sakinBittiSatiri{display:flex;flex:1;width:auto;height:100%;flex-direction:row;align-items:center;justify-content:center;gap:calc(var(--oyun-g) * 0.04);}"
@@ -367,6 +369,7 @@ if(d && d.bitti)bittiGoster();
 function bittiGoster(){
 resultRecorded=true;
 gameActive=false;
+kaydetDugmeleri();
 document.body.classList.add("sakin-bitti");
 }
 
@@ -376,20 +379,51 @@ son.hidden=true;
 bittiGoster();
 };
 
-/* Tablo telefona indirilir: APK'da galeriye (Resimler/Konfeti), sitede indirme olarak. JPEG, tablonun asıl boyunda. */
+/* Galeriye kaydetme APK'da Android 10 ve sonrasında çalışır; daha eskisinde Kaydet düğmesi hiç görünmez. Sitede indirme olarak. */
+const eklenti=window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.KonfetiResim;
+const androidSurum=(navigator.userAgent.match(/Android (\d+)/)||[])[1];
+if(eklenti && androidSurum && Number(androidSurum)<10)document.body.classList.add("sakin-kaydet-yok");
+
+/* İki ekrandaki Kaydet düğmesi aynı durumu gösterir: kaydedilen tabloda "Kaydedildi ✓" ve basılamaz */
+function kaydetDugmeleri(){
+let kayitli=!!(d && d.kaydedildi);
+document.querySelectorAll(".sakin-kaydet").forEach(function(b){
+b.textContent=kayitli ? "Kaydedildi ✓" : "Kaydet";
+b.disabled=kayitli;
+});
+}
+
+/* Tablo telefona indirilir: JPEG, tablonun asıl boyunda, sağ alt köşede tam ekrandaki gibi küçük yarı saydam "Konfeti" */
 window.sakinKaydet=function(){
-if(!resim.naturalWidth)return;
+if(!resim.naturalWidth || d.kaydedildi)return;
 let k=document.createElement("canvas");
 k.width=resim.naturalWidth;
 k.height=resim.naturalHeight;
-k.getContext("2d").drawImage(resim,0,0);
+let c=k.getContext("2d");
+c.drawImage(resim,0,0);
+let boy=Math.round(k.width*0.026);
+c.font="800 "+boy+"px Nunito, sans-serif";
+c.letterSpacing=(boy*0.06)+"px";
+c.textAlign="right";
+c.textBaseline="bottom";
+c.fillStyle="rgba(255,255,255,0.85)";
+c.shadowColor="rgba(0,0,0,0.35)";
+c.shadowBlur=boy*0.3;
+c.fillText("Konfeti",k.width-k.width*0.035,k.height-k.height*0.03);
 let veri=k.toDataURL("image/jpeg",0.92);
 let ad="Konfeti-"+TABLOLAR[d.tablo].split("/").pop().replace(".webp","")+"-"+Date.now()+".jpg";
-let eklenti=window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.KonfetiResim;
+let kaydedildi=function(){
+d.kaydedildi=true;
+sakla();
+kaydetDugmeleri();
+};
 if(eklenti){
+document.querySelectorAll(".sakin-kaydet").forEach(function(b){ b.disabled=true; });
 eklenti.kaydet({veri:veri.split(",")[1],ad:ad}).then(function(){
+kaydedildi();
 showTopNotification("Tablo galeriye kaydedildi.");
 },function(){
+kaydetDugmeleri();
 showTopNotification("Tablo kaydedilemedi.");
 });
 return;
@@ -400,6 +434,7 @@ a.download=ad;
 document.body.appendChild(a);
 a.click();
 a.remove();
+kaydedildi();
 };
 
 // Puan gösterimi, kalan kelime konfetisi ve harf kaydı bu modda yok
