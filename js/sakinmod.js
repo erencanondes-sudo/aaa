@@ -26,7 +26,8 @@ const SURUM=2;           // kayıt sürümü: 2'den eski yarım tablolar sınır
 // Ayarlar (deneme menüsünden değiştirilebilir): açılma türü, bitiş aralığının başı (+0–5), açılan alanın katı,
 // pus görünümü (pus: kare kare, sade: çizgisiz) ve pus oranı (1 en az, 5 en çok puslu): images/sakin/<ad>-<görünüm><oran>.webp
 const ayar={tur:"karma",bit:70,kat:2,gorunum:"sade",oran:2};
-const TABLOLAR=["koy","mercan","balkon","sonbahar","kar","lavanta","gol"].map(function(a){ return "images/sakin/"+a+".webp"; });
+// Yeni tablolar listenin sonuna eklenir: kayıtlardaki tablo numaraları kaymasın
+const TABLOLAR=["koy","mercan","balkon","sonbahar","kar","lavanta","gol","mahzen","tramvay","pazar"].map(function(a){ return "images/sakin/"+a+".webp"; });
 const ras=function(n){ return Math.floor(Math.random()*n); };
 const hareketAz=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -1038,11 +1039,12 @@ inecekler=null;
 }
 
 /* Biten tabloda resme uygun hafif hareket. alan: suyun olduğu yerler [x1,y1,x2,y2], resme oranla (TABLOLAR sırasıyla) */
-const CANLI=[{t:"pirilti",renk:"255,226,150",alan:[[.77,.42,.99,.5],[.93,.55,.99,.74]]},{t:"kabarcik"},{t:"yaprak",renkler:["#f06fb4","#e84a9c","#f79acb"],n:3,b:.021},{t:"yaprak",renkler:["#e8501c","#f28a1c","#d9301a","#f7b52b"],n:4,b:.034,akca:1},{t:"kar"},{t:"kelebek"},{t:"pirilti",renk:"255,255,255",alan:[[.5,.36,.76,.46],[.5,.46,.72,.62]]}];
+const CANLI=[{t:"pirilti",renk:"255,226,150",alan:[[.77,.42,.99,.5],[.93,.55,.99,.74]]},{t:"kabarcik"},{t:"yaprak",renkler:["#f06fb4","#e84a9c","#f79acb"],n:3,b:.021},{t:"yaprak",renkler:["#e8501c","#f28a1c","#d9301a","#f7b52b"],n:4,b:.034,akca:1},{t:"kar"},{t:"kelebek"},{t:"pirilti",renk:"255,255,255",alan:[[.5,.36,.76,.46],[.5,.46,.72,.62]]},{t:"yok"},{t:"yaprak",renkler:["#f06fb4","#e84a9c","#f79acb"],n:3,b:.021},{t:"yaprak",renkler:["#f06fb4","#e84a9c","#f79acb"],n:3,b:.021}];
 const AKCA=[[0,-1],[.18,-.62],[.42,-.72],[.36,-.3],[.72,-.5],[.78,-.3],[1,-.22],[.66,.12],[.72,.3],[.28,.32],[.06,.42]];
 function canlandir(){
 const no=++canliNo;
 if(hareketAz)return;
+if(!CANLI[d.tablo] || CANLI[d.tablo].t==="yok"){ canli.getContext("2d").clearRect(0,0,canli.width,canli.height); return; }   // hareketsiz tablo
 const x=canli.getContext("2d"),A=CANLI[d.tablo],R=Math.random,n=A.t==="kar"?12:A.t==="kabarcik"?3:A.t==="pirilti"?5:A.t==="kelebek"?1:A.n;
 const l=Array.from({length:n},function(){ return {x:R(),y:R(),z:.5+R()*.5,f:R()*6.28,r:R(),a:R()*6.28,s:.6+R()*.8}; });
 let once=0;
