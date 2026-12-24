@@ -608,9 +608,9 @@ menu.hidden=true;
 menu.innerHTML="<div class=\"sd-pencere\"><b>Deneme</b><dl id=\"sdBilgi\"></dl>"
 +"<p>Açılma türü</p><div class=\"sd-ayar\" data-a=\"tur\"><button data-v=\"puslu\">Puslu</button><button data-v=\"karma\">Karma</button><button data-v=\"net\">Net</button></div>"
 +"<p>Pus görünümü</p><div class=\"sd-ayar\" data-a=\"gorunum\"><button data-v=\"pus\">Kare kare</button><button data-v=\"sade\">Sade</button></div>"
-+"<p>Pus oranı</p><div class=\"sd-ayar\" data-a=\"oran\"><button data-v=\"1\">1</button><button data-v=\"2\">2</button><button data-v=\"3\">3</button><button data-v=\"4\">4</button><button data-v=\"5\">5</button></div>"
-+"<p>Tablo yüzde kaçta bitsin</p><div class=\"sd-ayar\" data-a=\"bit\"><button data-v=\"60\">60-65</button><button data-v=\"65\">65-70</button><button data-v=\"75\">75-80</button><button data-v=\"80\">80-85</button><button data-v=\"85\">85-90</button></div>"
-+"<p>Kelimenin açtığı alan (kat)</p><div class=\"sd-ayar\" data-a=\"kat\"><button data-v=\"1\">1</button><button data-v=\"1.25\">1,25</button><button data-v=\"1.5\">1,5</button><button data-v=\"1.75\">1,75</button><button data-v=\"2\">2</button></div>"
++"<p>Pus oranı <b data-g=\"oran\"></b></p><input type=\"range\" class=\"sd-cubuk\" data-a=\"oran\" min=\"1\" max=\"5\" step=\"1\">"
++"<p>Tablo yüzde kaçta bitsin <b data-g=\"bit\"></b></p><input type=\"range\" class=\"sd-cubuk\" data-a=\"bit\" min=\"50\" max=\"100\" step=\"1\">"
++"<p>Kelimenin açtığı alan (kat) <b data-g=\"kat\"></b></p><input type=\"range\" class=\"sd-cubuk\" data-a=\"kat\" min=\"1\" max=\"4\" step=\"0.25\">"
 +"<div class=\"sd-alt\"><button id=\"sdKapat\">Kapat</button><button id=\"sdYeni\">Yeni tablo</button></div></div>";
 document.body.appendChild(menu);
 
@@ -625,6 +625,8 @@ menuStil.textContent=
 +"#sakinDeneme .sd-ayar{display:flex;gap:0.3em;}"
 +"#sakinDeneme .sd-ayar button{flex:1;padding:0.45em 0;border-radius:0.5em;background:#e2e8f0;color:#1e293b;font-weight:700;font-size:0.95em;}"
 +"#sakinDeneme .sd-ayar button[aria-pressed=true]{background:#0088ff;color:#fff;}"
++"#sakinDeneme .sd-cubuk{display:block;width:100%;margin:0.2em 0 0;accent-color:#0088ff;}"
++"#sakinDeneme p b{color:#0088ff;}"
 +"#sakinDeneme .sd-alt{display:flex;gap:0.5em;margin-top:1em;}"
 +"#sakinDeneme .sd-alt button{flex:1;padding:0.6em 0;border-radius:0.6em;font-weight:800;font-size:1em;background:#e2e8f0;color:#1e293b;}"
 +"#sakinDeneme #sdYeni{background:#44bd32;color:#fff;}";
@@ -648,6 +650,10 @@ document.getElementById("sdBilgi").innerHTML=satirlar.map(function(a){ return "<
 menu.querySelectorAll(".sd-ayar").forEach(function(g){
 g.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed",b.dataset.v===String(ayar[g.dataset.a])); });
 });
+menu.querySelectorAll(".sd-cubuk").forEach(function(c){ c.value=ayar[c.dataset.a]; });
+menu.querySelector("[data-g=oran]").textContent=ayar.oran;
+menu.querySelector("[data-g=bit]").textContent=ayar.bit>=100 ? "%100" : "%"+ayar.bit+"-"+Math.min(100,ayar.bit+5);
+menu.querySelector("[data-g=kat]").textContent=String(ayar.kat).replace(".",",");
 }
 
 cerceve.addEventListener("click",function(){
@@ -668,7 +674,15 @@ let v=b.dataset.v;
 ayar[g.dataset.a]=isNaN(v) ? v : Number(v);
 try{ localStorage.setItem("konfetiSakinAyar",JSON.stringify(ayar)); }catch(e2){}
 if(g.dataset.a==="tur" && !d.bitti){ net.fill(0); ciz(); }
-if(g.dataset.a==="gorunum" || g.dataset.a==="oran")pusYukle();
+if(g.dataset.a==="gorunum")pusYukle();
+menuCiz();
+};
+});
+menu.querySelectorAll(".sd-cubuk").forEach(function(c){
+c.oninput=function(){
+ayar[c.dataset.a]=Number(c.value);
+try{ localStorage.setItem("konfetiSakinAyar",JSON.stringify(ayar)); }catch(e2){}
+if(c.dataset.a==="oran")pusYukle();
 menuCiz();
 };
 });
