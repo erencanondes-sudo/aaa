@@ -3,8 +3,8 @@
    Oyuncu kelime buldukça boş tuvalde gizli bir tablo parça parça açılır.
    Giriş ana sayfadaki Gizli Tablo kartı; bu dosya karta ilk dokunuşta yüklenir (app.js sakinKartAc).
    Açılma türü: net, puslu (açılan yer puslu resimden, images/sakin/<ad>-pus.webp) ya da karma (önce net yayılır,
-   0,6 sn sonra 1,6 sn'de puslanır). Puslu resim seçili görünüm ve orandan (images/sakin/<ad>-pus3.webp gibi). Her kelime tablonun kelimePuani × kat / 1700 kadarını açar; tablo, seçilen
-   aralıkta (varsayılan %65–70) tabloya özel rastgele bir yüzdeye ulaşınca o kelimeyle tamamlanır.
+   0,6 sn sonra 1,6 sn'de puslanır). Puslu resim seçili görünüm ve orandan (images/sakin/<ad>-sade2.webp gibi). Her kelime tablonun kelimePuani × kat / 1700 kadarını açar; tablo, seçilen
+   aralıkta (varsayılan %70–75) tabloya özel rastgele bir yüzdeye ulaşınca o kelimeyle tamamlanır.
    Bu modda jokerin canı yok: hiç bitmez (5 harf kuralı aynı).
 
    Oyun ekranı, harfler ve kurallar oyunun kendisinden: harfler düellonun motoruyla (tur.js motorKur, shared/oyun.js),
@@ -25,7 +25,7 @@ const TABLO_PUANI=1700;   // 1 katta tablonun tamamı bu kadar kelime puanı (oy
 const SURUM=2;           // kayıt sürümü: 2'den eski yarım tablolar sınırlı joker kuralıyla oynanmıştır, harfleri yenilenir
 // Ayarlar (deneme menüsünden değiştirilebilir): açılma türü, bitiş aralığının başı (+0–5), açılan alanın katı,
 // pus görünümü (pus: kare kare, sade: çizgisiz) ve pus oranı (1 en az, 5 en çok puslu): images/sakin/<ad>-<görünüm><oran>.webp
-const ayar={tur:"karma",bit:65,kat:1.75,gorunum:"pus",oran:3};
+const ayar={tur:"karma",bit:70,kat:2,gorunum:"sade",oran:2};
 const TABLOLAR=["koy","mercan","balkon","sonbahar","kar","lavanta","gol"].map(function(a){ return "images/sakin/"+a+".webp"; });
 const ras=function(n){ return Math.floor(Math.random()*n); };
 const hareketAz=matchMedia("(prefers-reduced-motion: reduce)").matches;
