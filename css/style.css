@@ -1808,7 +1808,7 @@ body.dark-mode #homeScreen .ana-kart-alt{color:#94a3b8;}
 body.dark-mode #homeScreen .ana-sakin .ana-kart-alt{color:#8a94a6;}
 #homeScreen .ana-sakin .ana-kart-baslik,#homeScreen .ana-sakin .ana-kart-alt{max-width:52%;}
 #homeScreen .ana-sakin .ana-kart-baslik{overflow-wrap:normal;}
-#homeScreen .ana-sakin-cerceve{position:absolute;top:50%;right:4%;transform:translateY(-58%);width:40%;aspect-ratio:5/4;box-sizing:border-box;border:0.9cqw solid #fff;border-radius:2.4cqw;overflow:hidden;background:#efe6d0;box-shadow:0 0.5cqw 1.4cqw rgba(60,45,20,.2);pointer-events:none;}
+#homeScreen .ana-sakin-cerceve{position:absolute;top:50%;right:3.5%;transform:translateY(-58%);width:38%;aspect-ratio:5/4;box-sizing:border-box;border:0.9cqw solid #fff;border-radius:2.4cqw;overflow:hidden;background:#efe6d0;box-shadow:0 0.5cqw 1.4cqw rgba(60,45,20,.2);pointer-events:none;}
 #homeScreen .ana-sakin-cerceve img{display:block;width:100%;height:100%;object-fit:cover;}
 #profileScreen .menu-card.purple{background:linear-gradient(105deg,#7f3dc2,#682bb1);margin-bottom:8px;}
 /* Sürüm adı (önbellek adı), üstteki KONFETİ şeridinde adın yanında */

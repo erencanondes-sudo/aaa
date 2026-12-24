@@ -287,7 +287,7 @@ sakinYukleniyor=false;
 animatedNav(el,sakinModAc);
 },function(){
 sakinYukleniyor=false;
-showTopNotification("Sakin mod açılamadı, tekrar dene.");
+showTopNotification("Gizli Tablo açılamadı, tekrar dene.");
 });
 }
 window.sakinKartAc=sakinKartAc;   // kartın onclick'i için (bu bölüm kapalı bir işlevin içinde)

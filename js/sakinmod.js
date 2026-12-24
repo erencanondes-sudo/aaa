@@ -1,6 +1,11 @@
 /* ==========================================================================
-   SAKİN MOD: süre, puan ve rakip yok. Oyuncu kelime buldukça boş tuvalde gizli bir tablo parça parça açılır.
-   Giriş ana sayfadaki Sakin Mod kartı; bu dosya karta ilk dokunuşta yüklenir (app.js sakinKartAc).
+   GİZLİ TABLO (dosya, kayıt ve işlev adlarında eski adıyla "sakin"): süre, puan ve rakip yok.
+   Oyuncu kelime buldukça boş tuvalde gizli bir tablo parça parça açılır.
+   Giriş ana sayfadaki Gizli Tablo kartı; bu dosya karta ilk dokunuşta yüklenir (app.js sakinKartAc).
+   Açılma türü: net, puslu (açılan yer puslu resimden, images/sakin/<ad>-pus.webp) ya da karma (önce net yayılır,
+   0,6 sn sonra 1,6 sn'de puslanır). Her kelime tablonun kelimePuani × kat / 1700 kadarını açar; tablo, seçilen
+   aralıkta (varsayılan %65–70) tabloya özel rastgele bir yüzdeye ulaşınca o kelimeyle tamamlanır.
+   Bu modda jokerin canı yok: hiç bitmez (5 harf kuralı aynı).
 
    Oyun ekranı, harfler ve kurallar oyunun kendisinden: harfler düellonun motoruyla (tur.js motorKur, shared/oyun.js),
    tohum telefonda, zorluk 0–30. Oyun dili değişince yarım tablo yeni dilde yeni harflerle sürer (açılan yerler kalır). Taşlar, kutu, düğmeler, joker klavyesi, animasyonlar, sesler ve mesajlar oyundaki gibi.
@@ -9,20 +14,24 @@
    Yarım kalan tablo telefonda saklanır (localStorage: konfetiSakinMod): dil, tohum, zorluk, kelimelerin taş yerleri,
    açılan yerler, tablo. Dönüşte motor kelimeleri aynı sırayla yeniden oynar, tahta aynen kurulur.
    Ana sayfa kartı için moddan çıkarken ve uygulama arka plana geçerken iki küçük kayıt birlikte yazılır:
-   konfetiSakinKart (yüzde, bitti) ve konfetiSakinResim (tablonun o anki hâli, 360×288 WebP, keten zeminle).
+   konfetiSakinKart (yüzde, bitti) ve konfetiSakinResim (tablonun o anki görünen hâli, 360×288 WebP, keten zeminle).
+   Son biten tablonun küçük resmi ayrıca saklanır (konfetiSakinBiten): yarım tablo bırakılıp yenisi boşken kart onu gösterir.
    Yeni gelen harf düellonun harf sırasından (HarfSirasi) seçilir; tıkanma kuralı eklenecekse yeri sakinMotorHazir().
    ========================================================================== */
 (function(){
 
 const ANAHTAR="konfetiSakinMod";
-const TABLO_PUANI=1400;   // tablonun tamamı bu kadar kelime puanı (oyunun kelimePuani tablosu)
+const TABLO_PUANI=1700;   // 1 katta tablonun tamamı bu kadar kelime puanı (oyunun kelimePuani tablosu)
+const SURUM=2;           // kayıt sürümü: 2'den eski yarım tablolar sınırlı joker kuralıyla oynanmıştır, harfleri yenilenir
+// Ayarlar (deneme menüsünden değiştirilebilir): açılma türü, bitiş aralığının başı (+0–5), açılan alanın katı
+const ayar={tur:"karma",bit:65,kat:1.75};
 const TABLOLAR=["koy","mercan","balkon","sonbahar","kar","lavanta","gol"].map(function(a){ return "images/sakin/"+a+".webp"; });
 const ras=function(n){ return Math.floor(Math.random()*n); };
 const hareketAz=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let aktif=false;   // şu anki oyun sakin mod mu
 let modAcik=false; // mod açıldı (kurulurken de); ikinci açılış yapılmaz
-let d=null;        // tablo durumu: {dil,tohum,zorluk,hamleler,tablo,gorulen,son,boya,bitti}
+let d=null;        // tablo durumu: {surum,dil,tohum,zorluk,hamleler,tablo,gorulen,sinir,boya,bitti,kaydedildi}
 
 /* ---------- Tablo ve bitiş ekranı ---------- */
 
@@ -38,7 +47,7 @@ kopyala.id="sakinKopyala";
 kopyala.textContent="Tohumu kopyala";
 kopyala.onclick=function(){
 if(!d)return;
-let metin="Sakin mod | dil "+d.dil+" | zorluk "+d.zorluk+" | tohum "+d.tohum;
+let metin="Gizli Tablo | dil "+d.dil+" | zorluk "+d.zorluk+" | tohum "+d.tohum;
 let bitti=function(){
 kopyala.textContent="Kopyalandı";
 setTimeout(function(){ kopyala.textContent="Tohumu kopyala"; },1500);
@@ -67,6 +76,7 @@ stil.textContent=
 +"body.sakin-mod #wordGameContent > *{flex:none;}"
 +"body.sakin-mod #sakinTablo{display:block;position:relative;flex:0 1 calc(var(--oyun-g) * 0.8);min-height:calc(var(--oyun-g) * 0.12);width:100%;border-radius:calc(var(--oyun-g) * 0.046);overflow:hidden;"
 +"background:repeating-linear-gradient(0deg,#b9a98a1c 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#b9a98a1c 0 1px,transparent 1px 3px),#faf6ec;box-shadow:0 calc(var(--oyun-g) * 0.01) calc(var(--oyun-g) * 0.04) #203a6630;}"
++"body.sakin-mod #wordCards .card.joker .tile-life{display:none !important;}"
 +"#sakinKopyala{display:none;}"
 +"body.sakin-mod #sakinKopyala{display:block;margin:40dvh auto 2em;padding:0.4em 0.9em;border-radius:0.6em;background:#1e293b;color:#fff;font-size:0.75rem;font-weight:700;opacity:.85;}"
 +"#sakinTablo canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}"
@@ -99,15 +109,18 @@ stil.textContent=
 +"@media (prefers-reduced-motion:reduce){#sakinSon .on,#sakinSon .sakin-son-dugmeler{animation:none;}}";
 document.head.appendChild(stil);
 
-/* ---------- Tablonun açılması: pürüzlü kenarlı suluboya yayılması ---------- */
+/* ---------- Tablonun açılması: pürüzlü kenarlı suluboya yayılması ----------
+   acik: açılmış yerler (kayıtlı). gercek: o an görünen açıklık (yayılırken artar). net: o an net görünen yerler (karma/bitiş). */
 
 const MW=280,MH=224,N=MW*MH;
 let tuval=document.getElementById("sakinRenk"), cx=tuval.getContext("2d");
-let resim=new Image(), mt=document.createElement("canvas"), mx;
+let resim=new Image(), pus=new Image(), mt=document.createElement("canvas"), mx, ust=document.createElement("canvas"), ux=ust.getContext("2d");
 mt.width=MW;
 mt.height=MH;
+ust.width=1050;
+ust.height=840;
 mx=mt.getContext("2d");
-let acik=new Uint8Array(N), veri=mx.createImageData(MW,MH), gercek=new Float32Array(N), dalga=[];
+let acik=new Uint8Array(N), veri=mx.createImageData(MW,MH), gercek=new Float32Array(N), net=new Float32Array(N), dalga=[];
 
 /* pürüzlü kenar için yumuşak gürültü */
 function gurultu(){
@@ -122,55 +135,96 @@ o[i]+=g*((r[k]*(1-u)+r[k+1]*u)*(1-v)+(r[k+w]*(1-u)+r[k+w+1]*u)*v);
 return o;
 }
 
-/* Açılmış yerler maskeden tuvale: kapalı yerlerde resim hiç görünmez */
-function ciz(){
+/* Maskedeki yerler resimden tuvale (kapalı yerlerde resim hiç görünmez) */
+function katman(c,m,r){
 const a=veri.data;
 for(let y=0,i=0;y<MH;y++)for(let x=0;x<MW;x++,i++){
-const l=x?i-1:i,r=x<MW-1?i+1:i,u=y?i-MW:i,b=y<MH-1?i+MW:i;
-a[i*4+3]=255*(gercek[i]*2+gercek[l]+gercek[r]+gercek[u]+gercek[b])/6;
+const l=x?i-1:i,rr=x<MW-1?i+1:i,u=y?i-MW:i,b=y<MH-1?i+MW:i;
+a[i*4+3]=255*(m[i]*2+m[l]+m[rr]+m[u]+m[b])/6;
 }
 mx.putImageData(veri,0,0);
+c.globalCompositeOperation="source-over";
+c.clearRect(0,0,1050,840);
+c.imageSmoothingQuality="high";
+c.drawImage(mt,0,0,1050,840);
+if(!r.naturalWidth)return;
+c.globalCompositeOperation="source-in";
+c.drawImage(r,0,0,1050,840);
+}
+
+/* Alttaki kat: açılan yerler (türe göre puslu ya da net). Üstteki kat: o an net görünen yerler. Biten tablo hep net. */
+function ciz(){
+if(ayar.tur==="net" || (d && d.bitti && !dalga.length))return katman(cx,gercek,resim);
+katman(cx,gercek,pus);
+if(net.some(function(v){ return v>0; })){
+katman(ux,net,resim);
 cx.globalCompositeOperation="source-over";
-cx.clearRect(0,0,1050,840);
-cx.imageSmoothingQuality="high";
-cx.drawImage(mt,0,0,1050,840);
-if(!resim.naturalWidth)return;
-cx.globalCompositeOperation="source-in";
-cx.drawImage(resim,0,0,1050,840);
+cx.drawImage(ust,0,0);
+}
 }
 
 function kare(z){
 dalga=dalga.filter(function(w){
 if(w.t0===undefined)w.t0=z;
-const p=Math.min(1,(z-w.t0)/w.sure),e=1-(1-p)**2.4,s=w.r*.22+3,R=e*(w.r+s);
-for(let k=0;k<w.n;k++){ const v=(R-w.uz[k])/s; gercek[w.i[k]]=v<0?0:v>1?1:v; }
+const g=z-w.t0,p=Math.min(1,g/w.sure),e=1-(1-p)**(w.son?1.6:2.4),s=w.r*.22+3,R=e*(w.r+s);
+if(!w.tam)for(let k=0;k<w.n;k++){ const v=(R-w.uz[k])/s; gercek[w.i[k]]=v<0?0:v>1?1:v; }
+if(w.son){
+// Bitiş: kalan yerler açılırken bütün resmin pusu da aynı dalgayla kalkar
+const S=w.R*.22+3,Q=e*(w.R+S);
+for(let i=0;i<N;i++){ const v=(Q-w.hep[i])/S; net[i]=Math.max(net[i],v<0?0:v>1?1:v); }
 return p<1;
+}
+if(ayar.tur!=="karma"){
+for(const i of w.i)net[i]=0;
+return p<1;
+}
+// Karma: yayılırken net, 0,6 sn öyle kalır, 1,6 sn'de puslanır
+w.tam=p===1;
+const q=Math.min(1,Math.max(0,(g-w.sure-600)/1600)),f=1-q*q*(3-2*q);
+for(const i of w.i)net[i]=gercek[i]*f;
+return q<1;
 });
 ciz();
 if(dalga.length)requestAnimationFrame(kare);
 }
 
-/* Tablonun d.boya yüzdesine kadar açılır; başlangıç yarı yarıya rastgele kapalı bir nokta ya da açılmış bir yerin kenarı.
-   Uzun kelimede yayılma daha uzun sürer; tablo tamamlanırken kalan yerler yarım saniyede dolar. */
+/* Tablonun d.boya yüzdesine kadar açılır. Başlangıç yarı yarıya ya tamamen rastgele bir kapalı nokta ya da farklı bir yer
+   (açılmış yerlerden uzak kapalı bir nokta: 36 rastgele kapalı noktadan açık yerlere en uzak olanı).
+   Uzun kelimede yayılma daha uzun sürer; tablo tamamlanırken kalan yerler 1,3 saniyede açılır. */
 function boya(harf){
 let bos=[];
 for(let i=0;i<N;i++)if(!acik[i])bos.push(i);
 const hedefBos=Math.round(N*Math.max(0,1-d.boya/100)),n=bos.length-hedefBos;
 if(n<=0)return;
 let bas=bos[ras(bos.length)];
-if(Math.random()<.5){
-const kenar=bos.filter(function(i){ const x=i%MW; return x&&acik[i-1] || x<MW-1&&acik[i+1] || acik[i-MW] || acik[i+MW]; });
-if(kenar.length)bas=kenar[ras(kenar.length)];
+if(bos.length<N && Math.random()<.5){
+const dolu=[];
+let en=-1;
+for(let i=0;i<N;i+=37)if(acik[i])dolu.push(i);
+for(let k=0;k<36;k++){
+const i=bos[ras(bos.length)],x=i%MW,y=i/MW|0;
+let m=1e9;
+for(const q of dolu){ const u=q%MW-x,v=(q/MW|0)-y; m=Math.min(m,u*u+v*v); }
+if(m>en){ en=m; bas=i; }
+}
 }
 const bx=bas%MW,by=bas/MW|0,g=gurultu(),uz=new Float32Array(N);
 for(const i of bos)uz[i]=Math.hypot(i%MW-bx,(i/MW|0)-by)*(.45+1.1*g[i]);
 bos.sort(function(a,b){ return uz[a]-uz[b]; });
 const sec=bos.slice(0,n);
 sec.forEach(function(i){ acik[i]=1; });
-const calisiyor=dalga.length;
-dalga.push({i:sec,n:n,uz:Float32Array.from(sec,function(i){ return uz[i]; }),r:uz[sec[n-1]],sure:hareketAz?1:(d.boya>=100?500:600+harf*260)});
+const calisiyor=dalga.length,sonDalga=d.boya>=100;
+const w={i:sec,n:n,uz:Float32Array.from(sec,function(i){ return uz[i]; }),r:uz[sec[n-1]],sure:hareketAz?1:(sonDalga?1300:600+harf*260),son:sonDalga};
+if(sonDalga){
+w.hep=Float32Array.from(uz,function(_,i){ return Math.hypot(i%MW-bx,(i/MW|0)-by)*(.45+1.1*g[i]); });
+w.R=w.hep.reduce(function(a,b){ return Math.max(a,b); },0);
+}
+dalga.push(w);
 if(!calisiyor)requestAnimationFrame(kare);
 }
+
+/* Tablo şu ayarlarla yüzde kaçta tamamlanır (aralığın başı + tabloya özel 0–5) */
+function bitisYuzdesi(){ return ayar.bit+d.sinir; }
 
 /* ---------- Kayıt ---------- */
 
@@ -196,6 +250,10 @@ d=k.d;
 let s=atob(k.m);
 for(let i=0;i<N;i++)acik[i]=s.charCodeAt(i>>3)>>(i&7)&1;
 gercek.set(acik);
+net.fill(d.bitti ? 1 : 0);
+dalga=[];
+if(d.sinir===undefined)d.sinir=ras(6);   // eski kayıtlarda bitiş için %3–9 sınırı vardı
+delete d.son;
 return true;
 }catch(e){ return false; }
 }
@@ -213,17 +271,30 @@ return {tablo:t,gorulen:g.concat([t])};
 
 function yeniDurum(){
 let t=tabloSec();
-d={dil:oyunDili(),tohum:window.KonfetiOyun.yeniTohum(),zorluk:ras(31),hamleler:[],tablo:t.tablo,gorulen:t.gorulen,son:3+ras(7),boya:0,bitti:false};
+d={surum:SURUM,dil:oyunDili(),tohum:window.KonfetiOyun.yeniTohum(),zorluk:ras(31),hamleler:[],tablo:t.tablo,gorulen:t.gorulen,sinir:ras(6),boya:0,bitti:false};
 acik.fill(0);
 gercek.fill(0);
+net.fill(0);
 dalga=[];
 }
 
+/* Tablonun net ve puslu resmi yüklenir (yalnız mod açılınca) */
 function tabloAc(){
 resim.src=TABLOLAR[d.tablo];
+pus.src=TABLOLAR[d.tablo].replace(".webp","-pus.webp");
 son.querySelectorAll("img").forEach(function(e){ e.src=resim.src; });
 ciz();
-return resim.decode().then(ciz,function(){});
+return Promise.all([resim.decode(),pus.decode()]).then(ciz,ciz);
+}
+
+/* Harfler yenilenir (yeni tohum, kelimeler sıfırlanır); tablo ve açılan yerler kalır */
+function harfleriYenile(){
+d.surum=SURUM;
+d.dil=oyunDili();
+d.tohum=window.KonfetiOyun.yeniTohum();
+d.zorluk=ras(31);
+d.hamleler=[];
+sakla();
 }
 
 /* ---------- Giriş, yeni tablo, çıkış ---------- */
@@ -241,14 +312,8 @@ oyunAlani.style.display="block";
 modAcik=true;
 let kayitli=yukle();
 if(!kayitli)yeniDurum();
-else if(!d.bitti && d.dil!==oyunDili()){
-// Oyun dili değiştiyse yarım tablo yeni dilde, yeni harflerle sürer; tablo ve açılan yerler kalır
-d.dil=oyunDili();
-d.tohum=window.KonfetiOyun.yeniTohum();
-d.zorluk=ras(31);
-d.hamleler=[];
-sakla();
-}
+// Oyun dili değiştiyse ya da yarım tablo eski joker kuralıyla başladıysa harfler yenilenir; tablo ve açılan yerler kalır
+else if(!d.bitti && (d.dil!==oyunDili() || (d.surum||1)<SURUM))harfleriYenile();
 tabloAc();
 // Bitmiş tablo da oyun ekranında açılır: tablo tam, mesajın yerinde "Yeni tablo" ve "Kaydet"
 kur(!kayitli || !d.hamleler.length);
@@ -257,7 +322,7 @@ kur(!kayitli || !d.hamleler.length);
 window.sakinYeniTablo=function(){
 son.hidden=true;
 document.body.classList.remove("sakin-bitti");
-kartKaydi();   // biten tablo kartta kalsın (yeni tabloda kelime bulunana kadar)
+if(d && d.bitti)kartKaydi();   // biten tablo kartta kalsın (yeni tabloda kelime bulunana kadar)
 yeniDurum();
 sakla();
 tabloAc();
@@ -266,6 +331,7 @@ kur(true);
 
 /* Düellodaki gibi kurulur (tur.js motorKur): çıkış hakkı yok, sunucuya bağlanmaz. Kayıttan dönüşte kelimeler yeniden oynanır. */
 function kur(yeniTur){
+jokerSinirsiz=true;
 motorKur("sakin",0,{dil:d.dil,tohum:d.tohum,acilisTohumu:d.tohum,zorluk:d.zorluk,turnuva:false,hamleler:d.hamleler,cikisHakki:false,kalanSaniye:0},false).then(function(){
 aktifMotor.sakin=true;
 sakinMotorHazir(aktifMotor);
@@ -273,19 +339,41 @@ newGame({motor:true,yeniTur:yeniTur});
 });
 }
 
+/* Bu modda jokerin canı yok: Gizli Tablo açıkken her kelimeden önce (kayıttan yeniden oynarken de) jokerin canı
+   tükenmeyecek kadar yüksek tutulur; joker hiç bitmez, hep tahtada kalır. Öteki oyunlar etkilenmez (yalnız bu mod açıkken). */
+let jokerSinirsiz=false;
+const T=window.KonfetiOyun.Tahta.prototype, eskiKelimeYaz=T.kelimeYaz;
+T.kelimeYaz=function(){
+if(jokerSinirsiz)this.taslar.forEach(function(t){ if(t.harf===window.KonfetiOyun.JOKER)t.can=1e9; });
+return eskiKelimeYaz.apply(this,arguments);
+};
+
 /* Tıkanma kuralı eklenecek yer: yeni harfi seçen düellonun harf sırası (aktifMotor.sira). Şimdilik bir şey yapılmaz. */
 function sakinMotorHazir(m){}
 
-/* Ana sayfa kartı için küçük kayıtlar: yüzde/bitti ve tablonun küçük resmi birlikte yazılır.
-   Hiç kelime bulunmamış yeni tablo: daha önce tablo bitirilmişse kartta son biten tablo kalır (kayıtlara dokunulmaz),
-   hiç bitirilmemişse kart "hiç oynanmamış" görünür (iki kayıt da silinir). */
+/* Ana sayfa kartı için küçük kayıtlar: yüzde/bitti ve tablonun görünen hâlinin küçük resmi birlikte yazılır.
+   Biten tablonun resmi ayrıca saklanır (konfetiSakinBiten). Kelimesi olmayan tablo (yeni ya da bırakılıp yenisi açılmış):
+   daha önce tablo bitirildiyse kartta son biten tablo görünür ("Yeni tablo"), hiç bitirilmediyse ilk hâl (iki kayıt silinir). */
 function kartKaydi(){
 if(!d)return;
 try{
+let resimYaz=function(r,kart){
+localStorage.setItem("konfetiSakinResim",r);
+localStorage.setItem("konfetiSakinKart",JSON.stringify(kart));
+};
 if(!d.bitti && d.boya<=0){
-if(d.gorulen.length>1)return;
+let biten=localStorage.getItem("konfetiSakinBiten");
+// Bu değişiklikten önce bitirilmiş tablo: kartta duran biten tablo resmi saklanır
+if(!biten){
+let k=JSON.parse(localStorage.getItem("konfetiSakinKart")||"null");
+if(k && k.bitti)biten=localStorage.getItem("konfetiSakinResim");
+if(biten)localStorage.setItem("konfetiSakinBiten",biten);
+}
+if(biten)resimYaz(biten,{yuzde:100,bitti:true});
+else{
 localStorage.removeItem("konfetiSakinKart");
 localStorage.removeItem("konfetiSakinResim");
+}
 return;
 }
 let k=document.createElement("canvas");
@@ -298,11 +386,12 @@ c.fillRect(0,0,360,288);
 c.fillStyle="rgba(185,169,138,0.11)";
 for(let i=0;i<360;i+=3)c.fillRect(i,0,1,288);
 for(let i=0;i<288;i+=3)c.fillRect(0,i,360,1);
-// Biten tablo bütünüyle; yarımda açılan yerler
+// Biten tablo bütünüyle net; yarımda tablonun görünen hâli (pusluysa puslu)
 if(d.bitti && resim.naturalWidth)c.drawImage(resim,0,0,360,288);
 else c.drawImage(tuval,0,0,360,288);
-localStorage.setItem("konfetiSakinResim",k.toDataURL("image/webp",0.85));
-localStorage.setItem("konfetiSakinKart",JSON.stringify({yuzde:Math.max(1,Math.floor(d.boya)),bitti:d.bitti}));
+let r=k.toDataURL("image/webp",0.85);
+resimYaz(r,{yuzde:Math.max(1,Math.floor(d.boya)),bitti:d.bitti});
+if(d.bitti)localStorage.setItem("konfetiSakinBiten",r);
 }catch(e){}
 }
 
@@ -320,6 +409,7 @@ sakla();
 kartKaydi();
 modAcik=false;
 aktif=false;
+jokerSinirsiz=false;
 document.body.classList.remove("sakin-mod","sakin-bitti");
 son.hidden=true;
 if(aktifMotor && aktifMotor.sakin)aktifMotor=null;
@@ -458,15 +548,15 @@ eskiCheckWord.apply(this,arguments);
 wordAchievable=wordAchievable.filter(function(k){ return k!==""; });
 if(wordFound.size<=onceki)return;
 document.getElementById("wordMessage").innerHTML=kelime+" buldun!";
-d.boya+=window.KonfetiOyun.kelimePuani(kelime)/TABLO_PUANI*100;
-// Kalan kısım yüzde olarak tablonun sınır sayısına (3–9) inince tablo bu kelimeyle tamamlanır
-if(100-d.boya<=d.son)d.boya=100;
+d.boya+=window.KonfetiOyun.kelimePuani(kelime)*ayar.kat/TABLO_PUANI*100;
+// Seçilen aralıkta tabloya özel yüzdeye ulaşınca tablo bu kelimeyle tamamlanır
+if(d.boya>=bitisYuzdesi())d.boya=100;
 boya(kelime.length);
 if(d.boya>=100)bitir();
 sakla();
 };
 
-/* Tablo tamamlandı: konfeti hemen patlar, kalan yerler yarım saniyede dolar, tablo tam ekran olur */
+/* Tablo tamamlandı: konfeti ve ses hemen; kalan yerler 1,3 saniyede açılıp pus kalkar, tablo 1,7 saniyede tam ekran olur */
 function bitir(){
 d.bitti=true;
 resultRecorded=true;
@@ -478,7 +568,130 @@ setTimeout(function(){
 if(!aktif || !d.bitti)return;
 son.hidden=false;
 bittiGoster();
-},600);
+},1700);
 }
+
+/* ==========================================================================
+   GEÇİCİ DENEME MENÜSÜ (karar verilince bu bölümün tamamı silinir; oyun varsayılan ayarlarla çalışır)
+   Oyun sırasında tabloya dokununca açılır. Üstte bilgiler, altında ayarlar (hemen geçerli, telefonda saklanır:
+   konfetiSakinAyar), en altta Kapat ve Yeni tablo. Süre yalnız burada görünür; uygulama arka plandayken ve menü
+   açıkken saymaz. Bilgiler tablo kaydında (d.ist) durur.
+   ========================================================================== */
+try{ Object.assign(ayar,JSON.parse(localStorage.getItem("konfetiSakinAyar")||"{}")); }catch(e){}
+
+function ist(){
+if(!d.ist)d.ist={sure:0,ara:0,enAra:0,kelime:0,harf:0,yanlis:0,jokerKisa:0,kar:0};
+return d.ist;
+}
+
+let menu=document.createElement("div");
+menu.id="sakinDeneme";
+menu.hidden=true;
+menu.innerHTML="<div class=\"sd-pencere\"><b>Deneme</b><dl id=\"sdBilgi\"></dl>"
++"<p>Açılma türü</p><div class=\"sd-ayar\" data-a=\"tur\"><button data-v=\"puslu\">Puslu</button><button data-v=\"karma\">Karma</button><button data-v=\"net\">Net</button></div>"
++"<p>Tablo yüzde kaçta bitsin</p><div class=\"sd-ayar\" data-a=\"bit\"><button data-v=\"60\">60-65</button><button data-v=\"65\">65-70</button><button data-v=\"75\">75-80</button><button data-v=\"80\">80-85</button><button data-v=\"85\">85-90</button></div>"
++"<p>Kelimenin açtığı alan (kat)</p><div class=\"sd-ayar\" data-a=\"kat\"><button data-v=\"1\">1</button><button data-v=\"1.25\">1,25</button><button data-v=\"1.5\">1,5</button><button data-v=\"1.75\">1,75</button><button data-v=\"2\">2</button></div>"
++"<div class=\"sd-alt\"><button id=\"sdKapat\">Kapat</button><button id=\"sdYeni\">Yeni tablo</button></div></div>";
+document.body.appendChild(menu);
+
+let menuStil=document.createElement("style");
+menuStil.textContent=
+"#sakinDeneme{position:fixed;inset:0;z-index:10060;background:#0f172a99;display:flex;align-items:center;justify-content:center;}"
++"#sakinDeneme[hidden]{display:none;}"
++"#sakinDeneme .sd-pencere{width:min(88vw,24em);max-height:90dvh;overflow-y:auto;box-sizing:border-box;padding:1em 1.1em;border-radius:1em;background:#fff;color:#1e293b;font-size:0.85rem;}"
++"#sakinDeneme dl{display:grid;grid-template-columns:1fr auto;gap:0.25em 1em;margin:0.6em 0 0.4em;}"
++"#sakinDeneme dt{color:#64748b;}#sakinDeneme dd{margin:0;font-weight:800;text-align:right;}"
++"#sakinDeneme p{margin:0.7em 0 0.3em;font-weight:700;}"
++"#sakinDeneme .sd-ayar{display:flex;gap:0.3em;}"
++"#sakinDeneme .sd-ayar button{flex:1;padding:0.45em 0;border-radius:0.5em;background:#e2e8f0;color:#1e293b;font-weight:700;font-size:0.95em;}"
++"#sakinDeneme .sd-ayar button[aria-pressed=true]{background:#0088ff;color:#fff;}"
++"#sakinDeneme .sd-alt{display:flex;gap:0.5em;margin-top:1em;}"
++"#sakinDeneme .sd-alt button{flex:1;padding:0.6em 0;border-radius:0.6em;font-weight:800;font-size:1em;background:#e2e8f0;color:#1e293b;}"
++"#sakinDeneme #sdYeni{background:#44bd32;color:#fff;}";
+document.head.appendChild(menuStil);
+
+function sureYazi(sn){ return sn<60 ? sn+" sn" : Math.floor(sn/60)+" dk "+sn%60+" sn"; }
+
+function menuCiz(){
+let x=ist();
+let satirlar=[
+["Tablo","%"+Math.min(100,Math.round(d.boya))],
+["Süre",sureYazi(x.sure)],
+["Bulunan kelime",x.kelime],
+["Ortalama kelime uzunluğu",x.kelime ? (x.harf/x.kelime).toFixed(1).replace(".",",") : "-"],
+["İki kelime arası en uzun",sureYazi(Math.max(x.enAra,x.ara))],
+["Geçersiz kelime",x.yanlis],
+["Kısa kelimede joker denemesi",x.jokerKisa],
+["Karıştıra basma",x.kar]
+];
+document.getElementById("sdBilgi").innerHTML=satirlar.map(function(a){ return "<dt>"+a[0]+"</dt><dd>"+a[1]+"</dd>"; }).join("");
+menu.querySelectorAll(".sd-ayar").forEach(function(g){
+g.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed",b.dataset.v===String(ayar[g.dataset.a])); });
+});
+}
+
+cerceve.addEventListener("click",function(){
+if(!aktif || !d)return;
+menuCiz();
+menu.hidden=false;
+});
+document.getElementById("sdKapat").onclick=function(){ menu.hidden=true; };
+document.getElementById("sdYeni").onclick=function(){
+menu.hidden=true;
+sakinYeniTablo();
+};
+menu.querySelectorAll(".sd-ayar").forEach(function(g){
+g.onclick=function(e){
+let b=e.target.closest("button");
+if(!b)return;
+let v=b.dataset.v;
+ayar[g.dataset.a]=isNaN(v) ? v : Number(v);
+try{ localStorage.setItem("konfetiSakinAyar",JSON.stringify(ayar)); }catch(e2){}
+if(g.dataset.a==="tur" && !d.bitti){ net.fill(0); ciz(); }
+menuCiz();
+};
+});
+
+// Süre: mod açık, tablo bitmemiş, uygulama önde ve menü kapalıyken sayar
+setInterval(function(){
+if(!aktif || !d || d.bitti || document.hidden || !menu.hidden)return;
+let x=ist();
+x.sure++;
+x.ara++;
+},1000);
+
+// Kelime sayımları
+let menuEskiCheckWord=window.checkWord;
+window.checkWord=function(){
+if(!aktif || !d || d.bitti || resultRecorded || !wordSequence.length)return menuEskiCheckWord.apply(this,arguments);
+let kelime=wordSequence.map(function(q){ return q.value; }).join("");
+let jokerli=wordSequence.some(function(q){ return q.isJoker; });
+let onceki=wordFound.size, zaten=wordFound.has(kelime);
+menuEskiCheckWord.apply(this,arguments);
+if(wordSequence.length)return;   // yeni harf bekleniyor; kontrol sonra yeniden çağrılır
+let x=ist();
+if(wordFound.size>onceki){
+x.kelime++;
+x.harf+=kelime.length;
+x.enAra=Math.max(x.enAra,x.ara);
+x.ara=0;
+}
+else if(jokerli && kelime.length<5)x.jokerKisa++;
+else if(!zaten)x.yanlis++;
+};
+
+let menuEskiShuffle=window.shuffleWordTiles;
+window.shuffleWordTiles=function(){
+if(aktif && d && !resultRecorded)ist().kar++;
+return menuEskiShuffle.apply(this,arguments);
+};
+
+let menuEskiHide=window.hideAllScreens;
+window.hideAllScreens=function(){
+menu.hidden=true;
+return menuEskiHide.apply(this,arguments);
+};
+
+/* ===== Deneme menüsü sonu ===== */
 
 })();
