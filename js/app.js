@@ -221,8 +221,9 @@ applyUiScale();
 
 /* ===== ANA SAYFA YERLEŞİMİ =====
    Panel1'in üst kenarı sabit; Panel2'nin alt kenarı alt menünün üst kenarında biter (sayfanın 20 birimlik alt boşluğunun tamamı kullanılır).
-   Arada kalan yer öğeler arasındaki 4 boşluğa eşit eklenir (--ara-ek, sınırlı). Boşluklar en dardayken bile sığmıyorsa
-   önce Kelime Serüveni düğmesinin fazladan boyu kısalır, yine sığmazsa ana sayfa bütün olarak küçültülür (üstten ortalı). Ölçüler ekran px'inden sayfa birimine çevrilir. */
+   6 oyun kartı aynı boyda (--kart-h): en uzun kartın içerik boyu. Arada kalan yer önce 3 kart satırına eşit eklenir (kart boyunun en fazla
+   ANA_SATIR_EK_MAX katı kadar), artanı öğeler arasındaki 4 boşluğa (--ara-ek, sınırlı). Boşluklar en dardayken bile sığmıyorsa
+   ana sayfa bütün olarak küçültülür (üstten ortalı). Ölçüler ekran px'inden sayfa birimine çevrilir. */
 /* Ana sayfa kartlarındaki durum hapları (ana sayfa her görününce):
    Kelime Serüveni: geçilen seviye / toplam, ilerleme çubuğu ve madalya (0-49 bronz, 50-79 gümüş, 80+ altın; seruven.js ile aynı);
    Haftalık Turnuva: pazartesi 00:00'a (oyun dilinin turnuva saatiyle: Türkçe Türkiye saati, İngilizce UTC) kalan gün.
@@ -241,6 +242,8 @@ document.getElementById("anaSeruvenCubuk").style.width=Math.min(100,n*100/ANA_SE
 document.getElementById("anaSeruvenMadalya").textContent=n>=80 ? "🥇" : n>=50 ? "🥈" : "🥉";
 }
 
+sakinKartDurumu();
+
 let h=document.getElementById("anaHaftalikDurum");
 if(h){
 let simdi=Date.now();
@@ -253,12 +256,48 @@ h.textContent=kalan>=GUN_MS ? Math.ceil(kalan/GUN_MS)+" gün kaldı" : Math.max(
 
 }
 
+/* Sakin Mod kartı: yüzde ve bitti bilgisi sakin modun küçük kaydından (konfetiSakinKart); büyük kayıt okunmaz.
+   Çerçevedeki resim sakin modun kaydettiği küçük kopya (konfetiSakinResim); ana sayfa çizildikten sonra konur, yoksa ilk resim kalır. */
+function sakinKartDurumu(){
+let alt=document.getElementById("anaSakinAlt");
+if(!alt)return;
+let k=null;
+try{ k=JSON.parse(localStorage.getItem("konfetiSakinKart")||"null"); }catch(e){}
+let hap=document.getElementById("anaSakinHap");
+if(!k){ alt.textContent="Tablonu aç"; hap.textContent="Başla"; }
+else if(k.bitti){ alt.textContent="Yeni tablo"; hap.textContent="Başla"; }
+else{ alt.textContent="Devam et"; hap.textContent="%"+k.yuzde; }
+requestAnimationFrame(function(){
+let r=null;
+try{ r=localStorage.getItem("konfetiSakinResim"); }catch(e){}
+let img=document.getElementById("anaSakinResim");
+let adres=(k && r) ? r : "images/sakin/ilk.webp";
+if(img.getAttribute("src")!==adres)img.setAttribute("src",adres);
+});
+}
+
+/* Karta dokununca sakin modun kodu yüklenir (bir kez); yükleme sürerken ikinci dokunuş bir şey yapmaz */
+let sakinYukleniyor=false;
+function sakinKartAc(el){
+if(window.sakinModAc){ animatedNav(el,sakinModAc); return; }
+if(sakinYukleniyor)return;
+sakinYukleniyor=true;
+betikYukle("js/sakinmod.js").then(function(){
+sakinYukleniyor=false;
+animatedNav(el,sakinModAc);
+},function(){
+sakinYukleniyor=false;
+showTopNotification("Sakin mod açılamadı, tekrar dene.");
+});
+}
+window.sakinKartAc=sakinKartAc;   // kartın onclick'i için (bu bölüm kapalı bir işlevin içinde)
+
 const ANA_ARA_EK_MIN=-2;
 const ANA_ARA_EK_MAX=24;
 const ANA_OLCEK_MIN=0.8;
 const ANA_ALT_PAY=20;
-const ANA_KS_KISALMA=0.109; // Kelime Serüveni düğmesi en fazla genişliğin %10,9'u kadar kısalır (27,4cqw → 16,5cqw)
-let anaAraEk=0,anaKsEksi=0,anaOlcek=1;
+const ANA_SATIR_EK_MAX=0.5; // bir kart satırı içerik boyunun en fazla %50'si kadar uzar
+let anaAraEk=0,anaKartH=0,anaOlcek=1;
 
 function anaSayfaYerlestir(){
 
@@ -266,49 +305,49 @@ let ana=document.getElementById("homeScreen");
 let game=document.querySelector(".game");
 if(!ana || !game || ana.style.display==="none")return;
 
-let ilk=ana.firstElementChild,son=ana.lastElementChild;
-let ust=ilk.getBoundingClientRect().top,alt=son.getBoundingClientRect().bottom;
-if(alt-ust<=0)return;
-
 let k=uiK||1;
+let kartlar=ana.querySelectorAll(".ana-kart");
+if(!kartlar.length)return;
+
+// Ölçüm eklemesiz yapılır: kartlar içerik boylarında, boşluklar eklemesiz, küçültme yok
+ana.style.setProperty("--kart-h","0px");
+ana.style.setProperty("--ara-ek","0px");
+ana.style.transform="";
+ana.style.transformOrigin="";
+ana.style.marginBottom="";
+let icerik=0;
+kartlar.forEach(function(e){ icerik=Math.max(icerik,e.getBoundingClientRect().height/k); });
+ana.style.setProperty("--kart-h",icerik+"px");
+
+let ilk=ana.firstElementChild,son=ana.lastElementChild;
+let asil=(son.getBoundingClientRect().bottom-ilk.getBoundingClientRect().top)/k;
 let st=getComputedStyle(game);
 let kullanilir=game.clientHeight-parseFloat(st.paddingTop)-parseFloat(st.paddingBottom)+ANA_ALT_PAY;
-// Şu anki içerik boyundan, eklenen boşluk, Kelime Serüveni kısaltması ve küçültme çıkarılarak asıl boy bulunur
-let asil=(alt-ust)/k/anaOlcek-4*anaAraEk+anaKsEksi;
-// Kelime Serüveni düğmesinin içeriğinden fazla olan boyu (27,4cqw → 16,5cqw) gerektiğinde kısaltılabilir
-let ksPay=ANA_KS_KISALMA*parseFloat(getComputedStyle(ana).width);
-let gerek=asil+4*ANA_ARA_EK_MIN;
 
-let ek,ksEksi=0,olcek=1;
-if(kullanilir>=gerek){
-ek=Math.min(ANA_ARA_EK_MAX,Math.max(ANA_ARA_EK_MIN,(kullanilir-asil)/4));
+let ek,satirEk=0,olcek=1;
+let bos=kullanilir-asil;
+if(bos>=4*ANA_ARA_EK_MIN){
+// Önce kart satırları uzar, artanı boşluklara
+satirEk=Math.max(0,Math.min(icerik*ANA_SATIR_EK_MAX,(bos-4*ANA_ARA_EK_MIN)/3));
+ek=Math.min(ANA_ARA_EK_MAX,(bos-3*satirEk)/4);
 }
 else{
-// Önce boşluklar en dara, sonra Kelime Serüveni kısalır; yine sığmazsa (genişliği daraltan) küçültme
 ek=ANA_ARA_EK_MIN;
-ksEksi=Math.min(ksPay,gerek-kullanilir);
-if(kullanilir<gerek-ksEksi)olcek=Math.max(ANA_OLCEK_MIN,kullanilir/(gerek-ksEksi));
+olcek=Math.max(ANA_OLCEK_MIN,kullanilir/(asil+4*ANA_ARA_EK_MIN));
 }
+let kartH=Math.round((icerik+satirEk)*10)/10;
 ek=Math.round(ek*10)/10;
-ksEksi=Math.round(ksEksi*10)/10;
 olcek=Math.round(olcek*1000)/1000;
-if(Math.abs(ek-anaAraEk)<0.2 && Math.abs(ksEksi-anaKsEksi)<0.2 && Math.abs(olcek-anaOlcek)<0.002)return;
 
-anaAraEk=ek;anaKsEksi=ksEksi;anaOlcek=olcek;
+anaAraEk=ek;anaKartH=kartH;anaOlcek=olcek;
 ana.style.setProperty("--ara-ek",ek+"px");
-ana.style.setProperty("--ks-eksi",ksEksi+"px");
+ana.style.setProperty("--kart-h",kartH+"px");
 if(olcek<1){
 ana.style.transform="scale("+olcek+")";
 ana.style.transformOrigin="50% 0";
 // Küçülen kısmın yeri boş kaydırma bırakmasın
-ana.style.marginBottom=(-ANA_ALT_PAY-(1-olcek)*(gerek-ksEksi))+"px";
+ana.style.marginBottom=(-ANA_ALT_PAY-(1-olcek)*(asil+4*ANA_ARA_EK_MIN))+"px";
 }
-else{
-ana.style.transform="";
-ana.style.transformOrigin="";
-ana.style.marginBottom="";
-}
-
 }
 
 if(window.ResizeObserver){

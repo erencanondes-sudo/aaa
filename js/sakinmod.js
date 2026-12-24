@@ -1,6 +1,6 @@
 /* ==========================================================================
    SAKİN MOD: süre, puan ve rakip yok. Oyuncu kelime buldukça boş tuvalde gizli bir tablo parça parça açılır.
-   Giriş şimdilik Ayarlar → Deneme → "Sakin mod".
+   Giriş ana sayfadaki Sakin Mod kartı; bu dosya karta ilk dokunuşta yüklenir (app.js sakinKartAc).
 
    Oyun ekranı, harfler ve kurallar oyunun kendisinden: harfler düellonun motoruyla (tur.js motorKur, shared/oyun.js),
    tohum telefonda, zorluk 0–30. Taşlar, kutu, düğmeler, joker klavyesi, animasyonlar, sesler ve mesajlar oyundaki gibi.
@@ -8,6 +8,8 @@
    Sunucuya hiçbir şey gitmez; istatistiğe ve oyun listesine yazılmaz.
    Yarım kalan tablo telefonda saklanır (localStorage: konfetiSakinMod): dil, tohum, zorluk, kelimelerin taş yerleri,
    açılan yerler, tablo. Dönüşte motor kelimeleri aynı sırayla yeniden oynar, tahta aynen kurulur.
+   Ana sayfa kartı için moddan çıkarken ve uygulama arka plana geçerken iki küçük kayıt birlikte yazılır:
+   konfetiSakinKart (yüzde, bitti) ve konfetiSakinResim (tablonun o anki hâli, 360×288 WebP, keten zeminle).
    Yeni gelen harf düellonun harf sırasından (HarfSirasi) seçilir; tıkanma kuralı eklenecekse yeri sakinMotorHazir().
    ========================================================================== */
 (function(){
@@ -19,20 +21,8 @@ const ras=function(n){ return Math.floor(Math.random()*n); };
 const hareketAz=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let aktif=false;   // şu anki oyun sakin mod mu
+let modAcik=false; // mod açıldı (kurulurken de); ikinci açılış yapılmaz
 let d=null;        // tablo durumu: {dil,tohum,zorluk,hamleler,tablo,gorulen,son,boya,bitti}
-
-/* ---------- Ayarlar → Deneme'deki düğme ---------- */
-
-let satir=document.querySelector("#denemeAyari .theme-toggle-row");
-if(!satir){
-let bolum=document.createElement("div");
-bolum.className="settings-section";
-bolum.id="denemeAyari";
-bolum.innerHTML="<p class=\"settings-label\">Deneme</p><div class=\"theme-toggle-row\"></div>";
-document.getElementById("settingsScreen").insertBefore(bolum,document.getElementById("kaynaklarAyari"));
-satir=bolum.querySelector(".theme-toggle-row");
-}
-satir.insertAdjacentHTML("beforeend","<button class=\"theme-toggle-btn\" onclick=\"sakinModAc()\"><span class=\"theme-toggle-icon\">🌿</span>Sakin mod</button>");
 
 /* ---------- Tablo ve bitiş ekranı ---------- */
 
@@ -41,6 +31,21 @@ cerceve.id="sakinTablo";
 cerceve.innerHTML="<canvas id=\"sakinRenk\" width=\"1050\" height=\"840\"></canvas>";
 let oyunEkrani=document.getElementById("wordGameContent");
 oyunEkrani.insertBefore(cerceve,oyunEkrani.querySelector(".word-info"));
+
+// Tohumu kopyala: oyun ekranının altında, ekranda görünmez; aşağı kaydırınca çıkar (kontrol için)
+let kopyala=document.createElement("button");
+kopyala.id="sakinKopyala";
+kopyala.textContent="Tohumu kopyala";
+kopyala.onclick=function(){
+if(!d)return;
+let metin="Sakin mod | dil "+d.dil+" | zorluk "+d.zorluk+" | tohum "+d.tohum;
+let bitti=function(){
+kopyala.textContent="Kopyalandı";
+setTimeout(function(){ kopyala.textContent="Tohumu kopyala"; },1500);
+};
+navigator.clipboard.writeText(metin).then(bitti,function(){});
+};
+oyunEkrani.after(kopyala);
 
 let son=document.createElement("div");
 son.id="sakinSon";
@@ -56,6 +61,8 @@ stil.textContent=
 +"body.sakin-mod #wordGameContent > *{flex:none;}"
 +"body.sakin-mod #sakinTablo{display:block;position:relative;flex:0 1 calc(var(--oyun-g) * 0.8);min-height:calc(var(--oyun-g) * 0.12);width:100%;border-radius:calc(var(--oyun-g) * 0.046);overflow:hidden;"
 +"background:repeating-linear-gradient(0deg,#b9a98a1c 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#b9a98a1c 0 1px,transparent 1px 3px),#faf6ec;box-shadow:0 calc(var(--oyun-g) * 0.01) calc(var(--oyun-g) * 0.04) #203a6630;}"
++"#sakinKopyala{display:none;}"
++"body.sakin-mod #sakinKopyala{display:block;margin:40dvh auto 2em;padding:0.4em 0.9em;border-radius:0.6em;background:#1e293b;color:#fff;font-size:0.75rem;font-weight:700;opacity:.85;}"
 +"#sakinTablo canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}"
 +"body.sakin-mod #wordInfoPanel,body.sakin-mod #wordScoreEmoji + span,body.sakin-mod #wordGameContent .btn-row,body.sakin-mod #wordsBox,body.sakin-mod #harfLogBtn{display:none !important;}"
 +"body.sakin-mod #wordGameContent > .word-info{margin:calc(var(--oyun-g) * 0.015) 0 calc(var(--oyun-g) * 0.02);gap:0;width:100%;}"
@@ -175,10 +182,11 @@ return true;
 }catch(e){ return false; }
 }
 
-/* Daha açılmamış bir tablo seçilir; hepsi açıldıysa baştan döner (az önceki hariç) */
+/* İlk tablo herkes için koy; sonra daha açılmamış bir tablo seçilir, hepsi açıldıysa baştan döner (az önceki hariç) */
 function tabloSec(){
-let g=d ? d.gorulen : [];
-let onceki=d ? d.tablo : -1;
+if(!d)return {tablo:0,gorulen:[0]};
+let g=d.gorulen;
+let onceki=d.tablo;
 if(g.length>=TABLOLAR.length)g=[onceki];
 let kalan=TABLOLAR.map(function(_,i){ return i; }).filter(function(i){ return !g.includes(i); });
 let t=kalan[ras(kalan.length)];
@@ -203,6 +211,7 @@ return resim.decode().then(ciz,function(){});
 /* ---------- Giriş, yeni tablo, çıkış ---------- */
 
 window.sakinModAc=function(){
+if(modAcik)return;
 activeChallengeId=null;
 activeChallengeSide=null;
 activeChallengeGameIndex=null;
@@ -211,6 +220,7 @@ if(oyunAlani.style.display!=="block"){
 hideAllScreens();
 oyunAlani.style.display="block";
 }
+modAcik=true;
 let kayitli=yukle();
 if(!kayitli)yeniDurum();
 tabloAc();
@@ -226,6 +236,7 @@ kur(!kayitli || !d.hamleler.length);
 
 window.sakinYeniTablo=function(){
 son.hidden=true;
+kartKaydi();   // biten tablo kartta kalsın (yeni tabloda kelime bulunana kadar)
 yeniDurum();
 sakla();
 tabloAc();
@@ -244,9 +255,49 @@ newGame({motor:true,yeniTur:yeniTur});
 /* Tıkanma kuralı eklenecek yer: yeni harfi seçen düellonun harf sırası (aktifMotor.sira). Şimdilik bir şey yapılmaz. */
 function sakinMotorHazir(m){}
 
-/* Çıkış (Android geri tuşu dahil): ilerleme saklanır, motor kapatılır */
+/* Ana sayfa kartı için küçük kayıtlar: yüzde/bitti ve tablonun küçük resmi birlikte yazılır.
+   Hiç kelime bulunmamış yeni tablo: daha önce tablo bitirilmişse kartta son biten tablo kalır (kayıtlara dokunulmaz),
+   hiç bitirilmemişse kart "hiç oynanmamış" görünür (iki kayıt da silinir). */
+function kartKaydi(){
+if(!d)return;
+try{
+if(!d.bitti && d.boya<=0){
+if(d.gorulen.length>1)return;
+localStorage.removeItem("konfetiSakinKart");
+localStorage.removeItem("konfetiSakinResim");
+return;
+}
+let k=document.createElement("canvas");
+k.width=360;
+k.height=288;
+let c=k.getContext("2d");
+// Keten zemin (tablonun zemini gibi)
+c.fillStyle="#faf6ec";
+c.fillRect(0,0,360,288);
+c.fillStyle="rgba(185,169,138,0.11)";
+for(let i=0;i<360;i+=3)c.fillRect(i,0,1,288);
+for(let i=0;i<288;i+=3)c.fillRect(0,i,360,1);
+// Biten tablo bütünüyle; yarımda açılan yerler
+if(d.bitti && resim.naturalWidth)c.drawImage(resim,0,0,360,288);
+else c.drawImage(tuval,0,0,360,288);
+localStorage.setItem("konfetiSakinResim",k.toDataURL("image/webp",0.85));
+localStorage.setItem("konfetiSakinKart",JSON.stringify({yuzde:Math.max(1,Math.floor(d.boya)),bitti:d.bitti}));
+}catch(e){}
+}
+
+// Uygulama arka plana geçerken (mod açıkken) ilerleme ve kart kayıtları yazılır
+document.addEventListener("visibilitychange",function(){
+if(document.visibilityState==="hidden" && modAcik){
+sakla();
+kartKaydi();
+}
+});
+
+/* Çıkış (Android geri tuşu dahil): ilerleme ve kart kayıtları saklanır, motor kapatılır */
 function cik(){
 sakla();
+kartKaydi();
+modAcik=false;
 aktif=false;
 document.body.classList.remove("sakin-mod");
 son.hidden=true;
@@ -275,7 +326,7 @@ gameActive=false;
 
 let eskiHideAllScreens=hideAllScreens;
 window.hideAllScreens=function(){
-if(aktif || !son.hidden)cik();
+if(modAcik)cik();
 return eskiHideAllScreens.apply(this,arguments);
 };
 

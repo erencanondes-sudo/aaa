@@ -1640,7 +1640,7 @@ body.dark-mode #challengeTypeScreen .menu-card.blue, body.dark-mode #rastgeleTur
     background:#fff;
     box-shadow:0 6px 14px rgba(26,46,75,.13);
     display:block;
-    padding:9px 19px 0 10px;
+    padding:5px 19px 0 10px;
     position:relative;
 }
 #homeScreen .welcome-row{
@@ -1655,7 +1655,7 @@ body.dark-mode #challengeTypeScreen .menu-card.blue, body.dark-mode #rastgeleTur
     color:#192a56;
 }
 #homeScreen .avatar{
-    width:58px;height:58px;flex:none;
+    width:54px;height:54px;flex:none;
     border-radius:50%;
     background:#3182ce;
     display:flex;align-items:center;justify-content:center;
@@ -1669,7 +1669,7 @@ body.dark-mode #challengeTypeScreen .menu-card.blue, body.dark-mode #rastgeleTur
     box-sizing:border-box;
 }
 #homeScreen .welcome-content{flex:1;padding-left:16px;min-width:0}
-#homeScreen .welcome-text{font-size:16px;font-weight:800;margin:0 0 10px 0;color:#172f62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;}
+#homeScreen .welcome-text{font-size:16px;font-weight:800;margin:0 0 4px 0;color:#172f62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;}
 #homeScreen .stats{
     background:none;
     border-radius:0;
@@ -1743,30 +1743,10 @@ body.dark-mode #challengeTypeScreen .menu-card.blue, body.dark-mode #rastgeleTur
 /* Ana sayfa sayfanın 20 birimlik alt boşluğunun tamamını kullanır (yerleşim kodundaki ANA_ALT_PAY); boş kaydırma olmasın */
 #homeScreen{margin-bottom:-20px;}
 
-/* ===== Ana sayfa oyun düğmeleri (1-2-2) =====
-   Ölçüler ana sayfa genişliğine (cqw) oranlı; Panel1 gibi yanlara %1,7 taşar.
-   Yalnız büyük düğme (Kelime Serüveni) canlı renkli; diğer kartlar simgeyle uyumlu çok açık pastel (--kart-zemin), hap ve ok kartın asıl renginde (--kart-renk). Başlıklar uzun dillerde iki satıra iner. */
-#homeScreen .ana-yeni{
-    display:flex;align-items:center;gap:3.5cqw;
-    width:103.4%;box-sizing:border-box;
-    min-height:16.5cqw;
-    margin:0 -1.7% calc(2.4% + var(--ara-ek, 0px));
-    padding:2cqw 4.5cqw 2cqw 3cqw;
-    border:0;border-radius:5cqw;
-    color:#fff;text-align:left;font-family:'Nunito',sans-serif;cursor:pointer;
-    transition:transform .2s,filter .2s;
-}
-#homeScreen .ana-yeni-ikon{width:14cqw;height:14cqw;flex:none;pointer-events:none;}
-#homeScreen .ana-yeni-yazi{display:flex;flex-direction:column;min-width:0;}
-#homeScreen .ana-yeni-yazi b{font-weight:900;font-size:7.4cqw;line-height:1.05;text-shadow:0 0.04em 0.12em rgba(0,0,0,.22);overflow-wrap:break-word;}
-#homeScreen .ana-yeni-yazi{flex:1;}
-/* Büyük düğme Kelime Serüveni: yeşil geçiş, yaklaşık 1,65 kat yüksek (içerik ortada), başlığın altında ilerleme çubuğu, sağda madalya */
-#homeScreen .ana-seruven{min-height:calc(27.4cqw - var(--ks-eksi, 0px));background:linear-gradient(160deg,#22c25a,#0b9e52 55%,#048a64);box-shadow:inset 0 -0.8cqw 0 rgba(0,0,0,.1),0 1.2cqw 3.2cqw rgba(8,120,70,.36);}
-#homeScreen .ana-ilerleme{display:flex;align-items:center;gap:2cqw;margin-top:1.6cqw;}
-#homeScreen .ana-ilerleme-cubuk{flex:1;height:2.4cqw;border-radius:2cqw;background:rgba(255,255,255,.35);overflow:hidden;}
-#homeScreen .ana-ilerleme-cubuk span{display:block;height:100%;width:0;border-radius:2cqw;background:#ffd34d;}
-#homeScreen .ana-ilerleme-sayi{flex:none;font-weight:800;font-size:3.6cqw;line-height:1;}
-#homeScreen .ana-seruven-madalya{flex:none;font-size:10cqw;line-height:1;filter:drop-shadow(0 0.4cqw 0.8cqw rgba(0,0,0,.25));}
+/* ===== Ana sayfa oyun düğmeleri (3 satır × 2 kart) =====
+   Ölçüler ana sayfa genişliğine (cqw) oranlı; Panel1 gibi yanlara %1,7 taşar. 6 kart aynı en ve boyda: kart boyu (--kart-h) yerleşim kodundan gelir
+   (en uzun kartın içerik boyu + arada kalan yerin satır payı). Kelime Serüveni yeşil, Sakin Mod keten zeminli; diğer kartlar simgeyle uyumlu
+   çok açık pastel (--kart-zemin), hap ve ok kartın asıl renginde (--kart-renk). Başlıklar uzun dillerde iki satıra iner. */
 #homeScreen .ana-kartlar{
     display:grid;grid-template-columns:1fr 1fr;gap:2.2cqw;
     width:103.4%;margin:0 -1.7% calc(2.4% + var(--ara-ek, 0px));
@@ -1785,6 +1765,7 @@ body.dark-mode #challengeTypeScreen .menu-card.blue, body.dark-mode #rastgeleTur
     box-shadow:inset 0 -0.8cqw 0 rgba(0,0,0,.1),0 0.9cqw 2.4cqw rgba(30,45,70,.16);
     color:#1e293b;text-align:left;font-family:'Nunito',sans-serif;cursor:pointer;
     transition:transform .2s,filter .2s;
+    min-height:var(--kart-h,0px);
 }
 #homeScreen .ana-kart-ikon{width:8.7cqw;height:8.7cqw;display:flex;align-items:center;justify-content:center;margin-bottom:1.2cqw;pointer-events:none;}
 #homeScreen .ana-kart-ikon img{width:100%;height:100%;display:block;}
@@ -1799,10 +1780,8 @@ body.dark-mode #challengeTypeScreen .menu-card.blue, body.dark-mode #rastgeleTur
 #homeScreen .ana-hap:empty::before{content:"0";}
 #homeScreen .ana-ok{flex:none;width:5.8cqw;height:5.8cqw;border-radius:50%;background:var(--kart-renk,#64748b);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:4.4cqw;line-height:1;padding-bottom:0.1em;box-sizing:border-box;}
 #homeScreen .ana-kart .badge{position:absolute!important;top:2.2cqw;right:2.2cqw;margin:0;min-width:5.6cqw;height:5.6cqw;line-height:5.6cqw;font-size:3cqw;}
-#homeScreen .ana-yeni:active,#homeScreen .ana-yeni.menu-card-pressed,
 #homeScreen .ana-kart:active,#homeScreen .ana-kart.menu-card-pressed{transform:translateY(0.5cqw);filter:brightness(.96);}
 /* Basılınca iç gölge kaybolur, dış gölge küçülür */
-#homeScreen .ana-yeni:active,#homeScreen .ana-yeni.menu-card-pressed,
 #homeScreen .ana-kart:active,#homeScreen .ana-kart.menu-card-pressed{box-shadow:0 0.3cqw 1cqw rgba(30,45,70,.12);}
 body.dark-mode #homeScreen .ana-kart:active,body.dark-mode #homeScreen .ana-kart.menu-card-pressed{box-shadow:0 0.3cqw 1cqw rgba(0,0,0,.25);}
 #homeScreen .ana-kart-mor{--kart-zemin:#f2ecfc;--kart-renk:#7c4dd6;}
@@ -1811,6 +1790,27 @@ body.dark-mode #homeScreen .ana-kart:active,body.dark-mode #homeScreen .ana-kart
 #homeScreen .ana-kart-turuncu{--kart-zemin:#ffefe0;--kart-renk:#ef7418;}
 body.dark-mode #homeScreen .ana-kart{background:#1e2f4d;color:#e2e8f0;box-shadow:inset 0 -0.8cqw 0 rgba(0,0,0,.25),0 0.9cqw 2.4cqw rgba(0,0,0,.3);}
 body.dark-mode #homeScreen .ana-kart-alt{color:#94a3b8;}
+/* Kelime Serüveni: yeşil geçiş, beyaz yazı; sağ üstte madalya, dipte ilerleme çubuğu ve geçilen seviye */
+#homeScreen .ana-seruven,body.dark-mode #homeScreen .ana-seruven{background:linear-gradient(160deg,#22c25a,#0b9e52 55%,#048a64);color:#fff;box-shadow:inset 0 -0.8cqw 0 rgba(0,0,0,.1),0 1.2cqw 3.2cqw rgba(8,120,70,.36);}
+#homeScreen .ana-seruven .ana-kart-baslik{text-shadow:0 0.04em 0.12em rgba(0,0,0,.22);}
+#homeScreen .ana-seruven .ana-kart-alt,body.dark-mode #homeScreen .ana-seruven .ana-kart-alt{color:rgba(255,255,255,.85);}
+#homeScreen .ana-seruven-madalya{position:absolute;top:2.2cqw;right:2.6cqw;font-size:7cqw;line-height:1;filter:drop-shadow(0 0.4cqw 0.8cqw rgba(0,0,0,.25));pointer-events:none;}
+#homeScreen .ana-ilerleme{gap:2cqw;}
+#homeScreen .ana-ilerleme-cubuk{flex:1;height:2.2cqw;border-radius:2cqw;background:rgba(255,255,255,.35);overflow:hidden;}
+#homeScreen .ana-ilerleme-cubuk span{display:block;height:100%;width:0;border-radius:2cqw;background:#ffd34d;}
+#homeScreen .ana-ilerleme-sayi{flex:none;font-weight:800;font-size:3.1cqw;line-height:1;}
+/* Sakin Mod: sakin moddaki keten zemin (koyu modda da), sağda beyaz kenarlı 5:4 çerçevede tablonun küçük resmi; ok yok */
+#homeScreen .ana-sakin,body.dark-mode #homeScreen .ana-sakin{
+    --kart-renk:#c8742a;color:#1e293b;
+    background:repeating-linear-gradient(0deg,#b9a98a24 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#b9a98a24 0 1px,transparent 1px 3px),#faf3e2;
+    box-shadow:inset 0 -0.8cqw 0 rgba(120,90,40,.16),0 0.9cqw 2.4cqw rgba(30,45,70,.16);
+}
+body.dark-mode #homeScreen .ana-sakin .ana-kart-alt{color:#8a94a6;}
+#homeScreen .ana-sakin .ana-kart-ikon{font-size:7.4cqw;line-height:1;}
+#homeScreen .ana-sakin .ana-kart-baslik,#homeScreen .ana-sakin .ana-kart-alt{max-width:52%;}
+#homeScreen .ana-sakin .ana-kart-baslik{overflow-wrap:normal;}
+#homeScreen .ana-sakin-cerceve{position:absolute;top:50%;right:4%;transform:translateY(-58%);width:40%;aspect-ratio:5/4;box-sizing:border-box;border:0.9cqw solid #fff;border-radius:2.4cqw;overflow:hidden;background:#efe6d0;box-shadow:0 0.5cqw 1.4cqw rgba(60,45,20,.2);pointer-events:none;}
+#homeScreen .ana-sakin-cerceve img{display:block;width:100%;height:100%;object-fit:cover;}
 #profileScreen .menu-card.purple{background:linear-gradient(105deg,#7f3dc2,#682bb1);margin-bottom:8px;}
 /* Sürüm adı (önbellek adı), üstteki KONFETİ şeridinde adın yanında */
 .surum-adi{margin-left:0.5em;font-size:0.7em;letter-spacing:0.08em;opacity:0.8;}
@@ -2075,7 +2075,9 @@ img.bayrak{display:inline-block;width:1.15em;height:0.86em;vertical-align:-0.1em
 /* Panel1'deki 3 düğme: yazılar aynı, üst-alt boşluk daha az */
 #homeScreen .settings-card,
 #homeScreen .info-card,
-#homeScreen .friends-card{min-height:48px;padding-top:5px;padding-bottom:5px;}
+#homeScreen .friends-card{min-height:42px;padding-top:2px;padding-bottom:2px;}
+/* Panel1 kısaltıldı: yazılar aynı boyda, yer satır ve kenar boşluklarından */
+#homeScreen .settings-info-section{padding-top:3px;}
 #homeScreen .settings-card:active,
 #homeScreen .info-card:active,
 #homeScreen .friends-card:active,

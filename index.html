@@ -217,23 +217,32 @@ a3.5 3.5 0 0 1 0 7.5z"></path>
 </div>
 </div>
 
-<!-- Oyun düğmeleri (1-2-2): Kelime Serüveni tam genişlik (ilerleme ve madalya), altında iki sıra yarım kart -->
-<button class="ana-yeni ana-seruven" onclick="animatedNav(this,seruvenAc)">
-<img class="ana-yeni-ikon" src="images/ana/seruven.webp" alt="">
-<span class="ana-yeni-yazi"><b>Kelime Serüveni</b>
-<span class="ana-ilerleme"><span class="ana-ilerleme-cubuk"><span id="anaSeruvenCubuk"></span></span><span class="ana-ilerleme-sayi" id="anaSeruvenDurum"></span></span>
-</span>
+<!-- Oyun düğmeleri: 3 satır × 2 eşit kart (Kelime Serüveni | Sakin Mod, Düello Arenası | Oyunlarım, Günlük | Haftalık Turnuva) -->
+<div class="ana-kartlar">
+<button class="ana-kart ana-seruven" onclick="animatedNav(this,seruvenAc)">
 <span class="ana-seruven-madalya" id="anaSeruvenMadalya"></span>
+<span class="ana-kart-ikon"><img src="images/ana/seruven.webp" alt=""></span>
+<b class="ana-kart-baslik">Kelime Serüveni</b>
+<span class="ana-kart-alt">100 zorlu seviye</span>
+<span class="ana-kart-durum ana-ilerleme"><span class="ana-ilerleme-cubuk"><span id="anaSeruvenCubuk"></span></span><span class="ana-ilerleme-sayi" id="anaSeruvenDurum"></span></span>
 </button>
+<button class="ana-kart ana-sakin" onclick="sakinKartAc(this)">
+<span class="ana-sakin-cerceve"><img id="anaSakinResim" src="images/sakin/ilk.webp" alt="" onerror="if(!this.src.endsWith('images/sakin/ilk.webp'))this.src='images/sakin/ilk.webp'"></span>
+<span class="ana-kart-ikon">🎨</span>
+<b class="ana-kart-baslik">Sakin Mod</b>
+<span class="ana-kart-alt" id="anaSakinAlt">Tablonu aç</span>
+<span class="ana-kart-durum"><span class="ana-hap" id="anaSakinHap">Başla</span></span>
+</button>
+</div>
 
 <div class="ana-kartlar">
-<button class="ana-kart ana-kart-mor" onclick="requireMemberNav(this,openChallengeType)">
+<button class="ana-kart ana-kart-mavi" onclick="requireMemberNav(this,openChallengeType)">
 <span class="ana-kart-ikon"><img src="images/ana/duello.webp" alt=""></span>
 <b class="ana-kart-baslik">Düello Arenası</b>
 <span class="ana-kart-alt">Rakibine meydan oku</span>
 <span class="ana-kart-durum"><span class="ana-hap">Rakip bul</span><span class="ana-ok">›</span></span>
 </button>
-<button class="ana-kart ana-kart-mavi" onclick="animatedNav(this,showHistory)">
+<button class="ana-kart ana-kart-mor" onclick="animatedNav(this,showHistory)">
 <span class="badge" id="historyBadge" style="display:none;">0</span>
 <span class="ana-kart-ikon"><img src="images/ana/oyunlarim.webp" alt=""></span>
 <b class="ana-kart-baslik">Oyunlarım</b>
@@ -863,7 +872,6 @@ Harf seçiniz
 <script src="js/testoyunu2.js"></script>
 <script src="js/ceviritesti.js"></script>
 <script src="js/avatartesti.js"></script>
-<script src="js/sakinmod.js"></script>
 
 </body>
 </html>
