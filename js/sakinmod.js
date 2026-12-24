@@ -51,7 +51,13 @@ let son=document.createElement("div");
 son.id="sakinSon";
 son.hidden=true;
 son.innerHTML="<img class=\"arka\" alt=\"\"><img class=\"on\" alt=\"Tamamlanan tablo\"><span>Konfeti</span>"
-+"<button id=\"sakinYeni\" onclick=\"sakinYeniTablo()\">Yeni tablo</button>";
++"<div class=\"sakin-son-dugmeler\"><button class=\"sakin-kaydet\" onclick=\"sakinKaydet()\">Kaydet</button><button class=\"sakin-kapat\" onclick=\"sakinKapat()\">Kapat</button></div>";
+
+// Tablo bitince oyun ekranında 🎉 ve mesajın yerinde (aynı yükseklikte) "Yeni tablo" ve "Kaydet"
+let bittiSatiri=document.createElement("div");
+bittiSatiri.id="sakinBittiSatiri";
+bittiSatiri.innerHTML="<button class=\"sakin-yeni\" onclick=\"sakinYeniTablo()\">Yeni tablo</button><button class=\"sakin-kaydet\" onclick=\"sakinKaydet()\">Kaydet</button>";
+oyunEkrani.querySelector(".word-info-bottom").appendChild(bittiSatiri);
 document.body.appendChild(son);
 
 let stil=document.createElement("style");
@@ -76,9 +82,19 @@ stil.textContent=
 +"#sakinSon .on{position:absolute;left:0;right:0;top:50%;width:100%;max-height:100%;object-fit:contain;transform:translateY(-50%);animation:sakinBelir 1.4s ease;}"
 +"@keyframes sakinBelir{from{opacity:0;transform:translateY(-50%) scale(.94);}}"
 +"#sakinSon span{position:absolute;right:4vw;bottom:calc(env(safe-area-inset-bottom) + 1.5vh);color:#ffffffd9;font-weight:800;font-size:0.9rem;letter-spacing:.06em;}"
-+"#sakinYeni{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 11vh);transform:translateX(-50%);padding:.85em 1.9em;border-radius:.8em;background:#44bd32;box-shadow:0 .2em 0 #2f8a22;color:#fff;font-weight:800;font-size:1.1rem;animation:sakinCik .5s 2s ease backwards;}"
++"#sakinSon .sakin-son-dugmeler{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 11vh);display:flex;justify-content:center;gap:4vw;animation:sakinCik .5s 2s ease backwards;}"
++"#sakinSon button{padding:.85em 1.6em;border-radius:.8em;font-weight:800;font-size:1.05rem;color:#fff;}"
++"#sakinSon .sakin-kaydet{background:#44bd32;box-shadow:0 .2em 0 #2f8a22;}"
++"#sakinSon .sakin-kapat{background:#ffffff2e;box-shadow:0 .2em 0 #00000040;}"
++"#sakinBittiSatiri{display:none;}"
++"body.sakin-mod .word-info-bottom{height:calc(var(--oyun-g) * 0.13);}"
++"body.sakin-bitti .word-info-bottom > div:not(#sakinBittiSatiri),body.sakin-bitti #wordMessage{display:none !important;}"
++"body.sakin-bitti .word-info-bottom > #sakinBittiSatiri{display:flex;flex:1;width:auto;height:100%;flex-direction:row;align-items:center;justify-content:center;gap:calc(var(--oyun-g) * 0.04);}"
++"#sakinBittiSatiri button{height:calc(var(--oyun-g) * 0.105);padding:0 calc(var(--oyun-g) * 0.06);border-radius:calc(var(--oyun-g) * 0.03);font-weight:800;font-size:calc(var(--oyun-g) * 0.045);color:#fff;}"
++"#sakinBittiSatiri .sakin-yeni{background:#44bd32;box-shadow:0 calc(var(--oyun-g) * 0.008) 0 #2f8a22;}"
++"#sakinBittiSatiri .sakin-kaydet{background:#0088ff;box-shadow:0 calc(var(--oyun-g) * 0.008) 0 #0066c2;}"
 +"@keyframes sakinCik{from{opacity:0;visibility:hidden;}}"
-+"@media (prefers-reduced-motion:reduce){#sakinSon .on,#sakinYeni{animation:none;}}";
++"@media (prefers-reduced-motion:reduce){#sakinSon .on,#sakinSon .sakin-son-dugmeler{animation:none;}}";
 document.head.appendChild(stil);
 
 /* ---------- Tablonun açılması: pürüzlü kenarlı suluboya yayılması ---------- */
@@ -232,18 +248,13 @@ d.hamleler=[];
 sakla();
 }
 tabloAc();
-if(d.bitti){
-// Bitmiş tablo: doğrudan tam ekran, "Yeni tablo" ile devam
-document.getElementById("loading").style.display="none";
-document.getElementById("wordGameContent").style.display="none";
-son.hidden=false;
-return;
-}
+// Bitmiş tablo da oyun ekranında açılır: tablo tam, mesajın yerinde "Yeni tablo" ve "Kaydet"
 kur(!kayitli || !d.hamleler.length);
 };
 
 window.sakinYeniTablo=function(){
 son.hidden=true;
+document.body.classList.remove("sakin-bitti");
 kartKaydi();   // biten tablo kartta kalsın (yeni tabloda kelime bulunana kadar)
 yeniDurum();
 sakla();
@@ -307,7 +318,7 @@ sakla();
 kartKaydi();
 modAcik=false;
 aktif=false;
-document.body.classList.remove("sakin-mod");
+document.body.classList.remove("sakin-mod","sakin-bitti");
 son.hidden=true;
 if(aktifMotor && aktifMotor.sakin)aktifMotor=null;
 gameActive=false;
@@ -349,6 +360,46 @@ gameEndTime=null;
 let mesaj=document.getElementById("wordMessage");
 mesaj.style.visibility="visible";
 mesaj.innerHTML="Harflerden kelime türetiniz!";
+if(d && d.bitti)bittiGoster();
+};
+
+/* Biten tablo oyun ekranında: kelime yazılamaz, mesaj satırında "Yeni tablo" ve "Kaydet" */
+function bittiGoster(){
+resultRecorded=true;
+gameActive=false;
+document.body.classList.add("sakin-bitti");
+}
+
+/* Tam ekran kapanır, oyun ekranına dönülür */
+window.sakinKapat=function(){
+son.hidden=true;
+bittiGoster();
+};
+
+/* Tablo telefona indirilir: APK'da galeriye (Resimler/Konfeti), sitede indirme olarak. JPEG, tablonun asıl boyunda. */
+window.sakinKaydet=function(){
+if(!resim.naturalWidth)return;
+let k=document.createElement("canvas");
+k.width=resim.naturalWidth;
+k.height=resim.naturalHeight;
+k.getContext("2d").drawImage(resim,0,0);
+let veri=k.toDataURL("image/jpeg",0.92);
+let ad="Konfeti-"+TABLOLAR[d.tablo].split("/").pop().replace(".webp","")+"-"+Date.now()+".jpg";
+let eklenti=window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.KonfetiResim;
+if(eklenti){
+eklenti.kaydet({veri:veri.split(",")[1],ad:ad}).then(function(){
+showTopNotification("Tablo galeriye kaydedildi.");
+},function(){
+showTopNotification("Tablo kaydedilemedi.");
+});
+return;
+}
+let a=document.createElement("a");
+a.href=veri;
+a.download=ad;
+document.body.appendChild(a);
+a.click();
+a.remove();
 };
 
 // Puan gösterimi, kalan kelime konfetisi ve harf kaydı bu modda yok
@@ -388,7 +439,11 @@ gameActive=false;
 playWinSound();
 triggerWordScoreEmojiBurst(8);
 spawnWordConfetti(30);
-setTimeout(function(){ if(aktif && d.bitti)son.hidden=false; },600);
+setTimeout(function(){
+if(!aktif || !d.bitti)return;
+son.hidden=false;
+bittiGoster();
+},600);
 }
 
 })();

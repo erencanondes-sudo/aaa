@@ -1,6 +1,14 @@
 package com.konfeti.deneme;
 
+import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Base64;
+import java.io.OutputStream;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
@@ -34,9 +42,44 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    /* Sakin mod: biten tablo galeriye (Resimler/Konfeti) kaydedilir. Android 10 ve sonrasında izin gerekmez; öncesinde kaydedilemez. */
+    @CapacitorPlugin(name = "KonfetiResim")
+    public static class ResimEklentisi extends Plugin {
+        @PluginMethod
+        public void kaydet(PluginCall call) {
+            String veri = call.getString("veri");
+            String ad = call.getString("ad", "Konfeti.jpg");
+            if (veri == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                call.reject("kaydedilemedi");
+                return;
+            }
+            try {
+                byte[] bayt = Base64.decode(veri, Base64.DEFAULT);
+                ContentResolver cozucu = getContext().getContentResolver();
+                ContentValues bilgi = new ContentValues();
+                bilgi.put(MediaStore.Images.Media.DISPLAY_NAME, ad);
+                bilgi.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                bilgi.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Konfeti");
+                bilgi.put(MediaStore.Images.Media.IS_PENDING, 1);
+                Uri adres = cozucu.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, bilgi);
+                if (adres == null) throw new Exception("adres yok");
+                try (OutputStream cikis = cozucu.openOutputStream(adres)) {
+                    cikis.write(bayt);
+                }
+                bilgi.clear();
+                bilgi.put(MediaStore.Images.Media.IS_PENDING, 0);
+                cozucu.update(adres, bilgi, null, null);
+                call.resolve();
+            } catch (Exception e) {
+                call.reject("kaydedilemedi");
+            }
+        }
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(AcilisEklentisi.class);
+        registerPlugin(ResimEklentisi.class);
         // Koşul, Capacitor kurulduktan sonra verilir: önce verilirse pencere erken oluşur ve uygulama kapanır
         SplashScreen acilis = SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
