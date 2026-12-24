@@ -373,6 +373,7 @@ hideAllScreens();
 oyunAlani.style.display="block";
 }
 modAcik=true;
+motorBirak();   // önceki açılıştan kalan motor varsa hamleleri bu açılışın kaydına (harfler yenilenirken) yazılmasın
 let kayitli=yukle();
 if(!kayitli)yeniDurum();
 // Oyun dili değiştiyse ya da yarım tablo eski joker kuralıyla başladıysa harfler yenilenir; tablo ve açılan yerler kalır
@@ -384,6 +385,7 @@ kur(!kayitli || !d.hamleler.length);
 
 window.sakinYeniTablo=function(){
 gosteriTemizle();
+motorBirak();   // eski tablonun motoru bırakılır: hamleleri yeni tablonun kaydına yazılmasın
 document.body.classList.remove("sakin-bitti");
 if(d && d.bitti)kartKaydi();   // biten tablo kartta kalsın (yeni tabloda kelime bulunana kadar)
 yeniDurum();
@@ -392,10 +394,22 @@ tabloAc();
 kur(true);
 };
 
-/* Düellodaki gibi kurulur (tur.js motorKur): çıkış hakkı yok, sunucuya bağlanmaz. Kayıttan dönüşte kelimeler yeniden oynanır. */
+/* Bu modun motoru bırakılır (yeni motor hazır olana kadar kayıt eski hamleleri yazmaz) */
+function motorBirak(){
+if(aktifMotor && aktifMotor.sakin)aktifMotor=null;
+}
+
+/* Düellodaki gibi kurulur (tur.js motorKur): çıkış hakkı yok, sunucuya bağlanmaz. Kayıttan dönüşte kelimeler yeniden oynanır.
+   Motor hazırlanırken moddan çıkıldıysa ya da yeni tablo açıldıysa bu motor kullanılmaz. */
+let kurNo=0;
 function kur(yeniTur){
 jokerSinirsiz=true;
+const no=++kurNo;
 motorKur("sakin",0,{dil:d.dil,tohum:d.tohum,acilisTohumu:d.tohum,zorluk:d.zorluk,turnuva:false,hamleler:d.hamleler,cikisHakki:false,kalanSaniye:0},false).then(function(){
+if(no!==kurNo || !modAcik){
+aktifMotor=null;
+return;
+}
 aktifMotor.sakin=true;
 sakinMotorHazir(aktifMotor);
 newGame({motor:true,yeniTur:yeniTur});
@@ -482,7 +496,8 @@ aktif=false;
 jokerSinirsiz=false;
 document.body.classList.remove("sakin-mod","sakin-bitti");
 son.hidden=true;
-if(aktifMotor && aktifMotor.sakin)aktifMotor=null;
+motorBirak();
+gameSessionToken++;   // tahta açılmadan çıkıldıysa oyunun bekleyen açılışı (600 ms sonra) çalışmasın
 gameActive=false;
 clearInterval(timer);
 }
@@ -636,17 +651,21 @@ if(d.boya>=bitisYuzdesi())d.boya=100;
 let tamam=d.boya>=100;
 kelimeSesi(kelime.length);
 boya(kelime.length,yerler);
-// Canı biten taş dönerek düşer, yenisi yukarıdan iner (oyunun yeni harf animasyonunun yerine)
 let biten=kullanilan.filter(function(i){ return wordTiles[i].life!==canlar[i]-1; });
-sonra(function(){
-let yeni=document.querySelectorAll("#wordCards .card");
-biten.forEach(function(i){
-dusur(eskiler[i]);
-if(yeni[i])insin(yeni[i],yeni[i].offsetHeight*3,130+ras(80),560,true);
-});
-if(tamam)document.body.style.setProperty("--gecen",(-yenidenCizim/1000)+"s");   // yeniden çizilen taşların parlaması kaldığı yerden sürer
-},yenidenCizim+1);
-if(tamam)bitir(hareketAz || !renkler ? 0 : DAMLA(kelime.length),yenidenCizim);
+if(tamam){
+// Tabloyu bitiren kelimede canı biten taş düşmez, yenisi gelmez: eski harf 0 canla yerinde durur (oyun yeniden çizse de),
+// 3,5. saniyede hepsiyle birlikte düşer
+tamamKartlari={};
+biten.forEach(function(i){ tamamKartlari[i]=olenKarti(eskiler[i].e); });
+sonra(function(){ document.body.style.setProperty("--gecen",(-yenidenCizim/1000)+"s"); },yenidenCizim+1);   // yeniden çizilen taşların parlaması kaldığı yerden sürer
+}
+else{
+// Canı biten taş dönerek düşer, yenisi yukarıdan iner (oyunun yeni harf animasyonunun yerine): oyun taşları bir sonraki
+// yeniden çizişinde iniş aynı anda başlar, yeni taş inişten önce hiç görünmez
+inecekler=biten;
+sonra(function(){ biten.forEach(function(i){ dusur(eskiler[i]); }); },yenidenCizim+1);
+}
+if(tamam)bitir(hareketAz || !renkler ? 0 : DAMLA(kelime.length));
 sakla();
 };
 
@@ -807,16 +826,18 @@ return eski.apply(this,arguments);
 
 /* ---------- Taşların inmesi ve düşmesi ---------- */
 
-// taş yukarıdan iner, hafifçe seker (mesafe: elemanın kendi zoom'lu biriminde)
+// taş yukarıdan iner, hafifçe seker (mesafe: elemanın kendi zoom'lu biriminde). Taş baştan sona tek katmanda kalır
+// (katman değişince yazı yeniden çizilip bir an kaybolmasın diye)
 function insin(e,mesafe,gec,sure,belir){
 if(hareketAz)return;
 if(e.offsetParent!==null)sonra(function(){ tok(.2); },gec+sure*.62);
+e.style.willChange="transform,opacity";
 e.animate([
 {transform:"translateY("+(-mesafe)+"px)",opacity:belir?0:1,easing:"cubic-bezier(.5,0,.9,.6)"},
 {transform:"none",opacity:1,offset:.62,easing:"ease-out"},
 {transform:"translateY(-9%)",offset:.8,easing:"ease-in"},
 {transform:"none"}
-],{duration:sure,delay:gec,fill:"backwards"});
+],{duration:sure,delay:gec,fill:"backwards",id:"sakin-inis"});
 }
 
 // açılış: alttakiler önce oturur. hepsi: düğmeler, kutu ve mesaj satırı da gelir (bitişte onlar da düştüyse)
@@ -831,6 +852,45 @@ insin(e,(r.bottom+20)/uiK,(1-r.top/h)*550+ras(110),620);
 return new Promise(function(bitti){
 sonra(function(){ inis=false; bitti(); },hepsi?1150:950);
 });
+}
+
+// Oyun taşları yeniden çizince: tamamlanmada yerinde duran eski harfler geri konur, inecek yeni taşların inişi aynı anda başlar
+let tamamKartlari=null, inecekler=null;
+let eskiCiz=renderWordCards;
+window.renderWordCards=function(){
+// Süren inişler (taşın kimliğine göre) yeni çizilen taşta kaldığı yerden sürer: oyuncu başka harfe dokunsa da iniş kesilmez
+let surenler={};
+if(aktif)document.querySelectorAll("#wordCards .card").forEach(function(e){
+e.getAnimations().forEach(function(a){
+if(a.id==="sakin-inis" && a.playState==="running")surenler[e.dataset.id]={k:a.effect.getKeyframes(),z:a.effect.getTiming(),t:a.currentTime};
+});
+});
+eskiCiz.apply(this,arguments);
+if(!aktif)return;
+let kartlar=document.querySelectorAll("#wordCards .card");
+kartlar.forEach(function(e){
+let s=surenler[e.dataset.id];
+if(!s)return;
+e.style.willChange="transform,opacity";
+let a=e.animate(s.k,Object.assign({},s.z,{id:"sakin-inis"}));
+a.currentTime=s.t;
+});
+if(tamamKartlari)Object.keys(tamamKartlari).forEach(function(i){
+if(kartlar[i])kartlar[i].replaceWith(tamamKartlari[i].cloneNode(true));
+});
+if(inecekler){
+let l=inecekler;
+inecekler=null;
+l.forEach(function(i){ if(kartlar[i])insin(kartlar[i],kartlar[i].offsetHeight*3,130+ras(80),560,true); });
+}
+};
+
+// Canı biten taşın kopyası: seçili ya da işaret rengiyle değil, taşın normal mavi rengiyle, 0 canla
+function olenKarti(e){
+e.className="card";
+let can=e.querySelector(".tile-life");
+if(can)can.textContent=0;
+return e;
 }
 
 // Taşlar oyun dağıtırken iner (oyunun harf dağıtma animasyonunun yerine); bitince oyun başlar
@@ -855,11 +915,8 @@ oyunEkrani.appendChild(olenKutu);
 olenKutu.style.left=alan.offsetLeft+"px";
 olenKutu.style.top=alan.offsetTop+"px";
 olenKutu.style.width=alan.offsetWidth+"px";
-let e=x.e;
-e.className="card";   // seçili ya da işaret rengiyle değil, taşın normal mavi rengiyle düşer
+let e=olenKarti(x.e);
 e.removeAttribute("data-id");
-let can=e.querySelector(".tile-life");
-if(can)can.textContent=0;
 e.style.left=x.sol+"px";
 e.style.top=x.ust+"px";
 e.style.width=x.gen+"px";
@@ -917,9 +974,9 @@ e.animate([{transform:"translate("+x+"px,"+y+"px) rotate(0)",opacity:1,easing:"c
 }
 }
 
-/* Tablo tamamlandı (Kontrol Et'e basıldığı an): parlama, yazı, ses; damlalar varınca (gec) kalan yerler dolar, pus kalkar,
-   küçük konfeti; 3,5. saniyede (uzun kelimede biraz sonra) taşlar ve düğmeler düşer, büyük konfeti. cizim: taşların yeniden çizildiği an */
-function bitir(gec,cizim){
+/* Tablo tamamlandı (Kontrol Et'e basıldığı an): parlama, yazı, ses, iki yandan küçük konfeti; damlalar varınca (gec) kalan yerler
+   dolar, pus kalkar; 3,5. saniyede (uzun kelimede biraz sonra) taşlar ve düğmeler düşer, büyük konfeti */
+function bitir(gec){
 d.bitti=true;
 resultRecorded=true;
 gameActive=false;
@@ -928,15 +985,10 @@ document.body.classList.add("sakin-tamam");
 document.body.style.setProperty("--gecen","0s");
 [130.81,196,261.63].forEach(function(f,i){ nota(f,.13,2,i*.02); });
 [8,10,12].forEach(function(k,i){ nota(DIZI[k],.09,1.4,.06+i*.08); });
-if(!hareketAz)sonra(function(){
-Array.from(document.querySelectorAll("#wordCards .card")).forEach(function(e,i){
-e.animate([{transform:"none"},{transform:"translateY(-22%)",easing:"ease-in"},{transform:"none"}],{duration:330,delay:(i%4)*70+(i>3?60:0),easing:"ease-out"});
-});
-},Math.max(450,cizim+25));
 const w=innerWidth,h=innerHeight,hazir=gec+(ayar.tur==="net"?DOLMA:DOLMA+BEKLE+NETLES),tam=Math.max(hazir-gec+1400,hazir+800);
 sonra(function(){ [3,5].forEach(function(k,j){ nota(DIZI[k],.12,1.2,j*.14); }); },hazir);
 sonra(function(){ if(aktif && d.bitti)sonAc(); },tam);
-[[.2,.62,35,.4,hazir],[.8,.62,35,.4,hazir+150],[.05,.95,80,.85,tam],[.95,.95,80,.85,tam],[.5,.75,80,.65,tam+200]].forEach(function(a){
+[[.2,.62,35,.4,0],[.8,.62,35,.4,0],[.05,.95,80,.85,tam],[.95,.95,80,.85,tam],[.5,.75,80,.65,tam+200]].forEach(function(a){
 sonra(function(){ patlat(w*a[0],h*a[1],a[2],h*a[3],true); },a[4]);
 });
 }
@@ -981,6 +1033,8 @@ canliNo++;
 son.hidden=true;
 document.body.classList.remove("sakin-tamam");
 inis=false;
+tamamKartlari=null;
+inecekler=null;
 }
 
 /* Biten tabloda resme uygun hafif hareket. alan: suyun olduğu yerler [x1,y1,x2,y2], resme oranla (TABLOLAR sırasıyla) */
