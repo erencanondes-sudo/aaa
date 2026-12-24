@@ -292,7 +292,7 @@ function turnuvaKartiHtml(k,d,gecmis,davet){
 
 let katilanlar=d.oyuncular.filter(function(o){ return o.status==="katildi"; });
 let kurucu=katilanlar[0];
-let baslik=d.oyun.name || ((kurucu ? kurucu.username : "?")+"'in Turnuvası");
+let baslik=d.oyun.name ? yaziOlarak(d.oyun.name) : ((kurucu ? kurucu.username : "?")+"'in Turnuvası");
 let sira=siradakiTurum(d);
 let tur=gecmis ? "tournament-past" : (davet ? "tournament-invite" : "tournament-ongoing");
 let sira2=davet ? "" : " style=\"order:"+oyOrder(gecmis ? false : !sira,Math.floor(((gecmis ? d.oyun.endsAt : d.oyun.createdAt)||0)/1000))+"\"";
@@ -1091,8 +1091,13 @@ let ANLAM_DOSYALARI={};      // dil → {kelime, ingilizce}
 let ANLAM_YUKLENIYOR={};     // dil → yükleme sözü
 let ANLAM_SONUCLARI={};      // "rakipDil|okuyanDil|KELİME" → karşılıklar
 
+/* Oyuncunun yazdığı metin sayfaya yazı olarak eklenir (HTML olarak değil): mesajlar, kelimeler, turnuva adı */
+function yaziOlarak(x){
+return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
 function rakipKelimeleriHtml(i,kelimeler,rakipDil){
-let yazi=function(x){ return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); };
+let yazi=yaziOlarak;
 let okuyan=oyunDili();
 let farkli=!!rakipDil && rakipDil!==okuyan;
 let durum=farkli ? anlamDurumu[i] : null;
@@ -1228,7 +1233,7 @@ let kalanMs=d.oyun.endsAt-Date.now();
 let bitti=d.oyun.status!=="suruyor" || kalanMs<=0;
 
 let title=document.getElementById("tournamentDetailTitle");
-title.innerHTML=d.oyun.name ? "🏆 "+d.oyun.name : (kurucu ? kurucu.username : "?")+"'in Turnuvası";
+title.innerHTML=d.oyun.name ? "🏆 "+yaziOlarak(d.oyun.name) : (kurucu ? kurucu.username : "?")+"'in Turnuvası";
 
 document.getElementById("tournamentDetailScreen").classList.add("td-custom");
 
@@ -1506,7 +1511,7 @@ let zaman=("0"+saat.getHours()).slice(-2)+":"+("0"+saat.getMinutes()).slice(-2);
 let ad=m.ben ? currentUser.username : m.ad;
 let renk=sohbetRenkli ? getTournamentChatUserColor(ad) : (m.ben ? "#0088ff" : "#7b8fae");
 // Mesaj metni sayfaya yazı olarak eklenir (HTML olarak değil)
-let yazi=function(x){ return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); };
+let yazi=yaziOlarak;
 let metin=yazi(m.metin);
 
 // Düello sohbetinde rakibin dili okuyanınkinden farklıysa "Çevir"

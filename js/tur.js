@@ -109,8 +109,18 @@ duelloOyunuBitti(m,puan);
 return Promise.resolve();
 }
 
+// Kişisel turnuva: sonuç önce telefonda saklanır, gönderilince silinir; bağlantı yoksa sonra gider (düellodaki gibi)
+if(!m.sunucuda){
+let a=bekleyenEkle("tur/bitir",{id:m.oyunId,idx:m.idx,puan:puan,kelimeler:Array.from(m.tahta.bulunanlar),kalanSaniye:time,harfler:m.harfler});
+return bekleyenGonder(a).then(function(r){
+if(!r)return;
+if(r.tamam)return oyunAyrintisi(m.oyunId);
+showTopNotification(r.kalici ? hataMetni(r.hata) : "Sonuç bağlantı gelince gönderilecek.");
+});
+}
+
 // Günlük ve haftalık turnuvada puanı sunucu hesaplar (bulunan kelimeler + kalan saniye)
-let govde=m.sunucuda ? {id:m.oyunId,idx:m.idx,kalanSaniye:time} : {id:m.oyunId,idx:m.idx,puan:puan,kelimeler:Array.from(m.tahta.bulunanlar),kalanSaniye:time,harfler:m.harfler};
+let govde={id:m.oyunId,idx:m.idx,kalanSaniye:time};
 
 return sunucu("tur/bitir",govde).then(function(v){
 
@@ -118,8 +128,7 @@ if(currentUser){
 currentUser.wordScoreSum=(currentUser.wordScoreSum||0)+v.puan;
 currentUser.wordScoreCount=(currentUser.wordScoreCount||0)+1;
 }
-if(m.sunucuda)return turnuvaSayfasiniYenile(m.oyunId);
-return oyunAyrintisi(m.oyunId);
+return turnuvaSayfasiniYenile(m.oyunId);
 
 }).catch(function(e){
 
@@ -228,16 +237,16 @@ renderWordCards();
 }
 
 /* ---------- Düello oyunu bitince ----------
-   Sonuç telefonda saklanır. Sıradaki oyun açıksa "Sonraki Oyun" düğmesi çıkar: basılırsa bitiş ve yeni oyun tek istekle gider.
+   Sonuç telefonda saklanır (bekleyenler, sunucu.js). Sıradaki oyun açıksa "Sonraki Oyun" düğmesi çıkar: basılırsa bitiş ve yeni oyun tek istekle gider.
    Basılmazsa sonuç oyun ekranından çıkınca ya da uygulama arka plana geçince gider; uygulama kapanırsa açılışta gider.
    Rakibin listesine sonuç sunucuya ulaştığı anda yazılır. */
 
-let duelloGonderiliyor=null;
+let sonrakiAnahtar=null;   // "Sonraki Oyun"un göndereceği (son biten oyunun) bekleyen sonucu
 
 function duelloOyunuBitti(m,puan){
 
 let sonuc={id:m.oyunId,idx:m.idx,puan:puan,kelimeler:Array.from(m.tahta.bulunanlar),harfler:m.harfler,kalanSaniye:time};
-duelloYaz("Bekleyen",sonuc);
+sonrakiAnahtar=bekleyenEkle("duello/bitir",sonuc);
 
 if(currentUser){
 currentUser.wordScoreSum=(currentUser.wordScoreSum||0)+puan;
@@ -253,7 +262,7 @@ duelloAyrintisiKoy(g);
 
 let biten=g.oyunlar.filter(function(x){ return x && x.ben && x.ben.bitti; }).length;
 if(Date.now()<g.bitis && biten<(g.acik||g.n))duelloSonrakiGoster();
-else duelloBekleyeniGonder();
+else bekleyenleriGonder();
 
 }
 
@@ -272,16 +281,21 @@ if(b)b.remove();
 /* "Sonraki Oyun": biten oyunun sonucu ve yeni oyunun başlangıcı tek istek */
 function duelloSonrakiOyun(){
 
-let b=duelloBekleyenSonuc();
-if(!b)return;
+let a=sonrakiAnahtar;
+let k=a && bekleyenler()[a];
+if(!k)return;
+let b=k.govde;
 duelloSonrakiGizle();
 document.getElementById("wordNewGameBtn").style.display="none";
 document.getElementById("wordGameContent").style.display="none";
 document.getElementById("loading").style.display="flex";
 
-sunucu("duello/bitir",Object.assign({sonraki:true},b)).then(function(v){
+// Başka oyunların bekleyen sonuçları (varsa) önce gider; bu oyunun bitişi ve yeni oyun yine tek istekle
+bekleyenleriGonder(false,a).then(function(){
+return sunucu("duello/bitir",Object.assign({sonraki:true},b));
+}).then(function(v){
 
-duelloYaz("Bekleyen",{});
+bekleyenSil(a);
 duelloSonucuIsle(b.id,v);
 if(!v.sonraki)throw new SunucuHatasi("oyun-bitti");
 
@@ -301,24 +315,55 @@ goHome();
 
 }
 
-/* Bekleyen sonuç sunucuya gider; arkada: uygulama arka plana geçerken */
-function duelloBekleyeniGonder(arkada){
+/* Bekleyen sonuçlar sunucuya gider (açılışta, oyun ekranından çıkınca, arka plana geçerken, yeni oyundan önce).
+   Hepsi aynı anda gider: biri gidemezse ötekileri beklemez. arkada: uygulama arka plana geçerken; haric: gönderilmeyecek olan. */
+let bekleyenGonderimi=null;
+let yoldakiler=new Set();
 
-let b=duelloBekleyenSonuc();
-if(!b)return Promise.resolve();
-if(duelloGonderiliyor)return duelloGonderiliyor;
-duelloSonrakiGizle();
+function bekleyenleriGonder(arkada,haric){
 
-duelloGonderiliyor=sunucu("duello/bitir",b,arkada).then(function(v){
-duelloYaz("Bekleyen",{});
-duelloSonucuIsle(b.id,v);
-}).catch(function(e){
-// Oyun artık yoksa sonuç bırakılır; bağlantı sorununda sonra yeniden denenir
-if(e && ["tur-yok","oyun-yok","tur-durdu"].includes(e.kod))duelloYaz("Bekleyen",{});
-}).then(function(){
-duelloGonderiliyor=null;
+// Süren gönderim varsa bitince, o arada eklenenler için bir kez daha
+if(bekleyenGonderimi)return bekleyenGonderimi.then(function(){ return bekleyenleriGonder(arkada,haric); });
+let l=Object.keys(bekleyenler()).filter(function(a){ return a!==haric; });
+if(!l.length)return Promise.resolve();
+if(!haric)duelloSonrakiGizle();
+
+bekleyenGonderimi=Promise.all(l.map(function(a){ return bekleyenGonder(a,arkada); })).then(function(){
+bekleyenGonderimi=null;
 });
-return duelloGonderiliyor;
+return bekleyenGonderimi;
+
+}
+
+/* Sunucu sonucu kalıcı olarak kabul etmiyor (oyun yok, tur kapalı ya da bitmiş...): sonuç silinir, yeniden denenmez.
+   Bağlantı yoksa, sunucu hatasında, giriş gerekince ya da çok hızlı denince saklı kalır. */
+function kaliciRet(e){
+return !!(e && e.durum>=400 && e.durum<500 && e.durum!==401 && e.durum!==429);
+}
+
+/* Tek bekleyen sonuç. Dönen: {tamam:true} | {hata, kalici} | null (yok ya da zaten yolda) */
+function bekleyenGonder(a,arkada){
+
+let k=bekleyenler()[a];
+if(!k || yoldakiler.has(a))return Promise.resolve(null);
+yoldakiler.add(a);
+
+return sunucu(k.islem,k.govde,arkada).then(function(v){
+bekleyenSil(a);
+if(k.islem==="duello/bitir")duelloSonucuIsle(k.govde.id,v);
+else if(currentUser){
+currentUser.wordScoreSum=(currentUser.wordScoreSum||0)+v.puan;
+currentUser.wordScoreCount=(currentUser.wordScoreCount||0)+1;
+}
+return {tamam:true};
+}).catch(function(e){
+let kalici=kaliciRet(e);
+if(kalici)bekleyenSil(a);
+return {hata:e,kalici:kalici};
+}).then(function(r){
+yoldakiler.delete(a);
+return r;
+});
 
 }
 
@@ -335,5 +380,5 @@ if(typeof oyunListeleriniCiz==="function")oyunListeleriniCiz();
 
 /* Uygulama arka plana geçince bekleyen sonuç hemen gider */
 document.addEventListener("visibilitychange",function(){
-if(document.visibilityState==="hidden" && duelloBekleyenSonuc())duelloBekleyeniGonder(true);
+if(document.visibilityState==="hidden" && bekleyenVar())bekleyenleriGonder(true);
 });

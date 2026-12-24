@@ -1466,8 +1466,8 @@ activeChallengeGameIndex=null;
 });
 }
 
-// Biten düello oyununun bekleyen sonucu: "Sonraki Oyun"a basılmadan oyun ekranından çıkıldı, hemen gider
-if(playAreaEl && playAreaEl.style.display==="block" && duelloBekleyenSonuc())duelloBekleyeniGonder();
+// Biten oyunların bekleyen sonuçları ("Sonraki Oyun"a basılmadan oyun ekranından çıkıldı ya da gönderilemedi): hemen gider
+if(playAreaEl && playAreaEl.style.display==="block" && bekleyenVar())bekleyenleriGonder();
 
 // Kelime Serüveni seviyesinden çıkış: süre durur, seviye bırakılır
 if(playAreaEl && playAreaEl.style.display==="block" && seruvenOyunu){
@@ -2258,9 +2258,9 @@ document.getElementById("playArea").style.display="block";
 document.getElementById("wordGameContent").style.display="none";
 document.getElementById("loading").style.display="flex";
 
-// Düello: sıradaki oyunu sunucu seçer (tek istek)
+// Düello: sıradaki oyunu sunucu seçer (tek istek). Önce gönderilmemiş sonuçlar gider (varsa).
 if(typeof duelloKaydi==="function" && duelloKaydi(id)){
-duelloOyunuHazirla(id).then(function(kalan){
+bekleyenleriGonderSonraBasla(id).then(function(){ return duelloOyunuHazirla(id); }).then(function(kalan){
 activeChallengeId=id;
 activeChallengeSide=null;
 activeChallengeGameIndex=aktifMotor.idx;
@@ -2288,7 +2288,7 @@ goHome();
 return;
 }
 
-return duelloTuruHazirla(id,idx).then(function(kalan){
+return bekleyenleriGonderSonraBasla(id).then(function(){ return duelloTuruHazirla(id,idx); }).then(function(kalan){
 
 activeChallengeId=id;
 activeChallengeSide=null;

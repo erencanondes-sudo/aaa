@@ -185,9 +185,48 @@ function duelloAyrintisi(id){
 return duelloOku("Ayrinti")[id]||null;
 }
 
-/* Bitmiş oyunun sunucuya henüz gitmemiş sonucu (uygulama kapanırsa açılışta gönderilir) */
-function duelloBekleyenSonuc(){
-return duelloOku("Bekleyen").id ? duelloOku("Bekleyen") : null;
+/* Bitmiş oyunların sunucuya henüz gitmemiş sonuçları (düello ve kişisel turnuva), oyun ve tur numarasına göre ayrı ayrı:
+   anahtar "<işlem>|<oyun>|<tur>", değer {islem, govde}. Gönderilen silinir; bağlantı yoksa saklı kalır (tur.js). */
+function bekleyenler(){
+let b=duelloOku("Bekleyenler");
+// Eski biçim: tek yuvada duran düello sonucu da listeye geçer
+let eski=duelloOku("Bekleyen");
+if(eski.id){
+b["duello/bitir|"+eski.id+"|"+eski.idx]={islem:"duello/bitir",govde:eski};
+duelloYaz("Bekleyenler",b);
+try{ localStorage.removeItem(duelloAnahtari("Bekleyen")); }catch(e){}
+}
+return b;
+}
+
+function bekleyenEkle(islem,govde){
+let b=bekleyenler();
+let a=islem+"|"+govde.id+"|"+govde.idx;
+b[a]={islem:islem,govde:govde};
+duelloYaz("Bekleyenler",b);
+return a;
+}
+
+function bekleyenSil(a){
+let b=bekleyenler();
+delete b[a];
+duelloYaz("Bekleyenler",b);
+}
+
+function bekleyenVar(){
+return Object.keys(bekleyenler()).length>0;
+}
+
+/* Bu oyunun gönderilemeyen sonucu var mı (varken oyunun yeni turu başlamaz: sunucu yarım turu 0 puanla kapatabilir) */
+function bekleyenOyunda(id){
+return Object.keys(bekleyenler()).some(function(a){ return a.split("|")[1]===id; });
+}
+
+/* Gönderilmemiş sonuçlar gider; bu oyununki gidemediyse tur başlamaz */
+function bekleyenleriGonderSonraBasla(id){
+return bekleyenleriGonder().then(function(){
+if(bekleyenOyunda(id))throw new SunucuHatasi("baglanti-yok");
+});
 }
 
 /* Kelime Serüveni madalyası (oyuncunun oyun dilindeki ilerlemeden): 1 bronz (0-49 seviye; yeni üye bronzla başlar), 2 gümüş (50-79), 3 altın (80-100).
@@ -215,9 +254,9 @@ let h=hepsi ? {surum:HAFIZA_SURUMU,oyunlar:{}} : hafizaOku();
 let bilinen={};
 Object.keys(h.oyunlar).forEach(function(id){ bilinen[id]=h.oyunlar[id].oyun.surum; });
 
-// Gönderilememiş oyun sonucu önce gider
-if(duelloBekleyenSonuc() && typeof duelloBekleyeniGonder==="function"){
-try{ await duelloBekleyeniGonder(); }catch(e){}
+// Gönderilememiş oyun sonuçları önce gider
+if(bekleyenVar() && typeof bekleyenleriGonder==="function"){
+try{ await bekleyenleriGonder(); }catch(e){}
 }
 
 let ayrinti=duelloOku("Ayrinti");
