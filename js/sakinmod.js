@@ -3,7 +3,7 @@
    Oyuncu kelime buldukça boş tuvalde gizli bir tablo parça parça açılır.
    Giriş ana sayfadaki Gizli Tablo kartı; bu dosya karta ilk dokunuşta yüklenir (app.js sakinKartAc).
    Açılma türü: net, puslu (açılan yer puslu resimden, images/sakin/<ad>-pus.webp) ya da karma (önce net yayılır,
-   0,6 sn sonra 1,6 sn'de puslanır). Her kelime tablonun kelimePuani × kat / 1700 kadarını açar; tablo, seçilen
+   0,6 sn sonra 1,6 sn'de puslanır). Puslu resim seçili görünüm ve orandan (images/sakin/<ad>-pus3.webp gibi). Her kelime tablonun kelimePuani × kat / 1700 kadarını açar; tablo, seçilen
    aralıkta (varsayılan %65–70) tabloya özel rastgele bir yüzdeye ulaşınca o kelimeyle tamamlanır.
    Bu modda jokerin canı yok: hiç bitmez (5 harf kuralı aynı).
 
@@ -23,8 +23,9 @@
 const ANAHTAR="konfetiSakinMod";
 const TABLO_PUANI=1700;   // 1 katta tablonun tamamı bu kadar kelime puanı (oyunun kelimePuani tablosu)
 const SURUM=2;           // kayıt sürümü: 2'den eski yarım tablolar sınırlı joker kuralıyla oynanmıştır, harfleri yenilenir
-// Ayarlar (deneme menüsünden değiştirilebilir): açılma türü, bitiş aralığının başı (+0–5), açılan alanın katı
-const ayar={tur:"karma",bit:65,kat:1.75};
+// Ayarlar (deneme menüsünden değiştirilebilir): açılma türü, bitiş aralığının başı (+0–5), açılan alanın katı,
+// pus görünümü (pus: kare kare, sade: çizgisiz) ve pus oranı (1 en az, 5 en çok puslu): images/sakin/<ad>-<görünüm><oran>.webp
+const ayar={tur:"karma",bit:65,kat:1.75,gorunum:"pus",oran:3};
 const TABLOLAR=["koy","mercan","balkon","sonbahar","kar","lavanta","gol"].map(function(a){ return "images/sakin/"+a+".webp"; });
 const ras=function(n){ return Math.floor(Math.random()*n); };
 const hareketAz=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -137,6 +138,8 @@ return o;
 
 /* Maskedeki yerler resimden tuvale (kapalı yerlerde resim hiç görünmez) */
 function katman(c,m,r){
+c.globalCompositeOperation="source-over";
+if(!r.naturalWidth){ c.clearRect(0,0,1050,840); return; }   // resim henüz yüklenmedi: boş kalır, kara leke görünmez
 const a=veri.data;
 for(let y=0,i=0;y<MH;y++)for(let x=0;x<MW;x++,i++){
 const l=x?i-1:i,rr=x<MW-1?i+1:i,u=y?i-MW:i,b=y<MH-1?i+MW:i;
@@ -147,7 +150,6 @@ c.globalCompositeOperation="source-over";
 c.clearRect(0,0,1050,840);
 c.imageSmoothingQuality="high";
 c.drawImage(mt,0,0,1050,840);
-if(!r.naturalWidth)return;
 c.globalCompositeOperation="source-in";
 c.drawImage(r,0,0,1050,840);
 }
@@ -278,13 +280,29 @@ net.fill(0);
 dalga=[];
 }
 
+/* Puslu resim: yalnız o anki tablonun seçili görünüm ve oranı yüklenir. Yüklenene kadar eski resim kalır (tablo boşalmaz). */
+let pusAdresi="";
+function pusYukle(){
+let adres=TABLOLAR[d.tablo].replace(".webp","-"+ayar.gorunum+ayar.oran+".webp");
+if(adres===pusAdresi)return Promise.resolve();
+pusAdresi=adres;
+let y=new Image();
+y.src=adres;
+return y.decode().then(function(){
+if(pusAdresi!==adres)return;
+pus=y;
+ciz();
+},function(){});
+}
+
 /* Tablonun net ve puslu resmi yüklenir (yalnız mod açılınca) */
 function tabloAc(){
 resim.src=TABLOLAR[d.tablo];
-pus.src=TABLOLAR[d.tablo].replace(".webp","-pus.webp");
+pus=new Image();
+pusAdresi="";
 son.querySelectorAll("img").forEach(function(e){ e.src=resim.src; });
 ciz();
-return Promise.all([resim.decode(),pus.decode()]).then(ciz,ciz);
+return Promise.all([resim.decode(),pusYukle()]).then(ciz,ciz);
 }
 
 /* Harfler yenilenir (yeni tohum, kelimeler sıfırlanır); tablo ve açılan yerler kalır */
@@ -589,6 +607,8 @@ menu.id="sakinDeneme";
 menu.hidden=true;
 menu.innerHTML="<div class=\"sd-pencere\"><b>Deneme</b><dl id=\"sdBilgi\"></dl>"
 +"<p>Açılma türü</p><div class=\"sd-ayar\" data-a=\"tur\"><button data-v=\"puslu\">Puslu</button><button data-v=\"karma\">Karma</button><button data-v=\"net\">Net</button></div>"
++"<p>Pus görünümü</p><div class=\"sd-ayar\" data-a=\"gorunum\"><button data-v=\"pus\">Kare kare</button><button data-v=\"sade\">Sade</button></div>"
++"<p>Pus oranı</p><div class=\"sd-ayar\" data-a=\"oran\"><button data-v=\"1\">1</button><button data-v=\"2\">2</button><button data-v=\"3\">3</button><button data-v=\"4\">4</button><button data-v=\"5\">5</button></div>"
 +"<p>Tablo yüzde kaçta bitsin</p><div class=\"sd-ayar\" data-a=\"bit\"><button data-v=\"60\">60-65</button><button data-v=\"65\">65-70</button><button data-v=\"75\">75-80</button><button data-v=\"80\">80-85</button><button data-v=\"85\">85-90</button></div>"
 +"<p>Kelimenin açtığı alan (kat)</p><div class=\"sd-ayar\" data-a=\"kat\"><button data-v=\"1\">1</button><button data-v=\"1.25\">1,25</button><button data-v=\"1.5\">1,5</button><button data-v=\"1.75\">1,75</button><button data-v=\"2\">2</button></div>"
 +"<div class=\"sd-alt\"><button id=\"sdKapat\">Kapat</button><button id=\"sdYeni\">Yeni tablo</button></div></div>";
@@ -648,6 +668,7 @@ let v=b.dataset.v;
 ayar[g.dataset.a]=isNaN(v) ? v : Number(v);
 try{ localStorage.setItem("konfetiSakinAyar",JSON.stringify(ayar)); }catch(e2){}
 if(g.dataset.a==="tur" && !d.bitti){ net.fill(0); ciz(); }
+if(g.dataset.a==="gorunum" || g.dataset.a==="oran")pusYukle();
 menuCiz();
 };
 });
