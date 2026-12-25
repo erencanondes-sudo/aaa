@@ -1,4 +1,4 @@
-const CACHE_NAME = "konfeti-v224";
+const CACHE_NAME = "konfeti-v225";
 
 const APP_SHELL = [
   "./index.html",
