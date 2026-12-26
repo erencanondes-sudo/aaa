@@ -47,7 +47,7 @@ new MutationObserver(kartEkle).observe(document.getElementById("seruvenKisimlar"
 /* Karta basınca: yeni test ya da kayıtlı testleri kopyalama (oyun oynamadan da kopyalanabilir) */
 window.testOyunuMenu=function(){
 openDetailModal("<p class=\"screen-title\">Test Oyunu</p><p>Kayıtlı test: "+kayitlar().length+"</p>"
-+"<button class=\"menu-card full-card new\" style=\"margin-top:1em;\" onclick=\"closeDetailModal();testOyunuBaslat()\"><div class=\"menu-copy\"><b>Yeni test</b></div></button>"
++"<button class=\"menu-card full-card new\" style=\"margin-top:1em;\" onclick=\"pencereyiKapatGec();testOyunuBaslat()\"><div class=\"menu-copy\"><b>Yeni test</b></div></button>"
 +"<button class=\"menu-card full-card white\" style=\"margin-top:0.8em;\" onclick=\"testOyunuKopyala(this,5)\"><div class=\"menu-copy\"><b>Son 5'i kopyala</b></div></button>"
 +"<button class=\"menu-card full-card white\" style=\"margin-top:0.8em;\" onclick=\"testOyunuKopyala(this)\"><div class=\"menu-copy\"><b>Tümünü kopyala</b></div></button>");
 };

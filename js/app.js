@@ -3364,6 +3364,13 @@ resumeHomeClcAfterModal();
 
 let ignoreNextModalPopstate=false;
 
+/* Pencereden başka ekrana geçerken: pencere kapanır, geçmişteki pencere kaydı geri alınmaz, uygulama kaydına çevrilir.
+   (Geri alma ile yeni ekranın geçmiş kaydı aynı anda olunca telefonda geçmiş karışıp geri tuşu uygulamayı kapatabiliyor.) */
+function pencereyiKapatGec(){
+hideDetailModal();
+if(window.history.state && window.history.state.modal)window.history.replaceState({app:true},"","");
+}
+
 function closeDetailModal(){
 
 let hasModalHistory=!!(window.history.state && window.history.state.modal);

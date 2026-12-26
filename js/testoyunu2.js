@@ -60,7 +60,7 @@ new MutationObserver(kartEkle).observe(document.getElementById("seruvenKisimlar"
 
 window.test2Menu=function(){
 openDetailModal("<p class=\"screen-title\">Test 2 (Çetrefilli)</p><p>Kayıtlı test: "+kayitlar().length+"</p>"
-+"<button class=\"menu-card full-card new\" style=\"margin-top:1em;\" onclick=\"closeDetailModal();test2Baslat()\"><div class=\"menu-copy\"><b>Yeni test</b></div></button>"
++"<button class=\"menu-card full-card new\" style=\"margin-top:1em;\" onclick=\"pencereyiKapatGec();test2Baslat()\"><div class=\"menu-copy\"><b>Yeni test</b></div></button>"
 +"<button class=\"menu-card full-card white\" style=\"margin-top:0.8em;\" onclick=\"test2Kopyala(this,5)\"><div class=\"menu-copy\"><b>Son 5'i kopyala</b></div></button>"
 +"<button class=\"menu-card full-card white\" style=\"margin-top:0.8em;\" onclick=\"test2Kopyala(this)\"><div class=\"menu-copy\"><b>Tümünü kopyala</b></div></button>");
 };

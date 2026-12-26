@@ -788,7 +788,7 @@ if(inModal){
 
 let html="<div id=\"modalChallengeEnvelope\" class=\"envelope-anim\" style=\"font-size:60px;margin:10px 0;text-align:center;\">✉️</div>";
 html+="<p class=\"screen-title\">"+mesaj+"</p>";
-html+="<button class=\"menu-card full-card purple\" style=\"margin-top:16px;\" onclick=\"closeDetailModal();goToHistoryFromChallengeDone();\"><div class=\"icon-circle\">🎮</div><div class=\"menu-copy\"><b>Oyunlarım</b><span>Devam eden oyunların</span></div><div class=\"arrow\">›</div></button>";
+html+="<button class=\"menu-card full-card purple\" style=\"margin-top:16px;\" onclick=\"pencereyiKapatGec();goToHistoryFromChallengeDone();\"><div class=\"icon-circle\">🎮</div><div class=\"menu-copy\"><b>Oyunlarım</b><span>Devam eden oyunların</span></div><div class=\"arrow\">›</div></button>";
 document.getElementById("detailModalContent").innerHTML=html;
 zarfUcur(document.getElementById("modalChallengeEnvelope"));
 
