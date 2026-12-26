@@ -3,7 +3,7 @@
    Oyuncu kelime buldukça boş tuvalde gizli bir tablo parça parça açılır.
    Giriş ana sayfadaki Gizli Tablo kartı; bu dosya karta ilk dokunuşta yüklenir (app.js sakinKartAc).
    Açılma türü: net, puslu (açılan yer puslu resimden, images/sakin/<ad>-pus.webp) ya da karma (önce net yayılır,
-   0,6 sn sonra 1,6 sn'de puslanır). Puslu resim seçili görünüm ve orandan (images/sakin/<ad>-sade2.webp gibi). Her kelime tablonun kelimePuani × kat / 1700 kadarını açar; tablo, seçilen
+   0,6 sn sonra 1,6 sn'de puslanır). Puslu resim seçili görünüm ve orandan (images/sakin/<ad>-sade2.webp gibi). Her kelime, harf sayısına göre tablonun ALAN_ORANI × kat yüzdesini açar; tablo, seçilen
    aralıkta (varsayılan %70–75) tabloya özel rastgele bir yüzdeye ulaşınca o kelimeyle tamamlanır.
    Bu modda jokerin canı yok: hiç bitmez (5 harf kuralı aynı).
 
@@ -21,7 +21,8 @@
 (function(){
 
 const ANAHTAR="konfetiSakinMod";
-const TABLO_PUANI=1700;   // 1 katta tablonun tamamı bu kadar kelime puanı (oyunun kelimePuani tablosu)
+// Kelimenin açtığı alan, 1 katta tablonun yüzdesi olarak (harf sayısına göre; oyunun puan tablosundan bağımsız)
+const ALAN_ORANI={2:.75,3:1.25,4:2,5:3.25,6:4.25,7:5,8:6};
 const SURUM=2;           // kayıt sürümü: 2'den eski yarım tablolar sınırlı joker kuralıyla oynanmıştır, harfleri yenilenir
 // Ayarlar (deneme menüsünden değiştirilebilir): açılma türü, bitiş aralığının başı (+0–5), açılan alanın katı,
 // pus görünümü (pus: kare kare, sade: çizgisiz) ve pus oranı (1 en az, 5 en çok puslu): images/sakin/<ad>-<görünüm><oran>.webp
@@ -734,7 +735,7 @@ eskiCheckWord.apply(this,arguments);
 wordAchievable=wordAchievable.filter(function(k){ return k!==""; });
 if(wordFound.size<=onceki)return;
 document.getElementById("wordMessage").innerHTML=kelime+" buldun!";
-d.boya+=window.KonfetiOyun.kelimePuani(kelime)*ayar.kat/TABLO_PUANI*100;
+d.boya+=ALAN_ORANI[Math.min(8,Math.max(2,kelime.length))]*ayar.kat;
 // Seçilen aralıkta tabloya özel yüzdeye ulaşınca tablo bu kelimeyle tamamlanır
 if(d.boya>=bitisYuzdesi())d.boya=100;
 let tamam=d.boya>=100;
