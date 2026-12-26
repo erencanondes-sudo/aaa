@@ -162,32 +162,45 @@ stil.textContent=
 +"#sakinSon .sakin-kapat{background:#ffffff2e;box-shadow:0 .2em 0 #00000040;}"
 +"#sakinBittiSatiri{display:none;}"
 +"body.sakin-kaydet-yok .sakin-kaydet{display:none !important;}"
-+".sakin-kaydet:disabled{opacity:.75;}"
 +"body.sakin-mod .word-info-bottom{height:calc(var(--oyun-g) * 0.13);}"
 +"#sakinMenuDugme{display:none;}"
 +"body.sakin-mod .word-info-bottom{position:relative;}"
 +"body.sakin-mod #sakinMenuDugme{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:calc(var(--oyun-g) * 0.011);position:absolute;right:0;top:0;width:calc(var(--oyun-g) * 0.17);height:100%;margin:0;padding:0;border:none;background:none;box-shadow:none;}"
 +"#sakinMenuDugme span{display:block;width:calc(var(--oyun-g) * 0.06);height:calc(var(--oyun-g) * 0.009);border-radius:9em;background:#475569;}"
-+"body.sakin-bitti #sakinMenuDugme,body.sakin-tamam #sakinMenuDugme{display:none !important;}"
++"body.sakin-tamam #sakinMenuDugme{display:none !important;}"
 +"#sakinMenuPerde{position:fixed;inset:0;z-index:100001;}"
 +"#sakinMenuPerde[hidden],#sakinMenu[hidden]{display:none;}"
 +"#sakinMenu{position:fixed;z-index:100002;display:flex;flex-direction:column;overflow-y:auto;box-sizing:border-box;padding:0.35em;border-radius:0.8em;background:#fff;box-shadow:0 0.3em 1.2em #0f172a40;font-size:calc(var(--k) * 0.8rem);}"
 +"#sakinMenu button{display:flex;justify-content:space-between;align-items:center;gap:1.2em;margin:0;padding:0.7em 0.8em;border:none;border-radius:0.55em;background:none;box-shadow:none;color:#1e293b;font-weight:700;font-size:1em;text-align:left;white-space:nowrap;}"
 +"#sakinMenu button[data-m=kat3],#sakinMenu button[data-m=puslu],#sakinMenu button[data-m=kapat]{border-top:0.08em solid #e2e8f0;border-radius:0;}"
++"#sakinMenu button[hidden]{display:none;}"
 +"#sakinMenu button.secili{color:#0088ff;}"
 +"#sakinMenu button.secili::after{content:'✓';}"
 /* "Yükleniyor..." yazısı (kaldırmak için bu üç satır silinir) */
 +"body.sakin-yukleniyor .word-info-bottom{position:relative;}body.sakin-yukleniyor .word-info-bottom > *,body.sakin-yukleniyor #wordOperation{visibility:hidden !important;}"
 +"body.sakin-yukleniyor .word-info-bottom::after{content:'Yükleniyor...';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;color:#64748b;}"
 +"body.sakin-bitti .word-info-bottom > div:not(#sakinBittiSatiri),body.sakin-bitti #wordMessage{display:none !important;}"
-+"body.sakin-bitti .word-info-bottom > #sakinBittiSatiri{display:flex;flex:1;width:auto;height:100%;flex-direction:row;align-items:center;justify-content:center;gap:calc(var(--oyun-g) * 0.04);}"
-+"#sakinBittiSatiri button{height:calc(var(--oyun-g) * 0.105);padding:0 calc(var(--oyun-g) * 0.06);border-radius:calc(var(--oyun-g) * 0.03);font-weight:800;font-size:calc(var(--oyun-g) * 0.045);color:#fff;}"
++"body.sakin-bitti .word-info-bottom > #sakinBittiSatiri{display:flex;flex:1;width:auto;height:100%;box-sizing:border-box;padding-right:calc(var(--oyun-g) * 0.17);flex-direction:row;align-items:center;justify-content:center;gap:calc(var(--oyun-g) * 0.03);}"
++"#sakinBittiSatiri button{height:calc(var(--oyun-g) * 0.105);padding:0 calc(var(--oyun-g) * 0.04);border-radius:calc(var(--oyun-g) * 0.03);font-weight:800;font-size:calc(var(--oyun-g) * 0.042);color:#fff;white-space:nowrap;}"
 +"#sakinBittiSatiri .sakin-yeni{background:#44bd32;box-shadow:0 calc(var(--oyun-g) * 0.008) 0 #2f8a22;}"
 +"#sakinBittiSatiri .sakin-kaydet{background:#0088ff;box-shadow:0 calc(var(--oyun-g) * 0.008) 0 #0066c2;}"
 +"#sakinBittiSatiri .sakin-hikaye-ac{background:#8e5bd0;box-shadow:0 calc(var(--oyun-g) * 0.008) 0 #6a3fa6;}"
 +"#sakinBittiSatiri .sakin-hikaye-ac[hidden]{display:none;}"
-+"body.sakin-bitti .word-info-bottom > #sakinBittiSatiri.uclu{gap:calc(var(--oyun-g) * 0.025);}"
-+"#sakinBittiSatiri.uclu button{padding:0 calc(var(--oyun-g) * 0.035);}"
++"body.sakin-bitti .word-info-bottom > #sakinBittiSatiri.uclu{gap:calc(var(--oyun-g) * 0.016);}"
++"#sakinBittiSatiri.uclu button{padding:0 calc(var(--oyun-g) * 0.02);font-size:calc(var(--oyun-g) * 0.039);}"
+/* Kaydet penceresi: tam ekran bitişin ve reklamın da üstünde; dışına dokunmak yalnız pencereyi kapatır */
++"#sakinKaydetPencere{position:fixed;inset:0;z-index:100003;display:flex;align-items:center;justify-content:center;background:#0f172a8c;}"
++"#sakinKaydetPencere[hidden]{display:none;}"
++"#sakinKaydetPencere.kapandi{background:none;}#sakinKaydetPencere.kapandi .skp-kutu{display:none;}"
++".skp-kutu{width:min(84vw,calc(var(--k) * 20rem));box-sizing:border-box;padding:calc(var(--k) * 1.1rem);border-radius:calc(var(--k) * 0.9rem);background:#fff;color:#1e293b;font-size:calc(var(--k) * 0.85rem);text-align:center;}"
++".skp-kutu p{margin:0 0 0.9em;font-weight:800;}"
++".skp-kutu label{display:flex;align-items:center;justify-content:center;gap:0.5em;margin:0 0 1em;font-weight:700;color:#334155;}"
++".skp-kutu label[hidden]{display:none;}"
++".skp-kutu input{width:1.2em;height:1.2em;margin:0;accent-color:#0088ff;}"
++".skp-dugmeler{display:flex;gap:0.6em;}"
++".skp-dugmeler button{flex:1;padding:0.65em 0;border-radius:0.6em;font-weight:800;font-size:1em;color:#fff;}"
++".skp-evet{background:#0088ff;box-shadow:0 0.15em 0 #0066c2;}"
++".skp-hayir{background:#94a3b8;box-shadow:0 0.15em 0 #64748b;}"
 /* Hikâye: resmin altında yarı saydam açık kart; düşme bitince belirir, Kaydet ve Kapat 1 sn sonra kartın altında gelir.
    Sığmazsa yazı küçülür (kucuk), yine sığmazsa kartın içi kayar. tekrar: "Hikâyesi" ile açıldı (beklemeden belirir). */
 +"#sakinSon .sakin-alt{position:absolute;display:none;flex-direction:column;align-items:center;gap:calc(var(--k) * 1rem);}"
@@ -642,6 +655,7 @@ kartKaydi();
 /* Çıkış (Android geri tuşu dahil): ilerleme ve kart kayıtları saklanır, motor kapatılır */
 function cik(){
 anaMenuKapat(true);
+kaydetPencereKapat(true);
 gosteriTemizle();
 sesSustur();
 sakla();
@@ -729,47 +743,89 @@ const eklenti=window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Konfeti
 const androidSurum=(navigator.userAgent.match(/Android (\d+)/)||[])[1];
 if(eklenti && androidSurum && Number(androidSurum)<10)document.body.classList.add("sakin-kaydet-yok");
 
-/* İki ekrandaki Kaydet düğmesi aynı durumu gösterir: kaydedilen tabloda "Kaydedildi ✓" ve basılamaz */
+/* İki ekrandaki Kaydet düğmesi aynı durumu gösterir: kaydedilen tabloda "Kaydedildi ✓"; hep basılabilir (yeniden kaydedilebilir) */
 function kaydetDugmeleri(){
 let kayitli=!!(d && d.kaydedildi);
-document.querySelectorAll(".sakin-kaydet").forEach(function(b){
-b.textContent=kayitli ? "Kaydedildi ✓" : "Kaydet";
-b.disabled=kayitli;
+document.querySelectorAll(".sakin-kaydet").forEach(function(b){ b.textContent=kayitli ? "Kaydedildi ✓" : "Kaydet"; });
+}
+
+/* Dokunuşu yutan perde: perdeye basınca kapat() çalışır; perde dokunuş bitene kadar (ve 350 ms sonrasına kadar) kalır,
+   basma, bırakma ve tıklama alttaki harfe, düğmeye, tabloya ya da reklama geçmez. acik(): kapanmadıysa perde kalkmaz. */
+function perdeKur(el,kapat,acik){
+let no=0;
+["pointerdown","pointerup","pointercancel","mousedown","mouseup","touchstart","touchend","click","contextmenu"].forEach(function(ad){
+el.addEventListener(ad,function(e){
+if(e.target!==el)return;   // perdenin içindeki pencere kendi işini görür
+e.stopPropagation();
+if(e.cancelable)e.preventDefault();
+if(ad==="pointerdown"){ kapat(); no++; }
+if(ad==="pointerup" || ad==="pointercancel"){
+let n=no;
+setTimeout(function(){ if(n===no && !acik())el.hidden=true; },350);
+}
+},{passive:false});
 });
 }
 
-/* Tablo telefona indirilir: JPEG, tablonun asıl boyunda, sağ alt köşede tam ekrandaki gibi küçük yarı saydam "Konfeti" */
+/* Kaydet penceresi (iki Kaydet düğmesi de bunu açar). Hikâyeli tabloda "Açıklamayla birlikte" kutucuğu (her açılışta işaretsiz).
+   Açılınca geçmişe bir kayıt eklenir: geri tuşu yalnız pencereyi kapatır; başka yolla kapanınca kayıt oyunun kaydına çevrilir. */
+let kaydetPencere=document.createElement("div");
+kaydetPencere.id="sakinKaydetPencere";
+kaydetPencere.hidden=true;
+kaydetPencere.innerHTML="<div class=\"skp-kutu\"><p>Tablo resmi telefonuna kaydedilsin mi?</p>"
++"<label><input type=\"checkbox\">Açıklamayla birlikte</label>"
++"<div class=\"skp-dugmeler\"><button class=\"skp-evet\">Kaydet</button><button class=\"skp-hayir\">Vazgeç</button></div></div>";
+document.body.appendChild(kaydetPencere);
+let kaydediliyor=false;
+function kaydetPencereAcik(){ return !kaydetPencere.hidden && !kaydetPencere.classList.contains("kapandi"); }
+function kaydetPencereKapat(geriden){
+if(!kaydetPencereAcik())return false;
+kaydetPencere.classList.add("kapandi");
+if(!geriden && history.state && history.state.sakinKaydet)history.replaceState({app:true},"","");
+if(geriden)kaydetPencere.hidden=true;
+return true;
+}
+perdeKur(kaydetPencere,function(){ kaydetPencereKapat(false); },kaydetPencereAcik);
+kaydetPencere.querySelector(".skp-hayir").onclick=function(){
+kaydetPencereKapat(false);
+kaydetPencere.hidden=true;
+};
+kaydetPencere.querySelector(".skp-evet").onclick=function(){
+let aciklamali=hikayeVar() && kaydetPencere.querySelector("input").checked;
+kaydetPencereKapat(false);
+kaydetPencere.hidden=true;
+kaydetYap(aciklamali);
+};
+
 window.sakinKaydet=function(){
-if(!resim.naturalWidth || d.kaydedildi)return;
-if(!confirm("Tablo resmi telefonuna kaydedilsin mi?"))return;
-let k=document.createElement("canvas");
-k.width=resim.naturalWidth;
-k.height=resim.naturalHeight;
-let c=k.getContext("2d");
-c.drawImage(resim,0,0);
-let boy=Math.round(k.width*0.026);
-c.font="800 "+boy+"px Nunito, sans-serif";
-c.letterSpacing=(boy*0.06)+"px";
-c.textAlign="right";
-c.textBaseline="bottom";
-c.fillStyle="rgba(255,255,255,0.85)";
-c.shadowColor="rgba(0,0,0,0.35)";
-c.shadowBlur=boy*0.3;
-c.fillText("Konfeti",k.width-k.width*0.035,k.height-k.height*0.03);
+if(!resim.naturalWidth || kaydediliyor || kaydetPencereAcik())return;
+let kutucuk=kaydetPencere.querySelector("input");
+kutucuk.checked=false;
+kutucuk.parentNode.hidden=!hikayeVar();
+kaydetPencere.classList.remove("kapandi");
+kaydetPencere.hidden=false;
+history.pushState({app:true,sakinKaydet:true},"","");
+};
+
+/* Tablo telefona indirilir (APK'da galeriye). Açıklamasız: JPEG, tablonun asıl boyunda, sağ alt köşede küçük yarı saydam "Konfeti".
+   Açıklamalı: tam ekran bitişin görüntüsü (aciklamaliResim). Kayıt sürerken ikinci basış yok sayılır. */
+function kaydetYap(aciklamali){
+let k=aciklamali ? aciklamaliResim() : tabloResmi();
 let veri=k.toDataURL("image/jpeg",0.92);
-let ad="Konfeti-"+TABLOLAR[d.tablo].ad+"-"+Date.now()+".jpg";
+let ad="Konfeti-"+TABLOLAR[d.tablo].ad+(aciklamali ? "-hikaye" : "")+"-"+Date.now()+".jpg";
 let kaydedildi=function(){
 d.kaydedildi=true;
 sakla();
 kaydetDugmeleri();
 };
 if(eklenti){
-document.querySelectorAll(".sakin-kaydet").forEach(function(b){ b.disabled=true; });
+kaydediliyor=true;
 eklenti.kaydet({veri:veri.split(",")[1],ad:ad}).then(function(){
+kaydediliyor=false;
 kaydedildi();
 showTopNotification("Tablo galeriye kaydedildi.");
 },function(){
-kaydetDugmeleri();
+kaydediliyor=false;
 showTopNotification("Tablo kaydedilemedi.");
 });
 return;
@@ -781,7 +837,117 @@ document.body.appendChild(a);
 a.click();
 a.remove();
 kaydedildi();
-};
+}
+
+function konfetiYaz(c,x,y,boy){
+c.save();
+c.font="800 "+boy+"px Nunito, sans-serif";
+c.letterSpacing=(boy*0.06)+"px";
+c.textAlign="right";
+c.textBaseline="bottom";
+c.fillStyle="rgba(255,255,255,0.85)";
+c.shadowColor="rgba(0,0,0,0.35)";
+c.shadowBlur=boy*0.3;
+c.fillText("Konfeti",x,y);
+c.restore();
+}
+
+function tabloResmi(){
+let k=document.createElement("canvas");
+k.width=resim.naturalWidth;
+k.height=resim.naturalHeight;
+let c=k.getContext("2d");
+c.drawImage(resim,0,0);
+konfetiYaz(c,k.width-k.width*0.035,k.height-k.height*0.03,Math.round(k.width*0.026));
+return k;
+}
+
+/* Açıklamalı resim: tam ekran bitişin aynısı ekrandan değil, çizilerek (hangi düğmeden basılırsa basılsın aynı). Reklamın altından
+   başlar, telefonun ekran oranında, eni en az 1080. Puslu arka plan, oyundaki yerinde tablo, altında başlık ve hikâyenin tamamı
+   (sığmazsa resmin boyu uzar), sağ altta "Konfeti". Düğmeler, konfeti ve hareketli parçalar çizilmez. */
+function aciklamaliResim(){
+let kok=getComputedStyle(document.documentElement);
+let K=parseFloat(kok.getPropertyValue("--k"))||1, rem=parseFloat(kok.fontSize)||16;
+let reklam=document.getElementById("reklamAlani"), ust=reklam ? Math.max(0,reklam.getBoundingClientRect().bottom) : 0;
+let W=document.documentElement.clientWidth, H=innerHeight-ust;
+let o=Math.max(1080/W,Math.min(3,devicePixelRatio||1));
+let t=kutu(cerceve);
+let tx=t.left, ty=t.top-ust, tw=t.width, th=t.height;
+// Kart: ekrandaki ölçülerle (küçültülmemiş yazı)
+let pad1=0.9*K*rem, pad2=1.05*K*rem, bBoy=1.05*K*rem, pBoy=0.92*K*rem, satir=pBoy*1.45;
+let yazi=getComputedStyle(son.querySelector(".sakin-hikaye p")).fontFamily;
+let olcu=document.createElement("canvas").getContext("2d");
+let kartX=tx, kartY=ty+th+tw*.04, kartW=tw, icW=kartW-2*pad2;
+function sar(metin,font){
+olcu.font=font;
+let sonuc=[], s="";
+metin.split(/\s+/).forEach(function(k){
+let dene=s ? s+" "+k : k;
+if(s && olcu.measureText(dene).width>icW){ sonuc.push(s); s=k; }
+else s=dene;
+});
+if(s)sonuc.push(s);
+return sonuc;
+}
+let bFont="800 "+bBoy+"px "+yazi, pFont="600 "+pBoy+"px "+yazi;
+let bSat=sar(TABLOLAR[d.tablo].baslik||"",bFont), pSat=sar(TABLOLAR[d.tablo].hikaye,pFont);
+let kartH=pad1*2+bSat.length*bBoy*1.25+0.35*bBoy+pSat.length*satir;
+let kBoy=0.9*rem, kAlt=innerHeight*.015, kSag=W*.04;
+let gerekli=kartY+kartH+kAlt+kBoy*1.6+tw*.02;
+H=Math.max(H,gerekli);
+let k=document.createElement("canvas");
+k.width=Math.round(W*o);
+k.height=Math.round(H*o);
+let c=k.getContext("2d");
+c.scale(o,o);
+// arka plan: tablonun bulanık hâli (ekrandaki gibi %22 taşan, ekranı kaplayan; kararmış)
+let ax=-W*.22, ay=-H*.22, aw=W*1.44, ah=H*1.44, r=Math.max(aw/resim.naturalWidth,ah/resim.naturalHeight);
+let iw=resim.naturalWidth*r, ih=resim.naturalHeight*r;
+c.fillStyle="#2b2118";
+c.fillRect(0,0,W,H);
+c.save();
+c.filter="blur("+(W*.07)+"px) brightness(.85)";
+c.drawImage(resim,ax+(aw-iw)/2,ay+(ah-ih)/2,iw,ih);
+c.restore();
+// tablo: yuvarlak köşeli, gölgeli
+let kose=tw*.046;
+c.save();
+c.shadowColor="rgba(0,0,0,0.4)";
+c.shadowBlur=1.6*rem;
+c.shadowOffsetY=0.4*rem;
+c.beginPath();
+c.roundRect(tx,ty,tw,th,kose);
+c.fillStyle="#000";
+c.fill();
+c.restore();
+c.save();
+c.beginPath();
+c.roundRect(tx,ty,tw,th,kose);
+c.clip();
+let r2=Math.max(tw/resim.naturalWidth,th/resim.naturalHeight), iw2=resim.naturalWidth*r2, ih2=resim.naturalHeight*r2;
+c.drawImage(resim,tx+(tw-iw2)/2,ty+(th-ih2)/2,iw2,ih2);
+c.restore();
+// hikâye kartı
+c.save();
+c.shadowColor="rgba(0,0,0,0.27)";
+c.shadowBlur=1.2*rem;
+c.shadowOffsetY=0.3*rem;
+c.beginPath();
+c.roundRect(kartX,kartY,kartW,kartH,0.85*K*rem);
+c.fillStyle="rgba(255,253,246,0.88)";
+c.fill();
+c.restore();
+c.fillStyle="#2b2118";
+c.textBaseline="top";
+let y=kartY+pad1;
+c.font=bFont;
+bSat.forEach(function(l){ c.fillText(l,kartX+pad2,y); y+=bBoy*1.25; });
+y+=0.35*bBoy;
+c.font=pFont;
+pSat.forEach(function(l){ c.fillText(l,kartX+pad2,y+(satir-pBoy)/2); y+=satir; });
+konfetiYaz(c,W-kSag,H-kAlt,kBoy);
+return k;
+}
 
 // Puan gösterimi, kalan kelime konfetisi ve harf kaydı bu modda yok
 ["bumpWordScore","showWordFloatingPoints","startWordTargetConfettiRain","harfLogAdd"].forEach(function(ad){
@@ -1154,12 +1320,13 @@ document.body.append(perde,anaMenu);
 function anaMenuCiz(){
 anaMenu.querySelectorAll("button").forEach(function(b){
 let m=b.dataset.m;
+if(m==="degistir")b.hidden=!!d.bitti;   // biten tabloda harf değiştirilmez
 b.classList.toggle("secili",(m==="kat3" && ayar.kat===3) || (m==="kat2" && ayar.kat===2) || (m==="kat1" && ayar.kat===1)
 || (m==="puslu" && ayar.tur!=="net") || (m==="net" && ayar.tur==="net"));
 });
 }
 menuDugme.onclick=function(){
-if(!aktif || !d || d.bitti || d.boya>=100 || bekliyor() || !anaMenu.hidden)return;
+if(!aktif || !d || (d.boya>=100 && !d.bitti) || document.body.classList.contains("sakin-tamam") || bekliyor() || !anaMenu.hidden)return;
 anaMenuCiz();
 let r=kutu(menuDugme);
 anaMenu.style.top=r.bottom+"px";
@@ -1177,7 +1344,8 @@ if(!geriden && history.state && history.state.sakinMenu)history.replaceState({ap
 if(geriden)perde.hidden=true;
 return true;
 }
-window.sakinMenuGeri=function(){ return anaMenuKapat(true); };
+// geri tuşu: açık olan Kaydet penceresini ya da ☰ menüsünü kapatır
+window.sakinMenuGeri=function(){ return kaydetPencereKapat(true) || anaMenuKapat(true); };
 anaMenu.onclick=function(e){
 let b=e.target.closest("button");
 if(!b)return;
@@ -1189,19 +1357,7 @@ else if(m.indexOf("kat")===0)ayarDegistir("kat",Number(m.slice(3)));
 else if(m==="puslu")ayarDegistir("tur","karma");
 else if(m==="net")ayarDegistir("tur","net");
 };
-// Perde: basınca menü kapanır; perde dokunuş bitene kadar kalır, sonra kalkar
-let perdeNo=0;
-["pointerdown","pointerup","pointercancel","mousedown","mouseup","touchstart","touchend","click","contextmenu"].forEach(function(ad){
-perde.addEventListener(ad,function(e){
-e.stopPropagation();
-if(e.cancelable)e.preventDefault();
-if(ad==="pointerdown"){ anaMenuKapat(false); perdeNo++; }
-if(ad==="pointerup" || ad==="pointercancel"){
-let no=perdeNo;
-setTimeout(function(){ if(no===perdeNo && anaMenu.hidden)perde.hidden=true; },350);
-}
-},{passive:false});
-});
+perdeKur(perde,function(){ anaMenuKapat(false); },function(){ return !anaMenu.hidden; });
 
 // canı biten taşın kopyası dönerek aşağı düşer (oyun taşları yeniden çizse de sürsün diye taşların dışındaki bir kutuda)
 function dusur(x){
