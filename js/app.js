@@ -5350,6 +5350,9 @@ ignoreNextModalPopstate=false;
 return;
 }
 
+// Gizli Tablo'nun ☰ menüsü açıksa geri tuşu yalnız menüyü kapatır
+if(window.sakinMenuGeri && window.sakinMenuGeri())return;
+
 let modalEl=document.getElementById("detailModalOverlay");
 
 if(modalEl && modalEl.style.display==="flex"){

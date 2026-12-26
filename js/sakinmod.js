@@ -5,7 +5,7 @@
    Açılma türü: net, puslu (açılan yer puslu resimden, images/sakin/<ad>-pus.webp) ya da karma (önce net yayılır,
    0,6 sn sonra 1,6 sn'de puslanır). Puslu resim seçili görünüm ve orandan (images/sakin/<ad>-sade2.webp gibi). Her kelime, harf sayısına göre tablonun ALAN_ORANI × kat yüzdesini açar; tablo, seçilen
    aralıkta (varsayılan %70–75) tabloya özel rastgele bir yüzdeye ulaşınca o kelimeyle tamamlanır.
-   Bu modda jokerin canı yok: hiç bitmez; jokerli kelime 2 harften itibaren geçerli. Joker penceresinde "Harfleri yenile".
+   Bu modda jokerin canı yok: hiç bitmez; jokerli kelime 2 harften itibaren geçerli. Joker penceresinde "Harfleri değiştir".
 
    Oyun ekranı, harfler ve kurallar oyunun kendisinden: harfler düellonun motoruyla (tur.js motorKur, shared/oyun.js),
    tohum telefonda, zorluk 0–30. Oyun dili değişince yarım tablo yeni dilde yeni harflerle sürer (açılan yerler kalır). Taşlar, kutu, düğmeler, joker klavyesi ve mesajlar oyundaki gibi; taşların inmesi, renk damlaları, bitiş gösterisi ve sesler bu modun kendisinin (aşağıda "Gösteri ve sesler").
@@ -27,6 +27,7 @@ const SURUM=2;           // kayıt sürümü: 2'den eski yarım tablolar sınır
 // Ayarlar (deneme menüsünden değiştirilebilir): açılma türü, bitiş aralığının başı (+0–5), açılan alanın katı,
 // pus görünümü (pus: kare kare, sade: çizgisiz) ve pus oranı (1 en az, 5 en çok puslu): images/sakin/<ad>-<görünüm><oran>.webp
 const ayar={tur:"karma",bit:70,kat:2,gorunum:"sade",oran:2};
+try{ Object.assign(ayar,JSON.parse(localStorage.getItem("konfetiSakinAyar")||"{}")); }catch(e){}
 /* Tablolar (sırası kayıtlardaki tablo numarasıdır; yeni tablo listenin sonuna eklenir). Her biri: ad (images/sakin/<ad>.webp,
    <ad>-pus1..5, <ad>-sade1..5), canli (bitince resimdeki hafif hareket; alan: [x1,y1,x2,y2] resme oranla), varsa baslik ve hikaye
    (yalnız Türkçe; bitiş ekranında resmin altında). TABLO_SETI: tablo listesi baştan değişince artar, eski kayıtlar geçersiz sayılır. */
@@ -130,8 +131,11 @@ stil.textContent=
 "#sakinTablo{display:none;}"
 +"body.sakin-mod #wordGameContent:not([style*=\"none\"]){height:calc((100dvh - var(--ust-alan)) / var(--k) - 35px - env(safe-area-inset-bottom, 0px) / var(--k));min-height:0;box-sizing:border-box;padding-bottom:calc(var(--oyun-g) * 0.04);}"
 +"body.sakin-mod #wordGameContent > *{flex:none;}"
-+"#sakinHarfYenile{display:none;}"
-+"body.sakin-mod #sakinHarfYenile{display:block;margin:1.6em auto 0;padding:0.55em 1.4em;border-radius:0.7em;background:#ff7a1a;color:#fff;font-weight:800;font-size:0.9rem;box-shadow:0 0.2em 0 #c95500;}"
++"#sakinJokerAlt{display:none;}"
++"body.sakin-mod #sakinJokerAlt{display:flex;justify-content:center;gap:0.8em;margin-top:1.6em;}"
++"#sakinJokerAlt button{padding:0.55em 1.2em;border-radius:0.7em;color:#fff;font-weight:800;font-size:0.9rem;}"
++"#sakinHarfYenile{background:#ff7a1a;box-shadow:0 0.2em 0 #c95500;}"
++"#sakinJokerKapat{background:#64748b;box-shadow:0 0.2em 0 #475569;}"
 +"body.sakin-mod #sakinTablo{display:block;position:relative;flex:0 1 calc(var(--oyun-g) * 0.8);min-height:calc(var(--oyun-g) * 0.12);width:100%;border-radius:calc(var(--oyun-g) * 0.046);overflow:hidden;"
 +"background:repeating-linear-gradient(0deg,#b9a98a1c 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#b9a98a1c 0 1px,transparent 1px 3px),#faf6ec;box-shadow:0 calc(var(--oyun-g) * 0.01) calc(var(--oyun-g) * 0.04) #203a6630;}"
 +"body.sakin-mod #wordCards .card.joker .tile-life{display:none !important;}"
@@ -160,6 +164,18 @@ stil.textContent=
 +"body.sakin-kaydet-yok .sakin-kaydet{display:none !important;}"
 +".sakin-kaydet:disabled{opacity:.75;}"
 +"body.sakin-mod .word-info-bottom{height:calc(var(--oyun-g) * 0.13);}"
++"#sakinMenuDugme{display:none;}"
++"body.sakin-mod .word-info-bottom{position:relative;}"
++"body.sakin-mod #sakinMenuDugme{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:calc(var(--oyun-g) * 0.011);position:absolute;right:0;top:0;width:calc(var(--oyun-g) * 0.17);height:100%;margin:0;padding:0;border:none;background:none;box-shadow:none;}"
++"#sakinMenuDugme span{display:block;width:calc(var(--oyun-g) * 0.06);height:calc(var(--oyun-g) * 0.009);border-radius:9em;background:#475569;}"
++"body.sakin-bitti #sakinMenuDugme,body.sakin-tamam #sakinMenuDugme{display:none !important;}"
++"#sakinMenuPerde{position:fixed;inset:0;z-index:100001;}"
++"#sakinMenuPerde[hidden],#sakinMenu[hidden]{display:none;}"
++"#sakinMenu{position:fixed;z-index:100002;display:flex;flex-direction:column;overflow-y:auto;box-sizing:border-box;padding:0.35em;border-radius:0.8em;background:#fff;box-shadow:0 0.3em 1.2em #0f172a40;font-size:calc(var(--k) * 0.8rem);}"
++"#sakinMenu button{display:flex;justify-content:space-between;align-items:center;gap:1.2em;margin:0;padding:0.7em 0.8em;border:none;border-radius:0.55em;background:none;box-shadow:none;color:#1e293b;font-weight:700;font-size:1em;text-align:left;white-space:nowrap;}"
++"#sakinMenu button[data-m=kat3],#sakinMenu button[data-m=puslu],#sakinMenu button[data-m=kapat]{border-top:0.08em solid #e2e8f0;border-radius:0;}"
++"#sakinMenu button.secili{color:#0088ff;}"
++"#sakinMenu button.secili::after{content:'✓';}"
 /* "Yükleniyor..." yazısı (kaldırmak için bu üç satır silinir) */
 +"body.sakin-yukleniyor .word-info-bottom{position:relative;}body.sakin-yukleniyor .word-info-bottom > *,body.sakin-yukleniyor #wordOperation{visibility:hidden !important;}"
 +"body.sakin-yukleniyor .word-info-bottom::after{content:'Yükleniyor...';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;color:#64748b;}"
@@ -397,6 +413,15 @@ dalga=[];
 netlik=0;
 }
 
+/* Ayar değişir ve telefonda saklanır (☰ menüsü ve deneme menüsü aynı ayarı kullanır). Açılma türü o an açık olan yerlere
+   de hemen uygulanır; kat sonraki kelimeden itibaren geçerlidir. */
+function ayarDegistir(a,v){
+ayar[a]=v;
+try{ localStorage.setItem("konfetiSakinAyar",JSON.stringify(ayar)); }catch(e){}
+if(a==="tur" && d && !d.bitti){ net.fill(0); ciz(); }
+if(a==="gorunum" || a==="oran")pusYukle();
+}
+
 /* Puslu resim: yalnız o anki tablonun seçili görünüm ve oranı yüklenir. Yüklenene kadar eski resim kalır (tablo boşalmaz). */
 let pusAdresi="";
 function pusYukle(){
@@ -616,6 +641,7 @@ kartKaydi();
 
 /* Çıkış (Android geri tuşu dahil): ilerleme ve kart kayıtları saklanır, motor kapatılır */
 function cik(){
+anaMenuKapat(true);
 gosteriTemizle();
 sesSustur();
 sakla();
@@ -792,7 +818,8 @@ if(d.boya>=bitisYuzdesi())d.boya=100;
 let tamam=d.boya>=100;
 kelimeSesi(kelime.length);
 boya(kelime.length,yerler);
-let biten=kullanilan.filter(function(i){ return wordTiles[i].life!==canlar[i]-1; });
+// Joker hiç bitmez (canı her kelimede yüksek tutulur): düşmez, yenisi inmez, rengi ve yıldızı aynı kalır
+let biten=kullanilan.filter(function(i){ return wordTiles[i].letter!=="★" && wordTiles[i].life!==canlar[i]-1; });
 if(tamam){
 // Tabloyu bitiren kelimede canı biten taş düşmez, yenisi gelmez: eski harf 0 canla yerinde durur (oyun yeniden çizse de),
 // 3,5. saniyede hepsiyle birlikte düşer
@@ -871,25 +898,26 @@ sesDugum.gain.setValueAtTime(0,sesBaglam.currentTime);
 }
 sesDugum=null;
 }
-function salla(c,tip,f1,f2,kay,v,uz,t){
+function salla(c,tip,f1,f2,kay,v,uz,t,giris){
+const gi=giris||.004;   // sesin giriş süresi
 const o=c.createOscillator(),g=c.createGain();
 o.type=tip;
 o.frequency.setValueAtTime(f1,t);
 if(f2!==f1)o.frequency.exponentialRampToValueAtTime(f2,t+kay);
 g.gain.setValueAtTime(0,t);
-g.gain.linearRampToValueAtTime(v,t+.004);
-g.gain.setTargetAtTime(0,t+.004,uz/5);
+g.gain.linearRampToValueAtTime(v,t+gi);
+g.gain.setTargetAtTime(0,t+gi,uz/5);
 o.connect(g);
 g.connect(sesDugum);
 o.start(t);
 o.stop(t+uz*1.5+.05);
 }
-function nota(f,v,uz,gec){
+function nota(f,v,uz,gec,giris){
 let c=sesHazir();
 if(!c)return;
 const t=c.currentTime+(gec||0);
-salla(c,"sine",f,f,0,v,uz,t);
-salla(c,"sine",f*2,f*2,0,v*.14,uz*.5,t);
+salla(c,"sine",f,f,0,v,uz,t,giris);
+salla(c,"sine",f*2,f*2,0,v*.14,uz*.5,t,giris);
 }
 // taşın oturması: kısa, kuru bir tık
 function tok(v,gec){
@@ -910,9 +938,12 @@ if(!c)return;
 l.forEach(function(a){ salla(c,a[2],a[0],a[0],0,a[3]*.55,a[1],c.currentTime+a[4]); });
 }
 // her harfte bir nota yükselir; joker iki nota sayılır (basınca bir, harfi seçince bir)
-function harfSesi(ek){
+// jokerde harf seçince: pencere kapanıp taşlar çizilirken geç kalıp birden girmesin diye 15 ms ileriye, 12 ms girişle, daha hafif
+function harfSesi(ek,jokerSecimi){
 let j=wordSequence.some(function(s){ return s.isJoker; }) ? 1 : 0;
-nota(DIZI[Math.min(wordSequence.length+ek+j,12)],.16,.6);
+let f=DIZI[Math.min(wordSequence.length+ek+j,12)];
+if(jokerSecimi)nota(f,.12,.6,.015,.012);
+else nota(f,.16,.6);
 }
 function kelimeSesi(m){
 const ez=EZGI[Math.min(6,Math.max(0,m-2))],ara=Math.min(.12,DAMLA(m)/1000/ez.length);
@@ -954,7 +985,7 @@ else if(pendingJokerIndex===i)harfSesi(1);
 let eskiJokerSec=pickJokerLetter;
 window.pickJokerLetter=function(){
 eskiJokerSec.apply(this,arguments);
-if(aktif)harfSesi(0);
+if(aktif)harfSesi(0,true);
 };
 // Taşlar inerken oyun oynanmaz
 ["startWordTileDrag","wordUndo","shuffleWordTiles"].forEach(function(ad){
@@ -1042,7 +1073,7 @@ renderWordCards();
 updateWordOperationText();
 olcekOlc();
 if(yenilenenler){
-// Harfleri yenile: eski harfler düşer, yenileri iner; joker yerinde kalır
+// Harfleri değiştir: eski harfler düşer, yenileri iner; joker yerinde kalır
 yenilenenler=false;
 taslarYenile().then(bitince);
 return;
@@ -1050,16 +1081,17 @@ return;
 taslarInsin().then(bitince);
 };
 
-/* ---------- Harfleri yenile (joker penceresinde) ----------
+/* ---------- Harfleri değiştir (joker penceresinde) ----------
    Tablo ve açılan yerler kalır, harfler yeni tohumla baştan gelir, bulunan kelimeler sıfırlanır. Eski motor yeni kayda
    yazılmaz; yenileme hemen kaydedilir. */
 let yenilenenler=false;   // harfler yenilendi: yeni harfler dağıtılırken iner
-let yenileBasi=0;        // "Harfleri yenile"ye basılan an (iniş zamanlaması bu andan sayılır)
-let yenileDugmesi=document.createElement("button");
-yenileDugmesi.id="sakinHarfYenile";
-yenileDugmesi.textContent="Harfleri yenile";
-yenileDugmesi.onclick=function(){ sakinHarfleriYenile(); };
-document.getElementById("miniKeyboard").after(yenileDugmesi);
+let yenileBasi=0;        // "Harfleri değiştir"e basılan an (iniş zamanlaması bu andan sayılır)
+let jokerAlt=document.createElement("div");
+jokerAlt.id="sakinJokerAlt";
+jokerAlt.innerHTML="<button id=\"sakinHarfYenile\">Harfleri değiştir</button><button id=\"sakinJokerKapat\">Kapat</button>";
+document.getElementById("miniKeyboard").after(jokerAlt);
+document.getElementById("sakinHarfYenile").onclick=function(){ sakinHarfleriYenile(); };
+document.getElementById("sakinJokerKapat").onclick=function(){ cancelJokerPick(); };
 
 window.sakinHarfleriYenile=function(){
 if(!aktif || !d || d.bitti || inis)return;
@@ -1098,6 +1130,78 @@ return new Promise(function(bitti){
 sonra(function(){ inis=false; bitti(); },Math.max(0,1250-gecen));
 });
 }
+
+/* ---------- ☰ menüsü (mesaj satırının sağında) ----------
+   Sola ve aşağı, harflerin üstüne açılır. Dışına dokunmak yalnız menüyü kapatır: dokunuşun tamamı (basma, bırakma, tıklama)
+   perdede kalır, alttaki harfe, düğmeye, tabloya ya da reklama geçmez. Açılınca geçmişe bir kayıt eklenir: geri tuşu önce
+   menüyü kapatır (sakinMenuGeri); başka yolla kapanınca o kayıt oyunun kaydına çevrilir (geri alınmaz). */
+const MENU_SATIRLARI=[["degistir","Harfleri değiştir"],["kat3","Tabloyu hızlı aç"],["kat2","Tabloyu orta aç"],["kat1","Tabloyu düşük aç"],
+["puslu","Tabloyu puslu yap"],["net","Tabloyu net yap"],["kapat","Menüyü kapat"]];
+let menuDugme=document.createElement("button");
+menuDugme.id="sakinMenuDugme";
+menuDugme.setAttribute("aria-label","Menü");
+menuDugme.innerHTML="<span></span><span></span><span></span>";
+document.querySelector("#wordGameContent .word-info-bottom").appendChild(menuDugme);
+let perde=document.createElement("div");
+perde.id="sakinMenuPerde";
+perde.hidden=true;
+let anaMenu=document.createElement("div");
+anaMenu.id="sakinMenu";
+anaMenu.hidden=true;
+anaMenu.innerHTML=MENU_SATIRLARI.map(function(a){ return "<button data-m=\""+a[0]+"\">"+a[1]+"</button>"; }).join("");
+document.body.append(perde,anaMenu);
+
+function anaMenuCiz(){
+anaMenu.querySelectorAll("button").forEach(function(b){
+let m=b.dataset.m;
+b.classList.toggle("secili",(m==="kat3" && ayar.kat===3) || (m==="kat2" && ayar.kat===2) || (m==="kat1" && ayar.kat===1)
+|| (m==="puslu" && ayar.tur!=="net") || (m==="net" && ayar.tur==="net"));
+});
+}
+menuDugme.onclick=function(){
+if(!aktif || !d || d.bitti || d.boya>=100 || bekliyor() || !anaMenu.hidden)return;
+anaMenuCiz();
+let r=kutu(menuDugme);
+anaMenu.style.top=r.bottom+"px";
+anaMenu.style.right=(document.documentElement.clientWidth-r.right)+"px";
+anaMenu.style.maxHeight=(innerHeight-r.bottom-8)+"px";   // küçük ekranda taşmaz, içi kayar
+perde.hidden=false;
+anaMenu.hidden=false;
+history.pushState({app:true,sakinMenu:true},"","");
+};
+// geriden: geri tuşuyla ya da ekrandan çıkarken (geçmiş kaydına dokunulmaz)
+function anaMenuKapat(geriden){
+if(anaMenu.hidden)return false;
+anaMenu.hidden=true;
+if(!geriden && history.state && history.state.sakinMenu)history.replaceState({app:true},"","");
+if(geriden)perde.hidden=true;
+return true;
+}
+window.sakinMenuGeri=function(){ return anaMenuKapat(true); };
+anaMenu.onclick=function(e){
+let b=e.target.closest("button");
+if(!b)return;
+let m=b.dataset.m;
+anaMenuKapat(false);
+perde.hidden=true;
+if(m==="degistir")sakinHarfleriYenile();
+else if(m.indexOf("kat")===0)ayarDegistir("kat",Number(m.slice(3)));
+else if(m==="puslu")ayarDegistir("tur","karma");
+else if(m==="net")ayarDegistir("tur","net");
+};
+// Perde: basınca menü kapanır; perde dokunuş bitene kadar kalır, sonra kalkar
+let perdeNo=0;
+["pointerdown","pointerup","pointercancel","mousedown","mouseup","touchstart","touchend","click","contextmenu"].forEach(function(ad){
+perde.addEventListener(ad,function(e){
+e.stopPropagation();
+if(e.cancelable)e.preventDefault();
+if(ad==="pointerdown"){ anaMenuKapat(false); perdeNo++; }
+if(ad==="pointerup" || ad==="pointercancel"){
+let no=perdeNo;
+setTimeout(function(){ if(no===perdeNo && anaMenu.hidden)perde.hidden=true; },350);
+}
+},{passive:false});
+});
 
 // canı biten taşın kopyası dönerek aşağı düşer (oyun taşları yeniden çizse de sürsün diye taşların dışındaki bir kutuda)
 function dusur(x){
@@ -1342,8 +1446,6 @@ x.fillStyle="#3a1c0c";x.fillRect(-b*.07,-b*.55,b*.14,b*1.15);x.restore();
    konfetiSakinAyar), en altta Kapat ve Yeni tablo. Süre yalnız burada görünür; uygulama arka plandayken ve menü
    açıkken saymaz. Bilgiler tablo kaydında (d.ist) durur.
    ========================================================================== */
-try{ Object.assign(ayar,JSON.parse(localStorage.getItem("konfetiSakinAyar")||"{}")); }catch(e){}
-
 function ist(){
 if(!d.ist)d.ist={sure:0,ara:0,enAra:0,kelime:0,harf:0,yanlis:0,kar:0,yenile:0};
 return d.ist;
@@ -1418,18 +1520,13 @@ g.onclick=function(e){
 let b=e.target.closest("button");
 if(!b)return;
 let v=b.dataset.v;
-ayar[g.dataset.a]=isNaN(v) ? v : Number(v);
-try{ localStorage.setItem("konfetiSakinAyar",JSON.stringify(ayar)); }catch(e2){}
-if(g.dataset.a==="tur" && !d.bitti){ net.fill(0); ciz(); }
-if(g.dataset.a==="gorunum")pusYukle();
+ayarDegistir(g.dataset.a,isNaN(v) ? v : Number(v));
 menuCiz();
 };
 });
 menu.querySelectorAll(".sd-cubuk").forEach(function(c){
 c.oninput=function(){
-ayar[c.dataset.a]=Number(c.value);
-try{ localStorage.setItem("konfetiSakinAyar",JSON.stringify(ayar)); }catch(e2){}
-if(c.dataset.a==="oran")pusYukle();
+ayarDegistir(c.dataset.a,Number(c.value));
 menuCiz();
 };
 });
