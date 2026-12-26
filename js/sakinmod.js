@@ -5,7 +5,7 @@
    Açılma türü: net, puslu (açılan yer puslu resimden, images/sakin/<ad>-pus.webp) ya da karma (önce net yayılır,
    0,6 sn sonra 1,6 sn'de puslanır). Puslu resim seçili görünüm ve orandan (images/sakin/<ad>-sade2.webp gibi). Her kelime, harf sayısına göre tablonun ALAN_ORANI × kat yüzdesini açar; tablo, seçilen
    aralıkta (varsayılan %70–75) tabloya özel rastgele bir yüzdeye ulaşınca o kelimeyle tamamlanır.
-   Bu modda jokerin canı yok: hiç bitmez (5 harf kuralı aynı).
+   Bu modda jokerin canı yok: hiç bitmez; jokerli kelime 2 harften itibaren geçerli. Joker penceresinde "Harfleri yenile".
 
    Oyun ekranı, harfler ve kurallar oyunun kendisinden: harfler düellonun motoruyla (tur.js motorKur, shared/oyun.js),
    tohum telefonda, zorluk 0–30. Oyun dili değişince yarım tablo yeni dilde yeni harflerle sürer (açılan yerler kalır). Taşlar, kutu, düğmeler, joker klavyesi ve mesajlar oyundaki gibi; taşların inmesi, renk damlaları, bitiş gösterisi ve sesler bu modun kendisinin (aşağıda "Gösteri ve sesler").
@@ -130,6 +130,8 @@ stil.textContent=
 "#sakinTablo{display:none;}"
 +"body.sakin-mod #wordGameContent:not([style*=\"none\"]){height:calc((100dvh - var(--ust-alan)) / var(--k) - 35px - env(safe-area-inset-bottom, 0px) / var(--k));min-height:0;box-sizing:border-box;padding-bottom:calc(var(--oyun-g) * 0.04);}"
 +"body.sakin-mod #wordGameContent > *{flex:none;}"
++"#sakinHarfYenile{display:none;}"
++"body.sakin-mod #sakinHarfYenile{display:block;margin:1.6em auto 0;padding:0.55em 1.4em;border-radius:0.7em;background:#ff7a1a;color:#fff;font-weight:800;font-size:0.9rem;box-shadow:0 0.2em 0 #c95500;}"
 +"body.sakin-mod #sakinTablo{display:block;position:relative;flex:0 1 calc(var(--oyun-g) * 0.8);min-height:calc(var(--oyun-g) * 0.12);width:100%;border-radius:calc(var(--oyun-g) * 0.046);overflow:hidden;"
 +"background:repeating-linear-gradient(0deg,#b9a98a1c 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#b9a98a1c 0 1px,transparent 1px 3px),#faf6ec;box-shadow:0 calc(var(--oyun-g) * 0.01) calc(var(--oyun-g) * 0.04) #203a6630;}"
 +"body.sakin-mod #wordCards .card.joker .tile-life{display:none !important;}"
@@ -484,6 +486,7 @@ if(aktifMotor && aktifMotor.sakin)aktifMotor=null;
 let kurNo=0;
 function kur(yeniTur){
 jokerSinirsiz=true;
+jokerEnAz=2;
 const no=++kurNo;
 motorKur("sakin",0,{dil:d.dil,tohum:d.tohum,acilisTohumu:d.tohum,zorluk:d.zorluk,turnuva:false,hamleler:d.hamleler,cikisHakki:false,kalanSaniye:0},false).then(function(){
 if(no!==kurNo || !modAcik){
@@ -506,7 +509,10 @@ taslarInsin();
 let jokerSinirsiz=false;
 const T=window.KonfetiOyun.Tahta.prototype, eskiKelimeYaz=T.kelimeYaz;
 T.kelimeYaz=function(){
-if(jokerSinirsiz)this.taslar.forEach(function(t){ if(t.harf===window.KonfetiOyun.JOKER)t.can=1e9; });
+if(jokerSinirsiz){
+this.taslar.forEach(function(t){ if(t.harf===window.KonfetiOyun.JOKER)t.can=1e9; });
+this.jokerEnAz=2;   // bu modda jokerli kelime 2 harften itibaren (kayıttan yeniden oynatırken de)
+}
 return eskiKelimeYaz.apply(this,arguments);
 };
 
@@ -575,6 +581,7 @@ kartKaydi();
 modAcik=false;
 aktif=false;
 jokerSinirsiz=false;
+jokerEnAz=5;
 document.body.classList.remove("sakin-mod","sakin-bitti");
 son.hidden=true;
 motorBirak();
@@ -991,8 +998,57 @@ if(!aktif)return eskiDagit.apply(this,arguments);
 renderWordCards();
 updateWordOperationText();
 olcekOlc();
+if(yenilenenler){
+// Harfleri yenile: eski harfler düşer, yenileri iner; joker yerinde kalır
+let l=yenilenenler;
+yenilenenler=null;
+taslarYenile(l).then(bitince);
+return;
+}
 taslarInsin().then(bitince);
 };
+
+/* ---------- Harfleri yenile (joker penceresinde) ----------
+   Tablo ve açılan yerler kalır, harfler yeni tohumla baştan gelir, bulunan kelimeler sıfırlanır. Eski motor yeni kayda
+   yazılmaz; yenileme hemen kaydedilir. */
+let yenilenenler=null;   // düşecek eski taşların kopyaları (jokersiz)
+let yenileDugmesi=document.createElement("button");
+yenileDugmesi.id="sakinHarfYenile";
+yenileDugmesi.textContent="Harfleri yenile";
+yenileDugmesi.onclick=function(){ sakinHarfleriYenile(); };
+document.getElementById("miniKeyboard").after(yenileDugmesi);
+
+window.sakinHarfleriYenile=function(){
+if(!aktif || !d || d.bitti || inis)return;
+cancelJokerPick();
+wordSequence=[];
+wordTiles.forEach(function(t){ t.used=false; });
+updateWordOperationText();
+yenilenenler=Array.from(document.querySelectorAll("#wordCards .card")).filter(function(e){ return !e.classList.contains("joker"); })
+.map(function(e){ return {e:e.cloneNode(true),sol:e.offsetLeft,ust:e.offsetTop,gen:e.offsetWidth,boy:e.offsetHeight,r:kutu(e)}; });
+motorBirak();   // eski motorun hamleleri yeni harflere yazılmasın
+d.tohum=window.KonfetiOyun.yeniTohum();
+d.zorluk=ras(31);
+d.hamleler=[];
+ist().yenile=(ist().yenile||0)+1;
+sakla();
+kur(true);
+};
+
+// eski harfler düşer, yeni harfler (joker hariç) yukarıdan iner
+function taslarYenile(eskiler){
+if(hareketAz)return Promise.resolve();
+inis=true;
+eskiler.forEach(dusur);
+let h=innerHeight;
+Array.from(document.querySelectorAll("#wordCards .card")).filter(function(e){ return !e.classList.contains("joker"); }).forEach(function(e){
+let r=kutu(e);
+insin(e,(r.bottom+20)/uiK,300+(1-r.top/h)*550+ras(110),620);
+});
+return new Promise(function(bitti){
+sonra(function(){ inis=false; bitti(); },1250);
+});
+}
 
 // canı biten taşın kopyası dönerek aşağı düşer (oyun taşları yeniden çizse de sürsün diye taşların dışındaki bir kutuda)
 function dusur(x){
@@ -1240,7 +1296,7 @@ x.fillStyle="#3a1c0c";x.fillRect(-b*.07,-b*.55,b*.14,b*1.15);x.restore();
 try{ Object.assign(ayar,JSON.parse(localStorage.getItem("konfetiSakinAyar")||"{}")); }catch(e){}
 
 function ist(){
-if(!d.ist)d.ist={sure:0,ara:0,enAra:0,kelime:0,harf:0,yanlis:0,jokerKisa:0,kar:0};
+if(!d.ist)d.ist={sure:0,ara:0,enAra:0,kelime:0,harf:0,yanlis:0,kar:0,yenile:0};
 return d.ist;
 }
 
@@ -1285,8 +1341,8 @@ let satirlar=[
 ["Ortalama kelime uzunluğu",x.kelime ? (x.harf/x.kelime).toFixed(1).replace(".",",") : "-"],
 ["İki kelime arası en uzun",sureYazi(Math.max(x.enAra,x.ara))],
 ["Geçersiz kelime",x.yanlis],
-["Kısa kelimede joker denemesi",x.jokerKisa],
-["Karıştıra basma",x.kar]
+["Karıştıra basma",x.kar],
+["Harf yenileme",x.yenile||0]
 ];
 document.getElementById("sdBilgi").innerHTML=satirlar.map(function(a){ return "<dt>"+a[0]+"</dt><dd>"+a[1]+"</dd>"; }).join("");
 menu.querySelectorAll(".sd-ayar").forEach(function(g){
@@ -1342,7 +1398,6 @@ let menuEskiCheckWord=window.checkWord;
 window.checkWord=function(){
 if(!aktif || !d || d.bitti || resultRecorded || !wordSequence.length)return menuEskiCheckWord.apply(this,arguments);
 let kelime=wordSequence.map(function(q){ return q.value; }).join("");
-let jokerli=wordSequence.some(function(q){ return q.isJoker; });
 let onceki=wordFound.size, zaten=wordFound.has(kelime);
 menuEskiCheckWord.apply(this,arguments);
 if(wordSequence.length)return;   // yeni harf bekleniyor; kontrol sonra yeniden çağrılır
@@ -1353,7 +1408,6 @@ x.harf+=kelime.length;
 x.enAra=Math.max(x.enAra,x.ara);
 x.ara=0;
 }
-else if(jokerli && kelime.length<5)x.jokerKisa++;
 else if(!zaten)x.yanlis++;
 };
 

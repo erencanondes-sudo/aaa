@@ -4411,6 +4411,8 @@ updateWordOperationText();
 }
 
 
+let jokerEnAz=5;   // jokerli kelimenin en az harf sayısı (Gizli Tablo'da 2)
+
 function cancelJokerPick(){
 
 document.getElementById("jokerModal").style.display="none";
@@ -4672,7 +4674,7 @@ let guess=wordSequence.map(s=>s.value).join("");
 let usedJoker=wordSequence.some(s=>s.isJoker);
 let usedIndices=wordSequence.map(s=>s.index);
 
-if(usedJoker && guess.length<5){
+if(usedJoker && guess.length<jokerEnAz){
 document.getElementById("wordMessage").innerHTML="Joker sadece 5 harf ve üzeri kelimelerde kullanılabilir.";
 playErrorSound();
 flashWordCards(usedIndices,"error",250);

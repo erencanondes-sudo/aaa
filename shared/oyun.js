@@ -277,7 +277,7 @@ jokerKullanildi=true;
 else kelime+=t.harf;
 }
 
-if(jokerKullanildi && kelime.length<5)return {tamam:false,sebep:"joker-kisa"};
+if(jokerKullanildi && kelime.length<(this.jokerEnAz||5))return {tamam:false,sebep:"joker-kisa"};   // jokerEnAz: yalnız Gizli Tablo verir (telefonda)
 if(this.bulunanlar.has(kelime))return {tamam:false,sebep:"bulundu",kelime:kelime};
 if(!sozluk.has(kelime))return {tamam:false,sebep:"sozlukte-yok",kelime:kelime};
 
