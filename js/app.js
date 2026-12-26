@@ -5300,6 +5300,27 @@ playClickSoundBack();
 });
 
 
+/* Android geri tuşu (uygulamada): geçmiş varsa sayfadaki geri gibi çalışır. Geçmiş bitmişse (Android bazı geçmiş kayıtlarını
+   atlayabiliyor) uygulama kapanmaz: açık pencere kapanır ya da ana sayfaya dönülür; yalnız ana sayfada uygulama kapanır. */
+if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App){
+window.Capacitor.Plugins.App.addListener("backButton",function(e){
+if(e && e.canGoBack){
+window.history.back();
+return;
+}
+let modalEl=document.getElementById("detailModalOverlay");
+if(modalEl && modalEl.style.display==="flex"){
+hideDetailModal();
+return;
+}
+if(document.getElementById("homeScreen").style.display!=="block"){
+geriAnimasyonu(goHome);
+return;
+}
+window.Capacitor.Plugins.App.exitApp();
+});
+}
+
 window.addEventListener("popstate",function(e){
 
 if(ignoreNextModalPopstate){

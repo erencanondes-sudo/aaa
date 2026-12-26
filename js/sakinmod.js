@@ -665,6 +665,7 @@ b.disabled=kayitli;
 /* Tablo telefona indirilir: JPEG, tablonun asıl boyunda, sağ alt köşede tam ekrandaki gibi küçük yarı saydam "Konfeti" */
 window.sakinKaydet=function(){
 if(!resim.naturalWidth || d.kaydedildi)return;
+if(!confirm("Tablo resmi telefonuna kaydedilsin mi?"))return;
 let k=document.createElement("canvas");
 k.width=resim.naturalWidth;
 k.height=resim.naturalHeight;
