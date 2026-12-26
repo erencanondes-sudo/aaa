@@ -263,6 +263,7 @@ let alt=document.getElementById("anaSakinAlt");
 if(!alt)return;
 let k=null;
 try{ k=JSON.parse(localStorage.getItem("konfetiSakinKart")||"null"); }catch(e){}
+if(k && k.set!==2)k=null;   // eski tablo listesinin kaydı (sakinmod.js TABLO_SETI): kart ilk resme döner
 let hap=document.getElementById("anaSakinHap");
 if(!k){ alt.textContent="Tablonu aç"; hap.textContent="Başla"; }
 else if(k.bitti){ alt.textContent="Yeni tablo"; hap.textContent="Başla"; }
