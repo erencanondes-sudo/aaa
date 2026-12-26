@@ -21,7 +21,8 @@ async function motorKur(oyunId,idx,v,duello){
 
 let O=window.KonfetiOyun;
 let dil=v.dil || "tr";
-let sozluk=await sozlukYukle(dil);
+let liste=v.turnuva ? dil : sozlukDili(dil);   // kişisel turnuvada oyunun dilinin listesi; düelloda ve diğerlerinde oyuncunun (Türkçe 2)
+let sozluk=await sozlukYukle(liste);
 
 let sira=new O.HarfSirasi(v.tohum,v.zorluk,dil);
 let acilis=await O.acilisTahtasi(v.acilisTohumu,v.zorluk,v.turnuva,dil);
@@ -37,7 +38,7 @@ tahta.kelimeYaz(h.yerler,h.joker,sozluk);
 await sira.hazirla(8);
 
 aktifMotor={oyunId:oyunId,idx:idx,tahta:tahta,sira:sira,hamleler:v.hamleler.slice(),duraklatildi:false,cikisHakki:v.cikisHakki,harfler:acilisHarfleri,
-duello:duello,n:v.n,acik:v.acik,bitis:v.bitis,dil:dil,sozluk:sozluk};
+duello:duello,n:v.n,acik:v.acik,bitis:v.bitis,dil:dil,liste:liste,sozluk:sozluk};
 
 return v.kalanSaniye;
 

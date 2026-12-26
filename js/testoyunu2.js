@@ -102,7 +102,7 @@ newGame({motor:true,yeniTur:true,resumeTime:SURE});
 let eskiNewGame=newGame;
 window.newGame=function(presetData){
 aktif=!!(presetData && presetData.motor && aktifMotor && aktifMotor.test2);
-kayit=aktif ? {dil:aktifMotor.dil,tohum:aktifMotor.test2.tohum,zorluk:aktifMotor.test2.zorluk,acilis:aktifMotor.test2.acilis,
+kayit=aktif ? {dil:aktifMotor.liste,tohum:aktifMotor.test2.tohum,zorluk:aktifMotor.test2.zorluk,acilis:aktifMotor.test2.acilis,
 dizilis:"-",karistirma:[],kelimeler:[],gecersiz:[]} : null;
 ilkHarf=null;
 bitis=null;
@@ -305,10 +305,10 @@ function liste(x){ return Array.isArray(x) ? x : []; }
 
 function oyunMetni(o,no,sozluk){
 o=o || {};
-let paket=window.KonfetiOyun.DILLER[o.dil];
+
 let onbellek={};
 let satirlar=[];
-satir(satirlar,function(){ return "Test2 "+no+" | "+(paket ? paket.ad : yaz(o.dil))+" | Çetrefilli | "+yaz(o.sure)+" sn | puan "+yaz(o.puan)+" | "+tarihYaz(o.tarih)+" | "+yaz(o.surum); });
+satir(satirlar,function(){ return "Test2 "+no+" | "+(o.dil ? sozlukDiliAdi(o.dil) : yaz(o.dil))+" | Çetrefilli | "+yaz(o.sure)+" sn | puan "+yaz(o.puan)+" | "+tarihYaz(o.tarih)+" | "+yaz(o.surum); });
 satir(satirlar,function(){ return "Tohum: "+yaz(o.tohum)+" | Zorluk: "+yaz(o.zorluk); });
 satir(satirlar,function(){ return "Bitiş: "+bitisYaz(o.bitis); });
 satir(satirlar,function(){ return "Açılış: "+tasYaz(o.acilis)+" | olası "+olasiSay(sozluk,o.acilis,onbellek); });
@@ -341,7 +341,7 @@ let metin="";
 function tamam(){ yazi.textContent=metin ? "Kopyalandı" : "Kayıtlı test yok"; setTimeout(function(){ yazi.textContent=eskiYazi; },1500); }
 if(!secilen.length){ tamam(); return; }
 yazi.textContent="Hazırlanıyor…";
-let diller=Array.from(new Set(secilen.map(function(o){ return o && o.dil; }))).filter(function(d){ return window.KonfetiOyun.DILLER[d]; });
+let diller=Array.from(new Set(secilen.map(function(o){ return o && o.dil; }))).filter(function(d){ return window.KonfetiOyun.DILLER[d] || d==="tr2"; });
 let sozlukler={};
 diller.reduce(function(onceki,dil){
 return onceki.then(function(){ return sozlukYukle(dil); }).then(function(s){ sozlukler[dil]=s; });

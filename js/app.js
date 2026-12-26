@@ -2726,19 +2726,34 @@ let p=sunucuDurumu && sunucuDurumu.profil;
 let goster=!!(p && currentUser && !currentUser.isGuest);
 document.getElementById("oyunDiliAyari").style.display=goster ? "block" : "none";
 if(!goster)return;
+let tr2=turkce2();
 Object.keys(window.KonfetiOyun.DILLER).forEach(function(d){
-document.getElementById("oyunDili"+d.charAt(0).toUpperCase()+d.slice(1)+"Btn").classList.toggle("active",oyunDili()===d);
+document.getElementById("oyunDili"+d.charAt(0).toUpperCase()+d.slice(1)+"Btn").classList.toggle("active",oyunDili()===d && !(d==="tr" && tr2));
 });
+document.getElementById("oyunDiliTr2Btn").classList.toggle("active",tr2);
 }
 
+/* dil "tr2": sunucuda oyun dili Türkçe, bu telefonda Türkçe 2 listesi */
 function oyunDiliSec(dil){
 let p=sunucuDurumu && sunucuDurumu.profil;
-if(!p || oyunDili()===dil)return;
-sunucu("profil/oyun-dili",{dil:dil}).then(function(v){
+if(!p || !currentUser)return;
+let tr2=dil==="tr2", hedef=tr2 ? "tr" : dil;
+let listeyiYaz=function(){
+try{
+if(tr2)localStorage.setItem("konfetiTurkce2_"+currentUser.uid,"1");
+else localStorage.removeItem("konfetiTurkce2_"+currentUser.uid);
+}catch(e){}
+oyunDiliAyariniCiz();
+sozlukYukle(sozlukDili(oyunDili()));
+};
+if(oyunDili()===hedef){
+if(tr2!==turkce2())listeyiYaz();
+return;
+}
+sunucu("profil/oyun-dili",{dil:hedef}).then(function(v){
 p.gameLang=v.gameLang;
 durumKaydet(sunucuDurumu);
-oyunDiliAyariniCiz();
-sozlukYukle(v.gameLang);
+listeyiYaz();
 }).catch(function(e){
 showTopNotification(hataMetni(e));
 });
@@ -3520,6 +3535,24 @@ let p=sunucuDurumu && sunucuDurumu.profil;
 return (p && p.gameLang) || "tr";
 }
 
+/* Türkçe 2 (deneme dili): her şeyde Türkçe (sunucuda oyun dili "tr"), yalnız kelime listesi ayrı (diller/tr2-kelimeler.js).
+   Seçim bu telefonda, oyuncu başına saklanır. Turnuvada Türkçe listesi geçerlidir. */
+function turkce2(){
+try{ return !!(currentUser && oyunDili()==="tr" && localStorage.getItem("konfetiTurkce2_"+currentUser.uid)==="1"); }catch(e){ return false; }
+}
+
+// Kelime listesinin dili: Türkçe 2 oyuncusunda Türkçe yerine Türkçe 2 listesi
+function sozlukDili(dil){
+return dil==="tr" && turkce2() ? "tr2" : dil;
+}
+
+// Kayıtlarda görünen dil adı (Türkçe 2 bir oyun paketi değil, yalnız kelime listesi)
+function sozlukDiliAdi(dil){
+if(dil==="tr2")return "Türkçe 2";
+let p=window.KonfetiOyun.DILLER[dil];
+return p ? p.ad : dil;
+}
+
 let aktifDil="tr";
 
 function aktifPaket(){
@@ -3543,11 +3576,11 @@ const SOZLUKLER={};           // yüklenen sözlükler (dil → sıralı metin �
 const SOZLUK_YUKLENIYOR={};
 let dictionaryPendingAction=null;
 
-/* Bellekte yalnız oyun dilinin ve istenen dilin (başka dilde süren oyun için) sözlüğü kalır; ötekiler bırakılır.
+/* Bellekte yalnız oyuncunun kelime listesi ve istenen dilin (başka dilde süren oyun için) sözlüğü kalır; ötekiler bırakılır.
    Bırakılan sözlüğü kullanan oyun açıksa, o oyun bitene kadar bellekte kalır. */
 function sozlukleriBirak(dil){
 for(let d in SOZLUKLER){
-if(d!==dil && d!==oyunDili()){ delete SOZLUKLER[d]; delete SOZLUK_YUKLENIYOR[d]; }
+if(d!==dil && d!==sozlukDili(oyunDili())){ delete SOZLUKLER[d]; delete SOZLUK_YUKLENIYOR[d]; }
 }
 }
 
@@ -3578,9 +3611,9 @@ document.body.appendChild(s);
 return SOZLUK_YUKLENIYOR[dil];
 }
 
-/* Sözlük henüz gelmediyse işlemi bekletir, gelince son istenen işlemi çalıştırır (dil verilmezse oyuncunun oyun dili) */
+/* Sözlük henüz gelmediyse işlemi bekletir, gelince son istenen işlemi çalıştırır (dil verilmezse oyuncunun kelime listesi) */
 function waitForDictionary(fn,ctx,args,dil){
-dil=dil || oyunDili();
+dil=dil || sozlukDili(oyunDili());
 if(SOZLUKLER[dil])return false;
 dictionaryPendingAction=function(){ fn.apply(ctx,args); };
 document.getElementById("dictionaryLoading").style.display="flex";
@@ -3596,7 +3629,7 @@ return true;
 /* Oyun dilinin sözlüğü açılış bitince yüklenir; gelince bütün dillerin sözlükleri arka planda telefona indirilir
    (service worker önbelleği). Uygulamada (APK) sözlükler zaten içinde olduğu için indirilmez. */
 acilistanSonra(function(){
-sozlukYukle(oyunDili()).then(function(){
+sozlukYukle(sozlukDili(oyunDili())).then(function(){
 if(window.Capacitor || !navigator.serviceWorker)return;
 navigator.serviceWorker.ready.then(function(k){
 if(k.active)k.active.postMessage({t:"sozlukler",diller:Object.keys(window.KonfetiOyun.DILLER)});
@@ -4992,10 +5025,12 @@ let wordRevealToken=null;
 
 
 function newGame(presetData){
-let dil=(presetData && presetData.motor && aktifMotor) ? aktifMotor.dil : oyunDili();
-if(waitForDictionary(newGame,this,arguments,dil))return;
+let motorlu=!!(presetData && presetData.motor && aktifMotor);
+let dil=motorlu ? aktifMotor.dil : oyunDili();
+let liste=motorlu ? (aktifMotor.liste || dil) : sozlukDili(dil);   // kelime listesi (Türkçe 2 ayrı liste)
+if(waitForDictionary(newGame,this,arguments,liste))return;
 aktifDil=dil;
-DICTIONARY=SOZLUKLER[dil];
+DICTIONARY=SOZLUKLER[liste];
 
 challengeRoundReady=false;
 
