@@ -900,21 +900,22 @@ k.width=Math.round(W*o);
 k.height=Math.round(H*o);
 let c=k.getContext("2d");
 c.scale(o,o);
-// arka plan: tablonun bulanık hâli (ekrandaki gibi %22 taşan, ekranı kaplayan; kararmış)
-let ax=-W*.22, ay=-H*.22, aw=W*1.44, ah=H*1.44, r=Math.max(aw/resim.naturalWidth,ah/resim.naturalHeight);
+// arka plan: tablonun bulanık hâli, ekrandaki gibi reklam dahil bütün ekrana göre %22 taşan, reklam boyu kadar yukarı kaymış;
+// resim hikâye için uzadıysa altta da kaplar. Canvas'ta filter ve gölgeler ölçekten etkilenmediği için o ile çarpılır.
+let ax=-W*.22, ay=-innerHeight*.22-ust, aw=W*1.44, ah=Math.max(innerHeight*1.44,H-ay+innerHeight*.22), r=Math.max(aw/resim.naturalWidth,ah/resim.naturalHeight);
 let iw=resim.naturalWidth*r, ih=resim.naturalHeight*r;
 c.fillStyle="#2b2118";
 c.fillRect(0,0,W,H);
 c.save();
-c.filter="blur("+(W*.07)+"px) brightness(.85)";
+c.filter="blur("+(W*.07*o)+"px) brightness(.85)";
 c.drawImage(resim,ax+(aw-iw)/2,ay+(ah-ih)/2,iw,ih);
 c.restore();
 // tablo: yuvarlak köşeli, gölgeli
 let kose=tw*.046;
 c.save();
 c.shadowColor="rgba(0,0,0,0.4)";
-c.shadowBlur=1.6*rem;
-c.shadowOffsetY=0.4*rem;
+c.shadowBlur=1.6*rem*o;
+c.shadowOffsetY=0.4*rem*o;
 c.beginPath();
 c.roundRect(tx,ty,tw,th,kose);
 c.fillStyle="#000";
@@ -930,8 +931,8 @@ c.restore();
 // hikâye kartı
 c.save();
 c.shadowColor="rgba(0,0,0,0.27)";
-c.shadowBlur=1.2*rem;
-c.shadowOffsetY=0.3*rem;
+c.shadowBlur=1.2*rem*o;
+c.shadowOffsetY=0.3*rem*o;
 c.beginPath();
 c.roundRect(kartX,kartY,kartW,kartH,0.85*K*rem);
 c.fillStyle="rgba(255,253,246,0.88)";
@@ -945,7 +946,9 @@ bSat.forEach(function(l){ c.fillText(l,kartX+pad2,y); y+=bBoy*1.25; });
 y+=0.35*bBoy;
 c.font=pFont;
 pSat.forEach(function(l){ c.fillText(l,kartX+pad2,y+(satir-pBoy)/2); y+=satir; });
-konfetiYaz(c,W-kSag,H-kAlt,kBoy);
+// "Konfeti" ölçeksiz tuvale gerçek boyda yazılır (gölgesi de ölçeğe uysun)
+c.setTransform(1,0,0,1,0,0);
+konfetiYaz(c,(W-kSag)*o,(H-kAlt)*o,kBoy*o);
 return k;
 }
 
