@@ -16,6 +16,8 @@ EDİNİŞ  | ben, Test2 20
 MALLI   | ben, Test2 21
 MERSİ   | kardeş, Test 13
 DA      | kardeş, Test 2 (bağlaç)
+VİNİL   | kardeş, Test2 18
+KOLİN   | kardeş, Test2 13
 
 TDK'ya bakılanlar (22.12.2026)
 SAMYELİ | ben, Test 7 | ayrı yazılıyor: "sam yeli"
@@ -41,6 +43,10 @@ RASİM   | kardeş, Test 13
 SİNAN   | kardeş, Test 17
 SİNEM   | kardeş, Test 17
 MİDAS   | kardeş, Test 17
+AYŞE    | kardeş, Test2 11
+KORAY   | kardeş, Test2 9
+RÜŞTÜ   | kardeş, Test2 10
+TOKİ    | kardeş, Test2 8
 
 Fiil kökü / çekimli (sözlükte yok; çekim konusu için)
 SAT     | kardeş, Test 6
@@ -49,3 +55,9 @@ SÜR     | kardeş, Test 13
 KALMIŞ  | kardeş, Test 15
 SİL     | kardeş, Test 18
 KATIL   | kardeş, Test 20
+GİT     | kardeş, Test2 17
+SİL     | kardeş, Test2 13 (iki kez)
+KON     | kardeş, Test2 13
+KOŞ     | kardeş, Test2 8
+YAŞAR   | kardeş, Test2 14
+ELE     | kardeş, Test2 13 (yönelme)
