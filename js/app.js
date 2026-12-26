@@ -5076,8 +5076,11 @@ score=0;
 resultRecorded=false;
 gameActive=true;
 
+let hemen=!!(presetData && presetData.hemen);   // yalnız Gizli Tablo verir: "Oyun hazırlanıyor" ekranı ve 600 ms bekleme yok
+if(!hemen){
 document.getElementById("wordGameContent").style.display="none";
 document.getElementById("loading").style.display="flex";
+}
 
 document.getElementById("wordMessage").innerHTML="";
 document.getElementById("wordOperation").innerHTML="Harf seçiniz";
@@ -5089,6 +5092,11 @@ document.getElementById("wordTimeBar").style.width="100%";
 document.getElementById("wordCards").innerHTML="";
 document.getElementById("showWordsBtn").style.display="none";
 document.getElementById("wordsBox").innerHTML="";
+
+if(hemen){
+startWordRound(presetData);
+return;
+}
 
 setTimeout(()=>{
 

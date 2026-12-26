@@ -160,6 +160,9 @@ stil.textContent=
 +"body.sakin-kaydet-yok .sakin-kaydet{display:none !important;}"
 +".sakin-kaydet:disabled{opacity:.75;}"
 +"body.sakin-mod .word-info-bottom{height:calc(var(--oyun-g) * 0.13);}"
+/* "Yükleniyor..." yazısı (kaldırmak için bu üç satır silinir) */
++"body.sakin-yukleniyor .word-info-bottom{position:relative;}body.sakin-yukleniyor .word-info-bottom > *,body.sakin-yukleniyor #wordOperation{visibility:hidden !important;}"
++"body.sakin-yukleniyor .word-info-bottom::after{content:'Yükleniyor...';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;color:#64748b;}"
 +"body.sakin-bitti .word-info-bottom > div:not(#sakinBittiSatiri),body.sakin-bitti #wordMessage{display:none !important;}"
 +"body.sakin-bitti .word-info-bottom > #sakinBittiSatiri{display:flex;flex:1;width:auto;height:100%;flex-direction:row;align-items:center;justify-content:center;gap:calc(var(--oyun-g) * 0.04);}"
 +"#sakinBittiSatiri button{height:calc(var(--oyun-g) * 0.105);padding:0 calc(var(--oyun-g) * 0.06);border-radius:calc(var(--oyun-g) * 0.03);font-weight:800;font-size:calc(var(--oyun-g) * 0.045);color:#fff;}"
@@ -461,6 +464,7 @@ if(!kayitli)yeniDurum();
 // Oyun dili değiştiyse ya da yarım tablo eski joker kuralıyla başladıysa harfler yenilenir; tablo ve açılan yerler kalır
 else if(!d.bitti && (d.dil!==oyunDili() || (d.surum||1)<SURUM))harfleriYenile();
 tabloAc();
+hazirlik();
 // Bitmiş tablo da oyun ekranında açılır: tablo tam, mesajın yerinde "Yeni tablo" ve "Kaydet"
 kur(!kayitli || !d.hamleler.length);
 };
@@ -473,8 +477,40 @@ if(d && d.bitti)kartKaydi();   // biten tablo kartta kalsın (yeni tabloda kelim
 yeniDurum();
 sakla();
 tabloAc();
+hazirlik();
 kur(true);
 };
+
+/* Açılışta ve "Yeni tablo"da harfler hazırlanırken: oyun ekranı hemen görünür (tablo ve düğmeler yerinde, harflerin yeri boş),
+   mesaj satırında "Yükleniyor..." yazar. Bu sırada düğmeler bir şey yapmaz (bekliyor()). Önceki oyunun bekleyen açılışı iptal edilir. */
+function hazirlik(){
+gameSessionToken++;
+revealSessionToken++;
+clearInterval(timer);
+gameActive=false;
+resultRecorded=true;
+aktif=false;
+wordTiles=[];
+wordSequence=[];
+stopWordTargetConfettiRain();
+clearAllConfetti();
+seruvenOyunu=null;
+seruvenGorunumu(false);
+document.getElementById("loading").style.display="none";
+document.getElementById("wordGameContent").style.display="block";
+document.getElementById("wordCards").innerHTML="";
+document.getElementById("wordMessage").innerHTML="";
+document.getElementById("showWordsBtn").style.display="none";
+document.getElementById("wordsBox").innerHTML="";
+document.body.classList.remove("sakin-bitti");
+document.body.classList.add("sakin-mod","sakin-yukleniyor");
+}
+
+/* Harfler hazırlanırken (açılış, yeni tablo, harf yenileme) oyun düğmeleri bir şey yapmaz */
+let yenileniyor=false;
+function bekliyor(){
+return yenileniyor || document.body.classList.contains("sakin-yukleniyor");
+}
 
 /* Bu modun motoru bırakılır (yeni motor hazır olana kadar kayıt eski hamleleri yazmaz) */
 function motorBirak(){
@@ -495,7 +531,13 @@ return;
 }
 aktifMotor.sakin=true;
 sakinMotorHazir(aktifMotor);
-newGame({motor:true,yeniTur:yeniTur});
+document.body.classList.remove("sakin-yukleniyor");
+yenileniyor=false;
+newGame({motor:true,yeniTur:yeniTur,hemen:true});
+// Mesaj satırı harfler inerken de görünür
+let mesaj=document.getElementById("wordMessage");
+mesaj.style.visibility="visible";
+mesaj.innerHTML="Harflerden kelime türetiniz!";
 // Yeni turda taşlar dağıtılırken iner (animateWordInitialDeal); kayıttan dönüşte tahta kurulunca iner
 if(!yeniTur){
 olcekOlc();
@@ -582,7 +624,8 @@ modAcik=false;
 aktif=false;
 jokerSinirsiz=false;
 jokerEnAz=5;
-document.body.classList.remove("sakin-mod","sakin-bitti");
+document.body.classList.remove("sakin-mod","sakin-bitti","sakin-yukleniyor");
+yenileniyor=false;
 son.hidden=true;
 motorBirak();
 gameSessionToken++;   // tahta açılmadan çıkıldıysa oyunun bekleyen açılışı (600 ms sonra) çalışmasın
@@ -1000,9 +1043,8 @@ updateWordOperationText();
 olcekOlc();
 if(yenilenenler){
 // Harfleri yenile: eski harfler düşer, yenileri iner; joker yerinde kalır
-let l=yenilenenler;
-yenilenenler=null;
-taslarYenile(l).then(bitince);
+yenilenenler=false;
+taslarYenile().then(bitince);
 return;
 }
 taslarInsin().then(bitince);
@@ -1011,7 +1053,8 @@ taslarInsin().then(bitince);
 /* ---------- Harfleri yenile (joker penceresinde) ----------
    Tablo ve açılan yerler kalır, harfler yeni tohumla baştan gelir, bulunan kelimeler sıfırlanır. Eski motor yeni kayda
    yazılmaz; yenileme hemen kaydedilir. */
-let yenilenenler=null;   // düşecek eski taşların kopyaları (jokersiz)
+let yenilenenler=false;   // harfler yenilendi: yeni harfler dağıtılırken iner
+let yenileBasi=0;        // "Harfleri yenile"ye basılan an (iniş zamanlaması bu andan sayılır)
 let yenileDugmesi=document.createElement("button");
 yenileDugmesi.id="sakinHarfYenile";
 yenileDugmesi.textContent="Harfleri yenile";
@@ -1024,8 +1067,15 @@ cancelJokerPick();
 wordSequence=[];
 wordTiles.forEach(function(t){ t.used=false; });
 updateWordOperationText();
-yenilenenler=Array.from(document.querySelectorAll("#wordCards .card")).filter(function(e){ return !e.classList.contains("joker"); })
-.map(function(e){ return {e:e.cloneNode(true),sol:e.offsetLeft,ust:e.offsetTop,gen:e.offsetWidth,boy:e.offsetHeight,r:kutu(e)}; });
+// Eski harfler basılır basılmaz düşer (kopyaları); asılları yeni harfler gelene kadar görünmez, yerleri boş kalmaz
+yenileBasi=performance.now();
+yenileniyor=true;
+if(!hareketAz)inis=true;
+Array.from(document.querySelectorAll("#wordCards .card")).filter(function(e){ return !e.classList.contains("joker"); }).forEach(function(e){
+dusur({e:e.cloneNode(true),sol:e.offsetLeft,ust:e.offsetTop,gen:e.offsetWidth,boy:e.offsetHeight,r:kutu(e)});
+e.style.visibility="hidden";
+});
+yenilenenler=true;
 motorBirak();   // eski motorun hamleleri yeni harflere yazılmasın
 d.tohum=window.KonfetiOyun.yeniTohum();
 d.zorluk=ras(31);
@@ -1035,18 +1085,17 @@ sakla();
 kur(true);
 };
 
-// eski harfler düşer, yeni harfler (joker hariç) yukarıdan iner
-function taslarYenile(eskiler){
+// yeni harfler (joker hariç) yukarıdan iner; zamanlama basılan andan sayılır (eskiler o an düşmeye başladı)
+function taslarYenile(){
 if(hareketAz)return Promise.resolve();
 inis=true;
-eskiler.forEach(dusur);
-let h=innerHeight;
+let h=innerHeight, gecen=performance.now()-yenileBasi;
 Array.from(document.querySelectorAll("#wordCards .card")).filter(function(e){ return !e.classList.contains("joker"); }).forEach(function(e){
 let r=kutu(e);
-insin(e,(r.bottom+20)/uiK,300+(1-r.top/h)*550+ras(110),620);
+insin(e,(r.bottom+20)/uiK,Math.max(0,300+(1-r.top/h)*550+ras(110)-gecen),620);
 });
 return new Promise(function(bitti){
-sonra(function(){ inis=false; bitti(); },1250);
+sonra(function(){ inis=false; bitti(); },Math.max(0,1250-gecen));
 });
 }
 
@@ -1424,5 +1473,14 @@ return menuEskiHide.apply(this,arguments);
 };
 
 /* ===== Deneme menüsü sonu ===== */
+
+// Harfler hazırlanırken oyun düğmeleri ve taşlar bir şey yapmaz (en dıştaki sarmal; öteki oyunlarda bekliyor() hep yanlış)
+["checkWord","wordUndo","shuffleWordTiles","tapWordTile","startWordTileDrag"].forEach(function(ad){
+let eski=window[ad];
+window[ad]=function(){
+if(bekliyor())return;
+return eski.apply(this,arguments);
+};
+});
 
 })();
