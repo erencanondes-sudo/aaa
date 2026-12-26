@@ -4412,6 +4412,11 @@ updateWordOperationText();
 
 
 let jokerEnAz=5;   // jokerli kelimenin en az harf sayısı (Gizli Tablo'da 2)
+// Test oyunu ve Test 2'de de joker kuralı yok: 2 harften itibaren
+function jokerEnAzSimdi(){
+let b=document.body.classList;
+return (b.contains("test-oyunu") || b.contains("test2-oyunu")) ? 2 : jokerEnAz;
+}
 
 function cancelJokerPick(){
 
@@ -4674,7 +4679,7 @@ let guess=wordSequence.map(s=>s.value).join("");
 let usedJoker=wordSequence.some(s=>s.isJoker);
 let usedIndices=wordSequence.map(s=>s.index);
 
-if(usedJoker && guess.length<jokerEnAz){
+if(usedJoker && guess.length<jokerEnAzSimdi()){
 document.getElementById("wordMessage").innerHTML="Joker sadece 5 harf ve üzeri kelimelerde kullanılabilir.";
 playErrorSound();
 flashWordCards(usedIndices,"error",250);

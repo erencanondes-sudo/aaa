@@ -85,6 +85,7 @@ let tohum=window.KonfetiOyun.yeniTohum(), zorluk=zorlukCek(), dil=oyunDili();
 // Düellodaki gibi kurulur (tur.js motorKur); çıkış hakkı yok, sunucuya bağlanmaz
 motorKur("test2",0,{dil:dil,tohum:tohum,acilisTohumu:tohum,zorluk:zorluk,turnuva:false,hamleler:[],cikisHakki:false,kalanSaniye:SURE},false).then(function(){
 let m=aktifMotor;
+m.tahta.jokerEnAz=2;   // Test 2'de joker kuralı yok: 2 harften itibaren
 m.test2={tohum:tohum,zorluk:zorluk,acilis:taslar()};
 // Sıradan gelen yeni taşlar kaydedilir
 ["al","serbestAl"].forEach(function(ad){
