@@ -136,7 +136,7 @@ stil.textContent=
 +"#sakinJokerAlt button{padding:0.55em 1.2em;border-radius:0.7em;color:#fff;font-weight:800;font-size:0.9rem;}"
 +"#sakinHarfYenile{background:#ff7a1a;box-shadow:0 0.2em 0 #c95500;}"
 +"#sakinJokerKapat{background:#64748b;box-shadow:0 0.2em 0 #475569;}"
-+"body.sakin-mod #sakinTablo{display:block;position:relative;flex:0 1 calc(var(--oyun-g) * 0.8);min-height:calc(var(--oyun-g) * 0.12);width:100%;border-radius:calc(var(--oyun-g) * 0.046);overflow:hidden;"
++"body.sakin-mod #sakinTablo{display:block;position:relative;flex:0 1 calc(var(--oyun-g) * 0.875);min-height:calc(var(--oyun-g) * 0.12);width:min(calc(var(--oyun-g) * 1.094),calc(97.2vw / var(--k)));align-self:center;border-radius:calc(var(--oyun-g) * 0.0503);overflow:hidden;"
 +"background:repeating-linear-gradient(0deg,#b9a98a1c 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#b9a98a1c 0 1px,transparent 1px 3px),#faf6ec;box-shadow:0 calc(var(--oyun-g) * 0.01) calc(var(--oyun-g) * 0.04) #203a6630;}"
 +"body.sakin-mod #wordCards .card.joker .tile-life{display:none !important;}"
 +"#sakinKopyala{display:none;}"
@@ -153,7 +153,7 @@ stil.textContent=
 +"#sakinSon[hidden]{display:none;}"
 +"#sakinSon .arka{position:absolute;inset:-22%;width:144%;height:144%;object-fit:cover;filter:blur(7vw) brightness(.85);}"
 +"#sakinSon .on{position:absolute;object-fit:cover;box-shadow:0 .4em 1.6em #0006;}"
-+"#sakinCanli{position:absolute;pointer-events:none;animation:sakinBelir 1.5s 1s ease backwards;}"
++"#sakinCanli{position:absolute;object-fit:cover;pointer-events:none;animation:sakinBelir 1.5s 1s ease backwards;}"
 +"@keyframes sakinBelir{from{opacity:0;}}"
 +"#sakinSon span{position:absolute;right:4vw;bottom:calc(env(safe-area-inset-bottom) + 1.5vh);color:#ffffffd9;font-weight:800;font-size:0.9rem;letter-spacing:.06em;animation:sakinBelir 1.1s ease;}"
 +"#sakinSon .sakin-son-dugmeler{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 11vh);display:flex;justify-content:center;gap:4vw;animation:sakinCik .5s 2s ease backwards;}"
@@ -162,7 +162,7 @@ stil.textContent=
 +"#sakinSon .sakin-kapat{background:#ffffff2e;box-shadow:0 .2em 0 #00000040;}"
 +"#sakinBittiSatiri{display:none;}"
 +"body.sakin-kaydet-yok .sakin-kaydet{display:none !important;}"
-+"body.sakin-mod .word-info-bottom{height:calc(var(--oyun-g) * 0.13);}"
++"body.sakin-mod .word-info-bottom{height:calc(var(--oyun-g) * 0.105);}"
 +"#sakinMenuDugme{display:none;}"
 +"body.sakin-mod .word-info-bottom{position:relative;}"
 +"body.sakin-mod #sakinMenuDugme{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:calc(var(--oyun-g) * 0.011);position:absolute;right:0;top:0;width:calc(var(--oyun-g) * 0.17);height:100%;margin:0;padding:0;border:none;background:none;box-shadow:none;}"
@@ -181,7 +181,7 @@ stil.textContent=
 +"body.sakin-yukleniyor .word-info-bottom::after{content:'Yükleniyor...';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;color:#64748b;}"
 +"body.sakin-bitti .word-info-bottom > div:not(#sakinBittiSatiri),body.sakin-bitti #wordMessage{display:none !important;}"
 +"body.sakin-bitti .word-info-bottom > #sakinBittiSatiri{display:flex;flex:1;width:auto;height:100%;box-sizing:border-box;padding-right:calc(var(--oyun-g) * 0.17);flex-direction:row;align-items:center;justify-content:center;gap:calc(var(--oyun-g) * 0.03);}"
-+"#sakinBittiSatiri button{height:calc(var(--oyun-g) * 0.105);padding:0 calc(var(--oyun-g) * 0.04);border-radius:calc(var(--oyun-g) * 0.03);font-weight:800;font-size:calc(var(--oyun-g) * 0.042);color:#fff;white-space:nowrap;}"
++"#sakinBittiSatiri button{height:calc(var(--oyun-g) * 0.088);padding:0 calc(var(--oyun-g) * 0.04);border-radius:calc(var(--oyun-g) * 0.03);font-weight:800;font-size:calc(var(--oyun-g) * 0.042);color:#fff;white-space:nowrap;}"
 +"#sakinBittiSatiri .sakin-yeni{background:#44bd32;box-shadow:0 calc(var(--oyun-g) * 0.008) 0 #2f8a22;}"
 +"#sakinBittiSatiri .sakin-kaydet{background:#0088ff;box-shadow:0 calc(var(--oyun-g) * 0.008) 0 #0066c2;}"
 +"#sakinBittiSatiri .sakin-hikaye-ac{background:#8e5bd0;box-shadow:0 calc(var(--oyun-g) * 0.008) 0 #6a3fa6;}"
@@ -1387,14 +1387,15 @@ e.animate([{transform:"none"},{transform:"translateY("+((innerHeight-x.r.top+x.r
 
 /* ---------- Renk damlaları ---------- */
 // kelimenin taşlarından tabloya, açılacak yerin kendi renklerinde damlalar uçar; değdikleri yerden resim açılır
+// yerY: resimdeki yüksekliğin (0-1) ekrandaki yeri; kısa ekranda resim üstten ve alttan kırpıldığı için hesaba katılır
 function damlat(taslar,sec){
-const c=kutu(cerceve),m=taslar.length,dalgali=m>4,ust=Math.min.apply(null,taslar.map(function(r){ return r.top; })),B=taslar[0].width,l=[];
+const c=kutu(cerceve),yerY=function(o){ return c.top+Math.min(c.height,Math.max(0,c.height/2+(o-.5)*c.width*MH/MW)); },m=taslar.length,dalgali=m>4,ust=Math.min.apply(null,taslar.map(function(r){ return r.top; })),B=taslar[0].width,l=[];
 if(dalgali)for(let k=0,n=[20,32,46,62][Math.min(3,m-5)];k<n;k++)l.push({x:c.left+(k+.5)/n*c.width,y:ust+B*.3+Math.sin(k/n*9.4)*B*.25,gec:k/n*230,b:B*(.1+m*.01+Math.random()*.16)});
 else taslar.forEach(function(r){ for(let k=0;k<4;k++)l.push({x:r.left+r.width*(.25+Math.random()*.5),y:r.top+r.height*(.25+Math.random()*.5),gec:Math.random()*130,b:B*(.12+Math.random()*.13)}); });
 const sure=DAMLA(m)-(dalgali?230:130);
 l.forEach(function(a){
 const x=a.x,y=a.y,b=a.b;
-const i=sec[ras(Math.max(1,sec.length*(dalgali?.6:.3)|0))],e=document.createElement("i"),X=c.left+(i%MW+.5)/MW*c.width,Y=c.top+((i/MW|0)+.5)/MH*c.height,
+const i=sec[ras(Math.max(1,sec.length*(dalgali?.6:.3)|0))],e=document.createElement("i"),X=c.left+(i%MW+.5)/MW*c.width,Y=yerY(((i/MW|0)+.5)/MH),
 ox=dalgali?x+(X-x)*.25:(x+X)/2+(Math.random()-.5)*c.width*.35,oy=dalgali?Math.min(y,Y)-(y-Y)*.12+b:(y+Y)/2,
 T=function(x,y,s){ return "translate("+(x-b/2)+"px,"+(y-b/2)+"px) scale("+s+")"; };
 e.className="sakin-damla";
@@ -1406,7 +1407,7 @@ e.animate([{transform:T(x,y,.3),easing:"cubic-bezier(.2,.6,.5,1)"},{transform:T(
 for(let k=0;k<2;k++)su(.04,sure/1000+k*.07,DIZI[3+ras(4)]);
 if(dalgali){
 // halka: 5 ve 6 harfte bir, 7'de iki, 8'de üç; harf arttıkça genişler
-const v=DAMLA(m),i=sec[0],b=c.width*(.4+(m-5)*.2),Q="translate("+(c.left+(i%MW)/MW*c.width-b/2)+"px,"+(c.top+(i/MW|0)/MH*c.height-b/2)+"px)";
+const v=DAMLA(m),i=sec[0],b=c.width*(.4+(m-5)*.2),Q="translate("+(c.left+(i%MW)/MW*c.width-b/2)+"px,"+(yerY((i/MW|0)/MH)-b/2)+"px)";
 for(let k=0;k<Math.max(1,m-5);k++){
 const h=document.createElement("i");
 h.className="sakin-halka";
@@ -1459,7 +1460,7 @@ let yer="left:"+k.left+"px;top:"+k.top+"px;width:"+k.width+"px;height:"+k.height
 o.style.cssText=yer;
 canli.style.cssText=yer;
 canli.width=Math.round(k.width*y);
-canli.height=Math.round(k.height*y);
+canli.height=Math.round(k.width*MH/MW*y);   // resmin tam boyu; ikisi de aynı kırpılır (object-fit)
 if(son.classList.contains("hikayeli")){
 // Kart resmin hemen altında, düğmeler kartın altında; hepsi köşedeki "Konfeti" yazısının üstünde kalır
 let alt=son.querySelector(".sakin-alt"),kart=son.querySelector(".sakin-hikaye");
