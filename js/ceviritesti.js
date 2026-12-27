@@ -171,8 +171,8 @@ listeCiz();
 
 let stil=document.createElement("style");
 stil.textContent=
-"#ceviriTesti{position:fixed;inset:0;z-index:100001;background:#f1f5f9;color:#1e293b;overflow-y:auto;box-sizing:border-box;"
-+"padding:calc(env(safe-area-inset-top) + 0.8em) 4vw calc(env(safe-area-inset-bottom) + 2em);font-size:1rem;"
+"#ceviriTesti{position:fixed;inset:var(--ust-alan) 0 0;z-index:100001;background:#f1f5f9;color:#1e293b;overflow-y:auto;box-sizing:border-box;"
++"padding:0.8em 4vw calc(env(safe-area-inset-bottom) + 2em);font-size:1rem;"
 +"transform:translateY(100%);transition:transform .3s ease;visibility:hidden;}"
 +"#ceviriTesti.acik{transform:translateY(0);visibility:visible;}"
 +"#ceviriTesti .ct-ust{display:flex;align-items:center;justify-content:space-between;font-size:1.15em;margin-bottom:0.6em;}"

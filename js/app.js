@@ -145,7 +145,8 @@ window.addEventListener("offline",refreshOnlineDependentScreens);
 
 /* ===== EKRAN ÖLÇEĞİ (zoom) =====
    Referans: kullanılabilir yükseklik 806.2 px (oran 8.062), o zamanki reklam payı 100 px.
-   Reklam alanı (--ad-h) sabit; altındaki uygulama adı alanı (50 birim) ve geri kalan her şey aynı çarpanla ölçeklenir.
+   Reklam alanı (--ad-h) sabit; altındaki uygulama adı alanı (--serit-h) ve geri kalan her şey aynı çarpanla ölçeklenir.
+   Çarpan ad alanının eski boyuna (50 birim) göredir: alan 32'ye inince yazılar ve düğmeler büyümesin, yer sayfalara kalsın.
    (Sayfanın 14 birimlik üst boşluğu ad alanına geçti: ölçeklenen toplam 706.2 - 14)
    Çarpan = (kullanılabilir yükseklik - reklam alanı) / (referanstaki ölçeklenen toplam + ad alanı) */
 const UI_REF_SCALABLE=692.2;
@@ -297,6 +298,7 @@ const ANA_ARA_EK_MIN=-2;
 const ANA_ARA_EK_MAX=24;
 const ANA_OLCEK_MIN=0.8;
 const ANA_ALT_PAY=20;
+const ANA_PANEL_EK=18; // Panel1'in üstündeki boşluk (style.css --panel-ek): küçültme hesabına girmez, içindekiler yerinden oynamaz
 const ANA_SATIR_EK_MAX=0.5; // bir kart satırı içerik boyunun en fazla %50'si kadar uzar
 let anaAraEk=0,anaKartH=0,anaOlcek=1;
 
@@ -307,12 +309,13 @@ let game=document.querySelector(".game");
 if(!ana || !game || ana.style.display==="none")return;
 
 let k=uiK||1;
-let kartlar=ana.querySelectorAll(".ana-kart");
+let kartlar=ana.querySelectorAll(".ana-kart"),panel=ana.querySelector(".welcome");
 if(!kartlar.length)return;
 
 // Ölçüm eklemesiz yapılır: kartlar içerik boylarında, boşluklar eklemesiz, küçültme yok
 ana.style.setProperty("--kart-h","0px");
 ana.style.setProperty("--ara-ek","0px");
+panel.style.removeProperty("--panel-ek");
 ana.style.transform="";
 ana.style.transformOrigin="";
 ana.style.marginBottom="";
@@ -334,7 +337,7 @@ ek=Math.min(ANA_ARA_EK_MAX,(bos-3*satirEk)/4);
 }
 else{
 ek=ANA_ARA_EK_MIN;
-olcek=Math.max(ANA_OLCEK_MIN,kullanilir/(asil+4*ANA_ARA_EK_MIN));
+olcek=Math.max(ANA_OLCEK_MIN,(kullanilir-ANA_PANEL_EK)/(asil-ANA_PANEL_EK+4*ANA_ARA_EK_MIN));
 }
 let kartH=Math.round((icerik+satirEk)*10)/10;
 ek=Math.round(ek*10)/10;
@@ -344,10 +347,11 @@ anaAraEk=ek;anaKartH=kartH;anaOlcek=olcek;
 ana.style.setProperty("--ara-ek",ek+"px");
 ana.style.setProperty("--kart-h",kartH+"px");
 if(olcek<1){
+panel.style.setProperty("--panel-ek",ANA_PANEL_EK/olcek+"px");
 ana.style.transform="scale("+olcek+")";
 ana.style.transformOrigin="50% 0";
 // Küçülen kısmın yeri boş kaydırma bırakmasın
-ana.style.marginBottom=(-ANA_ALT_PAY-(1-olcek)*(asil+4*ANA_ARA_EK_MIN))+"px";
+ana.style.marginBottom=(-ANA_ALT_PAY-(1-olcek)*(asil-ANA_PANEL_EK+ANA_PANEL_EK/olcek+4*ANA_ARA_EK_MIN))+"px";
 }
 }
 

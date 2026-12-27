@@ -53,7 +53,7 @@ document.body.appendChild(sayfa);
 
 let stil=document.createElement("style");
 stil.textContent=
-"#avatarTesti{position:fixed;inset:0;z-index:100001;background:#fff;color:#1e293b;overflow-y:auto;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 0.8em) 4vw calc(env(safe-area-inset-bottom) + 1.5em);font-size:1rem;transform:translateY(100%);transition:transform 0.25s;}"
+"#avatarTesti{position:fixed;inset:var(--ust-alan) 0 0;z-index:100001;background:#fff;color:#1e293b;overflow-y:auto;box-sizing:border-box;padding:0.8em 4vw calc(env(safe-area-inset-bottom) + 1.5em);font-size:1rem;transform:translateY(100%);transition:transform 0.25s;}"
 +"#avatarTesti.acik{transform:none;}"
 +"#avatarTesti .at-ust{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.8em;}"
 +"#avatarTesti .at-kapat{border:0;background:#e2e8f0;color:#1e293b;width:2em;height:2em;border-radius:50%;font-size:1em;}"
