@@ -129,14 +129,15 @@ document.body.appendChild(son);
 let stil=document.createElement("style");
 stil.textContent=
 "#sakinTablo{display:none;}"
-+"body.sakin-mod #wordGameContent:not([style*=\"none\"]){height:calc((100dvh - var(--ust-alan)) / var(--k) - 35px - env(safe-area-inset-bottom, 0px) / var(--k));min-height:0;box-sizing:border-box;padding-bottom:calc(var(--oyun-g) * 0.04);}"
+/* Resim (eni --sakin-en, 5:4) sığmazsa ekran alttaki boşluktan en çok 3.1dvh uzar; o da yetmezse resim boydan kısalır */
++"body.sakin-mod #wordGameContent:not([style*=\"none\"]){--sakin-en:min(calc(var(--oyun-g) * 1.0625),calc(94.4vw / var(--k)));max-height:calc((103.1dvh - var(--ust-alan)) / var(--k) - 35px - env(safe-area-inset-bottom, 0px) / var(--k));box-sizing:border-box;padding-bottom:calc(var(--oyun-g) * 0.04);}"
 +"body.sakin-mod #wordGameContent > *{flex:none;}"
 +"#sakinJokerAlt{display:none;}"
 +"body.sakin-mod #sakinJokerAlt{display:flex;justify-content:center;gap:0.8em;margin-top:1.6em;}"
 +"#sakinJokerAlt button{padding:0.55em 1.2em;border-radius:0.7em;color:#fff;font-weight:800;font-size:0.9rem;}"
 +"#sakinHarfYenile{background:#ff7a1a;box-shadow:0 0.2em 0 #c95500;}"
 +"#sakinJokerKapat{background:#64748b;box-shadow:0 0.2em 0 #475569;}"
-+"body.sakin-mod #sakinTablo{display:block;position:relative;flex:0 1 calc(var(--oyun-g) * 0.875);min-height:calc(var(--oyun-g) * 0.12);width:min(calc(var(--oyun-g) * 1.094),calc(97.2vw / var(--k)));align-self:center;border-radius:calc(var(--oyun-g) * 0.0503);overflow:hidden;"
++"body.sakin-mod #sakinTablo{display:block;position:relative;flex:0 1 calc(var(--sakin-en) * 0.8);min-height:calc(var(--oyun-g) * 0.12);width:var(--sakin-en);align-self:center;border-radius:calc(var(--sakin-en) * 0.046);overflow:hidden;"
 +"background:repeating-linear-gradient(0deg,#b9a98a1c 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#b9a98a1c 0 1px,transparent 1px 3px),#faf6ec;box-shadow:0 calc(var(--oyun-g) * 0.01) calc(var(--oyun-g) * 0.04) #203a6630;}"
 +"body.sakin-mod #wordCards .card.joker .tile-life{display:none !important;}"
 +"#sakinKopyala{display:none;}"
