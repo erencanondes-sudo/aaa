@@ -129,7 +129,7 @@ document.body.appendChild(son);
 let stil=document.createElement("style");
 stil.textContent=
 "#sakinTablo{display:none;}"
-/* Resim (eni --sakin-en, 5:4) sığmazsa ekran alttaki boşluktan en çok 3.7dvh uzar; o da yetmezse resim boydan kısalır */
+/* Resim (eni --sakin-en, boyu 0.776 katı: 5:4 resmin üstünden ve altından toplam %3 kırpılır) sığmazsa ekran alttaki boşluktan en çok 3.7dvh uzar; o da yetmezse resim boydan kısalır */
 +"body.sakin-mod #wordGameContent:not([style*=\"none\"]){--sakin-en:min(calc(var(--oyun-g) * 1.0625),calc(94.4vw / var(--k)));max-height:calc((103.7dvh - var(--ust-alan)) / var(--k) - 35px - env(safe-area-inset-bottom, 0px) / var(--k));box-sizing:border-box;padding-bottom:calc(var(--oyun-g) * 0.04);}"
 +"body.sakin-mod #wordGameContent > *{flex:none;}"
 +"#sakinJokerAlt{display:none;}"
@@ -137,7 +137,7 @@ stil.textContent=
 +"#sakinJokerAlt button{padding:0.55em 1.2em;border-radius:0.7em;color:#fff;font-weight:800;font-size:0.9rem;}"
 +"#sakinHarfYenile{background:#ff7a1a;box-shadow:0 0.2em 0 #c95500;}"
 +"#sakinJokerKapat{background:#64748b;box-shadow:0 0.2em 0 #475569;}"
-+"body.sakin-mod #sakinTablo{display:block;position:relative;flex:0 1 calc(var(--sakin-en) * 0.8);min-height:calc(var(--oyun-g) * 0.12);width:var(--sakin-en);align-self:center;border-radius:calc(var(--sakin-en) * 0.046);overflow:hidden;"
++"body.sakin-mod #sakinTablo{display:block;position:relative;flex:0 1 calc(var(--sakin-en) * 0.776);min-height:calc(var(--oyun-g) * 0.12);width:var(--sakin-en);align-self:center;border-radius:calc(var(--sakin-en) * 0.046);overflow:hidden;"
 +"background:repeating-linear-gradient(0deg,#b9a98a1c 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#b9a98a1c 0 1px,transparent 1px 3px),#faf6ec;box-shadow:0 calc(var(--oyun-g) * 0.01) calc(var(--oyun-g) * 0.04) #203a6630;}"
 +"body.sakin-mod #wordCards .card.joker .tile-life{display:none !important;}"
 +"#sakinKopyala{display:none;}"
@@ -147,7 +147,7 @@ stil.textContent=
 +"body.sakin-mod #wordGameContent > .word-info{margin:calc(var(--oyun-g) * 0.015) 0 calc(var(--oyun-g) * 0.02);gap:0;width:100%;}"
 +"body.sakin-mod .word-info-bottom{display:flex !important;align-items:center;margin-top:0 !important;width:100%;}"
 +"body.sakin-mod .word-info-bottom > div{flex:none;width:calc(var(--oyun-g) * 0.17);align-items:center;}"
-+"body.sakin-mod #wordScoreEmoji{position:static !important;font-size:calc(var(--oyun-g) * 0.1) !important;line-height:1;}"
++"body.sakin-mod #wordScoreEmoji{position:static !important;font-size:calc(var(--oyun-g) * 0.088) !important;line-height:1;}"
 +"body.sakin-mod #wordMessage{flex:1;align-self:center !important;top:0 !important;margin:0 calc(var(--oyun-g) * 0.17) 0 0 !important;text-align:center;}"
 +"#sakinSon{position:fixed;inset:0;z-index:10050;overflow:hidden;}"
 +"#sakinSon .orta{position:absolute;inset:0;overflow:hidden;animation:sakinBelir 1.2s .45s ease backwards;}"
@@ -163,8 +163,8 @@ stil.textContent=
 +"#sakinSon .sakin-kapat{background:#ffffff2e;box-shadow:0 .2em 0 #00000040;}"
 +"#sakinBittiSatiri{display:none;}"
 +"body.sakin-kaydet-yok .sakin-kaydet{display:none !important;}"
-+"body.sakin-mod .word-info-bottom{height:calc(var(--oyun-g) * 0.13);}"
-+"body.sakin-mod #wordOperation{box-sizing:border-box;height:calc(var(--oyun-g) * 0.1625);min-height:0;padding-top:0;padding-bottom:0;margin-bottom:calc(var(--oyun-g) * 0.0375);white-space:nowrap;}"
++"body.sakin-mod .word-info-bottom{height:calc(var(--oyun-g) * 0.1175);}"
++"body.sakin-mod #wordOperation{box-sizing:border-box;height:calc(var(--oyun-g) * 0.1625);min-height:0;padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:calc(var(--oyun-g) * 0.0375);white-space:nowrap;}"
 +"body.sakin-mod #wordCards{margin-top:0;}"
 +"#sakinMenuDugme{display:none;}"
 +"body.sakin-mod .word-info-bottom{position:relative;}"
