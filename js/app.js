@@ -3808,8 +3808,11 @@ let wordHistory=[];
 let wordFound=new Set();
 let pendingJokerIndex=null;
 
+// Test oyunlarında puan tablosu 2 (Çetrefilli testlerde motor da aynısını kullanır); öteki oyunlarda shared/oyun.js'teki tablo
+const TEST_PUAN_TABLOSU={2:10,3:20,4:30,5:45,6:60,7:80,8:100};
 function scoreForWord(word,usedJoker){
 
+if(testOyunuMu())return TEST_PUAN_TABLOSU[word.length] || 0;
 return window.KonfetiOyun.kelimePuani(word);
 
 }
@@ -4416,10 +4419,14 @@ updateWordOperationText();
 
 
 let jokerEnAz=5;   // jokerli kelimenin en az harf sayısı (Gizli Tablo'da 2)
-// Test oyunu ve Test 2'de de joker kuralı yok: 2 harften itibaren
-function jokerEnAzSimdi(){
+// Kelime Serüveni'ndeki dört test oyunu (Test Oyunu, Test 2, Test 3, Test 4) şu an oynanıyor mu
+function testOyunuMu(){
 let b=document.body.classList;
-return (b.contains("test-oyunu") || b.contains("test2-oyunu") || b.contains("test3-oyunu") || b.contains("test4-oyunu")) ? 2 : jokerEnAz;
+return b.contains("test-oyunu") || b.contains("test2-oyunu") || b.contains("test3-oyunu") || b.contains("test4-oyunu");
+}
+// Test oyunlarında joker kuralı yok: 2 harften itibaren
+function jokerEnAzSimdi(){
+return testOyunuMu() ? 2 : jokerEnAz;
 }
 
 function cancelJokerPick(){

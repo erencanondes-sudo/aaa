@@ -171,7 +171,7 @@ if(testAktif)bitirDugmesi(false);
 if(!testAktif || !kayit)return;
 let ekran=document.getElementById("wordGameContent");
 if(!ekran || ekran.offsetParent===null){ kayit=null; return; }   // oyun ekranı açık değilse yarım sayılır
-let oyun={dil:sozlukDili(aktifDil),sure:SURE,puan:finalScore,harfler:wordBaseLetters.slice(),kelimeler:kayit.kelimeler,gecersiz:kayit.gecersiz,
+let oyun={dil:sozlukDili(aktifDil),sure:SURE,puan:finalScore,puanTablosu:2,harfler:wordBaseLetters.slice(),kelimeler:kayit.kelimeler,gecersiz:kayit.gecersiz,
 dizilis:kayit.dizilis,karistirma:kayit.karistirma,tarih:Date.now(),surum:document.getElementById("surumAdi").textContent || "-",bitis:bitis};
 kayit=null;
 let hepsi=kayitlar();
@@ -273,7 +273,7 @@ diller.reduce(function(onceki,dil){
 return onceki.then(function(){ return sozlukYukle(dil); }).then(function(s){ sozlukler[dil]=s; });
 },Promise.resolve()).then(function(){
 metin=secilen.map(function(o,i){
-return "Test "+(bas+i+1)+" | "+sozlukDiliAdi(o.dil)+" | "+o.sure+" sn | puan "+o.puan+" | "+tarihYaz(o.tarih)+" | "+(o.surum || "-")+"\n"
+return "Test "+(bas+i+1)+" | "+sozlukDiliAdi(o.dil)+" | "+o.sure+" sn | puan "+o.puan+" | "+tarihYaz(o.tarih)+" | "+(o.surum || "-")+(o.puanTablosu===2 ? " | puan tablosu 2" : "")+"\n"
 +"Bitiş: "+bitisYaz(o)+"\n"
 +"Harfler: "+o.harfler.join(" ")+"\n"
 +karistirmaYaz(o)+"\n"

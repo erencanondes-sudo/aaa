@@ -289,7 +289,7 @@ if(this.bulunanlar.has(kelime))return {tamam:false,sebep:"bulundu",kelime:kelime
 if(!sozluk.has(kelime))return {tamam:false,sebep:"sozlukte-yok",kelime:kelime};
 
 this.bulunanlar.add(kelime);
-let puan=kelimePuani(kelime);
+let puan=this.puanTablosu ? (this.puanTablosu[kelime.length] || 0) : kelimePuani(kelime);   // puanTablosu: yalnız test oyunları verir (telefonda)
 this.puan+=puan;
 
 let degisen=[];

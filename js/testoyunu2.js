@@ -86,6 +86,7 @@ let tohum=window.KonfetiOyun.yeniTohum(), zorluk=zorlukCek(), dil=oyunDili();
 motorKur("test2",0,{dil:dil,tohum:tohum,acilisTohumu:tohum,zorluk:zorluk,turnuva:false,hamleler:[],cikisHakki:false,kalanSaniye:SURE},false).then(function(){
 let m=aktifMotor;
 m.tahta.jokerEnAz=2;   // Test 2'de joker kuralı yok: 2 harften itibaren
+m.tahta.puanTablosu=TEST_PUAN_TABLOSU;
 m.test2={tohum:tohum,zorluk:zorluk,acilis:taslar()};
 // Sıradan gelen yeni taşlar kaydedilir
 ["al","serbestAl"].forEach(function(ad){
@@ -213,7 +214,7 @@ function kaydet(finalScore){
 if(!aktif || !kayit)return;
 let ekran=document.getElementById("wordGameContent");
 if(!ekran || ekran.offsetParent===null){ kayit=null; return; }   // oyun ekranı açık değilse yarım sayılır
-let oyun=Object.assign(kayit,{sure:SURE,puan:finalScore,bitis:bitis,tarih:Date.now(),surum:document.getElementById("surumAdi").textContent || "-"});
+let oyun=Object.assign(kayit,{sure:SURE,puan:finalScore,puanTablosu:2,bitis:bitis,tarih:Date.now(),surum:document.getElementById("surumAdi").textContent || "-"});
 kayit=null;
 let hepsi=kayitlar();
 hepsi.push(oyun);
@@ -309,7 +310,7 @@ o=o || {};
 
 let onbellek={};
 let satirlar=[];
-satir(satirlar,function(){ return "Test2 "+no+" | "+(o.dil ? sozlukDiliAdi(o.dil) : yaz(o.dil))+" | Çetrefilli | "+yaz(o.sure)+" sn | puan "+yaz(o.puan)+" | "+tarihYaz(o.tarih)+" | "+yaz(o.surum); });
+satir(satirlar,function(){ return "Test2 "+no+" | "+(o.dil ? sozlukDiliAdi(o.dil) : yaz(o.dil))+" | Çetrefilli | "+yaz(o.sure)+" sn | puan "+yaz(o.puan)+" | "+tarihYaz(o.tarih)+" | "+yaz(o.surum)+(o.puanTablosu===2 ? " | puan tablosu 2" : ""); });
 satir(satirlar,function(){ return "Tohum: "+yaz(o.tohum)+" | Zorluk: "+yaz(o.zorluk); });
 satir(satirlar,function(){ return "Bitiş: "+bitisYaz(o.bitis); });
 satir(satirlar,function(){ return "Açılış: "+tasYaz(o.acilis)+" | olası "+olasiSay(sozluk,o.acilis,onbellek); });
