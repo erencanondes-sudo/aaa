@@ -72,7 +72,8 @@ function zorlukCek(){
 return Math.random()<0.8 ? Math.floor(Math.random()*61) : 60+Math.floor(Math.random()*41);
 }
 
-window.test2Baslat=function(){
+// elleTohum, elleZorluk: "Tohum girerek oyna"dan (js/testtohum.js); verilmezse yeni tohum ve zorluk
+window.test2Baslat=function(elleTohum,elleZorluk){
 activeChallengeId=null;
 activeChallengeSide=null;
 activeChallengeGameIndex=null;
@@ -81,14 +82,15 @@ if(oyunAlani.style.display!=="block"){
 hideAllScreens();
 oyunAlani.style.display="block";
 }
-let tohum=window.KonfetiOyun.yeniTohum(), zorluk=zorlukCek(), dil=oyunDili();
+let elle=typeof elleTohum==="string";
+let tohum=elle ? elleTohum : window.KonfetiOyun.yeniTohum(), zorluk=elle ? elleZorluk : zorlukCek(), dil=oyunDili();
 // Düellodaki gibi kurulur (tur.js motorKur); çıkış hakkı yok, sunucuya bağlanmaz
 motorKur("test2",0,{dil:dil,tohum:tohum,acilisTohumu:tohum,zorluk:zorluk,turnuva:false,hamleler:[],cikisHakki:false,kalanSaniye:SURE},false).then(function(){
 let m=aktifMotor;
 m.tahta.jokerEnAz=TEST_JOKER_EN_AZ;   // Test 2'de jokerli kelime 4 harften itibaren
 m.tahta.jokerSabit=true;             // joker hiç bitmez: canı bitince aynı yere 9 canlı joker
 m.tahta.puanTablosu=TEST_PUAN_TABLOSU;
-m.test2={tohum:tohum,zorluk:zorluk,acilis:taslar()};
+m.test2={tohum:tohum,zorluk:zorluk,elle:elle,acilis:taslar()};
 // Sıradan gelen yeni taşlar kaydedilir
 ["al","serbestAl"].forEach(function(ad){
 let eski=m.sira[ad].bind(m.sira);
@@ -105,7 +107,7 @@ newGame({motor:true,yeniTur:true,resumeTime:SURE});
 let eskiNewGame=newGame;
 window.newGame=function(presetData){
 aktif=!!(presetData && presetData.motor && aktifMotor && aktifMotor.test2);
-kayit=aktif ? {dil:aktifMotor.liste,tohum:aktifMotor.test2.tohum,zorluk:aktifMotor.test2.zorluk,acilis:aktifMotor.test2.acilis,
+kayit=aktif ? {dil:aktifMotor.liste,tohum:aktifMotor.test2.tohum,zorluk:aktifMotor.test2.zorluk,elle:aktifMotor.test2.elle,acilis:aktifMotor.test2.acilis,
 dizilis:"-",karistirma:[],kelimeler:[],gecersiz:[]} : null;
 ilkHarf=null;
 bitis=null;
@@ -313,7 +315,7 @@ o=o || {};
 let enAz=(o.joker4 ? TEST_JOKER_EN_AZ : undefined);
 let onbellek={};
 let satirlar=[];
-satir(satirlar,function(){ return "Test2 "+no+" | "+(o.dil ? sozlukDiliAdi(o.dil) : yaz(o.dil))+" | Çetrefilli | "+yaz(o.sure)+" sn | puan "+yaz(o.puan)+" | "+tarihYaz(o.tarih)+" | "+yaz(o.surum)+(o.puanTablosu===2 ? " | puan tablosu 2" : "")+(o.joker4 ? " | joker 4+ sabit" : ""); });
+satir(satirlar,function(){ return "Test2 "+no+" | "+(o.dil ? sozlukDiliAdi(o.dil) : yaz(o.dil))+" | Çetrefilli | "+yaz(o.sure)+" sn | puan "+yaz(o.puan)+" | "+tarihYaz(o.tarih)+" | "+yaz(o.surum)+(o.puanTablosu===2 ? " | puan tablosu 2" : "")+(o.joker4 ? " | joker 4+ sabit" : "")+(o.elle ? " | elle tohum" : ""); });
 satir(satirlar,function(){ return "Tohum: "+yaz(o.tohum)+" | Zorluk: "+yaz(o.zorluk); });
 satir(satirlar,function(){ return "Bitiş: "+bitisYaz(o.bitis); });
 satir(satirlar,function(){ return "Açılış: "+tasYaz(o.acilis)+" | olası "+olasiSay(sozluk,o.acilis,onbellek,enAz); });
