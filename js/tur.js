@@ -21,7 +21,8 @@ async function motorKur(oyunId,idx,v,duello){
 
 let O=window.KonfetiOyun;
 let dil=v.dil || "tr";
-let liste=v.turnuva ? dil : sozlukDili(dil);   // kişisel turnuvada oyunun dilinin listesi; düelloda ve diğerlerinde oyuncunun (Türkçe 2)
+// kişisel turnuvada oyunun dilinin listesi; düelloda ve diğerlerinde oyuncunun (Türkçe 2); Test 4 listeyi kendisi verir
+let liste=v.liste || (v.turnuva ? dil : sozlukDili(dil));
 let sozluk=await sozlukYukle(liste);
 
 let sira=new O.HarfSirasi(v.tohum,v.zorluk,dil);

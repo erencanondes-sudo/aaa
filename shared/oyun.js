@@ -44,8 +44,15 @@ for(let bas=0, bit; (bit=metin.indexOf("\n",bas+1))>0; bas=bit)fn(metin.slice(ba
 };
 }
 
+/* Telefonun eklediği deneme paketleri (Test 3 ve Test 4'ün ekli Türkçesi): DILLER'de değildir, dil seçeneklerinde ve
+   sunucuda görünmez; sunucu hiç eklemez */
+const EK_PAKETLER = {};
+export function paketEkle(p){
+EK_PAKETLER[p.kod]=p;
+}
+
 export function paket(dil){
-return DILLER[dil] || tr;
+return DILLER[dil] || EK_PAKETLER[dil] || tr;
 }
 
 /* Paket başına bir kez hesaplanan harf havuzları */

@@ -4419,7 +4419,7 @@ let jokerEnAz=5;   // jokerli kelimenin en az harf sayısı (Gizli Tablo'da 2)
 // Test oyunu ve Test 2'de de joker kuralı yok: 2 harften itibaren
 function jokerEnAzSimdi(){
 let b=document.body.classList;
-return (b.contains("test-oyunu") || b.contains("test2-oyunu")) ? 2 : jokerEnAz;
+return (b.contains("test-oyunu") || b.contains("test2-oyunu") || b.contains("test3-oyunu") || b.contains("test4-oyunu")) ? 2 : jokerEnAz;
 }
 
 function cancelJokerPick(){
@@ -5044,8 +5044,9 @@ let wordRevealToken=null;
 
 function newGame(presetData){
 let motorlu=!!(presetData && presetData.motor && aktifMotor);
-let dil=motorlu ? aktifMotor.dil : oyunDili();
-let liste=motorlu ? (aktifMotor.liste || dil) : sozlukDili(dil);   // kelime listesi (Türkçe 2 ayrı liste)
+// Test 3 dili ve listesi kendisi verir (ekli Türkçe denemesi); öteki oyunlar vermez
+let dil=motorlu ? aktifMotor.dil : ((presetData && presetData.dil) || oyunDili());
+let liste=motorlu ? (aktifMotor.liste || dil) : ((presetData && presetData.liste) || sozlukDili(dil));   // kelime listesi (Türkçe 2 ayrı liste)
 if(waitForDictionary(newGame,this,arguments,liste))return;
 aktifDil=dil;
 DICTIONARY=SOZLUKLER[liste];
