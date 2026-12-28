@@ -280,6 +280,7 @@ return o.bitis===null ? "süre doldu" : o.bitis+". saniyede kendisi bitirdi";
 /* İki sonuç alt alta, eşit büyüklükte: normal kelimeler / bütün kelimeler */
 function sonucGoster(oyun,no){
 let normal=oyun.kelimeler.filter(function(k){ return !k[3]; }).length;
+let ekliler=oyun.kelimeler.filter(function(k){ return k[3]; });   // yalnız ekli listede olanlar, yazılış sırasıyla
 let panel=document.createElement("div");
 panel.id="test3Sonuc";
 panel.innerHTML="<b>Test3 "+no+"</b>"
@@ -287,6 +288,7 @@ panel.innerHTML="<b>Test3 "+no+"</b>"
 +"<p class=\"t34-sonuc\">Ekli Türkçe: "+oyun.puan+" puan · "+oyun.kelimeler.length+" kelime</p>"
 +"<p>Harfler: "+oyun.harfler.join(" ")+"</p>"
 +"<p>Kelimeler ("+oyun.kelimeler.length+"): "+liste(oyun.kelimeler)+"</p>"
++"<p>Ekli kelimeler ("+ekliler.length+"): "+liste(ekliler)+"</p>"
 +"<div><button onclick=\"test3Kopyala(this,5)\">Son 5'i kopyala</button><button onclick=\"test3Kopyala(this)\">Tümünü kopyala</button><button onclick=\"test3Baslat()\">Yeni test</button></div>";
 document.querySelector("#wordGameContent .word-info").after(panel);
 }

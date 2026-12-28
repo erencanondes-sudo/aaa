@@ -274,12 +274,14 @@ recordGameEnd(finalScore);
 /* İki sonuç alt alta, eşit büyüklükte (Test 3'ün görünümüyle): normal kelimeler / bütün kelimeler */
 function sonucGoster(oyun,no){
 let normal=oyun.kelimeler.filter(function(k){ return !k.ekli; }).length;
+let ekliler=oyun.kelimeler.filter(function(k){ return k.ekli; });   // yalnız ekli listede olanlar, yazılış sırasıyla
 let panel=document.createElement("div");
 panel.id="test4Sonuc";
 panel.innerHTML="<b>Test4 "+no+"</b>"
 +"<p class=\"t34-sonuc\">Normal Türkçe: "+oyun.normalPuan+" puan · "+normal+" kelime</p>"
 +"<p class=\"t34-sonuc\">Ekli Türkçe: "+oyun.puan+" puan · "+oyun.kelimeler.length+" kelime</p>"
 +"<p>Kelimeler ("+oyun.kelimeler.length+"): "+(oyun.kelimeler.map(function(k){ return k.k; }).join(", ") || "-")+"</p>"
++"<p>Ekli kelimeler ("+ekliler.length+"): "+(ekliler.map(function(k){ return k.k; }).join(", ") || "-")+"</p>"
 +"<div><button onclick=\"test4Kopyala(this,5)\">Son 5'i kopyala</button><button onclick=\"test4Kopyala(this)\">Tümünü kopyala</button><button onclick=\"test4Baslat()\">Yeni test</button></div>";
 document.querySelector("#wordGameContent .word-info").after(panel);
 }
