@@ -336,22 +336,42 @@ let bos=[];
 for(let i=0;i<N;i++)if(!acik[i])bos.push(i);
 const hedefBos=Math.round(N*Math.max(0,1-d.boya/100)),n=bos.length-hedefBos;
 if(n<=0)return;
-let bas=bos[ras(bos.length)];
-if(bos.length<N && Math.random()<.5){
-const dolu=[];
-let en=-1;
-for(let i=0;i<N;i+=37)if(acik[i])dolu.push(i);
-for(let k=0;k<36;k++){
-const i=bos[ras(bos.length)],x=i%MW,y=i/MW|0;
-let m=1e9;
-for(const q of dolu){ const u=q%MW-x,v=(q/MW|0)-y; m=Math.min(m,u*u+v*v); }
-if(m>en){ en=m; bas=i; }
+/* Rastgele bir kapalı noktadan başlar; alan komşu komşu büyür (pürüzlü kenar gürültüsü adım maliyeti, öncelik kuyruğuyla).
+   Açık yerlerin içinden geçip öbür yanından sürebilir; açık yerler alandan sayılmaz. uz: başlangıca uzaklık (yayılma sırası). */
+const bas=bos[ras(bos.length)],g=gurultu(),uz=new Float32Array(N).fill(Infinity),gez=new Uint8Array(N),sec=[];
+const ym=[],yn=[];   // ikili yığın: uzaklık, nokta
+function koy(m,i){
+let k=ym.length;
+ym.push(m); yn.push(i);
+while(k){ const u=(k-1)>>1; if(ym[u]<=m)break; ym[k]=ym[u]; yn[k]=yn[u]; k=u; }
+ym[k]=m; yn[k]=i;
+}
+function cek(){
+const i=yn[0],m=ym.pop(),j=yn.pop(),s=ym.length;
+let k=0;
+if(s){
+for(;;){ let c=2*k+1; if(c>=s)break; if(c+1<s && ym[c+1]<ym[c])c++; if(ym[c]>=m)break; ym[k]=ym[c]; yn[k]=yn[c]; k=c; }
+ym[k]=m; yn[k]=j;
+}
+return i;
+}
+uz[bas]=0;
+koy(0,bas);
+while(sec.length<n && ym.length){
+const i=cek();
+if(gez[i])continue;
+gez[i]=1;
+if(!acik[i])sec.push(i);
+const x=i%MW,y=i/MW|0;
+for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+const X=x+dx,Y=y+dy;
+if((!dx && !dy) || X<0 || Y<0 || X>=MW || Y>=MH)continue;
+const j=Y*MW+X;
+if(gez[j])continue;
+const t=uz[i]+(dx && dy ? 1.414 : 1)*(.45+1.1*g[j]);
+if(t<uz[j]){ uz[j]=t; koy(t,j); }
 }
 }
-const bx=bas%MW,by=bas/MW|0,g=gurultu(),uz=new Float32Array(N);
-for(const i of bos)uz[i]=Math.hypot(i%MW-bx,(i/MW|0)-by)*(.45+1.1*g[i]);
-bos.sort(function(a,b){ return uz[a]-uz[b]; });
-const sec=bos.slice(0,n);
 sec.forEach(function(i){ acik[i]=1; });
 const calisiyor=dalga.length,sonDalga=d.boya>=100;
 const w={i:sec,n:n,uz:Float32Array.from(sec,function(i){ return uz[i]; }),r:uz[sec[n-1]],sure:hareketAz?1:(sonDalga?DOLMA:600+harf*260),son:sonDalga,gec:0};
