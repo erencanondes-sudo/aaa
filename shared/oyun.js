@@ -284,7 +284,7 @@ jokerKullanildi=true;
 else kelime+=t.harf;
 }
 
-if(jokerKullanildi && kelime.length<(this.jokerEnAz||5))return {tamam:false,sebep:"joker-kisa"};   // jokerEnAz: yalnız Gizli Tablo verir (telefonda)
+if(jokerKullanildi && kelime.length<(this.jokerEnAz||5))return {tamam:false,sebep:"joker-kisa"};   // jokerEnAz: yalnız Gizli Tablo ve test oyunları verir (telefonda)
 if(this.bulunanlar.has(kelime))return {tamam:false,sebep:"bulundu",kelime:kelime};
 if(!sozluk.has(kelime))return {tamam:false,sebep:"sozlukte-yok",kelime:kelime};
 
@@ -299,6 +299,14 @@ for(let y of yerler){
 let t=this.taslar[y];
 t.can--;
 if(t.can>0)continue;
+
+// jokerSabit (yalnız test oyunları verir, telefonda): canı biten jokerin yerine aynı yere yeniden 9 canlı joker gelir;
+// harf sırasından taş harcanmaz
+if(this.jokerSabit && t.harf===JOKER){
+this.taslar[y]={harf:JOKER,can:JOKER_CAN};
+degisen.push(y);
+continue;
+}
 
 let digerleri=this.taslar.filter(function(d,i){ return i!==y && d.harf!==JOKER; }).map(function(d){ return d.harf; });
 let sesliler=this.p.sesliler;
@@ -336,9 +344,10 @@ return {tamam:true,kelime:kelime,puan:puan,degisen:degisen};
 
 }
 
-/* Harflerle kelime kurulabilir mi (en fazla bir joker; jokerli kelime en az 5 harf) */
+/* Harflerle kelime kurulabilir mi (en fazla bir joker; jokerli kelime en az jokerEnAz harf: verilmezse 5,
+   test oyunları 4 verir) */
 
-export function kurulabilir(kelime, harfler, joker) {
+export function kurulabilir(kelime, harfler, joker, jokerEnAz = 5) {
   const sayac = {};
   for (const h of harfler) sayac[h] = (sayac[h] || 0) + 1;
   let kalanJoker = joker, jokerKullanildi = false;
@@ -347,5 +356,5 @@ export function kurulabilir(kelime, harfler, joker) {
     else if (kalanJoker > 0) { kalanJoker--; jokerKullanildi = true; }
     else return false;
   }
-  return !(jokerKullanildi && kelime.length < 5);
+  return !(jokerKullanildi && kelime.length < jokerEnAz);
 }

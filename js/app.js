@@ -3752,8 +3752,9 @@ return {idA:wordTiles[7].id,idB:wordTiles[jokerIdx].id};
 function computeAchievableWords(baseLetters,jokerCount){
 let joker=(jokerCount===undefined) ? 1 : jokerCount;
 let result=[];
+let enAz=testOyunuMu() ? TEST_JOKER_EN_AZ : 5;   // kalan kelime sayısı test oyunlarında da kendi joker kuralıyla
 DICTIONARY.forEach(w=>{
-if(window.KonfetiOyun.kurulabilir(w,baseLetters,joker))result.push(w);
+if(window.KonfetiOyun.kurulabilir(w,baseLetters,joker,enAz))result.push(w);
 });
 return result;
 }
@@ -4424,9 +4425,10 @@ function testOyunuMu(){
 let b=document.body.classList;
 return b.contains("test-oyunu") || b.contains("test2-oyunu") || b.contains("test3-oyunu") || b.contains("test4-oyunu");
 }
-// Test oyunlarında joker kuralı yok: 2 harften itibaren
+// Test oyunlarında jokerli kelime 4 harften itibaren (Çetrefilli testlerde joker de bitmez: motor jokerSabit)
+const TEST_JOKER_EN_AZ=4;
 function jokerEnAzSimdi(){
-return testOyunuMu() ? 2 : jokerEnAz;
+return testOyunuMu() ? TEST_JOKER_EN_AZ : jokerEnAz;
 }
 
 function cancelJokerPick(){
@@ -4691,7 +4693,7 @@ let usedJoker=wordSequence.some(s=>s.isJoker);
 let usedIndices=wordSequence.map(s=>s.index);
 
 if(usedJoker && guess.length<jokerEnAzSimdi()){
-document.getElementById("wordMessage").innerHTML="Joker sadece 5 harf ve üzeri kelimelerde kullanılabilir.";
+document.getElementById("wordMessage").innerHTML="Joker sadece "+jokerEnAzSimdi()+" harf ve üzeri kelimelerde kullanılabilir.";
 playErrorSound();
 flashWordCards(usedIndices,"error",250);
 flashWordOperation("error",250);

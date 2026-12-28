@@ -171,7 +171,7 @@ if(testAktif)bitirDugmesi(false);
 if(!testAktif || !kayit)return;
 let ekran=document.getElementById("wordGameContent");
 if(!ekran || ekran.offsetParent===null){ kayit=null; return; }   // oyun ekranı açık değilse yarım sayılır
-let oyun={dil:sozlukDili(aktifDil),sure:SURE,puan:finalScore,puanTablosu:2,harfler:wordBaseLetters.slice(),kelimeler:kayit.kelimeler,gecersiz:kayit.gecersiz,
+let oyun={dil:sozlukDili(aktifDil),sure:SURE,puan:finalScore,puanTablosu:2,joker4:true,harfler:wordBaseLetters.slice(),kelimeler:kayit.kelimeler,gecersiz:kayit.gecersiz,
 dizilis:kayit.dizilis,karistirma:kayit.karistirma,tarih:Date.now(),surum:document.getElementById("surumAdi").textContent || "-",bitis:bitis};
 kayit=null;
 let hepsi=kayitlar();
@@ -250,9 +250,10 @@ return kelimeler.length+(boylar.length ? " ("+boylar.map(function(n){ return n+"
 }
 
 /* Olası: o harfler ve bir jokerle oyunun kurallarına göre yazılabilen bütün kelimeler (kopyalarken hesaplanır) */
-function olasiKelimeler(sozluk,harfler){
+// enAz: jokerli kelimenin en az harfi (yeni kayıtlarda 4; eski kayıtlarda bugünkü gibi kurulabilir'in kuralı)
+function olasiKelimeler(sozluk,harfler,enAz){
 let sonuc=[];
-sozluk.forEach(function(k){ if(window.KonfetiOyun.kurulabilir(k,harfler,1))sonuc.push(k); });
+sozluk.forEach(function(k){ if(window.KonfetiOyun.kurulabilir(k,harfler,1,enAz))sonuc.push(k); });
 return sonuc;
 }
 
@@ -273,12 +274,12 @@ diller.reduce(function(onceki,dil){
 return onceki.then(function(){ return sozlukYukle(dil); }).then(function(s){ sozlukler[dil]=s; });
 },Promise.resolve()).then(function(){
 metin=secilen.map(function(o,i){
-return "Test "+(bas+i+1)+" | "+sozlukDiliAdi(o.dil)+" | "+o.sure+" sn | puan "+o.puan+" | "+tarihYaz(o.tarih)+" | "+(o.surum || "-")+(o.puanTablosu===2 ? " | puan tablosu 2" : "")+"\n"
+return "Test "+(bas+i+1)+" | "+sozlukDiliAdi(o.dil)+" | "+o.sure+" sn | puan "+o.puan+" | "+tarihYaz(o.tarih)+" | "+(o.surum || "-")+(o.puanTablosu===2 ? " | puan tablosu 2" : "")+(o.joker4 ? " | joker 4+ sabit" : "")+"\n"
 +"Bitiş: "+bitisYaz(o)+"\n"
 +"Harfler: "+o.harfler.join(" ")+"\n"
 +karistirmaYaz(o)+"\n"
 +"Bulunan: "+sayilar(o.kelimeler.map(function(k){ return k[0]; }))+"\n"
-+"Olası: "+sayilar(olasiKelimeler(sozlukler[o.dil],o.harfler))+"\n"
++"Olası: "+sayilar(olasiKelimeler(sozlukler[o.dil],o.harfler,(o.joker4 ? TEST_JOKER_EN_AZ : undefined)))+"\n"
 +"Kelimeler: "+liste(o.kelimeler)+"\n"
 +"Geçersiz: "+liste(o.gecersiz);
 }).reverse().join("\n\n");   // en yeni oyun başta: metin bir yerde kesilirse en eskiler kaybolur

@@ -101,7 +101,8 @@ return;
 hazirlaniyor=false;
 yukleniyor.style.display="none";
 let m=aktifMotor;
-m.tahta.jokerEnAz=2;   // Test 4'te joker kuralı yok: 2 harften itibaren
+m.tahta.jokerEnAz=TEST_JOKER_EN_AZ;   // Test 4'te jokerli kelime 4 harften itibaren
+m.tahta.jokerSabit=true;             // joker hiç bitmez: canı bitince aynı yere 9 canlı joker
 m.tahta.puanTablosu=TEST_PUAN_TABLOSU;
 m.test4={tohum:tohum,zorluk:zorluk,acilis:taslar()};
 // Sıradan gelen yeni taşlar kaydedilir
@@ -239,7 +240,7 @@ if(!ekran || ekran.offsetParent===null){ kayit=null; return; }   // oyun ekranı
 // Ekli puan: ekrandaki puan (bütün kelimeler); normal puan: ondan ekli kelimelerin puanı çıkınca kalan
 let ekliKelimePuani=0;
 kayit.kelimeler.forEach(function(k){ if(k.ekli)ekliKelimePuani+=k.puan; });
-let oyun=Object.assign(kayit,{sure:SURE,puan:finalScore,puanTablosu:2,normalPuan:finalScore-ekliKelimePuani,bitis:bitis,tarih:Date.now(),surum:document.getElementById("surumAdi").textContent || "-"});
+let oyun=Object.assign(kayit,{sure:SURE,puan:finalScore,puanTablosu:2,joker4:true,normalPuan:finalScore-ekliKelimePuani,bitis:bitis,tarih:Date.now(),surum:document.getElementById("surumAdi").textContent || "-"});
 kayit=null;
 let hepsi=kayitlar();
 hepsi.push(oyun);
@@ -315,14 +316,15 @@ return "-";
 }
 
 /* Olası: tahtadaki harfler ve jokerlerle oyunun kurallarına göre yazılabilen bütün kelimeler (kopyalarken hesaplanır) */
-function olasiSay(sozluk,tahta,onbellek){
+// enAz: jokerli kelimenin en az harfi (yeni kayıtlarda 4; eski kayıtlarda bugünkü gibi kurulabilir'in kuralı)
+function olasiSay(sozluk,tahta,onbellek,enAz){
 if(!sozluk || !Array.isArray(tahta) || !tahta.length || !tahta.every(Array.isArray))return "-";
 let harfler=tahta.filter(function(t){ return t[0]!=="★"; }).map(function(t){ return t[0]; });
 let joker=tahta.length-harfler.length;
 let anahtar=harfler.slice().sort().join("")+"|"+joker;
 if(!(anahtar in onbellek)){
 let n=0;
-sozluk.forEach(function(k){ if(window.KonfetiOyun.kurulabilir(k,harfler,joker))n++; });
+sozluk.forEach(function(k){ if(window.KonfetiOyun.kurulabilir(k,harfler,joker,enAz))n++; });
 onbellek[anahtar]=n;
 }
 return onbellek[anahtar];
@@ -337,26 +339,27 @@ catch(e){ satirlar.push("-"); }
 function liste(x){ return Array.isArray(x) ? x : []; }
 
 /* Olası iki listeye göre: "olası normal 12 / ekli 20" */
-function olasiIki(E,tahta,onbellek){
-return "olası normal "+olasiSay(E.normal,tahta,onbellek.normal)+" / ekli "+olasiSay(E.ekli,tahta,onbellek.ekli);
+function olasiIki(E,tahta,onbellek,enAz){
+return "olası normal "+olasiSay(E.normal,tahta,onbellek.normal,enAz)+" / ekli "+olasiSay(E.ekli,tahta,onbellek.ekli,enAz);
 }
 
 function oyunMetni(o,no,E){
 o=o || {};
 
+let enAz=(o.joker4 ? TEST_JOKER_EN_AZ : undefined);
 let onbellek={normal:{},ekli:{}};
 let satirlar=[];
-satir(satirlar,function(){ return "Test4 "+no+" | "+EkliTurkce.ad+" | Çetrefilli | "+yaz(o.sure)+" sn | normal puan "+yaz(o.normalPuan)+" | ekli puan "+yaz(o.puan)+" | "+tarihYaz(o.tarih)+" | "+yaz(o.surum)+(o.puanTablosu===2 ? " | puan tablosu 2" : ""); });
+satir(satirlar,function(){ return "Test4 "+no+" | "+EkliTurkce.ad+" | Çetrefilli | "+yaz(o.sure)+" sn | normal puan "+yaz(o.normalPuan)+" | ekli puan "+yaz(o.puan)+" | "+tarihYaz(o.tarih)+" | "+yaz(o.surum)+(o.puanTablosu===2 ? " | puan tablosu 2" : "")+(o.joker4 ? " | joker 4+ sabit" : ""); });
 satir(satirlar,function(){ return "Tohum: "+yaz(o.tohum)+" | Zorluk: "+yaz(o.zorluk); });
 satir(satirlar,function(){ return "Bitiş: "+bitisYaz(o.bitis); });
-satir(satirlar,function(){ return "Açılış: "+tasYaz(o.acilis)+" | "+olasiIki(E,o.acilis,onbellek); });
+satir(satirlar,function(){ return "Açılış: "+tasYaz(o.acilis)+" | "+olasiIki(E,o.acilis,onbellek,enAz); });
 // Her kelime: ilk harf-kabul, kullanılan taş yerleri (tahtadaki sıra, 0-7), sıradan gelen yeni taşlar, kelimeden sonraki tahta
 let kelimeler=liste(o.kelimeler);
 satirlar.push("Kelimeler:"+(kelimeler.length ? "" : " -"));
 kelimeler.forEach(function(k){
 satir(satirlar,function(){
 k=k || {};
-return yaz(k.k)+(k.ekli ? "+" : "")+" "+zaman(k.ilk,k.sn)+" | yerler "+(Array.isArray(k.yerler) ? k.yerler.join(" ") : "-")+" → yeni: "+tasYaz(k.yeni)+" | tahta: "+tasYaz(k.tahta)+" | "+olasiIki(E,k.tahta,onbellek);
+return yaz(k.k)+(k.ekli ? "+" : "")+" "+zaman(k.ilk,k.sn)+" | yerler "+(Array.isArray(k.yerler) ? k.yerler.join(" ") : "-")+" → yeni: "+tasYaz(k.yeni)+" | tahta: "+tasYaz(k.tahta)+" | "+olasiIki(E,k.tahta,onbellek,enAz);
 });
 });
 let gecersiz=liste(o.gecersiz);
