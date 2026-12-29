@@ -1051,21 +1051,21 @@ let bt=turBul(ben,i),rt=turBul(r,i);
 let benOynadi=!!(bt && bt.bitti),rakipOynadi=!!(rt && rt.bitti);
 
 alt+="<div class=\"td-card\" style=\"text-align:left;\">";
-alt+="<div style=\"font-weight:800;font-size:11.5px;color:#fff;margin-bottom:3px;\">"+(i+1)+". Oyun</div>";
+alt+="<div class=\"cd-oyun-baslik\">"+(i+1)+". Oyun</div>";
 
 if(!benOynadi){
-alt+="<div style=\"font-size:10.5px;color:#7b8fae;\">Henüz oynamadın.</div>";
+alt+="<div class=\"cd-oyun-satir cd-oyun-soluk\">Henüz oynamadın.</div>";
 }
 else{
 
-alt+="<div style=\"font-size:10.5px;color:#d1d5db;\">Harfler: "+(bt.harfler && bt.harfler.length ? bt.harfler.join(", ") : "-")+"</div>";
-alt+="<div style=\"font-size:10.5px;color:#d1d5db;margin-top:3px;\">Senin Puanın: <b style=\"color:#fff;\">"+bt.puan+"</b></div>";
+alt+="<div class=\"cd-oyun-satir\">Harfler: "+(bt.harfler && bt.harfler.length ? bt.harfler.join(", ") : "-")+"</div>";
+alt+="<div class=\"cd-oyun-satir cd-oyun-ara\">Senin Puanın: <b>"+bt.puan+"</b></div>";
 
-if(rakipOynadi)alt+="<div style=\"font-size:10.5px;color:#d1d5db;\">Rakip Puanı: <b style=\"color:#fff;\">"+rt.puan+"</b></div>";
-else alt+="<div style=\"font-size:10.5px;color:#7b8fae;\">Rakip henüz oynamadı.</div>";
+if(rakipOynadi)alt+="<div class=\"cd-oyun-satir\">Rakip Puanı: <b>"+rt.puan+"</b></div>";
+else alt+="<div class=\"cd-oyun-satir cd-oyun-soluk\">Rakip henüz oynamadı.</div>";
 
 let benimKelimeler=bt.kelimeler||[];
-if(benimKelimeler.length)alt+="<div style=\"font-size:10.5px;color:#d1d5db;margin-top:3px;\">Senin Bulduğun Kelimeler: "+benimKelimeler.join(", ")+"</div>";
+if(benimKelimeler.length)alt+="<div class=\"cd-oyun-satir cd-oyun-ara\">Senin Bulduğun Kelimeler: "+benimKelimeler.join(", ")+"</div>";
 
 // Oyunu bitirince rakibin bütün kelimeleri görünür; rakibin dili farklıysa üstünde "Anlamlarını göster"
 if(rakipOynadi && rt.kelimeler && rt.kelimeler.length){
@@ -1101,7 +1101,7 @@ let yazi=yaziOlarak;
 let okuyan=oyunDili();
 let farkli=!!rakipDil && rakipDil!==okuyan;
 let durum=farkli ? anlamDurumu[i] : null;
-let h="<div style=\"font-size:10.5px;color:#d1d5db;\">";
+let h="<div class=\"cd-oyun-satir\">";
 if(farkli){
 h+="<button style=\"display:block;background:none;border:0;padding:0.3em 0;color:#0088ff;font-weight:700;font-size:1em;\" onclick=\"anlamlariDegistir("+i+")\""+(durum==="yukleniyor" ? " disabled" : "")+">"
 +(durum==="yukleniyor" ? "Yükleniyor…" : durum==="acik" ? "Anlamlarını gizle" : "Anlamlarını göster")+"</button>";
@@ -1110,7 +1110,7 @@ if(durum==="acik"){
 h+="Rakibin Bulduğu Kelimeler:";
 kelimeler.forEach(function(k){
 let a=kelimeAnlamlari(k,rakipDil,okuyan);
-h+="<div style=\"margin-top:0.2em;\">"+yazi(k)+(a.length ? " <span style=\"color:#7b8fae;font-size:0.85em;\">"+yazi(a.join(", "))+"</span>" : "")+"</div>";
+h+="<div style=\"margin-top:0.2em;\">"+yazi(k)+(a.length ? " <span class=\"cd-oyun-soluk\" style=\"font-size:0.85em;\">"+yazi(a.join(", "))+"</span>" : "")+"</div>";
 });
 }
 else h+="Rakibin Bulduğu Kelimeler: "+kelimeler.map(yazi).join(", ");
