@@ -211,8 +211,9 @@ bittiSatiri.innerHTML="<button class=\"sakin-yeni\" onclick=\"sakinYeniTablo()\"
 oyunEkrani.querySelector(".word-info-bottom").appendChild(bittiSatiri);
 document.body.appendChild(son);
 
-// Kutudaki "Harf seçiniz", mesajlar ve "Yükleniyor..." yazısının boyu (--oyun-g katı)
-const KUTU_YAZI=0.053;
+// Kutudaki "Harf seçiniz", mesajlar ve "Yükleniyor..." yazısının boyu; oyuncunun yazdığı kelimenin boyu (--oyun-g katı).
+// Kutunun ölçüleri (em ile) kutunun kendi yazı boyuna bağlı kalır, değişmez.
+const KUTU_YAZI=0.053, KUTU_KELIME=0.069;
 let stil=document.createElement("style");
 stil.textContent=
 "#sakinTablo{display:none;}"
@@ -253,8 +254,8 @@ stil.textContent=
 +"body.sakin-kaydet-yok .sakin-kaydet{display:none !important;}"
 +"body.sakin-mod .word-info-bottom{height:calc(var(--oyun-g) * 0.1625);}"
 +"body.sakin-mod #wordOperation{box-sizing:border-box;height:calc(var(--oyun-g) * 0.1625);min-height:0;padding-top:0;padding-bottom:0;margin:0 calc(var(--oyun-g) * 0.14) calc(var(--oyun-g) * 0.0375);white-space:nowrap;}"
-// uzun kelimede harf aralığı azalır; mesaj tek satır, mesaj boyunda (sığmazsa kutuMesajiYaz küçültür)
-+"body.sakin-mod #wordOperation.sakin-uzun{letter-spacing:0.05em;}"
+// mesaj tek satır, mesaj boyunda (sığmazsa kutuMesajiYaz küçültür); yazılan kelime (joker harfi dahil) KUTU_KELIME boyunda
++"body.sakin-mod #wordOperation .sakin-kelime{font-size:calc(var(--oyun-g) * "+KUTU_KELIME+");}"
 +"body.sakin-mod #wordOperation .sakin-mesaj{font-size:calc(var(--oyun-g) * "+KUTU_YAZI+");letter-spacing:normal;}"
 +"body.sakin-bitti #wordOperation{visibility:hidden;}"
 +"body.sakin-mod #wordCards{margin-top:0;}"
@@ -1335,12 +1336,14 @@ document.getElementById("miniKeyboard").after(jokerAlt);
 document.getElementById("sakinHarfYenile").onclick=function(){ sakinHarfleriYenile(); };
 document.getElementById("sakinJokerKapat").onclick=function(){ cancelJokerPick(); };
 /* Mesajlar ("KAR buldun!", "PAZ geçersiz" …) harf seçili değilken kutuda "Harf seçiniz" yerine yazar; ilk harfe basınca kalkar.
-   "Harf seçiniz" ve mesajlar aynı boyda, tek satır; sığmazsa yalnız o yazı küçülür. Uzun kelimede harf aralığı azalır. */
+   "Harf seçiniz" ve mesajlar aynı boyda, tek satır; sığmazsa yalnız o yazı küçülür. Yazılan kelime daha küçük yazıyla. */
 let kutuMesaji="";
 function kutuMesajiYaz(){
 let kutu=document.getElementById("wordOperation");
-kutu.classList.toggle("sakin-uzun",wordSequence.length>=7);
-if(wordSequence.length)return;
+if(wordSequence.length){
+if(!kutu.querySelector(".sakin-kelime"))kutu.innerHTML="<span class=\"sakin-kelime\">"+kutu.innerHTML+"</span>";
+return;
+}
 kutu.innerHTML="<span class=\"sakin-mesaj\"></span>";
 let y=kutu.firstChild, st=getComputedStyle(kutu), yer=kutu.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight);
 y.textContent=kutuMesaji || "Harf seçiniz";
