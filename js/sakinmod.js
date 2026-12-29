@@ -272,7 +272,7 @@ stil.textContent=
 +"#sakinMenu button.secili{color:#0088ff;}"
 +"#sakinMenu button.secili::after{content:'✓';}"
 /* "Yükleniyor..." kutunun içinde; ☰ ve yenile görünmez (kaldırmak için bu iki satır silinir) */
-+"body.sakin-yukleniyor .word-info-bottom > *,body.sakin-yukleniyor #wordOperation > *{visibility:hidden !important;}"
++"body.sakin-yukleniyor .word-info-bottom > *,body.sakin-yukleniyor #wordOperation > *,body.sakin-yukleniyor #wordGameContent .bottom-buttons{visibility:hidden !important;}"
 +"body.sakin-yukleniyor #wordOperation{position:relative;color:transparent;}body.sakin-yukleniyor #wordOperation::after{content:'Yükleniyor...';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--oyun-g) * 0.064);letter-spacing:normal;color:#203567;}"
 +"body.sakin-bitti .word-info-bottom > #sakinBittiSatiri{display:flex;flex:1;width:auto;height:100%;box-sizing:border-box;padding-left:calc(var(--oyun-g) * 0.14);flex-direction:row;align-items:center;justify-content:center;gap:calc(var(--oyun-g) * 0.03);}"
 +"#sakinBittiSatiri button{height:calc(var(--oyun-g) * 0.105);padding:0 calc(var(--oyun-g) * 0.04);border-radius:calc(var(--oyun-g) * 0.03);font-weight:800;font-size:calc(var(--oyun-g) * 0.042);color:#fff;white-space:nowrap;}"
@@ -641,10 +641,11 @@ document.body.classList.remove("sakin-yukleniyor");
 yenileniyor=false;
 kutuMesaji="";
 newGame({motor:true,yeniTur:yeniTur,hemen:true});
-// Yeni turda taşlar dağıtılırken iner (animateWordInitialDeal); kayıttan dönüşte tahta kurulunca iner
+// Yeni turda dağıtılırken (animateWordInitialDeal), kayıttan dönüşte tahta kurulunca iner: harflerle birlikte ☰, kutu, yenile ve
+// alttaki düğmeler de (bitmiş tablo açılırken yalnız harfler)
 if(!yeniTur){
 olcekOlc();
-taslarInsin();
+taslarInsin(!d.bitti);
 }
 });
 }
@@ -1238,9 +1239,9 @@ return eski.apply(this,arguments);
 
 // taş yukarıdan iner, hafifçe seker (mesafe: elemanın kendi zoom'lu biriminde). Taş baştan sona tek katmanda kalır
 // (katman değişince yazı yeniden çizilip bir an kaybolmasın diye)
-function insin(e,mesafe,gec,sure,belir){
+function insin(e,mesafe,gec,sure,belir,sessiz){
 if(hareketAz)return;
-if(e.offsetParent!==null)sonra(function(){ tok(.2); },gec+sure*.62);
+if(!sessiz && e.offsetParent!==null)sonra(function(){ tok(.2); },gec+sure*.62);
 e.style.willChange="transform,opacity";
 e.animate([
 {transform:"translateY("+(-mesafe)+"px)",opacity:belir?0:1,easing:"cubic-bezier(.5,0,.9,.6)"},
@@ -1250,14 +1251,14 @@ e.animate([
 ],{duration:sure,delay:gec,fill:"backwards",id:"sakin-inis"});
 }
 
-// açılış: alttakiler önce oturur. hepsi: düğmeler, kutu ve mesaj satırı da gelir (bitişte onlar da düştüyse)
+// açılış: alttakiler önce oturur. hepsi: düğmeler ve kutu satırı (☰ ve yenile dahil) da gelir; yalnız harfler ses çıkarır
 function taslarInsin(hepsi){
 if(hareketAz)return Promise.resolve();
 inis=true;
 let l=Array.from(document.querySelectorAll(hepsi ? GOSTERI_SECICI : "#wordCards .card")),h=innerHeight;
 l.forEach(function(e){
 let r=kutu(e);
-insin(e,(r.bottom+20)/uiK,(1-r.top/h)*550+ras(110),620);
+insin(e,(r.bottom+20)/uiK,(1-r.top/h)*550+ras(110),620,false,!e.classList.contains("card"));
 });
 return new Promise(function(bitti){
 sonra(function(){ inis=false; bitti(); },hepsi?1150:950);
@@ -1316,7 +1317,7 @@ yenilenenler=false;
 taslarYenile().then(bitince);
 return;
 }
-taslarInsin().then(bitince);
+taslarInsin(true).then(bitince);
 };
 
 /* ---------- Harfleri değiştir (joker penceresinde ve mesaj satırının sağındaki yenile düğmesinde) ----------
@@ -1364,7 +1365,7 @@ yenileDugme.innerHTML="<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"current
 +"<path fill=\"currentColor\" stroke=\"none\" d=\"M21.2 10.6L21.6 4 14.7 9.7zM2.8 13.4L2.4 20 9.3 14.3z\"/></svg>";
 oyunEkrani.querySelector(".word-info-bottom").appendChild(yenileDugme);
 // Kelimeden hemen sonra oyun taşları yeniden çizene kadar (yarım saniye kadar) beklenir: eski çizim yeni harflere karışmasın
-yenileDugme.onclick=function(){ if(!bekliyor() && performance.now()>cizimBitisi)sakinHarfleriYenile(); };
+yenileDugme.onclick=function(){ if(!bekliyor() && !inis && performance.now()>cizimBitisi)sakinHarfleriYenile(); };
 
 window.sakinHarfleriYenile=function(){
 if(!aktif || !d || d.bitti || inis)return;
@@ -1431,7 +1432,7 @@ b.classList.toggle("secili",(m==="kat3" && ayar.kat===3) || (m==="kat2" && ayar.
 });
 }
 menuDugme.onclick=function(){
-if(!aktif || !d || (d.boya>=100 && !d.bitti) || document.body.classList.contains("sakin-tamam") || bekliyor() || !anaMenu.hidden)return;
+if(!aktif || !d || (d.boya>=100 && !d.bitti) || document.body.classList.contains("sakin-tamam") || bekliyor() || inis || !anaMenu.hidden)return;
 anaMenuCiz();
 let r=kutu(menuDugme);
 anaMenu.style.top=r.bottom+"px";
