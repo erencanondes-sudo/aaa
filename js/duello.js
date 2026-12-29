@@ -868,6 +868,7 @@ function openChallengeRandom(){
 
 hideAllScreens();
 document.getElementById("randomWaitScreen").style.display="block";
+listeYuksekligi();
 renderChallengeListUsers();
 
 }

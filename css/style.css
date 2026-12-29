@@ -2221,6 +2221,8 @@ img.bayrak{display:inline-block;width:1.15em;height:0.86em;vertical-align:-0.1em
 #randomWaitScreen .oy-dal-bayrak img.bayrak{display:block;}
 #randomWaitScreen .oy-user-info .oy-username{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 #randomWaitScreen .oy-dal-madalya{flex:none;font-size:1.25em;line-height:1;}
+/* Liste ilk oyuncunun üst çizgisinden alt menünün üst çizgisine kadar, kendi içinde kayar (Oyunlarım sekmeleri gibi) */
+#randomWaitScreen #challengeListUsersList{overflow-y:auto;box-sizing:border-box;width:calc(100% + 16px);margin-left:-8px;margin-right:-8px;padding:0 8px 15px;}
 #randomWaitScreen #challengeListUsersList .oy-word-count{font-size:max(9px, calc(7px / var(--k)));position:relative;left:-1px;white-space:nowrap;}
 
 #historyScreen .oy-card, #friendsScreen .oy-card, #randomWaitScreen .oy-card, #homeScreen .oy-card{
@@ -2748,13 +2750,16 @@ body:not(.dark-mode) #challengeDetailScreen .cd-oyun-soluk{color:#94a3b8;}
 /* Sayfa geçişleri: yeni sayfa alttan gelir, geri dönüşte kapanan sayfa aşağı iner */
 /* Bütün sayfalar aynı yükseklikten başlar (ana sayfadaki profil kartının üst kenarı): ilk öğenin üst boşluğu yok */
 .tam-sayfa > :first-child{margin-top:0 !important;}
-/* Kelime Serüveni, Oyunlarım, Düello Arenası ve altındaki seçim sayfalarında ilk öğenin (başlık / Yeni düello) üstünde biraz boşluk: hepsinde aynı */
-#seruvenScreen,#historyScreen,#challengeTypeScreen,#rastgeleTurScreen,#randomWaitScreen,#challengeFriendScreen,#challengeFormatScreen{padding-top:3vw;}
+/* İlk öğenin (başlık / Yeni düello) üstünde boşluk: Kelime Serüveni, Oyunlarım, Panel1'in sayfaları ve Düelloya açık olanlar 3vw;
+   Düello Arenası ve ondan açılan seçim sayfaları bunun 3 katı */
+#seruvenScreen,#historyScreen,#friendsScreen,#settingsScreen,#infoScreen,#randomWaitScreen{padding-top:3vw;}
+#challengeTypeScreen,#rastgeleTurScreen,#challengeFriendScreen,#challengeFormatScreen{padding-top:9vw;}
 /* Alt menü görünürken sayfanın sonu menünün altında kalmasın */
 body:has(#bottomNav.bn-visible) .game{padding-bottom:calc(20px + var(--bn-nav-height) + var(--alt-guvenli) / var(--k));}
-/* Oyunlarım: sekmeler alt menünün üstüne kadar uzar (yükseklik js/app.js oyunlarimYuksekligi), alttaki ek boşluk yok.
+/* Oyunlarım sekmeleri ve Düelloya açık olanlar listesi alt menünün üstüne kadar uzar (yükseklik js/app.js listeYuksekligi), alttaki ek boşluk yok.
    Geri dönüşte kapanırken (sayfa-alt: satır içi stilde "--alt-display: block" da yazar) uygulanmaz; yoksa alttaki sayfa önce büyük açılıp sonra küçülür. */
-body:has(#bottomNav.bn-visible) .game:has(#historyScreen:not(.sayfa-alt)[style*="display: block"]){padding-bottom:calc(var(--bn-nav-height) + var(--alt-guvenli) / var(--k));}
+body:has(#bottomNav.bn-visible) .game:has(#historyScreen:not(.sayfa-alt)[style*="display: block"]),
+body:has(#bottomNav.bn-visible) .game:has(#randomWaitScreen:not(.sayfa-alt)[style*="display: block"]){padding-bottom:calc(var(--bn-nav-height) + var(--alt-guvenli) / var(--k));}
 .tam-sayfa{animation:sayfaAc .28s ease;}
 /* Önceden çizme: sayfa görünmeden bir kez yerleştirilir (kodun gözünde gizli kalır) */
 .onceden-ciz{display:block !important;position:absolute !important;visibility:hidden !important;top:0;left:0;width:100%;pointer-events:none;animation:none !important;}

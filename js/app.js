@@ -195,7 +195,7 @@ if(el)el.style.zoom=k;
 
 uiK=k;
 
-oyunlarimYuksekligi();
+listeYuksekligi();
 
 }
 
@@ -2913,18 +2913,21 @@ suppressScreenPush=false;
 }
 
 
-/* Oyunlarım sekmeleri alt menünün üst kenarına kadar uzar (sayfa açılınca ve ekran ölçüsü değişince) */
-function oyunlarimYuksekligi(){
+/* Oyunlarım sekmeleri ve Düelloya açık olanlar listesi alt menünün üst kenarına kadar uzar (sayfa açılınca ve ekran ölçüsü değişince) */
+function listeYuksekligi(){
 
-let ekran=document.getElementById("historyScreen");
-if(!ekran || ekran.style.display!=="block")return;
-let vp=document.getElementById("historyTabsViewport");
 let game=document.querySelector(".game");
+// Liste burada: işlev dosyanın başındaki ölçek kodundan da (bu satırlardan önce) çağrılır
+[["historyScreen","historyTabsViewport"],["randomWaitScreen","challengeListUsersList"]].forEach(function(l){
+let ekran=document.getElementById(l[0]);
+if(!ekran || ekran.style.display!=="block")return;
+let vp=document.getElementById(l[1]);
 // Sayfanın içindeki yeri (kayma animasyonundan etkilenmez); alt sınır: sayfanın alt boşluğu (alt menü görünürken menünün boyu)
 let ust=0;
 for(let el=vp;el && el!==game;el=el.offsetParent)ust+=el.offsetTop;
 let altBosluk=parseFloat(getComputedStyle(game).paddingBottom)||0;
 vp.style.height=Math.max(0,game.clientHeight-altBosluk-ust)+"px";
+});
 
 }
 
@@ -2948,7 +2951,7 @@ document.getElementById("tabOngoingBtn").classList.add("active");
 document.getElementById("tabGamesBtn").classList.remove("active");
 document.getElementById("tabChallengesBtn").classList.remove("active");
 
-oyunlarimYuksekligi();
+listeYuksekligi();
 
 // Üç liste tek çizimde (Oyunlar hemen, diğer ikisi boşta)
 renderOngoingList();
