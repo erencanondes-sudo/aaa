@@ -1321,6 +1321,8 @@ function sohbetAc(id,panelId){
 sohbetKapat();
 
 let panel=document.getElementById(panelId||"challengeDetailSidePanel");
+// Öbür ekranda kalan sohbet kutusu temizlenir: sayfada hep tek sohbet kutusu olur (mesajlar başka ekrandaki kutuya yazılmaz)
+document.querySelectorAll(".td-chat-card").forEach(function(p){ if(p!==panel)p.innerHTML=""; });
 sohbetRenkli=(panelId==="tournamentSidePanel");
 panel.innerHTML="<div class=\"td-chat-header\">SOHBET</div>"
 +"<div id=\"sohbetMesajlar\" class=\"td-chat-messages\"><p style=\"color:#7b8fae;font-size:0.85em;\">Yükleniyor...</p></div>"
