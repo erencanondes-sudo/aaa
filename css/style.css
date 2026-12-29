@@ -86,11 +86,11 @@ html.ios{--alt-guvenli:calc(env(safe-area-inset-bottom, 0px) * 0.25);}
 }
 
 /* Sayfa kayarken şeridin altından geçer (reklamın altına kadar görünmez): şerit sayfanın zemin rengiyle dolu.
-   Renkler .game'in zeminiyle aynı: ana sayfa ve oyun #ebeef5, öbür sayfalar #eaecf0; koyu modda koyu tonlar.
+   Açık modda renk, Panel1'in solunda zeminle süs şeklinin birleştiği gri (ana sayfa ve oyun #dbe6f3, öbür sayfalar #dbe5f0); koyu modda sayfa zemini.
    Koyu zeminli açılış ekranında ve Gizli Tablo'nun tam ekran bitişinde şerit saydam kalır. */
-#reklamSerit{background:#ebeef5;}
+#reklamSerit{background:#dbe6f3;}
 body:not(.dark-mode):has(#tournamentDetailScreen[style*="display: block"]) #reklamSerit,
-body:has(.game:has(.tam-sayfa:not([style*="display:none"]):not([style*="display: none"])):not(:has(.sayfa-alt:not(.tam-sayfa)))) #reklamSerit{background:#eaecf0;}
+body:has(.game:has(.tam-sayfa:not([style*="display:none"]):not([style*="display: none"])):not(:has(.sayfa-alt:not(.tam-sayfa)))) #reklamSerit{background:#dbe5f0;}
 body.dark-mode #reklamSerit{background:#1c2f50;}
 body.dark-mode:has(.game:has(.tam-sayfa:not([style*="display:none"]):not([style*="display: none"])):not(:has(.sayfa-alt:not(.tam-sayfa)))) #reklamSerit{background:#1b273d;}
 body:has(#sessionCheckScreen:not([style*="none"])) #reklamSerit,body:has(#sakinSon:not([hidden])) #reklamSerit{background:none;}
