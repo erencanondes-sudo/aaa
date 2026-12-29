@@ -1328,6 +1328,17 @@ panel.innerHTML="<div class=\"td-chat-header\">SOHBET</div>"
 +"<div id=\"sohbetMesajlar\" class=\"td-chat-messages\"><p style=\"color:#7b8fae;font-size:0.85em;\">Yükleniyor...</p></div>"
 +"<div class=\"td-chat-input-container\"><input type=\"text\" id=\"sohbetYazi\" maxlength=\"100\" placeholder=\"Mesajını yaz...\" class=\"td-chat-input\" onkeydown=\"if(event.key==='Enter')sohbetGonder()\"><button class=\"td-chat-send\" onclick=\"sohbetGonder()\">&#10148;</button></div>";
 
+// Sayfa gizliyken yazılan mesajlarda kaydırma işlemez: kutu ilk kez göründüğünde (çizilmeden önce) en alta, son mesajlara gider
+let kutu=document.getElementById("sohbetMesajlar");
+if(window.ResizeObserver){
+let gozcu=new ResizeObserver(function(){
+if(!kutu.clientHeight)return;
+kutu.scrollTop=kutu.scrollHeight;
+gozcu.disconnect();
+});
+gozcu.observe(kutu);
+}
+
 sohbetOyunu=id;
 if(!panelId && duelloKaydi(id))duelloSohbetBaglan(id);
 else sohbetBaglan(id);
