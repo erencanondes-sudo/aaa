@@ -253,7 +253,7 @@ stil.textContent=
 +"body.sakin-mod #wordOperation{box-sizing:border-box;height:calc(var(--oyun-g) * 0.1625);min-height:0;padding-top:0;padding-bottom:0;margin:0 calc(var(--oyun-g) * 0.14) calc(var(--oyun-g) * 0.0375);white-space:nowrap;}"
 // uzun kelimede harf aralığı azalır; mesaj tek satır, mesaj boyunda (sığmazsa kutuMesajiYaz küçültür)
 +"body.sakin-mod #wordOperation.sakin-uzun{letter-spacing:0.05em;}"
-+"body.sakin-mod #wordOperation .sakin-mesaj{font-size:0.52em;letter-spacing:normal;}"
++"body.sakin-mod #wordOperation .sakin-mesaj{font-size:calc(var(--oyun-g) * 0.064);letter-spacing:normal;}"
 +"body.sakin-bitti #wordOperation{visibility:hidden;}"
 +"body.sakin-mod #wordCards{margin-top:0;}"
 +"#sakinMenuDugme,#sakinYenileDugme{display:none;}"
@@ -273,7 +273,7 @@ stil.textContent=
 +"#sakinMenu button.secili::after{content:'✓';}"
 /* "Yükleniyor..." kutunun içinde; ☰ ve yenile görünmez (kaldırmak için bu iki satır silinir) */
 +"body.sakin-yukleniyor .word-info-bottom > *,body.sakin-yukleniyor #wordOperation > *{visibility:hidden !important;}"
-+"body.sakin-yukleniyor #wordOperation{position:relative;color:transparent;}body.sakin-yukleniyor #wordOperation::after{content:'Yükleniyor...';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:0.52em;letter-spacing:normal;color:#64748b;}"
++"body.sakin-yukleniyor #wordOperation{position:relative;color:transparent;}body.sakin-yukleniyor #wordOperation::after{content:'Yükleniyor...';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--oyun-g) * 0.064);letter-spacing:normal;color:#203567;}"
 +"body.sakin-bitti .word-info-bottom > #sakinBittiSatiri{display:flex;flex:1;width:auto;height:100%;box-sizing:border-box;padding-left:calc(var(--oyun-g) * 0.14);flex-direction:row;align-items:center;justify-content:center;gap:calc(var(--oyun-g) * 0.03);}"
 +"#sakinBittiSatiri button{height:calc(var(--oyun-g) * 0.105);padding:0 calc(var(--oyun-g) * 0.04);border-radius:calc(var(--oyun-g) * 0.03);font-weight:800;font-size:calc(var(--oyun-g) * 0.042);color:#fff;white-space:nowrap;}"
 +"#sakinBittiSatiri .sakin-yeni{background:#44bd32;box-shadow:0 calc(var(--oyun-g) * 0.008) 0 #2f8a22;}"
@@ -1330,17 +1330,17 @@ jokerAlt.innerHTML="<button id=\"sakinHarfYenile\">Harfleri değiştir</button><
 document.getElementById("miniKeyboard").after(jokerAlt);
 document.getElementById("sakinHarfYenile").onclick=function(){ sakinHarfleriYenile(); };
 document.getElementById("sakinJokerKapat").onclick=function(){ cancelJokerPick(); };
-/* Mesajlar ("KAR buldun!", "… geçerli bir kelime değil." …) harf seçili değilken kutuda "Harf seçiniz" yerine yazar; ilk harfe
-   basınca kalkar. Tek satır; sığmazsa yalnız yazı küçülür. Uzun kelimede harf aralığı azalır. */
+/* Mesajlar ("KAR buldun!", "PAZ geçersiz" …) harf seçili değilken kutuda "Harf seçiniz" yerine yazar; ilk harfe basınca kalkar.
+   "Harf seçiniz" ve mesajlar aynı boyda, tek satır; sığmazsa yalnız o yazı küçülür. Uzun kelimede harf aralığı azalır. */
 let kutuMesaji="";
 function kutuMesajiYaz(){
 let kutu=document.getElementById("wordOperation");
 kutu.classList.toggle("sakin-uzun",wordSequence.length>=7);
-if(wordSequence.length || !kutuMesaji)return;
+if(wordSequence.length)return;
 kutu.innerHTML="<span class=\"sakin-mesaj\"></span>";
 let y=kutu.firstChild, st=getComputedStyle(kutu), yer=kutu.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight);
-y.textContent=kutuMesaji;
-if(y.offsetWidth>yer)y.style.fontSize=(0.52*yer/y.offsetWidth)+"em";
+y.textContent=kutuMesaji || "Harf seçiniz";
+if(y.offsetWidth>yer)y.style.fontSize="calc(var(--oyun-g) * "+(0.064*yer/y.offsetWidth).toFixed(4)+")";
 }
 let eskiIslemYazisi=updateWordOperationText;
 window.updateWordOperationText=function(){
@@ -1353,7 +1353,7 @@ new MutationObserver(function(){
 if(!aktif)return;
 let t=document.getElementById("wordMessage").textContent.trim();
 if(!t || t==="Harflerden kelime türetiniz!")return;
-kutuMesaji=t;
+kutuMesaji=t.replace(/ geçerli bir kelime değil\.$/," geçersiz");   // bu modda kısa
 kutuMesajiYaz();
 }).observe(document.getElementById("wordMessage"),{childList:true,characterData:true,subtree:true});
 

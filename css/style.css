@@ -1066,35 +1066,36 @@ button{
 }
 #wordGameContent .alt-ikon{display:block;width:calc(var(--oyun-g) * 0.09);height:calc(var(--oyun-g) * 0.09);}
 #wordGameContent .onay-ikon{display:block;width:1.1em;height:1.1em;margin-right:0.25em;flex:none;}
-#wordGameContent .bottom-buttons button:active{transform:translateY(calc(var(--oyun-g) * 0.009));}
+/* Basınca harf taşları gibi iner, kenar incelir (koyu kenar ve yumuşak gölge harf taşlarıyla aynı) */
+#wordGameContent .bottom-buttons button:active{transform:translateY(calc(var(--oyun-g) * 0.0125));}
 .word-check-btn, .equal.word-check-btn{
     font-size:calc(var(--oyun-g) * 0.067);
     background:#44bd32;
-    box-shadow:0 calc(var(--oyun-g) * 0.012) 0 #2f8a22;
+    box-shadow:0 calc(var(--oyun-g) * 0.0187) 0 #2f8a22,0 calc(var(--oyun-g) * 0.027) calc(var(--oyun-g) * 0.049) rgba(0,0,0,.25);
     white-space:nowrap;
     padding:0 0.36em;
 }
 
 .word-check-btn:active{
-    box-shadow:0 calc(var(--oyun-g) * 0.003) 0 #2f8a22;
+    box-shadow:0 calc(var(--oyun-g) * 0.0062) 0 #2f8a22;
 }
 
 .word-undo-btn, .undo.word-undo-btn{
-    box-shadow:0 calc(var(--oyun-g) * 0.012) 0 #6c3483;
+    box-shadow:0 calc(var(--oyun-g) * 0.0187) 0 #6c3483,0 calc(var(--oyun-g) * 0.027) calc(var(--oyun-g) * 0.049) rgba(0,0,0,.25);
 }
 
 .word-undo-btn:active{
-    box-shadow:0 calc(var(--oyun-g) * 0.003) 0 #6c3483;
+    box-shadow:0 calc(var(--oyun-g) * 0.0062) 0 #6c3483;
 }
 
 .word-shuffle-btn, .shuffle-icon.word-shuffle-btn{
     background:#e67e22;
     color:#ffffff;
-    box-shadow:0 calc(var(--oyun-g) * 0.012) 0 #b3641b;
+    box-shadow:0 calc(var(--oyun-g) * 0.0187) 0 #b3641b,0 calc(var(--oyun-g) * 0.027) calc(var(--oyun-g) * 0.049) rgba(0,0,0,.25);
 }
 
 .word-shuffle-btn:active{
-    box-shadow:0 calc(var(--oyun-g) * 0.003) 0 #b3641b;
+    box-shadow:0 calc(var(--oyun-g) * 0.0062) 0 #b3641b;
 }
 
 .word-info{
