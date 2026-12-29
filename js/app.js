@@ -3481,6 +3481,9 @@ playTone(247,0.11,"sine",0.24,0.09);
 }
 
 
+// Yumuşak karıştır sesi (sine, art arda dört nota): şimdilik Gizli Tablo'da çalar; öteki oyunlarda da kullanılabilir
+const KARISTIR_SESI={notalar:[262,330,294,349],ara:0.055,uz:0.16,siddet:0.11,giris:0.008};
+
 function playShuffleSound(){
 
 playTone(300,0.05,"triangle",0.4725,0);

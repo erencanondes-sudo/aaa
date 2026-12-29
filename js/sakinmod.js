@@ -203,17 +203,16 @@ son.innerHTML="<div class=\"orta\"><img class=\"arka\" alt=\"\"></div><img class
 +"<div class=\"sakin-alt\"><div class=\"sakin-hikaye\"><b></b><p></p></div></div>"
 +"<div class=\"sakin-son-dugmeler\"><button class=\"sakin-kaydet\" onclick=\"sakinKaydet()\">Kaydet</button><button class=\"sakin-kapat\" onclick=\"sakinKapat()\">Kapat</button></div>";
 
-// Tablo bitince oyun ekranında mesajın ve yenile düğmesinin yerinde (aynı yükseklikte) "Yeni tablo" ve "Kaydet"
+// Tablo bitince oyun ekranında kutunun yerinde "Yeni tablo" ve "Hikâyesi" (hikâye yoksa "Önizle"); Kaydet yalnız tam ekranda
 let bittiSatiri=document.createElement("div");
 bittiSatiri.id="sakinBittiSatiri";
-bittiSatiri.innerHTML="<button class=\"sakin-yeni\" onclick=\"sakinYeniTablo()\">Yeni tablo</button><button class=\"sakin-kaydet\" onclick=\"sakinKaydet()\">Kaydet</button>"
-+"<button class=\"sakin-hikaye-ac\" onclick=\"sakinHikayeAc()\" hidden>Hikâyesi</button>";
+bittiSatiri.innerHTML="<button class=\"sakin-yeni\" onclick=\"sakinYeniTablo()\">Yeni tablo</button><button class=\"sakin-onizle\" onclick=\"sakinOnizle()\"></button>";
 oyunEkrani.querySelector(".word-info-bottom").appendChild(bittiSatiri);
 document.body.appendChild(son);
 
 // Kutudaki "Harf seçiniz", mesajlar ve "Yükleniyor..." yazısının boyu; oyuncunun yazdığı kelimenin boyu (--oyun-g katı).
 // Kutunun ölçüleri (em ile) kutunun kendi yazı boyuna bağlı kalır, değişmez.
-const KUTU_YAZI=0.053, KUTU_KELIME=0.069;
+const KUTU_YAZI=0.053, KUTU_KELIME=0.066;
 let stil=document.createElement("style");
 stil.textContent=
 "#sakinTablo{display:none;}"
@@ -223,10 +222,8 @@ stil.textContent=
 +"body.sakin-mod #wordGameContent::after{margin-top:0;min-height:0;flex:0 1000 max(0px, calc(var(--harf-alt) + var(--oyun-g) * 0.012 - 35px - env(safe-area-inset-bottom, 0px) / var(--k)));}"
 +"body.sakin-mod #wordGameContent > *{flex:none;}"
 +"#sakinJokerAlt{display:none;}"
-+"body.sakin-mod #sakinJokerAlt{display:flex;justify-content:center;gap:0.8em;margin-top:1.6em;}"
-+"#sakinJokerAlt button{padding:0.55em 1.2em;border-radius:0.7em;color:#fff;font-weight:800;font-size:0.9rem;}"
-+"#sakinHarfYenile{background:#ff7a1a;box-shadow:0 0.2em 0 #c95500;}"
-+"#sakinJokerKapat{background:#64748b;box-shadow:0 0.2em 0 #475569;}"
++"body.sakin-mod #sakinJokerAlt{display:flex;justify-content:center;margin-top:1.6em;}"
++"#sakinJokerKapat{padding:0.55em 1.2em;border-radius:0.7em;color:#fff;font-weight:800;font-size:0.9rem;background:#64748b;box-shadow:0 0.2em 0 #475569;}"
 +"body.sakin-mod #sakinTablo{display:block;position:relative;flex:0 1 calc(var(--sakin-en) * 0.776);min-height:calc(var(--oyun-g) * 0.12);width:var(--sakin-en);align-self:center;border-radius:calc(var(--sakin-en) * 0.046);overflow:hidden;"
 +"background:repeating-linear-gradient(0deg,#b9a98a1c 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#b9a98a1c 0 1px,transparent 1px 3px),#faf6ec;box-shadow:0 calc(var(--oyun-g) * 0.01) calc(var(--oyun-g) * 0.04) #203a6630;}"
 +"body.sakin-mod #wordCards .card.joker .tile-life{display:none !important;}"
@@ -246,7 +243,7 @@ stil.textContent=
 +"#sakinCanli{position:absolute;object-fit:cover;pointer-events:none;animation:sakinBelir 1.5s 1s ease backwards;}"
 +"@keyframes sakinBelir{from{opacity:0;}}"
 +"#sakinSon span{position:absolute;right:4vw;bottom:calc(env(safe-area-inset-bottom) + 1.5vh);color:#ffffffd9;font-weight:800;font-size:0.9rem;letter-spacing:.06em;animation:sakinBelir 1.1s ease;}"
-+"#sakinSon .sakin-son-dugmeler{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 11vh);display:flex;justify-content:center;gap:4vw;animation:sakinCik .5s 2s ease backwards;}"
++"#sakinSon .sakin-son-dugmeler{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:4vw;animation:sakinCik .5s 2s ease backwards;}"
 +"#sakinSon button{padding:.85em 1.6em;border-radius:.8em;font-weight:800;font-size:1.05rem;color:#fff;}"
 +"#sakinSon .sakin-kaydet{background:#44bd32;box-shadow:0 .2em 0 #2f8a22;}"
 +"#sakinSon .sakin-kapat{background:#ffffff2e;box-shadow:0 .2em 0 #00000040;}"
@@ -265,8 +262,7 @@ stil.textContent=
 +"body.sakin-mod #sakinMenuDugme,body.sakin-mod #sakinYenileDugme{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:calc(var(--oyun-g) * 0.011);position:absolute;left:0;top:0;width:calc(var(--oyun-g) * 0.155);height:100%;margin:0;padding:0;border:none;background:none;box-shadow:none;}"
 +"#sakinMenuDugme span{display:block;width:calc(var(--oyun-g) * 0.06);height:calc(var(--oyun-g) * 0.009);border-radius:9em;background:#475569;}"
 +"body.sakin-mod #sakinYenileDugme{left:auto;right:0;color:#0088ff;}"
-+"#sakinYenileDugme svg{display:block;width:calc(var(--oyun-g) * 0.085);height:calc(var(--oyun-g) * 0.085);transition:transform .12s;}"
-+"#sakinYenileDugme:active svg{transform:scale(.82);}"
++"#sakinYenileDugme svg{display:block;width:calc(var(--oyun-g) * 0.097);height:calc(var(--oyun-g) * 0.097);}"
 +"body.sakin-tamam #sakinMenuDugme,body.sakin-tamam #sakinYenileDugme,body.sakin-bitti #sakinYenileDugme{display:none !important;}"
 +"#sakinMenuPerde{position:fixed;inset:0;z-index:100001;}"
 +"#sakinMenuPerde[hidden],#sakinMenu[hidden]{display:none;}"
@@ -278,14 +274,10 @@ stil.textContent=
 /* "Yükleniyor..." kutunun içinde; ☰ ve yenile görünmez (kaldırmak için bu iki satır silinir) */
 +"body.sakin-yukleniyor .word-info-bottom > *,body.sakin-yukleniyor #wordOperation > *,body.sakin-yukleniyor #wordGameContent .bottom-buttons{visibility:hidden !important;}"
 +"body.sakin-yukleniyor #wordOperation{position:relative;color:transparent;}body.sakin-yukleniyor #wordOperation::after{content:'Yükleniyor...';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--oyun-g) * "+KUTU_YAZI+");letter-spacing:normal;color:#203567;}"
-+"body.sakin-bitti .word-info-bottom > #sakinBittiSatiri{display:flex;flex:1;width:auto;height:100%;box-sizing:border-box;padding-left:calc(var(--oyun-g) * 0.155);flex-direction:row;align-items:center;justify-content:center;gap:calc(var(--oyun-g) * 0.03);}"
-+"#sakinBittiSatiri button{height:calc(var(--oyun-g) * 0.105);padding:0 calc(var(--oyun-g) * 0.04);border-radius:calc(var(--oyun-g) * 0.03);font-weight:800;font-size:calc(var(--oyun-g) * 0.042);color:#fff;white-space:nowrap;}"
++"body.sakin-bitti .word-info-bottom > #sakinBittiSatiri{display:flex;flex:1;width:auto;height:100%;flex-direction:row;align-items:center;justify-content:center;gap:calc(var(--oyun-g) * 0.03);}"
++"#sakinBittiSatiri button{width:calc(var(--oyun-g) * 0.3125);height:calc(var(--oyun-g) * 0.105);padding:0;border-radius:calc(var(--oyun-g) * 0.03);font-weight:800;font-size:calc(var(--oyun-g) * 0.042);color:#fff;white-space:nowrap;}"
 +"#sakinBittiSatiri .sakin-yeni{background:#44bd32;box-shadow:0 calc(var(--oyun-g) * 0.008) 0 #2f8a22;}"
-+"#sakinBittiSatiri .sakin-kaydet{background:#0088ff;box-shadow:0 calc(var(--oyun-g) * 0.008) 0 #0066c2;}"
-+"#sakinBittiSatiri .sakin-hikaye-ac{background:#8e5bd0;box-shadow:0 calc(var(--oyun-g) * 0.008) 0 #6a3fa6;}"
-+"#sakinBittiSatiri .sakin-hikaye-ac[hidden]{display:none;}"
-+"body.sakin-bitti .word-info-bottom > #sakinBittiSatiri.uclu{gap:calc(var(--oyun-g) * 0.016);}"
-+"#sakinBittiSatiri.uclu button{padding:0 calc(var(--oyun-g) * 0.02);font-size:calc(var(--oyun-g) * 0.039);}"
++"#sakinBittiSatiri .sakin-onizle{background:#8e5bd0;box-shadow:0 calc(var(--oyun-g) * 0.008) 0 #6a3fa6;}"
 /* Kaydet penceresi: tam ekran bitişin ve reklamın da üstünde; dışına dokunmak yalnız pencereyi kapatır */
 +"#sakinKaydetPencere{position:fixed;inset:0;z-index:100003;display:flex;align-items:center;justify-content:center;background:#0f172a8c;}"
 +"#sakinKaydetPencere[hidden]{display:none;}"
@@ -299,16 +291,16 @@ stil.textContent=
 +".skp-dugmeler button{flex:1;padding:0.65em 0;border-radius:0.6em;font-weight:800;font-size:1em;color:#fff;}"
 +".skp-evet{background:#0088ff;box-shadow:0 0.15em 0 #0066c2;}"
 +".skp-hayir{background:#94a3b8;box-shadow:0 0.15em 0 #64748b;}"
-/* Hikâye: resmin altında yarı saydam açık kart; düşme bitince belirir, Kaydet ve Kapat 1 sn sonra kartın altında gelir.
+/* Hikâye: resmin altında yarı saydam açık kart; düşme bitince belirir, Kaydet ve Kapat 1 sn sonra gelir (hep oyundaki alt düğmelerin hizasında).
    Sığmazsa yazı küçülür (kucuk), yine sığmazsa kartın içi kayar. tekrar: "Hikâyesi" ile açıldı (beklemeden belirir). */
-+"#sakinSon .sakin-alt{position:absolute;display:none;flex-direction:column;align-items:center;gap:calc(var(--k) * 1rem);}"
++"#sakinSon .sakin-alt{position:absolute;display:none;flex-direction:column;}"
 +"#sakinSon.hikayeli .sakin-alt{display:flex;}"
 +"#sakinSon .sakin-hikaye{flex:0 1 auto;min-height:0;overflow-y:auto;width:100%;box-sizing:border-box;padding:calc(var(--k) * 0.9rem) calc(var(--k) * 1.05rem);border-radius:calc(var(--k) * 0.85rem);background:#fffdf6e0;color:#2b2118;box-shadow:0 .3em 1.2em #0004;animation:sakinCik .8s 1.6s ease backwards;}"
 +"#sakinSon .sakin-hikaye b{display:block;margin-bottom:.35em;font-size:calc(var(--k) * 1.05rem);font-weight:800;}"
 +"#sakinSon .sakin-hikaye p{margin:0;font-size:calc(var(--k) * 0.92rem);line-height:1.45;font-weight:600;white-space:pre-line;}"
 +"#sakinSon .sakin-hikaye.kucuk b{font-size:calc(var(--k) * 0.95rem);}"
 +"#sakinSon .sakin-hikaye.kucuk p{font-size:calc(var(--k) * 0.8rem);line-height:1.38;}"
-+"#sakinSon.hikayeli .sakin-son-dugmeler{position:static;flex:none;animation:sakinCik .5s 2.6s ease backwards;}"
++"#sakinSon.hikayeli .sakin-son-dugmeler{animation:sakinCik .5s 2.6s ease backwards;}"
 +"#sakinSon.tekrar .sakin-hikaye,#sakinSon.tekrar.hikayeli .sakin-son-dugmeler{animation:sakinCik .4s ease backwards;}"
 +"#sakinSon.tekrar .orta{animation:sakinBelir .4s ease backwards;}"
 +"@keyframes sakinCik{from{opacity:0;visibility:hidden;}}"
@@ -779,20 +771,17 @@ gameEndTime=null;
 if(d && d.bitti)bittiGoster();
 };
 
-/* Biten tablo oyun ekranında: kelime yazılamaz, mesaj satırında "Yeni tablo" ve "Kaydet" */
+/* Biten tablo oyun ekranında: kelime yazılamaz, kutunun yerinde "Yeni tablo" ve "Hikâyesi" / "Önizle" */
 function bittiGoster(){
 resultRecorded=true;
 gameActive=false;
-kaydetDugmeleri();
-let h=hikayeVar();
-bittiSatiri.querySelector(".sakin-hikaye-ac").hidden=!h;
-bittiSatiri.classList.toggle("uclu",h);
+bittiSatiri.querySelector(".sakin-onizle").textContent=hikayeVar() ? "Hikâyesi" : "Önizle";
 document.body.classList.add("sakin-bitti");
 }
 
 /* Tam ekran kapanır, oyun ekranına dönülür */
 window.sakinKapat=function(){
-// "Hikâyesi" ile açıldıysa yalnız kapanır (taşlar düşmemişti)
+// "Hikâyesi" / "Önizle" ile açıldıysa yalnız kapanır (taşlar düşmemişti)
 if(son.classList.contains("tekrar")){
 son.hidden=true;
 son.classList.remove("tekrar");
@@ -1176,6 +1165,11 @@ let c=sesHazir();
 if(!c)return;
 salla(c,"sine",f,f*1.5,.06,v,.09,c.currentTime+gec);
 }
+// düğmelerde çok hafif, yumuşak tık
+function tik(){
+let c=sesHazir();
+if(c)salla(c,"sine",700,700,0,.05,.05,c.currentTime,.008);
+}
 function bip(l){
 let c=sesHazir();
 if(!c)return;
@@ -1194,10 +1188,8 @@ const ez=EZGI[Math.min(6,Math.max(0,m-2))],ara=Math.min(.12,DAMLA(m)/1000/ez.len
 ez.forEach(function(k,j){ nota(DIZI[k],.14,j===ez.length-1?1.4:.9,j*ara); });
 }
 
-// Bu modda geri al, karıştır, yanlış ve aynı kelime sesleri örnekteki şiddette; öteki oyunlarda değişmez
+// Bu modda yanlış ve aynı kelime sesleri örnekteki şiddette; öteki oyunlarda değişmez
 const BIP={
-playUndoSound:[[500,.08,"sine",.4,0],[350,.09,"sine",.4,.06]],
-playShuffleSound:[[300,.05,"triangle",.47,0],[400,.05,"triangle",.47,.05],[500,.05,"triangle",.47,.1],[350,.06,"triangle",.47,.15]],
 playErrorSound:[[220,.13,"triangle",.42,0],[150,.22,"triangle",.42,.12]],
 playAlreadyFoundSound:[[400,.09,"triangle",.3,0],[400,.09,"triangle",.3,.11]]
 };
@@ -1208,8 +1200,24 @@ if(!aktif)return eski.apply(this,arguments);
 bip(BIP[ad]);
 };
 });
-// Kelime bulma, kazanma ve yeni oyun sesleri bu modda çalmaz (yerlerine bu modun sesleri)
-["playSuccessSound","playWinSound","playClickSoundNewgame"].forEach(function(ad){
+// Geri al: o anki notadan kalan harf sayısının notasına yumuşakça iner (geri al hepsini siler: ilk nota)
+let eskiGeriSesi=playUndoSound;
+window.playUndoSound=function(){
+if(!aktif)return eskiGeriSesi.apply(this,arguments);
+let c=sesHazir();
+if(!c)return;
+let j=wordSequence.some(function(s){ return s.isJoker; }) ? 1 : 0;
+salla(c,"sine",DIZI[Math.min(wordSequence.length+j,12)],DIZI[0],.12,.13,.4,c.currentTime,.008);
+};
+// Karıştır: KARISTIR_SESI (app.js) notaları art arda
+let eskiKaristirSesi=playShuffleSound;
+window.playShuffleSound=function(){
+if(!aktif)return eskiKaristirSesi.apply(this,arguments);
+let c=sesHazir(),k=KARISTIR_SESI;
+if(c)k.notalar.forEach(function(f,i){ salla(c,"sine",f,f,0,k.siddet,k.uz,c.currentTime+i*k.ara,k.giris); });
+};
+// Kelime bulma, kazanma, yeni oyun ve genel tıklama sesleri bu modda çalmaz (yerlerine bu modun sesleri)
+["playSuccessSound","playWinSound","playClickSoundNewgame","playClickSoundBack"].forEach(function(ad){
 let eski=window[ad];
 window[ad]=function(){
 if(aktif)return;
@@ -1231,11 +1239,17 @@ window.pickJokerLetter=function(){
 eskiJokerSec.apply(this,arguments);
 if(aktif)harfSesi(0,true);
 };
-// Taşlar inerken oyun oynanmaz
+// Oyun ekranındaki düğmelerde hafif tık; joker harfi, alttaki üç düğme ve yenile kendi sesiyle
+document.addEventListener("click",function(e){
+let b=aktif && e.target.closest("#playArea button");
+if(b && !b.closest("#wordCards,.bottom-buttons,#miniKeyboard,#sakinYenileDugme"))tik();
+});
+// Taşlar inerken oyun oynanmaz; seçili harf yokken geri al yalnız hafif tık
 ["startWordTileDrag","wordUndo","shuffleWordTiles"].forEach(function(ad){
 let eski=window[ad];
 window[ad]=function(){
 if(aktif && inis)return;
+if(aktif && ad==="wordUndo" && !wordSequence.length)return tik();
 return eski.apply(this,arguments);
 };
 });
@@ -1325,16 +1339,15 @@ return;
 taslarInsin(true).then(bitince);
 };
 
-/* ---------- Harfleri değiştir (joker penceresinde ve mesaj satırının sağındaki yenile düğmesinde) ----------
+/* ---------- Harfleri değiştir (kutunun sağındaki yenile düğmesi) ----------
    Tablo ve açılan yerler kalır, harfler yeni tohumla baştan gelir, bulunan kelimeler sıfırlanır. Eski motor yeni kayda
    yazılmaz; yenileme hemen kaydedilir. */
 let yenilenenler=false;   // harfler yenilendi: yeni harfler dağıtılırken iner
-let yenileBasi=0;        // "Harfleri değiştir"e basılan an (iniş zamanlaması bu andan sayılır)
+let yenileBasi=0;        // yenileye basılan an (iniş zamanlaması bu andan sayılır)
 let jokerAlt=document.createElement("div");
 jokerAlt.id="sakinJokerAlt";
-jokerAlt.innerHTML="<button id=\"sakinHarfYenile\">Harfleri değiştir</button><button id=\"sakinJokerKapat\">Kapat</button>";
+jokerAlt.innerHTML="<button id=\"sakinJokerKapat\">Kapat</button>";
 document.getElementById("miniKeyboard").after(jokerAlt);
-document.getElementById("sakinHarfYenile").onclick=function(){ sakinHarfleriYenile(); };
 document.getElementById("sakinJokerKapat").onclick=function(){ cancelJokerPick(); };
 /* Mesajlar ("KAR buldun!", "PAZ geçersiz" …) harf seçili değilken kutuda "Harf seçiniz" yerine yazar; ilk harfe basınca kalkar.
    "Harf seçiniz" ve mesajlar aynı boyda, tek satır; sığmazsa yalnız o yazı küçülür. Yazılan kelime daha küçük yazıyla. */
@@ -1372,10 +1385,18 @@ yenileDugme.innerHTML="<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"current
 +"<path fill=\"currentColor\" stroke=\"none\" d=\"M21.2 10.6L21.6 4 14.7 9.7zM2.8 13.4L2.4 20 9.3 14.3z\"/></svg>";
 oyunEkrani.querySelector(".word-info-bottom").appendChild(yenileDugme);
 // Kelimeden hemen sonra oyun taşları yeniden çizene kadar (yarım saniye kadar) beklenir: eski çizim yeni harflere karışmasın
-yenileDugme.onclick=function(){ if(!bekliyor() && !inis && performance.now()>cizimBitisi)sakinHarfleriYenile(); };
+// Basınca ikon bir kez döner (yavaşlayarak durur), alttan üste kayan yumuşak ses
+let donus=null;
+yenileDugme.onclick=function(){
+if(!aktif || !d || d.bitti || bekliyor() || inis || performance.now()<=cizimBitisi)return;
+if(donus)donus.cancel();
+if(!hareketAz)donus=yenileDugme.firstChild.animate([{transform:"rotate(0)"},{transform:"rotate(360deg)"}],{duration:600,easing:"cubic-bezier(.2,.8,.3,1)"});
+let c=sesHazir();
+if(c)salla(c,"sine",330,560,.28,.10,.28,c.currentTime,.02);
+harfDegistir();
+};
 
-window.sakinHarfleriYenile=function(){
-if(!aktif || !d || d.bitti || inis)return;
+function harfDegistir(){
 cancelJokerPick();
 wordSequence=[];
 wordTiles.forEach(function(t){ t.used=false; });
@@ -1396,7 +1417,7 @@ d.hamleler=[];
 ist().yenile=(ist().yenile||0)+1;
 sakla();
 kur(true);
-};
+}
 
 // yeni harfler (joker hariç) yukarıdan iner; zamanlama basılan andan sayılır (eskiler o an düşmeye başladı)
 function taslarYenile(){
@@ -1569,10 +1590,13 @@ o.style.cssText=yer;
 canli.style.cssText=yer;
 canli.width=Math.round(k.width*y);
 canli.height=Math.round(k.width*MH/MW*y);   // resmin tam boyu; ikisi de aynı kırpılır (object-fit)
+// Kaydet ve Kapat oyundaki geri al / Onayla / karıştır sırasının hizasında (sıranın kendisi düşmez, yalnız düğmeleri)
+let a=kutu(oyunEkrani.querySelector(".bottom-buttons"));
+son.querySelector(".sakin-son-dugmeler").style.cssText="top:"+a.top+"px;height:"+a.height+"px;";
 if(son.classList.contains("hikayeli")){
-// Kart resmin hemen altında, düğmeler kartın altında; hepsi köşedeki "Konfeti" yazısının üstünde kalır
+// Kart resmin hemen altında, düğmelerin üstünde kalır
 let alt=son.querySelector(".sakin-alt"),kart=son.querySelector(".sakin-hikaye");
-let ara=k.width*.04,ust=k.top+k.height+ara,sinir=son.querySelector("span").getBoundingClientRect().top-ara*.5;
+let ara=k.width*.04,ust=k.top+k.height+ara,sinir=a.top-ara*.5;
 alt.style.cssText="left:"+k.left+"px;top:"+ust+"px;width:"+k.width+"px;max-height:"+Math.max(0,sinir-ust)+"px;";
 kart.classList.remove("kucuk");
 if(kart.scrollHeight>kart.clientHeight+1)kart.classList.add("kucuk");
@@ -1584,21 +1608,18 @@ function hikayeVar(){
 return !!(d && TABLOLAR[d.tablo].hikaye && oyunDili()==="tr");
 }
 
-// Bitiş ekranı hikâyeli ya da hikâyesiz kurulur: hikâyeliyse Kaydet ve Kapat kartın altına geçer, değilse eski yerinde
+// Bitiş ekranı hikâyeli ya da hikâyesiz kurulur
 function hikayeHazirla(){
-let dugmeler=son.querySelector(".sakin-son-dugmeler"),h=hikayeVar();
+let h=hikayeVar();
 son.classList.toggle("hikayeli",h);
 if(h){
 son.querySelector(".sakin-hikaye b").textContent=TABLOLAR[d.tablo].baslik;
 son.querySelector(".sakin-hikaye p").textContent=TABLOLAR[d.tablo].hikaye;
-son.querySelector(".sakin-alt").appendChild(dugmeler);
 }
-else son.appendChild(dugmeler);
 }
 
-/* Bitmiş tablo ekranındaki "Hikâyesi": aynı kart, düşme olmadan hemen */
-window.sakinHikayeAc=function(){
-if(!hikayeVar())return;
+/* Bitmiş tablo ekranındaki "Hikâyesi" / "Önizle": aynı tam ekran (hikâye yoksa kartsız), düşme olmadan hemen */
+window.sakinOnizle=function(){
 son.classList.add("tekrar");
 hikayeHazirla();
 kaydetDugmeleri();
