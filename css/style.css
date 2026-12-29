@@ -2008,7 +2008,8 @@ img.bayrak{display:inline-block;width:1.15em;height:0.86em;vertical-align:-0.1em
     text-align:center;
     line-height:1.4;
     border-radius:14px;
-    background:#fff;
+    /* Panel2'nin zemininin (#f1f9fe) biraz koyusu */
+    background:#e2eef8;
     display:flex;
     flex-direction:column;
     align-items:center;
