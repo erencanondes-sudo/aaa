@@ -1055,14 +1055,17 @@ button{
     color:#c49a12;
 }
 
-/* Alt düğmeler (geri al, Kontrol Et, karıştır): 1 / 2 / 1 pay, boyları ve yazıları oyun alanı genişliğine göre */
+/* Alt düğmeler (geri al, Onayla, karıştır): yanlar 0,22, ortası kalan; köşeler harf taşlarıyla aynı; ikonlar SVG, düğmenin ortasında */
 #wordGameContent .bottom-buttons{
-    display:grid;grid-template-columns:1fr 2fr 1fr;
-    gap:calc(var(--oyun-g) * 0.06);margin-top:calc(var(--oyun-g) * 0.03);
+    display:grid;grid-template-columns:calc(var(--oyun-g) * 0.22) 1fr calc(var(--oyun-g) * 0.22);
+    gap:calc(var(--oyun-g) * 0.0375);margin-top:calc(var(--oyun-g) * 0.03);
 }
 #wordGameContent .bottom-buttons button{
-    width:100%;height:calc(var(--oyun-g) * 0.2);border-radius:calc(var(--oyun-g) * 0.046);
+    width:100%;height:calc(var(--oyun-g) * 0.2);border-radius:calc(var(--oyun-g) * 0.0625);
+    display:flex;align-items:center;justify-content:center;
 }
+#wordGameContent .alt-ikon{display:block;width:calc(var(--oyun-g) * 0.09);height:calc(var(--oyun-g) * 0.09);}
+#wordGameContent .onay-ikon{display:block;width:1.1em;height:1.1em;margin-right:0.25em;flex:none;}
 #wordGameContent .bottom-buttons button:active{transform:translateY(calc(var(--oyun-g) * 0.009));}
 .word-check-btn, .equal.word-check-btn{
     font-size:calc(var(--oyun-g) * 0.067);
@@ -1077,7 +1080,6 @@ button{
 }
 
 .word-undo-btn, .undo.word-undo-btn{
-    font-size:calc(var(--oyun-g) * 0.104);
     box-shadow:0 calc(var(--oyun-g) * 0.012) 0 #6c3483;
 }
 
@@ -1088,7 +1090,6 @@ button{
 .word-shuffle-btn, .shuffle-icon.word-shuffle-btn{
     background:#e67e22;
     color:#ffffff;
-    font-size:calc(var(--oyun-g) * 0.08);
     box-shadow:0 calc(var(--oyun-g) * 0.012) 0 #b3641b;
 }
 
