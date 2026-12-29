@@ -253,7 +253,8 @@ stil.textContent=
 +"#sakinBittiSatiri{display:none;}"
 +"body.sakin-kaydet-yok .sakin-kaydet{display:none !important;}"
 +"body.sakin-mod .word-info-bottom{height:calc(var(--oyun-g) * 0.1625);}"
-+"body.sakin-mod #wordOperation{box-sizing:border-box;height:calc(var(--oyun-g) * 0.1625);min-height:0;padding-top:0;padding-bottom:0;margin:0 calc(var(--oyun-g) * 0.14) calc(var(--oyun-g) * 0.0375);white-space:nowrap;}"
+// kutu 0.144 boyunda; üstünde ve altında 0.009375 (harfler yerinden oynamaz: kutu bölgesi yine 0.2), ☰ ile yenilenin arasında
++"body.sakin-mod #wordOperation{box-sizing:border-box;height:calc(var(--oyun-g) * 0.144);min-height:0;padding-top:0;padding-bottom:0;margin:calc(var(--oyun-g) * 0.009375) calc(var(--oyun-g) * 0.155) calc(var(--oyun-g) * 0.046875);white-space:nowrap;}"
 // mesaj tek satır, mesaj boyunda (sığmazsa kutuMesajiYaz küçültür); yazılan kelime (joker harfi dahil) KUTU_KELIME boyunda
 +"body.sakin-mod #wordOperation .sakin-kelime{font-size:calc(var(--oyun-g) * "+KUTU_KELIME+");}"
 +"body.sakin-mod #wordOperation .sakin-mesaj{font-size:calc(var(--oyun-g) * "+KUTU_YAZI+");letter-spacing:normal;}"
@@ -261,10 +262,10 @@ stil.textContent=
 +"body.sakin-mod #wordCards{margin-top:0;}"
 +"#sakinMenuDugme,#sakinYenileDugme{display:none;}"
 +"body.sakin-mod .word-info-bottom{position:relative;}"
-+"body.sakin-mod #sakinMenuDugme,body.sakin-mod #sakinYenileDugme{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:calc(var(--oyun-g) * 0.011);position:absolute;left:0;top:0;width:calc(var(--oyun-g) * 0.14);height:100%;margin:0;padding:0;border:none;background:none;box-shadow:none;}"
++"body.sakin-mod #sakinMenuDugme,body.sakin-mod #sakinYenileDugme{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:calc(var(--oyun-g) * 0.011);position:absolute;left:0;top:0;width:calc(var(--oyun-g) * 0.155);height:100%;margin:0;padding:0;border:none;background:none;box-shadow:none;}"
 +"#sakinMenuDugme span{display:block;width:calc(var(--oyun-g) * 0.06);height:calc(var(--oyun-g) * 0.009);border-radius:9em;background:#475569;}"
 +"body.sakin-mod #sakinYenileDugme{left:auto;right:0;color:#0088ff;}"
-+"#sakinYenileDugme svg{display:block;width:calc(var(--oyun-g) * 0.07);height:calc(var(--oyun-g) * 0.07);transition:transform .12s;}"
++"#sakinYenileDugme svg{display:block;width:calc(var(--oyun-g) * 0.085);height:calc(var(--oyun-g) * 0.085);transition:transform .12s;}"
 +"#sakinYenileDugme:active svg{transform:scale(.82);}"
 +"body.sakin-tamam #sakinMenuDugme,body.sakin-tamam #sakinYenileDugme,body.sakin-bitti #sakinYenileDugme{display:none !important;}"
 +"#sakinMenuPerde{position:fixed;inset:0;z-index:100001;}"
@@ -277,7 +278,7 @@ stil.textContent=
 /* "Yükleniyor..." kutunun içinde; ☰ ve yenile görünmez (kaldırmak için bu iki satır silinir) */
 +"body.sakin-yukleniyor .word-info-bottom > *,body.sakin-yukleniyor #wordOperation > *,body.sakin-yukleniyor #wordGameContent .bottom-buttons{visibility:hidden !important;}"
 +"body.sakin-yukleniyor #wordOperation{position:relative;color:transparent;}body.sakin-yukleniyor #wordOperation::after{content:'Yükleniyor...';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--oyun-g) * "+KUTU_YAZI+");letter-spacing:normal;color:#203567;}"
-+"body.sakin-bitti .word-info-bottom > #sakinBittiSatiri{display:flex;flex:1;width:auto;height:100%;box-sizing:border-box;padding-left:calc(var(--oyun-g) * 0.14);flex-direction:row;align-items:center;justify-content:center;gap:calc(var(--oyun-g) * 0.03);}"
++"body.sakin-bitti .word-info-bottom > #sakinBittiSatiri{display:flex;flex:1;width:auto;height:100%;box-sizing:border-box;padding-left:calc(var(--oyun-g) * 0.155);flex-direction:row;align-items:center;justify-content:center;gap:calc(var(--oyun-g) * 0.03);}"
 +"#sakinBittiSatiri button{height:calc(var(--oyun-g) * 0.105);padding:0 calc(var(--oyun-g) * 0.04);border-radius:calc(var(--oyun-g) * 0.03);font-weight:800;font-size:calc(var(--oyun-g) * 0.042);color:#fff;white-space:nowrap;}"
 +"#sakinBittiSatiri .sakin-yeni{background:#44bd32;box-shadow:0 calc(var(--oyun-g) * 0.008) 0 #2f8a22;}"
 +"#sakinBittiSatiri .sakin-kaydet{background:#0088ff;box-shadow:0 calc(var(--oyun-g) * 0.008) 0 #0066c2;}"
