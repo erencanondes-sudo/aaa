@@ -32,10 +32,12 @@ try{ Object.assign(ayar,JSON.parse(localStorage.getItem("konfetiSakinAyar")||"{}
    <ad>-pus1..5, <ad>-sade1..5), canli (bitince resimdeki hafif hareket; alan: [x1,y1,x2,y2] resme oranla), varsa baslik ve hikaye
    (yalnız Türkçe; bitiş ekranında resmin altında). TABLO_SETI: tablo listesi baştan değişince artar, eski kayıtlar geçersiz sayılır. */
 const TABLO_SETI=2;
+/* Mercan çıkıp 26 tablo eklenmeden önceki listenin sırası: eski kayıtlardaki tablo numaraları (d.liste yoksa) adlarıyla
+   yeni listeye taşınır (yukle) */
+const ESKI_LISTE=["koy","mercan","balkon","sonbahar","kar","lavanta","gol","tramvay","pazar","meksika","japonya","hollanda","isvicre","kore","italya","penguen","vietnam","kanada","misir","izlanda","kizak","dut","hali","yastik","bencildev","mutluprens","heidi","martineden","sonada","tomsawyer","sonyaprak"];
 const RESIM_SURUMU="?s="+TABLO_SETI;   // aynı adlı eski resim telefonun ara belleğinden gelmesin
 const TABLOLAR=[
 {ad:"koy",canli:{t:"pirilti",renk:"255,226,150",alan:[[0.77,0.42,0.99,0.5],[0.93,0.55,0.99,0.74]]}},
-{ad:"mercan",canli:{t:"kabarcik"}},
 {ad:"balkon",canli:{t:"yaprak",renkler:["#f06fb4","#e84a9c","#f79acb"],n:3,b:0.021}},
 {ad:"sonbahar",canli:{t:"yaprak",renkler:["#e8501c","#f28a1c","#d9301a","#f7b52b"],n:4,b:0.034,akca:1}},
 {ad:"kar",canli:{t:"kar"}},
@@ -43,16 +45,30 @@ const TABLOLAR=[
 {ad:"gol",canli:{t:"pirilti",renk:"255,255,255",alan:[[0.5,0.36,0.76,0.46],[0.5,0.46,0.72,0.62]]}},
 {ad:"tramvay",canli:{t:"yaprak",renkler:["#f06fb4","#e84a9c","#f79acb"],n:3,b:0.021}},
 {ad:"pazar",canli:{t:"yaprak",renkler:["#f06fb4","#e84a9c","#f79acb"],n:3,b:0.021}},
-{ad:"meksika",canli:{t:"yok"}},
-{ad:"japonya",canli:{t:"pirilti",renk:"255,255,255",alan:[[0.34,0.52,0.54,0.59],[0.34,0.52,0.54,0.59]]}},
-{ad:"hollanda",canli:{t:"pirilti",renk:"255,255,255",alan:[[0.08,0.82,0.4,0.95],[0.46,0.72,0.7,0.8]]}},
+{ad:"meksika",canli:{t:"yok"},
+baslik:"Avluda Sabah",
+hikaye:"Yer: Oaxaca, Meksika\nEski Meksika evlerinde hayat avluda geçer. Kalın duvarlar ve gölgeli veranda, günün en sıcak saatinde bile serin bir köşe bırakır."},
+{ad:"japonya",canli:{t:"pirilti",renk:"255,255,255",alan:[[0.34,0.52,0.54,0.59],[0.34,0.52,0.54,0.59]]},
+baslik:"Bahçeye Açılan Oda",
+hikaye:"Yer: Japonya\nGeleneksel Japon evlerinde kâğıt kapılar kenara kayar, oda bahçeyle birleşir. Ayakkabılar taş basamakta kalır, içeride hasırların üstüne minderle oturulur."},
+{ad:"hollanda",canli:{t:"pirilti",renk:"255,255,255",alan:[[0.08,0.82,0.4,0.95],[0.46,0.72,0.7,0.8]]},
+baslik:"Yolu Olmayan Köy",
+hikaye:"Yer: Giethoorn, Hollanda\nBu köyün eski kısmında araba yolu yoktur. Evler küçük adaların üstündedir. Köylüler yakacak turba çıkarmak ve taşımak için kanallar kazmış, sonra her işlerini tekneyle görmüş."},
 {ad:"isvicre",canli:{t:"kelebek"}},
 {ad:"kore",canli:{t:"yok"}},
-{ad:"italya",canli:{t:"yok"}},
+{ad:"italya",canli:{t:"yok"},
+baslik:"Güneşlenen Kemanlar",
+hikaye:"Yer: Cremona, İtalya\nCremona yüzyıllardır keman ustalarının şehridir. Ünlü usta Stradivari'nin de kemanlarını evinin çatısındaki terasta, güneşte kuruttuğu anlatılır."},
 {ad:"penguen",canli:{t:"yok"}},
-{ad:"vietnam",canli:{t:"yok"}},
-{ad:"kanada",canli:{t:"yok"}},
-{ad:"misir",canli:{t:"pirilti",renk:"255,255,255",alan:[[0.05,0.51,0.3,0.58],[0.36,0.78,0.6,0.9]]}},
+{ad:"vietnam",canli:{t:"yok"},
+baslik:"Güneşte Pirinç Yufkası",
+hikaye:"Yer: Vietnam\nVietnam böreklerinin incecik yufkası pirinçten yapılır. Yufkalar bambu tepsilere tek tek serilir ve güneşte kurutulur."},
+{ad:"kanada",canli:{t:"yok"},
+baslik:"Ağaçtan Gelen Şurup",
+hikaye:"Yer: Quebec, Kanada\nKış biterken gece ayaz, gündüz güneş olunca akçaağaçların özsuyu akmaya başlar. Kovalarda damla damla biriken özsu kulübede kaynatılır. Bir litre şurup için yaklaşık kırk litre özsu gerekir."},
+{ad:"misir",canli:{t:"pirilti",renk:"255,255,255",alan:[[0.05,0.51,0.3,0.58],[0.36,0.78,0.6,0.9]]},
+baslik:"Rüzgârla Git, Akıntıyla Dön",
+hikaye:"Yer: Asvan, Mısır\nNil kuzeye akar, rüzgâr ise çoğunlukla güneye eser. Bu yüzden yelkenliler binlerce yıldır güneye rüzgârla, kuzeye akıntıyla gider."},
 {ad:"izlanda",canli:{t:"yok"}},
 {ad:"kizak",canli:{t:"yok"}},
 {ad:"dut",canli:{t:"yok"}},
@@ -78,7 +94,85 @@ baslik:"Tom Sawyer",
 hikaye:"Çiti boyama cezası aslında Tom'un. Ama o gölgede elma yiyor, arkadaşları ise boyamak için sıraya girmiş. Üstelik sıra gelsin diye ona elmalarını, uçurtmalarını, bilyelerini veriyorlar. Çünkü Tom bu işi öyle keyifle yapıyormuş gibi göstermiştir ki herkes onu bir ceza değil, kaçırılmayacak bir eğlence sanır."},
 {ad:"sonyaprak",canli:{t:"yok"},
 baslik:"Son Yaprak",
-hikaye:"Yaşlı bir ressam, soğuk bir gecede duvara tek bir yaprak çiziyor. Çünkü karşı evde yatan hasta genç kız, sarmaşığın son yaprağı düşünce kendisinin de öleceğine inanmıştır. Sabah perde açılır. Bütün gece rüzgâr esmiştir, ama yaprak hâlâ yerindedir."}
+hikaye:"Yaşlı bir ressam, soğuk bir gecede duvara tek bir yaprak çiziyor. Çünkü karşı evde yatan hasta genç kız, sarmaşığın son yaprağı düşünce kendisinin de öleceğine inanmıştır. Sabah perde açılır. Bütün gece rüzgâr esmiştir, ama yaprak hâlâ yerindedir."},
+{ad:"pinokyo",canli:{t:"yok"},
+baslik:"Pinokyo",
+hikaye:"Carlo Collodi'nin Pinokyo romanından. Dışarıda kar yağıyor, Geppetto eve gömlekle dönüyor. Elinde yeni bir kitap var. Pinokyo ceketini sorunca \"Sattım, çok sıcak tutuyordu\" diyor. Oysa üşüyor. Çünkü o ceketi, okula gidecek olan Pinokyo'ya okuma kitabı almak için sattı."},
+{ad:"delidumrul",canli:{t:"yok"},
+baslik:"Deli Dumrul",
+hikaye:"Dede Korkut hikâyelerinden. Deli Dumrul kuru bir çayın üstüne köprü yaptırmış. Geçenden otuz üç akçe alıyor, geçmeyenden döve döve kırk akçe. Çünkü derdi para değil. Kendisinden daha güçlü biri varsa çıkıp karşısına gelsin istiyor."},
+{ad:"kaplumbaga",canli:{t:"yok"},
+baslik:"Kaplumbağa ve İki Kaz",
+hikaye:"Kelile ve Dimne'den. İki kaz bir değneğin uçlarını tutmuş, kaplumbağa da ortasından ağzıyla asılmış. Çünkü yaşadıkları göl kuruyor, göç etmek zorundalar ve kaplumbağa uçamıyor. Yalnız bir sorun var: bu üç yakın arkadaş göç boyunca konuşmamalı."},
+{ad:"ayakkabici",canli:{t:"yok"},
+baslik:"Ayakkabıcı ve Cinler",
+hikaye:"Grimm Masalları'ndan. Karı koca perdenin arkasına saklanmış, tezgâhta dans eden iki minik adamı izliyor. Çünkü her sabah hazır buldukları ayakkabıları kimin diktiğini merak etmişlerdi. Meğer onlarmış, üstelik soğukta giysisiz çalışıyorlarmış. Karı koca da bu gece tezgâha deri değil, minik giysiler ve ayakkabılar bıraktı."},
+{ad:"frankenstein",canli:{t:"yok"},
+baslik:"Frankenstein",
+hikaye:"Mary Shelley'nin Frankenstein romanından. Dev yaratık, geceleri ormandan topladığı odunları bir kulübenin kapısına bırakıyor. Çünkü saklandığı yerden, evin gencinin bütün gün odun taşıdığını görmüş. Sabah kapıyı açan aile çok şaşırıyor. Bunu yapanın iyi bir ruh olduğunu düşünüyorlar."},
+{ad:"gulliver",canli:{t:"yok"},
+baslik:"Gulliver",
+hikaye:"Jonathan Swift'in Gulliver'in Gezileri'nden. Gulliver diz çökmüş, minik terziler merdivenle boynuna çıkıp ceketinin boyunu ölçüyor. Çünkü Lilliput'ta insanlar bir karıştan kısa. Kralın emriyle tam üç yüz terzi çalışıyor. Kumaşları da minicik olduğu için ceket, küçük parçalardan dikilmiş bir yorgana benziyor."},
+{ad:"midas",canli:{t:"yok"},
+baslik:"Midas'ın Berberi",
+hikaye:"Kral Midas'ın sarığının altında eşek kulakları var. Bunu bir tek berberi biliyor. Söylemeye korkuyor, içinde de tutamıyor. O da toprağa bir çukur kazıp fısıldıyor."},
+{ad:"satranc",canli:{t:"yok"},
+baslik:"Satranç",
+hikaye:"Stefan Zweig'ın Satranç kitabından. Dr. B.'ye kimse vurmuyor. Yalnızca boş bir odada, aylarca tek başına bırakıyorlar. Çünkü bildiği sırrı söylesin istiyorlar. Bir gün gizlice bir kitap aldı, içinden satranç oyunları çıktı. Kareli örtüyü tahta yaptı, ekmeği taş. Aklını böyle korudu."},
+{ad:"cakilpenguen",canli:{t:"yok"},
+baslik:"Penguen",
+hikaye:"Erkek penguen, beğendiği dişiye bir çakıl taşı getirir. Çünkü yuva taştan yapılır, iyi taş da zor bulunur. O, en güzelini ararken komşusu yuvasından taş çalıyor."},
+{ad:"samur",canli:{t:"yok"},
+baslik:"Deniz Samuru",
+hikaye:"Anne samur dalmadan önce yavrusunu yosuna sarar. Çünkü yavru henüz dalamaz, suyun üstünde mantar gibi yüzer. Yosun dipteki kayalara tutunur, akıntı onu götüremez."},
+{ad:"caretta",canli:{t:"yok"},
+baslik:"Caretta",
+hikaye:"Yavru caretta kumdan çıkar çıkmaz denize koşar. Çünkü gecenin en aydınlık yeri orasıdır, ay suda parlar. Dişiler yıllar sonra yumurtlamak için doğdukları kıyılara geri döner."},
+{ad:"bitkikonser",canli:{t:"yok"},
+baslik:"Bitkilere Konser",
+hikaye:"Barselona, 2020. Opera salonu salgın yüzünden aylarca kapalı kaldı. Açıldığı gün 2.292 koltuğun hepsi doluydu: her birinde bir bitki vardı. Dört müzisyen onlara çaldı, sonra eğilip selam verdi. Konserden sonra her bitki bir sağlık çalışanına armağan edildi."},
+{ad:"dikiskutuphane",canli:{t:"yok"},
+baslik:"Dikiş Makineli Kütüphane",
+hikaye:"Kütüphaneye dikiş makinesi kondu. Çünkü kadınlar kitap için gelmiyordu. Dikiş sırası beklerken okumaya başladılar."},
+{ad:"madalya",canli:{t:"yok"},
+baslik:"İkiye Kesilen Madalyalar",
+hikaye:"1936 Olimpiyatları, sırıkla atlama. İki Japon arkadaş, Nishida ve Oe, ikinciliği paylaştı. Aralarında bir yarış daha istemediler. Yine de birine gümüş, birine bronz madalya verildi. Ülkelerine dönünce bir kuyumcuya gittiler, madalyaları ortadan kestirip yarımlarını birleştirdiler. Artık ikisinde de aynı madalya vardı: yarısı gümüş, yarısı bronz."},
+{ad:"peynir",canli:{t:"yok"},
+baslik:"Peyniri Gömen Adam",
+hikaye:"Londra, 1666. Şehir üç gündür yanıyor, alevler Samuel Pepys'in evine yaklaşıyor. Pepys bahçeye bir çukur kazıyor. İçine şarabını koyuyor, bir de parmesan peynirini. Çünkü o yıllarda parmesan çok değerliydi. Akşam bunu günlüğüne de yazdı. Evi yangından kurtuldu."},
+{ad:"ruzgartelefonu",canli:{t:"yok"},
+baslik:"Rüzgâr Telefonu",
+hikaye:"Bu telefon hiçbir yere bağlı değil. Yine de insanlar uzaklardan gelip arıyor. Çünkü aradıkları kişi artık yok."},
+{ad:"weinsberg",canli:{t:"yok"},
+baslik:"Weinsberg Kadınları",
+hikaye:"Anlatılır ki 1140'ta Weinsberg Kalesi düşünce kral kadınlara izin verdi: \"Sırtınızda ne taşıyabilirseniz alıp gidin.\" Kapı açıldı. Kadınlar eşyalarını bırakmış, kocalarını sırtlamıştı. Kral gülümsedi ve sözünü tuttu."},
+{ad:"maraton",canli:{t:"yok"},
+baslik:"54 Yıllık Maraton",
+hikaye:"Stockholm, 1912. Japon koşucu Kanakuri maratonda bitkin düştü. Yol üstünde bir bahçede insanların meyve suyu içtiğini gördü, yanlarına oturdu. Sonra kimseye haber vermeden ülkesine döndü. İsveç onu yıllarca kayıp diye aradı. Sonunda bulup geri çağırdılar. Çünkü yarışı hâlâ bitmemişti. 1967'de, 75 yaşında, ipi göğüsledi. Derecesi: 54 yıl, 8 ay, 6 gün."},
+{ad:"zilcaldi",canli:{t:"yok"},
+baslik:"Zil Çaldı",
+hikaye:"Zil çaldı. Öğretmenler bağıra çağıra koridora fırladı. Öğrenciler donakaldı. Çünkü ilk kez kendilerini dışarıdan gördüler."},
+{ad:"zorluegitim",canli:{t:"yok"},
+baslik:"Zorlu Şartlarda Eğitim",
+hikaye:"Zorlu şartlarda eğitim."},
+{ad:"gemiyakmak",canli:{t:"yok"},
+baslik:"Gemileri Yakmak",
+hikaye:"Anlatılır ki Tarık bin Ziyad, İspanya kıyısına çıkınca bütün gemilerini yaktırdı. Çünkü kimsenin aklında geri dönmek kalsın istemedi. Sonra askerlerine seslendi: \"Arkanızda düşman gibi deniz, önünüzde deniz gibi düşman!\" Çıktığı dağ bugün onun adını taşıyor: Cebelitarık."},
+{ad:"yengec",canli:{t:"yok"},
+baslik:"Keşiş Yengeci",
+hikaye:"Keşiş yengeçleri boş bir kabuk bulunca boy sırasına girer. Çünkü büyüdükçe kabukları dar gelir. En büyük yeni kabuğa geçer, arkasındaki onun eskisine, sonraki de onunkine. Birkaç saniyede herkes taşınır."},
+{ad:"toprak",canli:{t:"yok"},
+baslik:"İnsana Ne Kadar Toprak Lazım?",
+hikaye:"Güneş batmadan çevresini dolaştığı bütün toprak onun olacak. Her dönemeçte bir çukur kazdı: buraya kadar benim. Sabah yürüyordu, şimdi koşuyor. Çünkü biraz ötesi hep daha güzeldi. Paltosunu attı, çizmelerini attı, küreği atmadı.\nTolstoy, İnsana Ne Kadar Toprak Lazım?"},
+{ad:"sarimercedes",canli:{t:"yok"},
+baslik:"Sarı Mercedes",
+hikaye:"Köyüne bu arabayla dönmek için yıllarca çalıştı. Sonunda yola çıktı. Yolda araba çizildi, ezildi, Bayram yine vazgeçmedi. Çünkü köyde herkes ona bakacaktı. Vardığında köy boşalmıştı, arabayı gösterecek kimse kalmamıştı.\nAdalet Ağaoğlu'nun Fikrimin İnce Gülü romanından esinlenildi."},
+{ad:"victorhugo",canli:{t:"yok"},
+baslik:"Victor Hugo",
+hikaye:"Victor Hugo, Notre-Dame'ın Kamburu'nu yazıyor. Üstünde baştan ayağa inen kalın bir şal var, bütün giysileri dolapta kilitli. Çünkü roman çok gecikmiş, dışarı çıkmayı kendine yasaklamış. Yazmaya bir şişe mürekkeple başlıyor. Mürekkep, romanın son satırında bitiyor."},
+{ad:"yesilinkizi",canli:{t:"yok"},
+baslik:"Yeşilin Kızı Anne",
+hikaye:"L. M. Montgomery'nin Yeşilin Kızı Anne romanından. Utangaç Matthew, Noel sabahı Anne'e kabarık kollu bir elbise uzatıyor. Çünkü bir akşam, onun arkadaşlarından farklı giyindiğini fark etmiş. Elbiseyi almaya gidince söylemeye çekinmiş, eve bir tırmık ve torba torba şekerle dönmüş. Sonunda komşusundan yardım istemiş."}
 ];
 function tabloAdresi(i,ek){ return "images/sakin/"+TABLOLAR[i].ad+(ek||"")+".webp"+RESIM_SURUMU; }
 const ras=function(n){ return Math.floor(Math.random()*n); };
@@ -210,7 +304,7 @@ stil.textContent=
 +"#sakinSon.hikayeli .sakin-alt{display:flex;}"
 +"#sakinSon .sakin-hikaye{flex:0 1 auto;min-height:0;overflow-y:auto;width:100%;box-sizing:border-box;padding:calc(var(--k) * 0.9rem) calc(var(--k) * 1.05rem);border-radius:calc(var(--k) * 0.85rem);background:#fffdf6e0;color:#2b2118;box-shadow:0 .3em 1.2em #0004;animation:sakinCik .8s 1.6s ease backwards;}"
 +"#sakinSon .sakin-hikaye b{display:block;margin-bottom:.35em;font-size:calc(var(--k) * 1.05rem);font-weight:800;}"
-+"#sakinSon .sakin-hikaye p{margin:0;font-size:calc(var(--k) * 0.92rem);line-height:1.45;font-weight:600;}"
++"#sakinSon .sakin-hikaye p{margin:0;font-size:calc(var(--k) * 0.92rem);line-height:1.45;font-weight:600;white-space:pre-line;}"
 +"#sakinSon .sakin-hikaye.kucuk b{font-size:calc(var(--k) * 0.95rem);}"
 +"#sakinSon .sakin-hikaye.kucuk p{font-size:calc(var(--k) * 0.8rem);line-height:1.38;}"
 +"#sakinSon.hikayeli .sakin-son-dugmeler{position:static;flex:none;animation:sakinCik .5s 2.6s ease backwards;}"
@@ -416,6 +510,14 @@ return false;
 }
 if(!k || !k.d || !k.d.tohum)return false;
 d=k.d;
+// Eski listenin kaydı: numaralar adlarla taşınır; Mercan'daki (yarım ya da bitmiş) kayıt yeni bir tabloyla sürer, görülenler kalır
+if(!d.liste){
+let yeniNo=function(i){ return TABLOLAR.findIndex(function(t){ return t.ad===ESKI_LISTE[i]; }); };
+d.gorulen=(d.gorulen||[]).map(yeniNo).filter(function(i){ return i>=0; });
+d.tablo=yeniNo(d.tablo);
+d.liste=2;
+if(d.tablo<0)return false;
+}
 let s=atob(k.m);
 for(let i=0;i<N;i++)acik[i]=s.charCodeAt(i>>3)>>(i&7)&1;
 gercek.set(acik);
@@ -428,9 +530,12 @@ return true;
 }catch(e){ return false; }
 }
 
-/* İlk tablo herkes için koy; sonra daha açılmamış bir tablo seçilir, hepsi açıldıysa baştan döner (az önceki hariç) */
+/* İlk tablo da rastgele; sonra daha açılmamış bir tablo seçilir, hepsi açıldıysa baştan döner (az önceki hariç) */
 function tabloSec(){
-if(!d)return {tablo:0,gorulen:[0]};
+if(!d){
+let t=ras(TABLOLAR.length);
+return {tablo:t,gorulen:[t]};
+}
 let g=d.gorulen;
 let onceki=d.tablo;
 if(g.length>=TABLOLAR.length)g=[onceki];
@@ -441,7 +546,7 @@ return {tablo:t,gorulen:g.concat([t])};
 
 function yeniDurum(){
 let t=tabloSec();
-d={surum:SURUM,dil:oyunDili(),tohum:window.KonfetiOyun.yeniTohum(),zorluk:ras(31),hamleler:[],tablo:t.tablo,gorulen:t.gorulen,sinir:ras(6),boya:0,bitti:false};
+d={surum:SURUM,liste:2,dil:oyunDili(),tohum:window.KonfetiOyun.yeniTohum(),zorluk:ras(31),hamleler:[],tablo:t.tablo,gorulen:t.gorulen,sinir:ras(6),boya:0,bitti:false};
 acik.fill(0);
 gercek.fill(0);
 net.fill(0);
@@ -901,15 +1006,20 @@ let pad1=0.9*K*rem, pad2=1.05*K*rem, bBoy=1.05*K*rem, pBoy=0.92*K*rem, satir=pBo
 let yazi=getComputedStyle(son.querySelector(".sakin-hikaye p")).fontFamily;
 let olcu=document.createElement("canvas").getContext("2d");
 let kartX=tx, kartY=ty+th+tw*.04, kartW=tw, icW=kartW-2*pad2;
+// açıklamadaki satır sonları (Yer:, kaynak satırı) resimde de yeni satır
 function sar(metin,font){
 olcu.font=font;
-let sonuc=[], s="";
-metin.split(/\s+/).forEach(function(k){
+let sonuc=[];
+metin.split("\n").forEach(function(paragraf){
+let s="";
+paragraf.split(/\s+/).forEach(function(k){
+if(!k)return;
 let dene=s ? s+" "+k : k;
 if(s && olcu.measureText(dene).width>icW){ sonuc.push(s); s=k; }
 else s=dene;
 });
 if(s)sonuc.push(s);
+});
 return sonuc;
 }
 let bFont="800 "+bBoy+"px "+yazi, pFont="600 "+pBoy+"px "+yazi;
@@ -1574,7 +1684,7 @@ function canlandir(){
 const no=++canliNo;
 if(hareketAz)return;
 if(TABLOLAR[d.tablo].canli.t==="yok"){ canli.getContext("2d").clearRect(0,0,canli.width,canli.height); return; }   // hareketsiz tablo
-const x=canli.getContext("2d"),A=TABLOLAR[d.tablo].canli,R=Math.random,n=A.t==="kar"?12:A.t==="kabarcik"?3:A.t==="pirilti"?5:A.t==="kelebek"?1:A.n;
+const x=canli.getContext("2d"),A=TABLOLAR[d.tablo].canli,R=Math.random,n=A.t==="kar"?12:A.t==="pirilti"?5:A.t==="kelebek"?1:A.n;
 const l=Array.from({length:n},function(){ return {x:R(),y:R(),z:.5+R()*.5,f:R()*6.28,r:R(),a:R()*6.28,s:.6+R()*.8}; });
 let once=0;
 const yer=function(p){ const a=A.alan[R()<.75?0:1]; p.x=a[0]+R()*(a[2]-a[0]); p.y=a[1]+R()*(a[3]-a[1]); };
@@ -1591,12 +1701,6 @@ for(const p of l){
 if(A.t==="kar"){
 p.y+=dt*.07*p.z*p.s*1.4;p.x+=Math.sin(t*.7+p.f)*dt*.018;if(p.y>1.03){p.y=-.03;p.x=R();}
 x.fillStyle="rgba(255,255,255,"+(.55+.4*p.z)+")";x.beginPath();x.arc(p.x*W,p.y*H,W*(.003+.005*p.z*p.r),0,7);x.fill();
-}
-else if(A.t==="kabarcik"){
-p.y-=dt*.09*p.s;if(p.y<-.05){p.y=1.05;p.x=R();}
-const b=W*(.006+.014*p.r),X=(p.x+Math.sin(t*1.6+p.f)*.008)*W,Y=p.y*H;
-x.strokeStyle="rgba(255,255,255,.75)";x.lineWidth=Math.max(1,b*.16);x.fillStyle="rgba(200,240,255,.18)";x.beginPath();x.arc(X,Y,b,0,7);x.fill();x.stroke();
-x.fillStyle="rgba(255,255,255,.9)";x.beginPath();x.arc(X-b*.35,Y-b*.35,b*.2,0,7);x.fill();
 }
 else if(A.t==="pirilti"){
 p.a+=dt*(1.1+p.s);if(p.a>6.283){p.a=0;yer(p);}
