@@ -2560,6 +2560,8 @@ body.dark-mode #historyScreen .oy-yeni-duello{background:#1e2f4d;border-color:#3
     vertical-align:middle;
     position:relative;top:-2px;
 }
+/* Rakibin profil resmi şeridin altında kesilmesin: başlık biraz aşağıdan başlar */
+#challengeDetailScreen .td-header-title{padding-top:0.45em;}
 #challengeDetailScreen .cd-title-text{
     display:inline-block;
     vertical-align:middle;
@@ -2568,6 +2570,9 @@ body.dark-mode #historyScreen .oy-yeni-duello{background:#1e2f4d;border-color:#3
 #tournamentDetailScreen .td-chat-header, #challengeDetailScreen .td-chat-header{font-size:10px;color:#0088ff;font-weight:800;margin-bottom:6px;letter-spacing:.5px;}
 #tournamentDetailScreen .td-chat-messages, #challengeDetailScreen .td-chat-messages{flex:1;overflow-y:auto;font-size:11px;display:flex;flex-direction:column;gap:5px;}
 #tournamentDetailScreen .td-chat-msg, #challengeDetailScreen .td-chat-msg{display:flex;justify-content:space-between;gap:6px;}
+/* Mesajlar sola yaslı; yazı (ve altındaki Çevir satırı) kalan genişliği alır, saat sağda sabit: mesajlar kaymaz */
+#challengeDetailScreen .td-chat-messages{text-align:left;}
+#tournamentDetailScreen .td-chat-msg > div, #challengeDetailScreen .td-chat-msg > div{flex:1;min-width:0;overflow-wrap:anywhere;}
 #tournamentDetailScreen .td-chat-user, #challengeDetailScreen .td-chat-user{color:#0088ff;font-weight:800;margin-right:3px;}
 #tournamentDetailScreen .td-chat-text, #challengeDetailScreen .td-chat-text{color:#d1d5db;word-break:break-word;}
 #tournamentDetailScreen .td-chat-time, #challengeDetailScreen .td-chat-time{color:#4b5563;font-size:max(8.5px, calc(7px / var(--k)));flex:none;white-space:nowrap;padding-top:1px;}
