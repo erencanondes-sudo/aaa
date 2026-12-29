@@ -195,6 +195,8 @@ if(el)el.style.zoom=k;
 
 uiK=k;
 
+oyunlarimYuksekligi();
+
 }
 
 function isEditingText(){
@@ -2911,6 +2913,21 @@ suppressScreenPush=false;
 }
 
 
+/* Oyunlarım sekmeleri alt menünün üst kenarına kadar uzar (sayfa açılınca ve ekran ölçüsü değişince) */
+function oyunlarimYuksekligi(){
+
+let ekran=document.getElementById("historyScreen");
+if(!ekran || ekran.style.display!=="block")return;
+let vp=document.getElementById("historyTabsViewport");
+let game=document.querySelector(".game");
+// Sayfanın içindeki yeri (kayma animasyonundan etkilenmez); alt sınır: sayfanın alt boşluğu (alt menü görünürken menünün boyu)
+let ust=0;
+for(let el=vp;el && el!==game;el=el.offsetParent)ust+=el.offsetTop;
+let altBosluk=parseFloat(getComputedStyle(game).paddingBottom)||0;
+vp.style.height=Math.max(0,game.clientHeight-altBosluk-ust)+"px";
+
+}
+
 function showHistory(){
 
 setBottomNavActive("games");
@@ -2930,6 +2947,8 @@ track.classList.add("animated");
 document.getElementById("tabOngoingBtn").classList.add("active");
 document.getElementById("tabGamesBtn").classList.remove("active");
 document.getElementById("tabChallengesBtn").classList.remove("active");
+
+oyunlarimYuksekligi();
 
 // Üç liste tek çizimde (Oyunlar hemen, diğer ikisi boşta)
 renderOngoingList();
