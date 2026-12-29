@@ -211,6 +211,8 @@ bittiSatiri.innerHTML="<button class=\"sakin-yeni\" onclick=\"sakinYeniTablo()\"
 oyunEkrani.querySelector(".word-info-bottom").appendChild(bittiSatiri);
 document.body.appendChild(son);
 
+// Kutudaki "Harf seçiniz", mesajlar ve "Yükleniyor..." yazısının boyu (--oyun-g katı)
+const KUTU_YAZI=0.053;
 let stil=document.createElement("style");
 stil.textContent=
 "#sakinTablo{display:none;}"
@@ -253,7 +255,7 @@ stil.textContent=
 +"body.sakin-mod #wordOperation{box-sizing:border-box;height:calc(var(--oyun-g) * 0.1625);min-height:0;padding-top:0;padding-bottom:0;margin:0 calc(var(--oyun-g) * 0.14) calc(var(--oyun-g) * 0.0375);white-space:nowrap;}"
 // uzun kelimede harf aralığı azalır; mesaj tek satır, mesaj boyunda (sığmazsa kutuMesajiYaz küçültür)
 +"body.sakin-mod #wordOperation.sakin-uzun{letter-spacing:0.05em;}"
-+"body.sakin-mod #wordOperation .sakin-mesaj{font-size:calc(var(--oyun-g) * 0.064);letter-spacing:normal;}"
++"body.sakin-mod #wordOperation .sakin-mesaj{font-size:calc(var(--oyun-g) * "+KUTU_YAZI+");letter-spacing:normal;}"
 +"body.sakin-bitti #wordOperation{visibility:hidden;}"
 +"body.sakin-mod #wordCards{margin-top:0;}"
 +"#sakinMenuDugme,#sakinYenileDugme{display:none;}"
@@ -273,7 +275,7 @@ stil.textContent=
 +"#sakinMenu button.secili::after{content:'✓';}"
 /* "Yükleniyor..." kutunun içinde; ☰ ve yenile görünmez (kaldırmak için bu iki satır silinir) */
 +"body.sakin-yukleniyor .word-info-bottom > *,body.sakin-yukleniyor #wordOperation > *,body.sakin-yukleniyor #wordGameContent .bottom-buttons{visibility:hidden !important;}"
-+"body.sakin-yukleniyor #wordOperation{position:relative;color:transparent;}body.sakin-yukleniyor #wordOperation::after{content:'Yükleniyor...';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--oyun-g) * 0.064);letter-spacing:normal;color:#203567;}"
++"body.sakin-yukleniyor #wordOperation{position:relative;color:transparent;}body.sakin-yukleniyor #wordOperation::after{content:'Yükleniyor...';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--oyun-g) * "+KUTU_YAZI+");letter-spacing:normal;color:#203567;}"
 +"body.sakin-bitti .word-info-bottom > #sakinBittiSatiri{display:flex;flex:1;width:auto;height:100%;box-sizing:border-box;padding-left:calc(var(--oyun-g) * 0.14);flex-direction:row;align-items:center;justify-content:center;gap:calc(var(--oyun-g) * 0.03);}"
 +"#sakinBittiSatiri button{height:calc(var(--oyun-g) * 0.105);padding:0 calc(var(--oyun-g) * 0.04);border-radius:calc(var(--oyun-g) * 0.03);font-weight:800;font-size:calc(var(--oyun-g) * 0.042);color:#fff;white-space:nowrap;}"
 +"#sakinBittiSatiri .sakin-yeni{background:#44bd32;box-shadow:0 calc(var(--oyun-g) * 0.008) 0 #2f8a22;}"
@@ -641,6 +643,7 @@ document.body.classList.remove("sakin-yukleniyor");
 yenileniyor=false;
 kutuMesaji="";
 newGame({motor:true,yeniTur:yeniTur,hemen:true});
+kutuMesajiYaz();   // newGame "Harf seçiniz"i kutuya doğrudan yazar: bu modda o da küçük ve aralıksız
 // Yeni turda dağıtılırken (animateWordInitialDeal), kayıttan dönüşte tahta kurulunca iner: harflerle birlikte ☰, kutu, yenile ve
 // alttaki düğmeler de (bitmiş tablo açılırken yalnız harfler)
 if(!yeniTur){
@@ -1341,7 +1344,7 @@ if(wordSequence.length)return;
 kutu.innerHTML="<span class=\"sakin-mesaj\"></span>";
 let y=kutu.firstChild, st=getComputedStyle(kutu), yer=kutu.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight);
 y.textContent=kutuMesaji || "Harf seçiniz";
-if(y.offsetWidth>yer)y.style.fontSize="calc(var(--oyun-g) * "+(0.064*yer/y.offsetWidth).toFixed(4)+")";
+if(y.offsetWidth>yer)y.style.fontSize="calc(var(--oyun-g) * "+(KUTU_YAZI*yer/y.offsetWidth).toFixed(4)+")";
 }
 let eskiIslemYazisi=updateWordOperationText;
 window.updateWordOperationText=function(){
