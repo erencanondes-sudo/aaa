@@ -2946,3 +2946,24 @@ body.dark-mode #seruvenSeviyeScreen .menu-card.full-card.white .arrow{color:#5f7
 #infoScreen .kaynaklar a{color:#0984e3;}
 body.dark-mode #infoScreen .kaynaklar .lisans{background:rgba(255,255,255,.07);}
 body.dark-mode #infoScreen .kaynaklar a{color:#74b9ff;}
+
+/* Harfler her oyunda aynı yerde (Gizli Tablo hariç; o kendi düzenini kullanır): kutu, harfler ve alt düğmeler ekranın altına göre
+   durur. Üstteki kart yerinde kalır; puan/mesaj satırı kart ile kutu arasındaki boşluğun ortasında. Kısa ekranda önce bu boşluk,
+   sonra alttaki boşluk azalır. --harf-alt: en alttaki düğmelerin altı (gölgesi dahil) ile ekranın altı arası. */
+#wordGameContent{--harf-alt:calc(var(--oyun-g) * 0.197);}
+body:not(.sakin-mod) #wordGameContent:not([style*="none"]){
+    height:calc((100dvh - var(--ust-alan)) / var(--k) - 35px - env(safe-area-inset-bottom, 0px) / var(--k));
+}
+body:not(.sakin-mod) #wordGameContent > *{flex-shrink:0;}
+body:not(.sakin-mod) #wordGameContent > .word-info{flex:1 0 auto;margin-bottom:0;}
+body:not(.sakin-mod) #wordGameContent .word-info-bottom{margin:auto 0 !important;}
+body:not(.sakin-mod) #wordOperation{box-sizing:border-box;height:calc(var(--oyun-g) * 0.1625);min-height:0;padding-top:0;padding-bottom:0;margin:0 0 calc(var(--oyun-g) * 0.0375);}
+/* Alttaki boşluk: kapsayıcı ekranın altından 35px (ve güvenli alan) yukarıda biter; kalan kadar boşluk, kısa ekranda küçülür */
+body:not(.sakin-mod) #wordGameContent::after{margin-top:0;min-height:0;flex:0 1 max(0px, calc(var(--harf-alt) + var(--oyun-g) * 0.012 - 35px - env(safe-area-inset-bottom, 0px) / var(--k)));}
+/* Oyun bitince "Kelimeleri Göster" ve liste altta açılır (sayfa kayar); oyun sürerken yer kaplamaz */
+body:not(.sakin-mod) #wordGameContent > .btn-row{margin-top:0 !important;}
+body:not(.sakin-mod) #showWordsBtn{margin-top:calc(var(--oyun-g) * 0.06) !important;}
+/* "Harf kaydı" alttaki boşlukta, harfleri itmez */
+body:not(.sakin-mod) #harfLogBtn{position:absolute;left:50%;transform:translateX(-50%);margin:0 !important;bottom:calc(var(--oyun-g) * 0.03 - 35px);}
+/* Test oyunlarının "Oyunu bitir"i harfleri itmez: ekranın altının hemen altında (sayfa kaydırılınca görünür) */
+body:not(.sakin-mod) #wordGameContent > [id$="BitirKutu"]{position:absolute;left:0;right:0;top:calc(100% + 35px);margin:0 !important;}
