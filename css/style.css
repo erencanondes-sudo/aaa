@@ -2748,6 +2748,8 @@ body:not(.dark-mode) #challengeDetailScreen .cd-oyun-soluk{color:#94a3b8;}
 /* Sayfa geçişleri: yeni sayfa alttan gelir, geri dönüşte kapanan sayfa aşağı iner */
 /* Bütün sayfalar aynı yükseklikten başlar (ana sayfadaki profil kartının üst kenarı): ilk öğenin üst boşluğu yok */
 .tam-sayfa > :first-child{margin-top:0 !important;}
+/* Kelime Serüveni, Oyunlarım, Düello Arenası ve altındaki seçim sayfalarında ilk öğenin (başlık / Yeni düello) üstünde biraz boşluk: hepsinde aynı */
+#seruvenScreen,#historyScreen,#challengeTypeScreen,#rastgeleTurScreen,#randomWaitScreen,#challengeFriendScreen,#challengeFormatScreen{padding-top:3vw;}
 /* Alt menü görünürken sayfanın sonu menünün altında kalmasın */
 body:has(#bottomNav.bn-visible) .game{padding-bottom:calc(20px + var(--bn-nav-height) + var(--alt-guvenli) / var(--k));}
 /* Oyunlarım: sekmeler alt menünün üstüne kadar uzar (yükseklik js/app.js oyunlarimYuksekligi), alttaki ek boşluk yok.
