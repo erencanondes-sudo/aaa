@@ -214,8 +214,10 @@ document.body.appendChild(son);
 let stil=document.createElement("style");
 stil.textContent=
 "#sakinTablo{display:none;}"
-/* Resim (eni --sakin-en, boyu 0.776 katı: 5:4 resmin üstünden ve altından toplam %3 kırpılır) sığmazsa ekran alttaki boşluktan en çok 3.7dvh uzar; o da yetmezse resim boydan kısalır */
-+"body.sakin-mod #wordGameContent:not([style*=\"none\"]){--sakin-en:min(calc(var(--oyun-g) * 1.0625),calc(94.4vw / var(--k)));max-height:calc((103.7dvh - var(--ust-alan)) / var(--k) - 35px - env(safe-area-inset-bottom, 0px) / var(--k));box-sizing:border-box;padding-bottom:calc(var(--oyun-g) * 0.04);}"
+/* Resim (eni --sakin-en, boyu 0.776 katı: 5:4 resmin üstünden ve altından toplam %3 kırpılır) üstte; kutu, harfler ve düğmeler öteki
+   oyunlarla aynı yerde (--harf-alt). Kısa ekranda önce alttaki boşluk, sonra resmin boyu azalır. */
++"body.sakin-mod #wordGameContent:not([style*=\"none\"]){--sakin-en:min(calc(var(--oyun-g) * 1.0625),calc(94.4vw / var(--k)));height:calc((100dvh - var(--ust-alan)) / var(--k) - 35px - env(safe-area-inset-bottom, 0px) / var(--k));}"
++"body.sakin-mod #wordGameContent::after{margin-top:0;min-height:0;flex:0 1000 max(0px, calc(var(--harf-alt) + var(--oyun-g) * 0.012 - 35px - env(safe-area-inset-bottom, 0px) / var(--k)));}"
 +"body.sakin-mod #wordGameContent > *{flex:none;}"
 +"#sakinJokerAlt{display:none;}"
 +"body.sakin-mod #sakinJokerAlt{display:flex;justify-content:center;gap:0.8em;margin-top:1.6em;}"
@@ -226,12 +228,13 @@ stil.textContent=
 +"background:repeating-linear-gradient(0deg,#b9a98a1c 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#b9a98a1c 0 1px,transparent 1px 3px),#faf6ec;box-shadow:0 calc(var(--oyun-g) * 0.01) calc(var(--oyun-g) * 0.04) #203a6630;}"
 +"body.sakin-mod #wordCards .card.joker .tile-life{display:none !important;}"
 +"#sakinKopyala{display:none;}"
-+"body.sakin-mod #sakinKopyala{display:block;margin:40dvh auto 2em;padding:0.4em 0.9em;border-radius:0.6em;background:#1e293b;color:#fff;font-size:0.75rem;font-weight:700;opacity:.85;}"
++"body.sakin-mod #sakinKopyala{display:block;position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 40dvh);margin:0 0 2em;padding:0.4em 0.9em;border-radius:0.6em;background:#1e293b;color:#fff;font-size:0.75rem;font-weight:700;opacity:.85;}"
 +"#sakinTablo canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}"
 +"body.sakin-mod #wordInfoPanel,body.sakin-mod .word-info-bottom > div:not(#sakinBittiSatiri),body.sakin-mod #wordGameContent .btn-row,body.sakin-mod #wordsBox,body.sakin-mod #harfLogBtn{display:none !important;}"
-+"body.sakin-mod #wordGameContent > .word-info{margin:calc(var(--oyun-g) * 0.015) 0 calc(var(--oyun-g) * 0.02);gap:0;width:100%;}"
+/* Mesaj satırı yok: ☰, yenile ve bitiş düğmelerinin satırı kutunun satırına biner (kutu ikisinin arasında, daralmış) */
++"body.sakin-mod #wordGameContent > .word-info{margin:auto 0 calc(var(--oyun-g) * -0.1625);gap:0;width:100%;}"
 +"body.sakin-mod .word-info-bottom{display:flex !important;align-items:center;margin-top:0 !important;width:100%;}"
-+"body.sakin-mod #wordMessage{flex:1;align-self:center !important;top:0 !important;margin:0 calc(var(--oyun-g) * 0.17) !important;text-align:center;}"
++"body.sakin-mod #wordMessage{display:none !important;}"
 +"#sakinSon{position:fixed;inset:0;z-index:10050;overflow:hidden;}"
 +"#sakinSon .orta{position:absolute;inset:0;overflow:hidden;animation:sakinBelir 1.2s .45s ease backwards;}"
 +"#sakinSon[hidden]{display:none;}"
@@ -246,12 +249,16 @@ stil.textContent=
 +"#sakinSon .sakin-kapat{background:#ffffff2e;box-shadow:0 .2em 0 #00000040;}"
 +"#sakinBittiSatiri{display:none;}"
 +"body.sakin-kaydet-yok .sakin-kaydet{display:none !important;}"
-+"body.sakin-mod .word-info-bottom{height:calc(var(--oyun-g) * 0.1175);}"
-+"body.sakin-mod #wordOperation{box-sizing:border-box;height:calc(var(--oyun-g) * 0.1625);min-height:0;padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:calc(var(--oyun-g) * 0.0375);white-space:nowrap;}"
++"body.sakin-mod .word-info-bottom{height:calc(var(--oyun-g) * 0.1625);}"
++"body.sakin-mod #wordOperation{box-sizing:border-box;height:calc(var(--oyun-g) * 0.1625);min-height:0;padding-top:0;padding-bottom:0;margin:0 calc(var(--oyun-g) * 0.14) calc(var(--oyun-g) * 0.0375);white-space:nowrap;}"
+// uzun kelimede harf aralığı azalır; mesaj tek satır, mesaj boyunda (sığmazsa kutuMesajiYaz küçültür)
++"body.sakin-mod #wordOperation.sakin-uzun{letter-spacing:0.05em;}"
++"body.sakin-mod #wordOperation .sakin-mesaj{font-size:0.52em;letter-spacing:normal;}"
++"body.sakin-bitti #wordOperation{visibility:hidden;}"
 +"body.sakin-mod #wordCards{margin-top:0;}"
 +"#sakinMenuDugme,#sakinYenileDugme{display:none;}"
 +"body.sakin-mod .word-info-bottom{position:relative;}"
-+"body.sakin-mod #sakinMenuDugme,body.sakin-mod #sakinYenileDugme{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:calc(var(--oyun-g) * 0.011);position:absolute;left:0;top:0;width:calc(var(--oyun-g) * 0.17);height:100%;margin:0;padding:0;border:none;background:none;box-shadow:none;}"
++"body.sakin-mod #sakinMenuDugme,body.sakin-mod #sakinYenileDugme{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:calc(var(--oyun-g) * 0.011);position:absolute;left:0;top:0;width:calc(var(--oyun-g) * 0.14);height:100%;margin:0;padding:0;border:none;background:none;box-shadow:none;}"
 +"#sakinMenuDugme span{display:block;width:calc(var(--oyun-g) * 0.06);height:calc(var(--oyun-g) * 0.009);border-radius:9em;background:#475569;}"
 +"body.sakin-mod #sakinYenileDugme{left:auto;right:0;color:#0088ff;}"
 +"#sakinYenileDugme svg{display:block;width:calc(var(--oyun-g) * 0.07);height:calc(var(--oyun-g) * 0.07);transition:transform .12s;}"
@@ -264,11 +271,10 @@ stil.textContent=
 +"#sakinMenu button[data-m=kapat]{border-top:0.08em solid #e2e8f0;border-radius:0;}"
 +"#sakinMenu button.secili{color:#0088ff;}"
 +"#sakinMenu button.secili::after{content:'✓';}"
-/* "Yükleniyor..." yazısı (kaldırmak için bu üç satır silinir) */
-+"body.sakin-yukleniyor .word-info-bottom{position:relative;}body.sakin-yukleniyor .word-info-bottom > *,body.sakin-yukleniyor #wordOperation{visibility:hidden !important;}"
-+"body.sakin-yukleniyor .word-info-bottom::after{content:'Yükleniyor...';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;color:#64748b;}"
-+"body.sakin-bitti #wordMessage{display:none !important;}"
-+"body.sakin-bitti .word-info-bottom > #sakinBittiSatiri{display:flex;flex:1;width:auto;height:100%;box-sizing:border-box;padding-left:calc(var(--oyun-g) * 0.17);flex-direction:row;align-items:center;justify-content:center;gap:calc(var(--oyun-g) * 0.03);}"
+/* "Yükleniyor..." kutunun içinde; ☰ ve yenile görünmez (kaldırmak için bu iki satır silinir) */
++"body.sakin-yukleniyor .word-info-bottom > *,body.sakin-yukleniyor #wordOperation > *{visibility:hidden !important;}"
++"body.sakin-yukleniyor #wordOperation{position:relative;color:transparent;}body.sakin-yukleniyor #wordOperation::after{content:'Yükleniyor...';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:0.52em;letter-spacing:normal;color:#64748b;}"
++"body.sakin-bitti .word-info-bottom > #sakinBittiSatiri{display:flex;flex:1;width:auto;height:100%;box-sizing:border-box;padding-left:calc(var(--oyun-g) * 0.14);flex-direction:row;align-items:center;justify-content:center;gap:calc(var(--oyun-g) * 0.03);}"
 +"#sakinBittiSatiri button{height:calc(var(--oyun-g) * 0.105);padding:0 calc(var(--oyun-g) * 0.04);border-radius:calc(var(--oyun-g) * 0.03);font-weight:800;font-size:calc(var(--oyun-g) * 0.042);color:#fff;white-space:nowrap;}"
 +"#sakinBittiSatiri .sakin-yeni{background:#44bd32;box-shadow:0 calc(var(--oyun-g) * 0.008) 0 #2f8a22;}"
 +"#sakinBittiSatiri .sakin-kaydet{background:#0088ff;box-shadow:0 calc(var(--oyun-g) * 0.008) 0 #0066c2;}"
@@ -315,9 +321,7 @@ stil.textContent=
 +"body.sakin-tamam #wordCards .card{animation:sakinParlaTas 1.2s var(--gecen,0s) ease-out;}"
 +"body.sakin-tamam #wordCards .card.joker{--alt:#c08a00;}"
 +"@keyframes sakinParlaTas{18%,35%{filter:brightness(1.4);box-shadow:0 .18em 0 var(--alt,#0565aa),0 0 0 .045em #ffc93c,0 0 .5em .14em #ffc93cdd}}"
-+"body.sakin-tamam #wordMessage{color:#b06a00;animation:sakinBuyu .5s ease-out both;}"
-+"@keyframes sakinBuyu{0%{transform:scale(.7)}55%{transform:scale(1.55)}100%{transform:scale(1.35)}}"
-+"@media (prefers-reduced-motion:reduce){#sakinSon .orta,#sakinSon span,#sakinCanli,#sakinSon .sakin-son-dugmeler,#sakinSon .sakin-hikaye,#sakinSon.hikayeli .sakin-son-dugmeler,#sakinSon.tekrar .sakin-hikaye,#sakinSon.tekrar.hikayeli .sakin-son-dugmeler,#sakinSon.tekrar .orta,body.sakin-tamam #sakinTablo,body.sakin-tamam #wordCards .card,body.sakin-tamam #wordMessage{animation:none;}}";
++"@media (prefers-reduced-motion:reduce){#sakinSon .orta,#sakinSon span,#sakinCanli,#sakinSon .sakin-son-dugmeler,#sakinSon .sakin-hikaye,#sakinSon.hikayeli .sakin-son-dugmeler,#sakinSon.tekrar .sakin-hikaye,#sakinSon.tekrar.hikayeli .sakin-son-dugmeler,#sakinSon.tekrar .orta,body.sakin-tamam #sakinTablo,body.sakin-tamam #wordCards .card{animation:none;}}";
 document.head.appendChild(stil);
 
 /* ---------- Tablonun açılması: pürüzlü kenarlı suluboya yayılması ----------
@@ -601,7 +605,7 @@ seruvenGorunumu(false);
 document.getElementById("loading").style.display="none";
 document.getElementById("wordGameContent").style.display="block";
 document.getElementById("wordCards").innerHTML="";
-document.getElementById("wordMessage").innerHTML="";
+kutuMesaji="";
 document.getElementById("showWordsBtn").style.display="none";
 document.getElementById("wordsBox").innerHTML="";
 document.body.classList.remove("sakin-bitti");
@@ -635,11 +639,8 @@ aktifMotor.sakin=true;
 sakinMotorHazir(aktifMotor);
 document.body.classList.remove("sakin-yukleniyor");
 yenileniyor=false;
+kutuMesaji="";
 newGame({motor:true,yeniTur:yeniTur,hemen:true});
-// Mesaj satırı harfler inerken de görünür
-let mesaj=document.getElementById("wordMessage");
-mesaj.style.visibility="visible";
-mesaj.innerHTML="Harflerden kelime türetiniz!";
 // Yeni turda taşlar dağıtılırken iner (animateWordInitialDeal); kayıttan dönüşte tahta kurulunca iner
 if(!yeniTur){
 olcekOlc();
@@ -769,9 +770,6 @@ if(wordRevealToken!==revealSessionToken)return;
 challengeRoundReady=true;
 clearInterval(timer);
 gameEndTime=null;
-let mesaj=document.getElementById("wordMessage");
-mesaj.style.visibility="visible";
-mesaj.innerHTML="Harflerden kelime türetiniz!";
 if(d && d.bitti)bittiGoster();
 };
 
@@ -1332,6 +1330,33 @@ jokerAlt.innerHTML="<button id=\"sakinHarfYenile\">Harfleri değiştir</button><
 document.getElementById("miniKeyboard").after(jokerAlt);
 document.getElementById("sakinHarfYenile").onclick=function(){ sakinHarfleriYenile(); };
 document.getElementById("sakinJokerKapat").onclick=function(){ cancelJokerPick(); };
+/* Mesajlar ("KAR buldun!", "… geçerli bir kelime değil." …) harf seçili değilken kutuda "Harf seçiniz" yerine yazar; ilk harfe
+   basınca kalkar. Tek satır; sığmazsa yalnız yazı küçülür. Uzun kelimede harf aralığı azalır. */
+let kutuMesaji="";
+function kutuMesajiYaz(){
+let kutu=document.getElementById("wordOperation");
+kutu.classList.toggle("sakin-uzun",wordSequence.length>=7);
+if(wordSequence.length || !kutuMesaji)return;
+kutu.innerHTML="<span class=\"sakin-mesaj\"></span>";
+let y=kutu.firstChild, st=getComputedStyle(kutu), yer=kutu.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight);
+y.textContent=kutuMesaji;
+if(y.offsetWidth>yer)y.style.fontSize=(0.52*yer/y.offsetWidth)+"em";
+}
+let eskiIslemYazisi=updateWordOperationText;
+window.updateWordOperationText=function(){
+eskiIslemYazisi.apply(this,arguments);
+if(!aktif)return;
+if(wordSequence.length)kutuMesaji="";
+kutuMesajiYaz();
+};
+new MutationObserver(function(){
+if(!aktif)return;
+let t=document.getElementById("wordMessage").textContent.trim();
+if(!t || t==="Harflerden kelime türetiniz!")return;
+kutuMesaji=t;
+kutuMesajiYaz();
+}).observe(document.getElementById("wordMessage"),{childList:true,characterData:true,subtree:true});
+
 let yenileDugme=document.createElement("button");
 yenileDugme.id="sakinYenileDugme";
 yenileDugme.setAttribute("aria-label","Harfleri değiştir");

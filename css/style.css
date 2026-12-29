@@ -2961,10 +2961,9 @@ body:not(.sakin-mod) #wordGameContent .word-info-bottom{margin:auto 0 !important
 body:not(.sakin-mod) #wordOperation{box-sizing:border-box;height:calc(var(--oyun-g) * 0.1625);min-height:0;padding-top:0;padding-bottom:0;margin:0 0 calc(var(--oyun-g) * 0.0375);}
 /* Alttaki boşluk: kapsayıcı ekranın altından 35px (ve güvenli alan) yukarıda biter; kalan kadar boşluk, kısa ekranda küçülür */
 body:not(.sakin-mod) #wordGameContent::after{margin-top:0;min-height:0;flex:0 1 max(0px, calc(var(--harf-alt) + var(--oyun-g) * 0.012 - 35px - env(safe-area-inset-bottom, 0px) / var(--k)));}
-/* Oyun bitince "Kelimeleri Göster" ve liste altta açılır (sayfa kayar); oyun sürerken yer kaplamaz */
-body:not(.sakin-mod) #wordGameContent > .btn-row{margin-top:0 !important;}
-body:not(.sakin-mod) #showWordsBtn{margin-top:calc(var(--oyun-g) * 0.06) !important;}
-/* "Harf kaydı" alttaki boşlukta, harfleri itmez */
-body:not(.sakin-mod) #harfLogBtn{position:absolute;left:50%;transform:translateX(-50%);margin:0 !important;bottom:calc(var(--oyun-g) * 0.03 - 35px);}
+/* "Kelimeleri Göster" ekranın en altında ortada, "Harf kaydı" solda; yer kaplamaz, harfleri itmez. Liste düğmelerin altında açılır. */
+body:not(.sakin-mod) #wordGameContent > .btn-row{position:absolute;left:0;right:0;bottom:calc(var(--oyun-g) * 0.03 - 35px);justify-content:center;margin:0 !important;pointer-events:none;}
+body:not(.sakin-mod) #showWordsBtn{flex:none !important;width:auto;pointer-events:auto;height:calc(var(--oyun-g) * 0.0875);padding:0 calc(var(--oyun-g) * 0.045);border-radius:calc(var(--oyun-g) * 0.03);background:#e2e8f0;color:#475569;box-shadow:none;font-size:calc(var(--oyun-g) * 0.042) !important;font-weight:700;}
+body:not(.sakin-mod) #harfLogBtn{position:absolute;left:0;margin:0 !important;bottom:calc(var(--oyun-g) * 0.03 - 35px);}
 /* Test oyunlarının "Oyunu bitir"i harfleri itmez: ekranın altının hemen altında (sayfa kaydırılınca görünür) */
 body:not(.sakin-mod) #wordGameContent > [id$="BitirKutu"]{position:absolute;left:0;right:0;top:calc(100% + 35px);margin:0 !important;}
