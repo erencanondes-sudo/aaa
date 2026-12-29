@@ -2745,8 +2745,9 @@ body:not(.dark-mode) #challengeDetailScreen .cd-oyun-soluk{color:#94a3b8;}
 .tam-sayfa > :first-child{margin-top:0 !important;}
 /* Alt menü görünürken sayfanın sonu menünün altında kalmasın */
 body:has(#bottomNav.bn-visible) .game{padding-bottom:calc(20px + var(--bn-nav-height) + var(--alt-guvenli) / var(--k));}
-/* Oyunlarım: sekmeler alt menünün üstüne kadar uzar (yükseklik js/app.js oyunlarimYuksekligi), alttaki ek boşluk yok */
-body:has(#bottomNav.bn-visible) .game:has(#historyScreen[style*="display: block"]){padding-bottom:calc(var(--bn-nav-height) + var(--alt-guvenli) / var(--k));}
+/* Oyunlarım: sekmeler alt menünün üstüne kadar uzar (yükseklik js/app.js oyunlarimYuksekligi), alttaki ek boşluk yok.
+   Geri dönüşte kapanırken (sayfa-alt: satır içi stilde "--alt-display: block" da yazar) uygulanmaz; yoksa alttaki sayfa önce büyük açılıp sonra küçülür. */
+body:has(#bottomNav.bn-visible) .game:has(#historyScreen:not(.sayfa-alt)[style*="display: block"]){padding-bottom:calc(var(--bn-nav-height) + var(--alt-guvenli) / var(--k));}
 .tam-sayfa{animation:sayfaAc .28s ease;}
 /* Önceden çizme: sayfa görünmeden bir kez yerleştirilir (kodun gözünde gizli kalır) */
 .onceden-ciz{display:block !important;position:absolute !important;visibility:hidden !important;top:0;left:0;width:100%;pointer-events:none;animation:none !important;}
