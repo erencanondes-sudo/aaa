@@ -166,7 +166,7 @@ stil.textContent=
 +"#sakinSon .on{position:absolute;object-fit:cover;box-shadow:0 .4em 1.6em #0006;}"
 +"#sakinCanli{position:absolute;object-fit:cover;pointer-events:none;animation:sakinBelir 1.5s 1s ease backwards;}"
 +"@keyframes sakinBelir{from{opacity:0;}}"
-+"#sakinSon span{position:absolute;right:4vw;bottom:calc(env(safe-area-inset-bottom) + 1.5vh);color:#ffffffd9;font-weight:800;font-size:0.9rem;letter-spacing:.06em;animation:sakinBelir 1.1s ease;}"
++"#sakinSon > span{position:absolute;right:4vw;bottom:calc(env(safe-area-inset-bottom) + 1.5vh);color:#ffffffd9;font-weight:800;font-size:0.9rem;letter-spacing:.06em;animation:sakinBelir 1.1s ease;}"
 +"#sakinSon .sakin-son-dugmeler{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:4vw;animation:sakinCik .5s 2s ease backwards;}"
 +"#sakinSon button{padding:.85em 1.6em;border-radius:.8em;font-weight:800;font-size:1.05rem;color:#fff;}"
 +"#sakinSon .sakin-kaydet{background:#44bd32;box-shadow:0 .2em 0 #2f8a22;}"
@@ -233,21 +233,45 @@ stil.textContent=
 +"#sakinSon .sakin-hikaye.kucuk p{font-size:calc(var(--k) * 0.8rem);line-height:1.38;}"
 +"#sakinSon.hikayeli .sakin-son-dugmeler{animation:sakinCik .5s 2.6s ease backwards;}"
 +"#sakinSon.tekrar .sakin-hikaye,#sakinSon.tekrar.hikayeli .sakin-son-dugmeler{animation:sakinCik .4s ease backwards;}"
-// Beğeni ve yorum: resmin hemen altında sağda (yeri ve boyu sonYeri'nde); beğenilmişse kalp kırmızı ve dolu
-+"#sakinSon .sakin-sosyal{position:absolute;display:flex;justify-content:flex-end;align-items:center;gap:.4em;animation:sakinCik .5s 1.6s ease backwards;}"
+// Beğeni ve yorum: alttaki düğme sırasının hemen üstünde ortada iki eş krem beyaz hap (yeri ve boyu sonYeri'nde).
+// Kalp kırmızı çizgili ve boş, beğenilmişse dolu; balon dolu mavi; sayı koyu (0 ise yalnız ikon ortada)
++"#sakinSon .sakin-sosyal{position:absolute;display:flex;justify-content:center;align-items:center;gap:.7em;animation:sakinCik .5s 2s ease backwards;}"
 +"#sakinSon.tekrar .sakin-sosyal{animation:sakinCik .4s ease backwards;}"
-+"#sakinSon .sakin-sosyal button{display:flex;align-items:center;gap:.3em;height:100%;padding:0 .35em;border-radius:.6em;background:none;box-shadow:none;font-size:1em;color:#fff;text-shadow:0 0 .4em #0008;}"
-+"#sakinSon .sakin-sosyal svg{width:1.55em;height:1.55em;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;filter:drop-shadow(0 0 .2em #0007);}"
-+"#sakinSon .sakin-begen.begendi svg{fill:#ff4d5e;stroke:#ff4d5e;}"
-// Yorum sayfası: reklam ve isim şeridinin altında; içi oyun sayfaları gibi --k ile büyür (sohbetin görünüşü style.css'te)
-+"#sakinYorum{position:fixed;left:0;top:0;width:100%;height:var(--sy-h,100dvh);z-index:10070;box-sizing:border-box;padding-top:var(--ust-alan);background:#eaecf0;animation:sakinGel .3s ease;}"
++"#sakinSon .sakin-sosyal button{display:flex;align-items:center;justify-content:center;gap:.4em;width:5.4em;height:100%;padding:0;border-radius:9em;background:#fffdf6;box-shadow:0 .15em .6em #0004;font-size:1em;font-weight:800;color:#2b2118;}"
++"#sakinSon .sakin-sosyal span:empty{display:none;}"
++"#sakinSon .sakin-sosyal svg{width:1.45em;height:1.45em;stroke-width:2;stroke-linejoin:round;}"
++"#sakinSon .sakin-begen svg{fill:none;stroke:#e0394a;}#sakinSon .sakin-begen.begendi svg{fill:#e0394a;}"
++"#sakinSon .sakin-yorum svg{fill:#2f80ed;stroke:#2f80ed;}"
+// Yorum sayfası: reklam ve isim şeridinin altında; ölçüler --y biriminde (360 genişlikte 1 birim ≈ 1 px). Sohbet duello.js'nin
+// sohbetidir (aynı işaretleme); burada balon görünüşü: başkasınınki solda açık gri (üstünde renkli ad), benimki sağda açık mavi
++"#sakinYorum{--y:calc(min(100vw, 560px) / 360);position:fixed;left:0;top:0;width:100%;height:var(--sy-h,100dvh);z-index:10070;box-sizing:border-box;padding-top:var(--ust-alan);background:#eaecf0;animation:sakinGel .3s ease;font-family:Arial,sans-serif;text-align:left;}"
 +"#sakinYorum[hidden]{display:none;}#sakinYorum.kapaniyor{animation:sakinGit .3s ease forwards;}"
-+"body.dark-mode #sakinYorum{background:#1b273d;}"
-+"#sakinYorum .sy-ic{zoom:var(--k);height:calc((var(--sy-h,100dvh) - var(--ust-alan)) / var(--k));max-width:520px;margin:0 auto;box-sizing:border-box;padding:10px 20px calc(16px + env(safe-area-inset-bottom, 0px) / var(--k));display:flex;flex-direction:column;gap:10px;text-align:left;font-family:Arial,sans-serif;}"
-+"#sakinYorum .sy-ust{display:flex;align-items:center;gap:10px;flex:none;}"
-+"#sakinYorum .sy-ust img{width:56px;height:45px;object-fit:cover;border-radius:8px;flex:none;}"
-+"#sakinYorum .sy-ust b{font-size:13px;color:#1a2b52;}body.dark-mode #sakinYorum .sy-ust b{color:#e2e8f0;}"
-+"#sakinYorum .td-chat-card{flex:1;min-height:0;height:auto;}"
++"#sakinYorum .sy-ic{height:100%;max-width:calc(var(--y) * 520);margin:0 auto;box-sizing:border-box;padding:calc(var(--y) * 10) calc(var(--y) * 12) calc(var(--y) * 12 + env(safe-area-inset-bottom, 0px));display:flex;flex-direction:column;gap:calc(var(--y) * 10);}"
++"#sakinYorum .sy-ust{display:flex;align-items:center;gap:calc(var(--y) * 10);flex:none;}"
++"#sakinYorum .sy-ust img{width:calc(var(--y) * 56);height:calc(var(--y) * 45);object-fit:cover;border-radius:calc(var(--y) * 8);flex:none;}"
++"#sakinYorum .sy-ust div{flex:1;min-width:0;display:flex;flex-direction:column;gap:calc(var(--y) * 2);}"
++"#sakinYorum .sy-ust b{font-size:calc(var(--y) * 14);color:#1a2b52;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}"
++"#sakinYorum .sy-ust span{font-size:calc(var(--y) * 11);color:#8a94a6;}"
++"#sakinYorum .sy-ust button{flex:none;width:calc(var(--y) * 34);height:calc(var(--y) * 34);padding:0;border-radius:50%;background:none;box-shadow:none;color:#64748b;font-size:calc(var(--y) * 18);}"
++"#sakinYorum .td-chat-card{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:calc(var(--y) * 16);background:#fff;padding:calc(var(--y) * 10);}"
++"#sakinYorum .td-chat-messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:calc(var(--y) * 8);font-size:calc(var(--y) * 15);}"
++"#sakinYorum .td-chat-msg{align-self:flex-start;max-width:80%;box-sizing:border-box;padding:calc(var(--y) * 7) calc(var(--y) * 11) calc(var(--y) * 4);border-radius:calc(var(--y) * 14);background:#eef1f5;}"
++"#sakinYorum .td-chat-msg.ben{align-self:flex-end;background:#dcebff;}"
++"#sakinYorum .td-chat-msg > div{overflow-wrap:anywhere;}"
++"#sakinYorum .td-chat-user{display:block;font-weight:700;font-size:calc(var(--y) * 13);margin-bottom:calc(var(--y) * 2);}"
++"#sakinYorum .td-chat-msg.ben .td-chat-user{display:none;}"
++"#sakinYorum .td-chat-text{color:#1e293b;line-height:1.35;}"
++"#sakinYorum .td-chat-time{display:block;text-align:right;font-size:calc(var(--y) * 9);color:#94a3b8;margin-top:calc(var(--y) * 2);}"
++"#sakinYorum .sohbet-bos{margin:auto;font-size:calc(var(--y) * 13) !important;}"
++"#sakinYorum .td-chat-input-container{display:flex;gap:calc(var(--y) * 8);margin-top:calc(var(--y) * 10);flex:none;}"
++"#sakinYorum .td-chat-input{flex:1;min-width:0;height:calc(var(--y) * 40);box-sizing:border-box;padding:0 calc(var(--y) * 14);border:0;border-radius:9em;background:#eef1f5;color:#1e293b;font-size:calc(var(--y) * 15);font-family:inherit;outline:none;}"
++"#sakinYorum .td-chat-input::placeholder{color:#94a3b8;}"
++"#sakinYorum .td-chat-send{flex:none;width:calc(var(--y) * 40);height:calc(var(--y) * 40);padding:0;border-radius:50%;background:#0088ff;box-shadow:none;color:#fff;font-size:calc(var(--y) * 16);}"
+// koyu mod
++"body.dark-mode #sakinYorum{background:#1b273d;}body.dark-mode #sakinYorum .sy-ust b{color:#e2e8f0;}"
++"body.dark-mode #sakinYorum .td-chat-card{background:#24344f;}body.dark-mode #sakinYorum .td-chat-msg{background:#33466a;}"
++"body.dark-mode #sakinYorum .td-chat-msg.ben{background:#1e4f8c;}body.dark-mode #sakinYorum .td-chat-text{color:#e8edf5;}"
++"body.dark-mode #sakinYorum .td-chat-input{background:#33466a;color:#e8edf5;}"
 +"#sakinSon.tekrar .orta{animation:sakinBelir .4s ease backwards;}"
 +"@keyframes sakinCik{from{opacity:0;visibility:hidden;}}"
 +"body.sakin-mod #wordCards{position:relative;}"
@@ -263,7 +287,7 @@ stil.textContent=
 +"body.sakin-tamam #wordCards .card{animation:sakinParlaTas 1.2s var(--gecen,0s) ease-out;}"
 +"body.sakin-tamam #wordCards .card.joker{--alt:#c08a00;}"
 +"@keyframes sakinParlaTas{18%,35%{filter:brightness(1.4);box-shadow:0 .18em 0 var(--alt,#0565aa),0 0 0 .045em #ffc93c,0 0 .5em .14em #ffc93cdd}}"
-+"@media (prefers-reduced-motion:reduce){#sakinSon .orta,#sakinSon span,#sakinCanli,#sakinSon .sakin-son-dugmeler,#sakinSon .sakin-sosyal,#sakinSon .sakin-hikaye,#sakinSon.hikayeli .sakin-son-dugmeler,#sakinSon.tekrar .sakin-hikaye,#sakinSon.tekrar.hikayeli .sakin-son-dugmeler,#sakinSon.tekrar .orta,body.sakin-tamam #sakinTablo,body.sakin-tamam #wordCards .card{animation:none;}}";
++"@media (prefers-reduced-motion:reduce){#sakinSon .orta,#sakinSon > span,#sakinCanli,#sakinSon .sakin-son-dugmeler,#sakinSon .sakin-sosyal,#sakinSon .sakin-hikaye,#sakinSon.hikayeli .sakin-son-dugmeler,#sakinSon.tekrar .sakin-hikaye,#sakinSon.tekrar.hikayeli .sakin-son-dugmeler,#sakinSon.tekrar .orta,body.sakin-tamam #sakinTablo,body.sakin-tamam #wordCards .card{animation:none;}}";
 document.head.appendChild(stil);
 
 /* ---------- Tablonun açılması: pürüzlü kenarlı suluboya yayılması ----------
@@ -1510,14 +1534,14 @@ canli.height=Math.round(k.width*MH/MW*y);   // resmin tam boyu; ikisi de aynı k
 // Kaydet ve Kapat oyundaki geri al / Onayla / karıştır sırasının hizasında (sıranın kendisi düşmez, yalnız düğmeleri)
 let a=dugmeYeri();
 son.querySelector(".sakin-son-dugmeler").style.cssText="top:"+a.top+"px;height:"+a.height+"px;";
-// Beğeni ve yorum resmin hemen altında, sağda; hikâye onların altında
-let ara=k.width*.04, sb=k.width*.11;
-son.querySelector(".sakin-sosyal").style.cssText="left:"+k.left+"px;top:"+(k.top+k.height+ara*.3)+"px;width:"+k.width+"px;height:"+sb+"px;font-size:"+(k.width*.045)+"px;";
+// Beğeni ve yorum hapları alttaki düğme sırasının hemen üstünde (hikâye olsa da olmasa da aynı yerde)
+let ara=k.width*.04, hb=k.width*.1, hu=a.top-ara*.5-hb;
+son.querySelector(".sakin-sosyal").style.cssText="left:0;right:0;top:"+hu+"px;height:"+hb+"px;font-size:"+(k.width*.042)+"px;";
 sosyalCiz();
 if(son.classList.contains("hikayeli")){
-// Kart düğmelerin üstünde kalır
+// Kart resmin hemen altında, hapların üstünde kalır
 let alt=son.querySelector(".sakin-alt"),kart=son.querySelector(".sakin-hikaye");
-let ust=k.top+k.height+ara*.3+sb+ara*.3,sinir=a.top-ara*.5;
+let ust=k.top+k.height+ara,sinir=hu-ara*.5;
 alt.style.cssText="left:"+k.left+"px;top:"+ust+"px;width:"+k.width+"px;max-height:"+Math.max(0,sinir-ust)+"px;";
 kart.classList.remove("kucuk");
 if(kart.scrollHeight>kart.clientHeight+1)kart.classList.add("kucuk");
@@ -1572,18 +1596,25 @@ sosyalCiz();
 let yorum=document.createElement("div");
 yorum.id="sakinYorum";
 yorum.hidden=true;
-yorum.innerHTML="<div class=\"sy-ic\"><div class=\"sy-ust\"><img alt=\"\"><b></b></div><div class=\"td-chat-card\" id=\"sakinYorumSohbet\"></div></div>";
+yorum.innerHTML="<div class=\"sy-ic\"><div class=\"sy-ust\"><img alt=\"\"><div><b></b><span></span></div><button aria-label=\"Kapat\">✕</button></div>"
++"<div class=\"td-chat-card\" id=\"sakinYorumSohbet\"></div></div>";
 document.body.appendChild(yorum);
+// Çarpı da geri tuşu gibi kapatır
+yorum.querySelector(".sy-ust button").onclick=function(){ history.back(); };
+const yorumSayisi=function(){ yorum.querySelector(".sy-ust span").textContent=d.yazi.yorum ? d.yazi.yorum+" yorum" : ""; };
 son.querySelector(".sakin-yorum").onclick=function(){
 if(!d || !uyeMi() || !yorum.hidden)return;
 let t=d.t;
 yorum.querySelector("img").src=resimAdresi(t,"-k");
 yorum.querySelector("b").textContent=d.yazi.ad || Number(t.gun.slice(8))+" "+AYLAR[t.gun.slice(5,7)-1]+" "+t.gun.slice(0,4);
+yorumSayisi();
 yorum.classList.remove("kapaniyor");
 yorum.hidden=false;
 history.pushState({app:true,sakinYorum:true},"","");
 ekKodla(function(){
-if(!yorum.hidden)sohbetAc(t.id,"sakinYorumSohbet",{adres:"resim="+encodeURIComponent(t.id),baslik:"YORUMLAR",bos:"İlk yorumu sen yaz."});
+if(!yorum.hidden)sohbetAc(t.id,"sakinYorumSohbet",{adres:"resim="+encodeURIComponent(t.id),bos:"İlk yorumu sen yaz.",yazi:"Yorumunu yaz...",
+// yeni yorum gelince üstteki sayı ve tam ekrandaki sayı artar
+yeni:function(){ if(d && d.t===t){ d.yazi.yorum=(d.yazi.yorum||0)+1; yorumSayisi(); sosyalCiz(); } }});
 });
 };
 function yorumKapat(){

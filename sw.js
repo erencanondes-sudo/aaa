@@ -1,4 +1,4 @@
-const CACHE_NAME = "konfeti-v279";
+const CACHE_NAME = "konfeti-v280";
 
 /* Bir sürümün kod dosyaları: kurulurken hepsi birlikte bu sürümün önbelleğine iner; biri inmezse yeni sürüm kurulmaz, eskisi sürer.
    Yeni dosya eklenince buraya da yazılmalı. */

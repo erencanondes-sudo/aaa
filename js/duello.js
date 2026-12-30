@@ -1316,7 +1316,8 @@ document.getElementById("detailModalContent").innerHTML="<p>"+hataMetni(e)+"</p>
 }
 
 /* ---------- Anlık sohbet ----------
-   secenek: Gizli Tablo yorumları (sakinmod.js) turnuva sohbetinin aynısıdır: {adres: bağlantı adresi eki, baslik, bos: boşken yazı} */
+   secenek: Gizli Tablo yorumları (sakinmod.js) aynı sohbettir, yalnız görünüşü ayrı (balonlar, başlıksız, adın yanında ":" yok, kendi
+   mesajında "ben" sınıfı): {adres: bağlantı adresi eki, bos: boşken yazı, yazi: yazma kutusundaki yazı, yeni: yeni mesaj gelince} */
 
 let sohbetSecenek=null;
 
@@ -1329,9 +1330,9 @@ let panel=document.getElementById(panelId||"challengeDetailSidePanel");
 // Öbür ekranda kalan sohbet kutusu temizlenir: sayfada hep tek sohbet kutusu olur (mesajlar başka ekrandaki kutuya yazılmaz)
 document.querySelectorAll(".td-chat-card").forEach(function(p){ if(p!==panel)p.innerHTML=""; });
 sohbetRenkli=(panelId==="tournamentSidePanel" || !!secenek);
-panel.innerHTML="<div class=\"td-chat-header\">"+(secenek ? secenek.baslik : "SOHBET")+"</div>"
+panel.innerHTML=(secenek ? "" : "<div class=\"td-chat-header\">SOHBET</div>")
 +"<div id=\"sohbetMesajlar\" class=\"td-chat-messages\"><p style=\"color:#7b8fae;font-size:0.85em;\">Yükleniyor...</p></div>"
-+"<div class=\"td-chat-input-container\"><input type=\"text\" id=\"sohbetYazi\" maxlength=\"100\" placeholder=\"Mesajını yaz...\" class=\"td-chat-input\" onkeydown=\"if(event.key==='Enter')sohbetGonder()\"><button class=\"td-chat-send\" onclick=\"sohbetGonder()\">&#10148;</button></div>";
++"<div class=\"td-chat-input-container\"><input type=\"text\" id=\"sohbetYazi\" maxlength=\"100\" placeholder=\""+(secenek ? secenek.yazi : "Mesajını yaz...")+"\" class=\"td-chat-input\" onkeydown=\"if(event.key==='Enter')sohbetGonder()\"><button class=\"td-chat-send\" onclick=\"sohbetGonder()\">&#10148;</button></div>";
 
 // Sayfa gizliyken yazılan mesajlarda kaydırma işlemez: kutu ilk kez göründüğünde (çizilmeden önce) en alta, son mesajlara gider
 let kutu=document.getElementById("sohbetMesajlar");
@@ -1436,6 +1437,7 @@ let bos=kutu.querySelector(".sohbet-bos");
 if(bos)bos.remove();
 kutu.insertAdjacentHTML("beforeend",mesajHtml(v.mesaj));
 kutu.scrollTop=kutu.scrollHeight;
+if(sohbetSecenek)sohbetSecenek.yeni();
 }
 else if(v.t==="degisti" && acikKisiselTurnuva===id){
 oyunAyrintisi(id).then(function(d){ if(acikKisiselTurnuva===id)kisiselTurnuvaCiz(d); });
@@ -1550,7 +1552,7 @@ else alt="<button onclick=\"ceviriIste("+m.n+")\">Çevir</button>"+(durum==="hat
 alt="<div class=\"sohbet-ceviri\">"+alt+"<button class=\"sohbet-kopyala\" onclick=\"sohbetKopyala("+m.n+",this)\" aria-label=\"Kopyala\"><i class=\"fa-solid fa-copy\"></i></button></div>";
 }
 
-return "<div class=\"td-chat-msg\" data-n=\""+m.n+"\"><div><span class=\"td-chat-user\" style=\"color:"+renk+";\">"+ad+":</span><span class=\"td-chat-text\">"+metin+"</span>"+alt+"</div><span class=\"td-chat-time\">"+zaman+"</span></div>";
+return "<div class=\"td-chat-msg"+(sohbetSecenek && m.ben ? " ben" : "")+"\" data-n=\""+m.n+"\"><div><span class=\"td-chat-user\" style=\"color:"+renk+";\">"+ad+(sohbetSecenek ? "" : ":")+"</span><span class=\"td-chat-text\">"+metin+"</span>"+alt+"</div><span class=\"td-chat-time\">"+zaman+"</span></div>";
 
 }
 
