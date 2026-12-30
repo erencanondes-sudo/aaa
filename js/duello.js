@@ -1317,7 +1317,8 @@ document.getElementById("detailModalContent").innerHTML="<p>"+hataMetni(e)+"</p>
 
 /* ---------- Anlık sohbet ----------
    secenek: Gizli Tablo yorumları (sakinmod.js) aynı sohbettir, yalnız görünüşü ayrı (balonlar, başlıksız, adın yanında ":" yok, kendi
-   mesajında "ben" sınıfı): {adres: bağlantı adresi eki, bos: boşken yazı, yazi: yazma kutusundaki yazı, yeni: yeni mesaj gelince} */
+   mesajında "ben" sınıfı): {adres: bağlantı adresi eki, bos: boşken yazı, yazi: yazma kutusundaki yazı, yeni: yeni mesaj gelince,
+   renkler: açık modda ad renkleri (turnuva renkleriyle aynı sırada)} */
 
 let sohbetSecenek=null;
 
@@ -1531,6 +1532,8 @@ let saat=new Date(m.zaman);
 let zaman=("0"+saat.getHours()).slice(-2)+":"+("0"+saat.getMinutes()).slice(-2);
 let ad=m.ben ? currentUser.username : m.ad;
 let renk=sohbetRenkli ? getTournamentChatUserColor(ad) : (m.ben ? "#0088ff" : "#7b8fae");
+// Yorumlarda açık modda adlar koyu tonlarla (aynı sıradaki renk; açık zeminde okunsun)
+if(sohbetSecenek && sohbetSecenek.renkler && !document.body.classList.contains("dark-mode"))renk=sohbetSecenek.renkler[TOURNAMENT_CHAT_COLORS.indexOf(renk)];
 // Mesaj metni sayfaya yazı olarak eklenir (HTML olarak değil)
 let yazi=yaziOlarak;
 let metin=yazi(m.metin);
