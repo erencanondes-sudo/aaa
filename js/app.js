@@ -259,36 +259,35 @@ h.textContent=kalan>=GUN_MS ? Math.ceil(kalan/GUN_MS)+" gün kaldı" : Math.max(
 
 }
 
-/* Sakin Mod kartı: yüzde ve bitti bilgisi sakin modun küçük kaydından (konfetiSakinKart); büyük kayıt okunmaz.
-   Çerçevedeki resim sakin modun kaydettiği küçük kopya (konfetiSakinResim); ana sayfa çizildikten sonra konur, yoksa ilk resim kalır. */
+/* Gizli Tablo kartı: telefondaki son galeri listesinden (sakinmod.js; ana sayfa sunucuya sormaz) bugünün resmi: bitmemişse puslu
+   kopyası ve "Oyna", bitmişse küçük kopyası ve "Gör". Liste bugüne ait değilse ilk resim ve "Oyna". Kart her iki durumda galeriyi açar. */
 function sakinKartDurumu(){
 let alt=document.getElementById("anaSakinAlt");
 if(!alt)return;
-let k=null;
-try{ k=JSON.parse(localStorage.getItem("konfetiSakinKart")||"null"); }catch(e){}
-if(k && k.set!==2)k=null;   // eski tablo listesinin kaydı (sakinmod.js TABLO_SETI): kart ilk resme döner
-let hap=document.getElementById("anaSakinHap");
-if(!k){ alt.textContent="Tablonu aç"; hap.textContent="Başla"; }
-else if(k.bitti){ alt.textContent="Yeni tablo"; hap.textContent="Başla"; }
-else{ alt.textContent="Devam et"; hap.textContent="%"+k.yuzde; }
+let l=null, biten={};
+try{ l=JSON.parse(localStorage.getItem("konfetiSakinGaleri")||"null"); biten=JSON.parse(localStorage.getItem("konfetiSakinBitenler")||"{}")||{}; }catch(e){}
+let bugun=new Date(Date.now()+3*3600000).toISOString().slice(0,10);   // Türkiye günü (sunucuyla aynı)
+let t=l && l.bugun===bugun && l.resimler.find(function(r){ return r.id===l.bugunId; });
+let g=!!(t && biten[t.id]);
+alt.textContent="Bugünün resmi";
+document.getElementById("anaSakinHap").textContent=g ? "Gör" : "Oyna";
 requestAnimationFrame(function(){
-let r=null;
-try{ r=localStorage.getItem("konfetiSakinResim"); }catch(e){}
 let img=document.getElementById("anaSakinResim");
-let adres=(k && r) ? r : "images/sakin/ilk.webp";
+let ek=g ? "-k" : "-p";
+let adres=!t ? "images/sakin/ilk.webp" : t.gomulu ? "images/sakin/"+t.gomulu+ek+".webp" : SUNUCU_ADRESI+"/resim/"+t.dosya+ek+".webp";
 if(img.getAttribute("src")!==adres)img.setAttribute("src",adres);
 });
 }
 
-/* Karta dokununca sakin modun kodu yüklenir (bir kez); yükleme sürerken ikinci dokunuş bir şey yapmaz */
+/* Karta dokununca Gizli Tablo'nun kodu yüklenir (bir kez) ve galeri açılır; yükleme sürerken ikinci dokunuş bir şey yapmaz */
 let sakinYukleniyor=false;
 function sakinKartAc(el){
-if(window.sakinModAc){ animatedNav(el,sakinModAc); return; }
+if(window.sakinGaleriAc){ animatedNav(el,sakinGaleriAc); return; }
 if(sakinYukleniyor)return;
 sakinYukleniyor=true;
 betikYukle("js/sakinmod.js").then(function(){
 sakinYukleniyor=false;
-animatedNav(el,sakinModAc);
+animatedNav(el,sakinGaleriAc);
 },function(){
 sakinYukleniyor=false;
 showTopNotification("Gizli Tablo açılamadı, tekrar dene.");
@@ -1233,7 +1232,7 @@ let activeChallengeSide=null;
 let activeChallengeGameIndex=null;
 let returnToScreen=null;
 
-const SCREEN_IDS=["homeScreen","seruvenScreen","seruvenSeviyeScreen","profileScreen","otherProfileScreen","friendsScreen","settingsScreen","infoScreen","challengeDetailScreen","challengeTypeScreen","rastgeleTurScreen","randomWaitScreen","challengeFriendScreen","challengeFormatScreen","challengeDoneScreen","historyScreen","tournamentDetailScreen","playArea","authScreen"];
+const SCREEN_IDS=["homeScreen","seruvenScreen","sakinGaleriScreen","sakinTakvimScreen","sakinTumuScreen","seruvenSeviyeScreen","profileScreen","otherProfileScreen","friendsScreen","settingsScreen","infoScreen","challengeDetailScreen","challengeTypeScreen","rastgeleTurScreen","randomWaitScreen","challengeFriendScreen","challengeFormatScreen","challengeDoneScreen","historyScreen","tournamentDetailScreen","playArea","authScreen"];
 
 let screenNavStack=[];
 let suppressScreenPush=false;

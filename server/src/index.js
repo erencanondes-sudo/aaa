@@ -54,6 +54,12 @@ const ISLEMLER = {
   ...gunluk.ISLEMLER,
 };
 
+// Girişsiz GET işlemleri (misafir de kullanır): sorgudaki değerler govde olarak gelir
+const ACIK_ISLEMLER = {
+  "galeri": gunluk.galeri,
+  "galeri/yazi": gunluk.galeriYazi,
+};
+
 function cors(env) {
   return {
     "Access-Control-Allow-Origin": env.IZINLI_ADRES || "*",
@@ -100,12 +106,13 @@ export default {
     // Gizli Tablo günlük resimlerinin dosyaları: girişsiz
     if (istek.method === "GET" && yol.startsWith("resim/")) return gunluk.resimOku(env, yol.slice(6));
 
-    const islem = ISLEMLER[yol];
-    if (!islem || istek.method !== "POST") return yanit(env, { hata: "bulunamadi" }, 404);
+    const acik = istek.method === "GET" && ACIK_ISLEMLER[yol];
+    const islem = acik || ISLEMLER[yol];
+    if (!islem || (!acik && istek.method !== "POST")) return yanit(env, { hata: "bulunamadi" }, 404);
 
-    const kim = await kimlikDogrula(istek, env);
-    if (!kim) return yanit(env, { hata: "giris-gerekli" }, 401);
-    const uid = kim.uid;
+    const kim = acik ? null : await kimlikDogrula(istek, env);
+    if (!acik && !kim) return yanit(env, { hata: "giris-gerekli" }, 401);
+    const uid = kim && kim.uid;
 
     // Kötüye kullanıma karşı (yalnız düello işlemleri): 60 sn'de 60 istek, 60 sn'de 10 düello isteği
     if (yol.startsWith("duello/")) {
@@ -115,13 +122,13 @@ export default {
     }
 
     // Resim yükleme (panel) form olarak gelir: dosyalar ve alanlar; öteki istekler JSON
-    let govde = {};
-    try {
+    let govde = acik ? Object.fromEntries(new URL(istek.url).searchParams) : {};
+    if (!acik) try {
       govde = (istek.headers.get("content-type") || "").startsWith("multipart/form-data") ? Object.fromEntries(await istek.formData()) : await istek.json();
     } catch (e) {}
 
     try {
-      const sonuc = await islem({ env, uid, govde, simdi: Date.now(), arka: (is) => ctx.waitUntil(is), firebaseIle: kim.firebase });
+      const sonuc = await islem({ env, uid, govde, simdi: Date.now(), arka: (is) => ctx.waitUntil(is), firebaseIle: !!(kim && kim.firebase) });
       return yanit(env, Object.assign({ tamam: true }, sonuc || {}));
     } catch (e) {
       if (e instanceof Hata) return yanit(env, { hata: e.message }, e.durum);

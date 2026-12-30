@@ -1,7 +1,7 @@
 /* Gizli Tablo günlük resimleri (tablo gunluk_resimler, dosyalar R2'de). Yönetici işlemleri panel.html'den gelir ve yalnız
    uid'si YONETICI gizli değişkenine eşit kullanıcıya açıktır (tanımlı değilse kimseye). Oyuncu bir resmi yalnız "yayinda"
-   ve günü gelmişse görür; bu dosyada oyuncuya resim bilgisi döndüren işlem yok (oyundaki galeri sonraki iş).
-   Dosyalar girişsiz okunur (resimOku); adlarındaki rastgele kimlik yalnız yöneticiye döner. */
+   ve günü gelmişse görür (galeri, galeriYazi: girişsiz). Dosyalar girişsiz okunur (resimOku); taslakların ve günü gelmemiş
+   resimlerin dosya kimliği yalnız yöneticiye döner. */
 import { Hata, kimlikUret } from "./ortak.js";
 import { DILLER } from "../../shared/oyun.js";
 
@@ -9,9 +9,9 @@ const PARCALAR = ["b", "k", "p"];   // büyük (1050×840), küçük, puslu
 const DOSYA_ADI = /^[a-z0-9]{16}-[bkp]\.webp$/;
 const CEVIRI_DILLERI = Object.keys(DILLER).filter((d) => d !== "tr");
 
-/* Türkiye günü (UTC+3): YYYY-MM-DD */
+/* Türkiye günü (günlük turnuvanın Türkçesi gibi): YYYY-MM-DD */
 function bugun(simdi) {
-  return new Date(simdi + 3 * 3600000).toISOString().slice(0, 10);
+  return new Date(simdi + DILLER.tr.gunFarki).toISOString().slice(0, 10);
 }
 
 function gunDuzelt(gun) {
@@ -159,4 +159,39 @@ export async function resimOku(env, ad) {
       etag: nesne.httpEtag,
     },
   });
+}
+
+/* ---------- Oyuncu (girişsiz) ---------- */
+
+/* Basit karma: bugüne resim yoksa seçilecek geçmiş resim günün tarihine göre (gün boyunca herkese aynı) */
+function karma(metin) {
+  let h = 2166136261;
+  for (let i = 0; i < metin.length; i++) h = Math.imul(h ^ metin.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+let galeriBellek = null;   // {gun, bitis, veri}: liste 1 dakika bellekte
+
+/* GET galeri: yayındaki ve günü gelmiş resimler, yeniden eskiye (yazılar yok); bugünün tarihi ve bugünün resminin id'si */
+export async function galeri({ env, simdi }) {
+  const gun = bugun(simdi);
+  if (galeriBellek && galeriBellek.gun === gun && simdi < galeriBellek.bitis) return galeriBellek.veri;
+  const { results } = await env.DB.prepare("SELECT id, gun, gomulu, dosya, renkler FROM gunluk_resimler WHERE durum = 'yayinda' AND gun <= ? ORDER BY gun DESC")
+    .bind(gun).all();
+  const resimler = results.map((r) => Object.assign({ id: r.id, gun: r.gun }, r.gomulu ? { gomulu: r.gomulu } : { dosya: r.dosya }, { renkler: JSON.parse(r.renkler) }));
+  let b = resimler.find((r) => r.gun === gun);
+  if (!b && resimler.length) b = resimler.reduce((a, r) => (karma(gun + r.id) < karma(gun + a.id) ? r : a));
+  const veri = { bugun: gun, bugunId: b ? b.id : null, resimler };
+  galeriBellek = { gun, bitis: simdi + 60000, veri };
+  return veri;
+}
+
+/* GET galeri/yazi?id=&dil=: resmin o dildeki adı ve hikâyesi; o dilde yoksa boş (Türkçesi dönmez) */
+export async function galeriYazi({ env, govde, simdi }) {
+  const r = await env.DB.prepare("SELECT ad, hikaye, ceviriler FROM gunluk_resimler WHERE id = ? AND durum = 'yayinda' AND gun <= ?")
+    .bind(String(govde.id || ""), bugun(simdi)).first();
+  if (!r) throw new Hata("bulunamadi", 404);
+  if (govde.dil === "tr") return { ad: r.ad, hikaye: r.hikaye };
+  const c = (r.ceviriler && JSON.parse(r.ceviriler).diller[govde.dil]) || {};
+  return { ad: c.ad || "", hikaye: c.hikaye || "" };
 }
