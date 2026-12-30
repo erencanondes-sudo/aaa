@@ -1550,7 +1550,8 @@ let el=document.getElementById(SCREEN_IDS[i]);
 if(el.style.display && el.style.display!=="none"){ kapanan=el; break; }
 }
 
-if(!kapanan || !kapanan.classList.contains("tam-sayfa")){
+// Gizli Tablo oyunu da tam sayfa gibi aşağı kayar (galeri arkada sabit durur); öteki oyunlar değişmez
+if(!kapanan || !(kapanan.classList.contains("tam-sayfa") || (kapanan.id==="playArea" && document.body.classList.contains("sakin-mod")))){
 devam();
 return;
 }

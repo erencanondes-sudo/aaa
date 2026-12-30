@@ -28,15 +28,12 @@ async function getir(env, id) {
 
 const dosyalar = (dosya) => PARCALAR.map((p) => dosya + "-" + p + ".webp");
 
-/* Panelin hazırladığı üç webp dosyası (form alanları b, k, p) ve 3 renk R2'ye yazılır; yeni dosya kimliği döner */
+/* Panelin hazırladığı üç webp dosyası (form alanları b, k, p) R2'ye yazılır; yeni dosya kimliği döner */
 async function dosyalariYaz(env, govde) {
-  let renkler;
-  try { renkler = JSON.parse(govde.renkler); } catch (e) {}
-  if (!Array.isArray(renkler) || renkler.length !== 3 || !renkler.every((r) => /^#[0-9a-f]{6}$/.test(r))) throw new Hata("renk-gecersiz");
   if (!PARCALAR.every((p) => govde[p] instanceof Blob && govde[p].size)) throw new Hata("resim-gecersiz");
   const dosya = kimlikUret();
   await Promise.all(PARCALAR.map((p, i) => env.RESIMLER.put(dosyalar(dosya)[i], govde[p], { httpMetadata: { contentType: "image/webp" } })));
-  return { dosya, renkler: JSON.stringify(renkler) };
+  return dosya;
 }
 
 /* Bir dilin yazısı: yalnız metin, olduğu gibi (harfi harfine) */
@@ -57,7 +54,7 @@ const islemler = {
     const { results } = await env.DB.prepare("SELECT * FROM gunluk_resimler ORDER BY gun").all();
     return {
       bugun: bugun(simdi),
-      resimler: results.map((r) => Object.assign(r, { dosya_adi: r.dosya_adi || r.gomulu, renkler: JSON.parse(r.renkler), ceviriler: r.ceviriler && JSON.parse(r.ceviriler) })),
+      resimler: results.map((r) => Object.assign(r, { dosya_adi: r.dosya_adi || r.gomulu, ceviriler: r.ceviriler && JSON.parse(r.ceviriler) })),
     };
   },
 
@@ -66,9 +63,10 @@ const islemler = {
     const gun = gunDuzelt(govde.gun), ad = String(govde.dosya_adi || "");
     if (await env.DB.prepare("SELECT 1 FROM gunluk_resimler WHERE gun = ?").bind(gun).first()) throw new Hata("gun-dolu");
     if (await env.DB.prepare("SELECT 1 FROM gunluk_resimler WHERE dosya_adi = ?1 OR gomulu = ?1").bind(ad).first()) throw new Hata("zaten-var");
-    const { dosya, renkler } = await dosyalariYaz(env, govde);
-    await env.DB.prepare("INSERT INTO gunluk_resimler (id, gun, durum, dosya, dosya_adi, renkler, eklenme) VALUES (?, ?, 'taslak', ?, ?, ?, ?)")
-      .bind(kimlikUret(), gun, dosya, ad, renkler, simdi).run();
+    const dosya = await dosyalariYaz(env, govde);
+    // renkler sütunu artık kullanılmıyor (kart renkleri oyunda günden), zorunlu olduğu için boş dizi
+    await env.DB.prepare("INSERT INTO gunluk_resimler (id, gun, durum, dosya, dosya_adi, renkler, eklenme) VALUES (?, ?, 'taslak', ?, ?, '[]', ?)")
+      .bind(kimlikUret(), gun, dosya, ad, simdi).run();
   },
 
   /* Durum aynı kalır */
@@ -128,8 +126,8 @@ const islemler = {
   async resim({ env, govde }) {
     const r = await getir(env, govde.id);
     if (r.gomulu) throw new Hata("gomulu");
-    const { dosya, renkler } = await dosyalariYaz(env, govde);
-    await env.DB.prepare("UPDATE gunluk_resimler SET dosya = ?, renkler = ? WHERE id = ?").bind(dosya, renkler, r.id).run();
+    const dosya = await dosyalariYaz(env, govde);
+    await env.DB.prepare("UPDATE gunluk_resimler SET dosya = ? WHERE id = ?").bind(dosya, r.id).run();
     await env.RESIMLER.delete(dosyalar(r.dosya));
   },
 
@@ -172,13 +170,13 @@ function karma(metin) {
 
 let galeriBellek = null;   // {gun, bitis, veri}: liste 1 dakika bellekte
 
-/* GET galeri: yayındaki ve günü gelmiş resimler, yeniden eskiye (yazılar yok); bugünün tarihi ve bugünün resminin id'si */
+/* GET galeri: yayındaki ve günü gelmiş resimler, yeniden eskiye (yazılar yok; kart renkleri oyunda günden); bugünün tarihi ve bugünün resminin id'si */
 export async function galeri({ env, simdi }) {
   const gun = bugun(simdi);
   if (galeriBellek && galeriBellek.gun === gun && simdi < galeriBellek.bitis) return galeriBellek.veri;
-  const { results } = await env.DB.prepare("SELECT id, gun, gomulu, dosya, renkler FROM gunluk_resimler WHERE durum = 'yayinda' AND gun <= ? ORDER BY gun DESC")
+  const { results } = await env.DB.prepare("SELECT id, gun, gomulu, dosya FROM gunluk_resimler WHERE durum = 'yayinda' AND gun <= ? ORDER BY gun DESC")
     .bind(gun).all();
-  const resimler = results.map((r) => Object.assign({ id: r.id, gun: r.gun }, r.gomulu ? { gomulu: r.gomulu } : { dosya: r.dosya }, { renkler: JSON.parse(r.renkler) }));
+  const resimler = results.map((r) => Object.assign({ id: r.id, gun: r.gun }, r.gomulu ? { gomulu: r.gomulu } : { dosya: r.dosya }));
   let b = resimler.find((r) => r.gun === gun);
   if (!b && resimler.length) b = resimler.reduce((a, r) => (karma(gun + r.id) < karma(gun + a.id) ? r : a));
   const veri = { bugun: gun, bugunId: b ? b.id : null, resimler };

@@ -21,66 +21,66 @@ const ALAN_ORANI={2:.75,3:1.25,4:2,5:3.25,6:4.25,7:5,8:6};
 // Ayarlar (deneme menüsünden değiştirilebilir): bitiş aralığının başı (+0–5), açılan alanın katı
 const ayar={bit:70,kat:2};
 try{ Object.assign(ayar,JSON.parse(localStorage.getItem("konfetiSakinAyar")||"{}")); }catch(e){}
-/* Uygulamadaki 30 tablo (sunucudaki gömülü resimler): ad (images/sakin/<ad>.webp; küçük -k, puslu -p), sunucudaki id, gün ve 3 renk
+/* Uygulamadaki 30 tablo (sunucudaki gömülü resimler): ad (images/sakin/<ad>.webp; küçük -k, puslu -p), sunucudaki id ve gün
    (sunucuya ulaşılamazsa galeri bunlarla açılır), canli (bitince resimdeki hafif hareket; alan: [x1,y1,x2,y2] resme oranla;
    sunucudan gelen resimler hareketsiz), varsa baslik ve hikaye (Türkçe; yalnız sunucuya ulaşılamazsa ve oyun dili Türkçeyse). */
 const TABLOLAR=[
-{ad:"koy",id:"rxf08muzz7gkiic8",gun:"2026-11-30",renkler:["#efc3a9","#efa9c1","#a9c3ef"],canli:{t:"pirilti",renk:"255,226,150",alan:[[0.77,0.42,0.99,0.5],[0.93,0.55,0.99,0.74]]}},
-{ad:"balkon",id:"bduggrnaq5meupu0",gun:"2026-12-01",renkler:["#efc2a9","#efa9c3","#b2a9ef"],canli:{t:"yaprak",renkler:["#f06fb4","#e84a9c","#f79acb"],n:3,b:0.021}},
-{ad:"sonbahar",id:"z3iukx76ipic4cks",gun:"2026-12-02",renkler:["#efc5a9","#efa9c3","#b6a9ef"],canli:{t:"yaprak",renkler:["#e8501c","#f28a1c","#d9301a","#f7b52b"],n:4,b:0.034,akca:1}},
-{ad:"kar",id:"ii8k7scvb02ghlnq",gun:"2026-12-03",renkler:["#a9b3ef","#efb1a9","#d5a9ef"],canli:{t:"kar"}},
-{ad:"lavanta",id:"piiouku4gz7fslyz",gun:"2026-12-04",renkler:["#efc4a9","#efa9c5","#e6a9ef"],canli:{t:"kelebek"}},
-{ad:"gol",id:"krdc7h91t72tf7ko",gun:"2026-12-05",renkler:["#a9e4ef","#e5efa9","#efc6a9"],canli:{t:"pirilti",renk:"255,255,255",alan:[[0.5,0.36,0.76,0.46],[0.5,0.46,0.72,0.62]]}},
-{ad:"tramvay",id:"m867e6jh9tli403v",gun:"2026-12-06",renkler:["#efc3a9","#a9cfef","#efa9c3"],canli:{t:"yaprak",renkler:["#f06fb4","#e84a9c","#f79acb"],n:3,b:0.021}},
-{ad:"pazar",id:"tisi394z1xrd0djf",gun:"2026-12-07",renkler:["#efc2a9","#efa9c3","#a9d0ef"],canli:{t:"yaprak",renkler:["#f06fb4","#e84a9c","#f79acb"],n:3,b:0.021}},
-{ad:"meksika",id:"9dek42nczuh2fnxy",gun:"2026-12-08",renkler:["#efc1a9","#e6efa9","#a9d0ef"],canli:{t:"yok"},
+{ad:"koy",id:"rxf08muzz7gkiic8",gun:"2026-11-30",canli:{t:"pirilti",renk:"255,226,150",alan:[[0.77,0.42,0.99,0.5],[0.93,0.55,0.99,0.74]]}},
+{ad:"balkon",id:"bduggrnaq5meupu0",gun:"2026-12-01",canli:{t:"yaprak",renkler:["#f06fb4","#e84a9c","#f79acb"],n:3,b:0.021}},
+{ad:"sonbahar",id:"z3iukx76ipic4cks",gun:"2026-12-02",canli:{t:"yaprak",renkler:["#e8501c","#f28a1c","#d9301a","#f7b52b"],n:4,b:0.034,akca:1}},
+{ad:"kar",id:"ii8k7scvb02ghlnq",gun:"2026-12-03",canli:{t:"kar"}},
+{ad:"lavanta",id:"piiouku4gz7fslyz",gun:"2026-12-04",canli:{t:"kelebek"}},
+{ad:"gol",id:"krdc7h91t72tf7ko",gun:"2026-12-05",canli:{t:"pirilti",renk:"255,255,255",alan:[[0.5,0.36,0.76,0.46],[0.5,0.46,0.72,0.62]]}},
+{ad:"tramvay",id:"m867e6jh9tli403v",gun:"2026-12-06",canli:{t:"yaprak",renkler:["#f06fb4","#e84a9c","#f79acb"],n:3,b:0.021}},
+{ad:"pazar",id:"tisi394z1xrd0djf",gun:"2026-12-07",canli:{t:"yaprak",renkler:["#f06fb4","#e84a9c","#f79acb"],n:3,b:0.021}},
+{ad:"meksika",id:"9dek42nczuh2fnxy",gun:"2026-12-08",canli:{t:"yok"},
 baslik:"Avluda Sabah",
 hikaye:"Yer: Oaxaca, Meksika\nEski Meksika evlerinde hayat avluda geçer. Kalın duvarlar ve gölgeli veranda."},
-{ad:"japonya",id:"rc11z6n6dgti8arh",gun:"2026-12-09",renkler:["#efc4a9","#e7efa9","#a9b8ef"],canli:{t:"pirilti",renk:"255,255,255",alan:[[0.34,0.52,0.54,0.59],[0.34,0.52,0.54,0.59]]},
+{ad:"japonya",id:"rc11z6n6dgti8arh",gun:"2026-12-09",canli:{t:"pirilti",renk:"255,255,255",alan:[[0.34,0.52,0.54,0.59],[0.34,0.52,0.54,0.59]]},
 baslik:"Bahçeye Açılan Oda",
 hikaye:"Yer: Japonya\nGeleneksel Japon evlerinde kâğıt kapılar kenara kayar, oda bahçeyle birleşir."},
-{ad:"hollanda",id:"m8169us4f2rsyvhv",gun:"2026-12-10",renkler:["#efe9a9","#a9c6ef","#efb8a9"],canli:{t:"pirilti",renk:"255,255,255",alan:[[0.08,0.82,0.4,0.95],[0.46,0.72,0.7,0.8]]},
+{ad:"hollanda",id:"m8169us4f2rsyvhv",gun:"2026-12-10",canli:{t:"pirilti",renk:"255,255,255",alan:[[0.08,0.82,0.4,0.95],[0.46,0.72,0.7,0.8]]},
 baslik:"Yolu Olmayan Köy",
 hikaye:"Yer: Giethoorn, Hollanda\nBu köyün eski kısmında araba yolu yoktur. Evler küçük adaların üstündedir. Köylüler yakacak turba çıkarmak ve taşımak için kanallar kazmış, sonra her işlerini tekneyle görmüş."},
-{ad:"isvicre",id:"aqxc2cv9iyfhl5y7",gun:"2026-12-11",renkler:["#efe8a9","#a9c5ef","#efb6a9"],canli:{t:"kelebek"}},
-{ad:"kore",id:"wmxkm4c3rzq7vwn0",gun:"2026-12-12",renkler:["#efc8a9","#a9c4ef","#bfa9ef"],canli:{t:"yok"}},
-{ad:"italya",id:"twhp7v8be8z3151b",gun:"2026-12-13",renkler:["#efc7a9","#a9c6ef","#cea9ef"],canli:{t:"yok"},
+{ad:"isvicre",id:"aqxc2cv9iyfhl5y7",gun:"2026-12-11",canli:{t:"kelebek"}},
+{ad:"kore",id:"wmxkm4c3rzq7vwn0",gun:"2026-12-12",canli:{t:"yok"}},
+{ad:"italya",id:"twhp7v8be8z3151b",gun:"2026-12-13",canli:{t:"yok"},
 baslik:"Güneşlenen Kemanlar",
 hikaye:"Yer: Cremona, İtalya\nCremona yüzyıllardır keman ustalarının şehridir. Ünlü usta Stradivari'nin de kemanlarını evinin çatısındaki terasta, güneşte kuruttuğu anlatılır."},
-{ad:"penguen",id:"rol6zt4rbbpx37d4",gun:"2026-12-14",renkler:["#efc3a9","#a9c4ef","#efa9c3"],canli:{t:"yok"}},
-{ad:"vietnam",id:"xr3axqtcxzypx9jd",gun:"2026-12-15",renkler:["#efcfa9","#a9c8ef","#efa9c6"],canli:{t:"yok"},
+{ad:"penguen",id:"rol6zt4rbbpx37d4",gun:"2026-12-14",canli:{t:"yok"}},
+{ad:"vietnam",id:"xr3axqtcxzypx9jd",gun:"2026-12-15",canli:{t:"yok"},
 baslik:"Güneşte Pirinç Yufkası",
 hikaye:"Yer: Vietnam\nVietnam böreklerinin incecik yufkası pirinçten yapılır. Yufkalar bambu tepsilere tek tek serilir ve güneşte kurutulur."},
-{ad:"kanada",id:"oypuz1pvaz78f6q4",gun:"2026-12-16",renkler:["#efc4a9","#a9c4ef","#bfa9ef"],canli:{t:"yok"},
+{ad:"kanada",id:"oypuz1pvaz78f6q4",gun:"2026-12-16",canli:{t:"yok"},
 baslik:"Ağaçtan Gelen Şurup",
 hikaye:"Yer: Quebec, Kanada\nKış biterken gece ayaz, gündüz güneş olunca akçaağaçların özsuyu akmaya başlar. Kovalarda damla damla biriken özsu kulübede kaynatılır. Bir litre şurup için yaklaşık kırk litre özsu gerekir."},
-{ad:"misir",id:"7px5s70wrjr9bfoe",gun:"2026-12-17",renkler:["#a9c9ef","#efd3a9","#daefa9"],canli:{t:"pirilti",renk:"255,255,255",alan:[[0.05,0.51,0.3,0.58],[0.36,0.78,0.6,0.9]]},
+{ad:"misir",id:"7px5s70wrjr9bfoe",gun:"2026-12-17",canli:{t:"pirilti",renk:"255,255,255",alan:[[0.05,0.51,0.3,0.58],[0.36,0.78,0.6,0.9]]},
 baslik:"Rüzgârla Git, Akıntıyla Dön",
 hikaye:"Yer: Asvan, Mısır\nNil kuzeye akar, rüzgâr ise çoğunlukla güneye eser. Bu yüzden yelkenliler binlerce yıldır güneye rüzgârla, kuzeye akıntıyla gider."},
-{ad:"izlanda",id:"27r7sz2a7c0smlx1",gun:"2026-12-18",renkler:["#a9c8ef","#e9efa9","#efb2a9"],canli:{t:"yok"}},
-{ad:"kizak",id:"we1js54yeennbdec",gun:"2026-12-19",renkler:["#efc2a9","#b1a9ef","#efa9d5"],canli:{t:"yok"}},
-{ad:"dut",id:"chpltdgjl41ojl8d",gun:"2026-12-20",renkler:["#e6efa9","#efc5a9","#a9d5ef"],canli:{t:"yok"}},
-{ad:"hali",id:"ftigav8vg03mriz0",gun:"2026-12-21",renkler:["#efc2a9","#a9c7ef","#e7efa9"],canli:{t:"yok"}},
-{ad:"yastik",id:"wvu40hy1b37wz0hr",gun:"2026-12-22",renkler:["#efb2a9","#a9ebef","#efe5a9"],canli:{t:"yok"}},
-{ad:"bencildev",id:"gr0j83lop5e7bf6h",gun:"2026-12-23",renkler:["#a9c2ef","#efe6a9","#efb2a9"],canli:{t:"yok"},
+{ad:"izlanda",id:"27r7sz2a7c0smlx1",gun:"2026-12-18",canli:{t:"yok"}},
+{ad:"kizak",id:"we1js54yeennbdec",gun:"2026-12-19",canli:{t:"yok"}},
+{ad:"dut",id:"chpltdgjl41ojl8d",gun:"2026-12-20",canli:{t:"yok"}},
+{ad:"hali",id:"ftigav8vg03mriz0",gun:"2026-12-21",canli:{t:"yok"}},
+{ad:"yastik",id:"wvu40hy1b37wz0hr",gun:"2026-12-22",canli:{t:"yok"}},
+{ad:"bencildev",id:"gr0j83lop5e7bf6h",gun:"2026-12-23",canli:{t:"yok"},
 baslik:"Bencil Dev",
 hikaye:"Oscar Wilde'ın Bencil Dev öyküsünden. Bir devin bahçesine yıllardır bahar gelmez. Çünkü orada oynayan çocukları kovmuş, etrafına da yüksek bir duvar örmüştür. Bir sabah çocuklar duvardaki delikten gizlice girer, ağaçlar çiçek açar. Yalnız bir taraf hâlâ kıştır."},
-{ad:"mutluprens",id:"64uji06sd4hymqk3",gun:"2026-12-24",renkler:["#a9b4ef","#efd1a9","#d5a9ef"],canli:{t:"yok"},
+{ad:"mutluprens",id:"64uji06sd4hymqk3",gun:"2026-12-24",canli:{t:"yok"},
 baslik:"Mutlu Prens",
 hikaye:"Altın kaplı heykelin üstü yavaş yavaş soyuluyor. Çünkü prens, yüksek sütunundan şehirdeki bütün yoksulları görüyor ama yerinden kıpırdayamıyor. Altınlarını tek tek küçük kırlangıca verip onlara yolluyor."},
-{ad:"heidi",id:"z3tent4apucnvazd",gun:"2026-12-25",renkler:["#efc5a9","#a9b7ef","#efe8a9"],canli:{t:"yok"},
+{ad:"heidi",id:"z3tent4apucnvazd",gun:"2026-12-25",canli:{t:"yok"},
 baslik:"Heidi",
 hikaye:"Dağlardan büyük şehre getirilen Heidi, sofradaki yumuşak ekmekleri gizlice dolabında biriktiriyor. Çünkü dağda, sert ekmeği çiğneyemeyen bir büyükanne var. Heidi bir gün geri dönüp ekmekleri ona götürecek."},
-{ad:"martineden",id:"brbxrzovuhztb1yc",gun:"2026-12-26",renkler:["#efc4a9","#a9b7ef","#efe6a9"],canli:{t:"yok"},
+{ad:"martineden",id:"brbxrzovuhztb1yc",gun:"2026-12-26",canli:{t:"yok"},
 baslik:"Martin Eden",
 hikaye:"Jack London'ın Martin Eden romanından. Burası Martin'in küçücük pansiyon odası. Yatağın üstünde tavana asılı bir bisiklet, aynanın kenarlarında kelime listeleri var. Çünkü okula pek gidememiş bu genç denizci, yazar olmaya karar vermiştir. Tıraş olurken, yemek yaparken bile yeni kelimeler ezberler. Yazdıkları ise bir bir geri gelmektedir."},
-{ad:"sonada",id:"k7wkz03w360yjeh4",gun:"2026-12-27",renkler:["#e9efa9","#a9d0ef","#efb4a9"],canli:{t:"yok"},
+{ad:"sonada",id:"k7wkz03w360yjeh4",gun:"2026-12-27",canli:{t:"yok"},
 baslik:"Son Ada",
 hikaye:"Bu resim, Zülfü Livaneli'nin Son Ada romanından esinlendi. Emekli bir general, adada martılara savaş açmış, yumurtalarını kırdırıyordu. Bakkalın sessiz oğlu ise yumurtaları gizlice kümese taşıdı, tavukların altına koydu. Yavrular büyüdü. Bir gün gökyüzüne karıştıklarında, dünyanın en mutlu çocuğu oydu."},
-{ad:"tomsawyer",id:"g4udfhlflabjxtsk",gun:"2026-12-28",renkler:["#efc6a9","#e6efa9","#a9d1ef"],canli:{t:"yok"},
+{ad:"tomsawyer",id:"g4udfhlflabjxtsk",gun:"2026-12-28",canli:{t:"yok"},
 baslik:"Tom Sawyer",
 hikaye:"Çiti boyama cezası aslında Tom'un. Ama o gölgede elma yiyor, arkadaşları ise boyamak için sıraya girmiş. Üstelik sıra gelsin diye ona elmalarını, uçurtmalarını, bilyelerini veriyorlar. Çünkü Tom bu işi öyle keyifle yapıyormuş gibi göstermiştir ki herkes onu bir ceza değil, kaçırılmayacak bir eğlence sanır."},
-{ad:"sonyaprak",id:"aawt7j0kvx7rooud",gun:"2026-12-29",renkler:["#efb0a9","#a9b1ef","#d5a9ef"],canli:{t:"yok"},
+{ad:"sonyaprak",id:"aawt7j0kvx7rooud",gun:"2026-12-29",canli:{t:"yok"},
 baslik:"Son Yaprak",
 hikaye:"Yaşlı bir ressam, soğuk bir gecede duvara tek bir yaprak çiziyor. Çünkü karşı evde yatan hasta genç kız, sarmaşığın son yaprağı düşünce kendisinin de öleceğine inanmıştır. Sabah perde açılır. Bütün gece rüzgâr esmiştir, ama yaprak hâlâ yerindedir."},
 ];
@@ -172,6 +172,8 @@ stil.textContent=
 // "Yeniden oyna" yalnız galeriden açılan bitirilen resimde (gor); üç düğme sığsın diye daha dar
 +"#sakinSon .sakin-yeniden{background:#0088ff;box-shadow:0 .2em 0 #0066c2;}#sakinSon:not(.gor) .sakin-yeniden{display:none;}"
 +"#sakinSon.gor button{padding:.85em 1.1em;}"
++"#sakinSon.gor{animation:sakinGel .3s ease;}#sakinSon.gor.kapaniyor{animation:sakinGit .3s ease forwards;}"
++"@keyframes sakinGel{from{transform:translateY(100%);}}@keyframes sakinGit{to{transform:translateY(100%);}}"
 +"#sakinBittiSatiri{display:none;}"
 +"body.sakin-kaydet-yok .sakin-kaydet{display:none !important;}"
 +"body.sakin-mod .word-info-bottom{height:calc(var(--oyun-g) * 0.1625);}"
@@ -188,7 +190,7 @@ stil.textContent=
 +"#sakinMenuDugme span{display:block;width:calc(var(--oyun-g) * 0.06);height:calc(var(--oyun-g) * 0.009);border-radius:9em;background:#475569;}"
 +"body.sakin-mod #sakinYenileDugme{left:auto;right:0;color:#0088ff;}"
 +"#sakinYenileDugme svg{display:block;width:calc(var(--oyun-g) * 0.097);height:calc(var(--oyun-g) * 0.097);}"
-+"body.sakin-tamam #sakinMenuDugme,body.sakin-tamam #sakinYenileDugme,body.sakin-bitti #sakinYenileDugme{display:none !important;}"
++"body.sakin-tamam #sakinMenuDugme,body.sakin-tamam #sakinYenileDugme{display:none !important;}"
 +"#sakinMenuPerde{position:fixed;inset:0;z-index:100001;}"
 +"#sakinMenuPerde[hidden],#sakinMenu[hidden]{display:none;}"
 +"#sakinMenu{position:fixed;z-index:100002;display:flex;flex-direction:column;overflow-y:auto;box-sizing:border-box;padding:0.35em;border-radius:0.8em;background:#fff;box-shadow:0 0.3em 1.2em #0f172a40;font-size:calc(var(--k) * 0.8rem);}"
@@ -198,7 +200,9 @@ stil.textContent=
 +"#sakinMenu button.secili::after{content:'✓';}"
 /* "Yükleniyor..." kutunun içinde; ☰ ve yenile görünmez (kaldırmak için bu iki satır silinir) */
 +"body.sakin-yukleniyor .word-info-bottom > *,body.sakin-yukleniyor #wordOperation > *,body.sakin-yukleniyor #wordGameContent .bottom-buttons{visibility:hidden !important;}"
-+"body.sakin-yukleniyor #wordOperation{position:relative;color:transparent;}body.sakin-yukleniyor #wordOperation::after{content:'Yükleniyor...';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--oyun-g) * "+KUTU_YAZI+");letter-spacing:normal;color:#203567;}"
+// harfler hazırlanırken kutu görünmez (harflerle birlikte gelir); yerinde yalnız soluk, küçük, ince "Yükleniyor..."
++"body.sakin-yukleniyor #wordOperation{position:relative;color:transparent;background:none !important;border-color:transparent !important;box-shadow:none !important;}"
++"body.sakin-yukleniyor #wordOperation::after{content:'Yükleniyor...';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--oyun-g) * 0.042);font-weight:400;letter-spacing:normal;color:#a3adbd;}"
 +"body.sakin-bitti .word-info-bottom > #sakinBittiSatiri{display:flex;flex:1;width:auto;height:100%;flex-direction:row;align-items:center;justify-content:center;gap:calc(var(--oyun-g) * 0.03);}"
 +"#sakinBittiSatiri button{width:calc(var(--oyun-g) * 0.3125);height:calc(var(--oyun-g) * 0.105);padding:0;border-radius:calc(var(--oyun-g) * 0.03);font-weight:800;font-size:calc(var(--oyun-g) * 0.042);color:#fff;white-space:nowrap;}"
 +"#sakinBittiSatiri .sakin-yeni{background:#44bd32;box-shadow:0 calc(var(--oyun-g) * 0.008) 0 #2f8a22;}"
@@ -429,9 +433,9 @@ renkler=c.getImageData(0,0,MW,MH).data;
 
 /* ---------- Giriş, yeni tablo, çıkış ---------- */
 
-/* Galeriden: t resmiyle oyun başlar (gor: bitirilen resmin tam ekran bitiş görünümü açılır, harf yok). Oyun ekranı hemen açılır,
-   kutuda "Yükleniyor..."; resim inmezse "Resim açılamadı, tekrar dene" ve gelinen sayfaya dönülür (boş tabloyla başlamaz). */
-function oyunAc(t,gor){
+/* Galeriden: t resmiyle oyun başlar. Oyun ekranı hemen açılır, kutunun yerinde "Yükleniyor..."; resim inmezse
+   "Resim açılamadı, tekrar dene" ve gelinen sayfaya dönülür (boş tabloyla başlamaz). */
+function oyunAc(t){
 if(modAcik)return;
 activeChallengeId=null;
 activeChallengeSide=null;
@@ -439,13 +443,60 @@ activeChallengeGameIndex=null;
 hideAllScreens();
 document.getElementById("playArea").style.display="block";
 modAcik=true;
-tabloyaGec(t,gor);
+tabloyaGec(t);
+}
+
+/* Galeriden bitirilen resim: oyun sayfası açılmaz; tam ekran görünüm bulunulan sayfanın üstüne alttan kayarak gelir. Net resim
+   inene kadar küçük kopyası büyütülmüş durur, net resim gelince yumuşakça yerini alır; inmezse bildirim ve görünüm kapanır.
+   Geçmişe bir kayıt eklenir: Kapat ve geri tuşu görünümü aşağı kaydırarak kapatır (sakinMenuGeri), alttaki sayfa kımıldamaz. */
+function gorAc(t){
+if(!son.hidden || modAcik)return;
+const istek=resimGetir(t);
+d={t:t,yazi:{ad:"",hikaye:""},bitti:true,istek:istek};
+resim=new Image();   // Kaydet net resim inince çalışır
+son.classList.add("gor","tekrar");
+son.querySelectorAll("img").forEach(function(e){ e.src=resimAdresi(t,"-k"); });
+hikayeHazirla();
+kaydetDugmeleri();
+son.hidden=false;
+sonYeri();
+canlandir();
+history.pushState({app:true,sakinGor:true},"","");
+istek.then(function(a){
+if(!d || d.istek!==istek || son.hidden)return;
+resim=a[0];
+d.yazi=a[1];
+hikayeHazirla();
+sonYeri();
+let o=son.querySelector(".on"), n=o.cloneNode();
+n.src=resim.src;
+n.style.opacity=0;
+n.style.transition="opacity .5s";
+o.after(n);
+requestAnimationFrame(function(){ requestAnimationFrame(function(){ n.style.opacity=1; }); });
+setTimeout(function(){ o.src=resim.src; n.remove(); },550);
+},function(){
+if(!d || d.istek!==istek || son.hidden)return;
+showTopNotification("Resim açılamadı, tekrar dene");
+history.back();
+});
+}
+function gorKapat(){
+if(son.hidden || !son.classList.contains("gor"))return false;
+son.classList.add("kapaniyor");
+setTimeout(function(){
+if(!son.classList.contains("kapaniyor"))return;
+son.hidden=true;
+son.classList.remove("gor","tekrar","kapaniyor");
+canliNo++;
+},300);
+return true;
 }
 
 /* Oyun ekranındayken t resmine geçilir (açılış, "Yeni tablo", "Yeniden oyna"). t yoksa (galeri listesi gelmeden bugünün
    resminin Oyna'sı) liste beklenir; liste gelmezse galeriye dönülür, "İnternet yok". */
 let acilisNo=0;
-function tabloyaGec(t,gor){
+function tabloyaGec(t){
 gosteriTemizle();
 motorBirak();
 hazirlik();
@@ -455,21 +506,13 @@ ciz();
 (t ? Promise.resolve(t) : listeAl().then(function(){ return bugunku() || Promise.reject(); })).then(function(x){
 t=x;
 sonOynanan=t.id;
-return d && d.t===t ? [resim,d.yazi] : resimGetir(t);
+return d && d.t===t ? d.istek : resimGetir(t);
 },function(){ throw "liste"; }).then(function(a){
 if(no!==acilisNo || !modAcik)return;
 yeniDurum(t,a[1]);
+d.istek=Promise.resolve(a);
 tabloAc(a[0]);
-if(!gor)return kur();
-// Bitirilen resim: tablo tam, harfsiz; tam ekran bitiş görünümü "Yeniden oyna" ile
-d.bitti=true;
-acik.fill(1);
-gercek.fill(1);
-ciz();
-document.body.classList.remove("sakin-yukleniyor");
-olcekOlc();
-son.classList.add("gor");
-sakinOnizle();
+kur();
 },function(e){
 if(no!==acilisNo || !modAcik)return;
 showTopNotification(e==="liste" ? "İnternet yok" : "Resim açılamadı, tekrar dene");
@@ -477,9 +520,14 @@ history.back();
 });
 }
 
-/* Bitişteki "Yeni tablo": "Rastgele oyna" ile aynı. "Yeniden oyna": aynı resim, yeni harfler */
+/* Bitişteki "Yeni tablo": "Rastgele oyna" ile aynı. "Yeniden oyna": aynı resim, yeni harfler (galeriden açılan görünümde oyun sayfası
+   açılır; görünümün geçmiş kaydı oyunun kaydına çevrilir) */
 window.sakinYeniTablo=function(){ tabloyaGec(rastgeleResim()); };
-window.sakinYenidenOyna=function(){ tabloyaGec(d.t); };
+window.sakinYenidenOyna=function(){
+if(modAcik)return tabloyaGec(d.t);
+history.replaceState({app:true},"","");
+oyunAc(d.t);
+};
 
 /* Açılışta ve "Yeni tablo"da harfler hazırlanırken: oyun ekranı hemen görünür (tablo ve düğmeler yerinde, harflerin yeri boş),
    mesaj satırında "Yükleniyor..." yazar. Bu sırada düğmeler bir şey yapmaz (bekliyor()). Önceki oyunun bekleyen açılışı iptal edilir. */
@@ -566,7 +614,10 @@ modAcik=false;
 aktif=false;
 jokerSinirsiz=false;
 jokerEnAz=5;
-document.body.classList.remove("sakin-mod","sakin-bitti","sakin-yukleniyor");
+// Geri dönüşte oyun sayfası aşağı kayarken görünümü bozulmasın: sınıflar kayma bitince kalkar
+let siniflar=function(){ if(!modAcik)document.body.classList.remove("sakin-mod","sakin-bitti","sakin-yukleniyor"); };
+if(document.body.classList.contains("geri-gidiyor"))setTimeout(siniflar,450);
+else siniflar();
 yenileniyor=false;
 son.hidden=true;
 motorBirak();
@@ -766,7 +817,7 @@ let K=parseFloat(kok.getPropertyValue("--k"))||1, rem=parseFloat(kok.fontSize)||
 let reklam=document.getElementById("reklamAlani"), ust=reklam ? Math.max(0,reklam.getBoundingClientRect().bottom) : 0;
 let W=document.documentElement.clientWidth, H=innerHeight-ust;
 let o=Math.max(1080/W,Math.min(3,devicePixelRatio||1));
-let t=kutu(cerceve);
+let t=tabloYeri();
 let tx=t.left, ty=t.top-ust, tw=t.width, th=t.height;
 // Kart: ekrandaki ölçülerle (küçültülmemiş yazı)
 let pad1=0.9*K*rem, pad2=1.05*K*rem, bBoy=1.05*K*rem, pBoy=0.92*K*rem, satir=pBoy*1.45;
@@ -1224,11 +1275,13 @@ oyunEkrani.querySelector(".word-info-bottom").appendChild(yenileDugme);
 // Basınca ikon bir kez döner (yavaşlayarak durur), alttan üste kayan yumuşak ses
 let donus=null;
 yenileDugme.onclick=function(){
-if(!aktif || !d || d.bitti || bekliyor() || inis || performance.now()<=cizimBitisi)return;
+if(!aktif || !d || bekliyor() || inis || performance.now()<=cizimBitisi)return;
 if(donus)donus.cancel();
 if(!hareketAz)donus=yenileDugme.firstChild.animate([{transform:"rotate(0)"},{transform:"rotate(360deg)"}],{duration:600,easing:"cubic-bezier(.2,.8,.3,1)"});
 let c=sesHazir();
 if(c)salla(c,"sine",330,560,.28,.10,.28,c.currentTime,.02);
+// Bitmiş tabloda aynı resim yeni harflerle baştan ("Yeniden oyna" gibi; resim bitirilmiş sayılır)
+if(d.bitti)return tabloyaGec(d.t);
 harfDegistir();
 };
 
@@ -1314,7 +1367,7 @@ if(geriden)perde.hidden=true;
 return true;
 }
 // geri tuşu: açık olan Kaydet penceresini ya da ☰ menüsünü kapatır
-window.sakinMenuGeri=function(){ return kaydetPencereKapat(true) || anaMenuKapat(true); };
+window.sakinMenuGeri=function(){ return kaydetPencereKapat(true) || anaMenuKapat(true) || gorKapat(); };
 anaMenu.onclick=function(e){
 let b=e.target.closest("button");
 if(!b)return;
@@ -1418,15 +1471,27 @@ sonra(function(){ patlat(w*a[0],h*a[1],a[2],h*a[3],true); },a[4]);
 }
 
 // bitiş ekranındaki resim ve hareket katmanı tablonun tam üstünde (tablo yerinden oynamaz)
+/* Tablonun ve alttaki düğme sırasının ekrandaki yeri: oyunda kendileri; galeriden açılan görünümde (gor, oyun sayfası açılmaz)
+   oyundaki yerlerinin hesabı */
+function tabloYeri(){
+if(!son.classList.contains("gor"))return kutu(cerceve);
+let W=document.documentElement.clientWidth, w=Math.min(Math.min(W/uiK-40,520)*1.0625*uiK,W*.944);
+return {left:(W-w)/2,top:document.getElementById("reklamSerit").getBoundingClientRect().bottom,width:w,height:w*.776};
+}
+function dugmeYeri(){
+if(!son.classList.contains("gor"))return kutu(oyunEkrani.querySelector(".bottom-buttons"));
+let g=Math.min(document.documentElement.clientWidth/uiK-40,520)*uiK;
+return {top:innerHeight-35*uiK-g*.2,height:g*.16};
+}
 function sonYeri(){
-let k=kutu(cerceve),o=son.querySelector(".on"),y=Math.min(2,devicePixelRatio||1);
+let k=tabloYeri(),o=son.querySelector(".on"),y=Math.min(2,devicePixelRatio||1);
 let yer="left:"+k.left+"px;top:"+k.top+"px;width:"+k.width+"px;height:"+k.height+"px;border-radius:"+(k.width*.046)+"px;";
 o.style.cssText=yer;
 canli.style.cssText=yer;
 canli.width=Math.round(k.width*y);
 canli.height=Math.round(k.width*MH/MW*y);   // resmin tam boyu; ikisi de aynı kırpılır (object-fit)
 // Kaydet ve Kapat oyundaki geri al / Onayla / karıştır sırasının hizasında (sıranın kendisi düşmez, yalnız düğmeleri)
-let a=kutu(oyunEkrani.querySelector(".bottom-buttons"));
+let a=dugmeYeri();
 son.querySelector(".sakin-son-dugmeler").style.cssText="top:"+a.top+"px;height:"+a.height+"px;";
 if(son.classList.contains("hikayeli")){
 // Kart resmin hemen altında, düğmelerin üstünde kalır
@@ -1493,7 +1558,7 @@ document.querySelectorAll(".sakin-damla,.sakin-halka,.sakin-kf").forEach(functio
 if(olenKutu)olenKutu.innerHTML="";
 canliNo++;
 son.hidden=true;
-son.classList.remove("tekrar","gor");
+son.classList.remove("tekrar","gor","kapaniyor");
 document.body.classList.remove("sakin-tamam");
 inis=false;
 tamamKartlari=null;
@@ -1688,12 +1753,14 @@ return eski.apply(this,arguments);
    Liste uygulama açıldıktan sonra arkada alınır (sakinGaleriHazirla); 5 dakikadan eskiyse ya da gün değiştiyse galeriye girince
    yeniden, alınamadıysa her girişte ve internet gelince yeniden istenir. Bitirilen resimler telefonda:
    konfetiSakinBitenler {id: bitirme zamanı}. Ölçüler --b biriminde (360 genişlikli ekranda 1 birim ≈ 1 px).
-   Kapalı kartın tasarımı tek yerde: .sg-kart (zemin resmin 3 soluk rengi --r1..--r3, ortada beyaz daire içinde "?").
+   Kapalı kartın tasarımı tek yerde: .sg-kart (sol alttan sağ üste çapraz bölünmüş 2 renk --r1, --r2; ortada beyaz daire içinde "?")
+   ve KART_RENKLERI (8 hazır takım, resmin gününe göre sırayla: art arda günler hep farklı).
    ========================================================================== */
+const KART_RENKLERI=[["#ACA3EC","#F5A3C1"],["#8FD9BA","#8CCDEE"],["#F8B48E","#F5A3C1"],["#98B6F2","#8FD9BA"],["#F39A90","#F9C09A"],["#CFA2E8","#98B6F2"],["#F5A3C1","#CFA2E8"],["#8CCDEE","#ACA3EC"]];
 const AYLAR=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 function oku(a,v){ try{ return JSON.parse(localStorage.getItem(a))||v; }catch(e){ return v; } }
 let liste=oku("konfetiSakinGaleri",null), taze=false, listeZamani=0, listeHatali=false, listeIstegi=null, bitenler=oku("konfetiSakinBitenler",{}), sonOynanan=null;
-const yerel=TABLOLAR.map(function(t){ return {id:t.id,gun:t.gun,gomulu:t.ad,renkler:t.renkler}; }).sort(function(a,b){ return a.gun<b.gun ? 1 : -1; });
+const yerel=TABLOLAR.map(function(t){ return {id:t.id,gun:t.gun,gomulu:t.ad}; }).sort(function(a,b){ return a.gun<b.gun ? 1 : -1; });
 // Türkiye günü (sunucuyla aynı kural); telefondaki liste bugüne ait değilse bugünün resmi bilinmez
 const bugunGun=function(){ return new Date(Date.now()+window.KonfetiOyun.paket("tr").gunFarki).toISOString().slice(0,10); };
 const resimler=function(){ return liste ? liste.resimler : yerel; };
@@ -1722,7 +1789,7 @@ return k[ras(k.length)];
 function kart(t){
 let k=document.createElement("div");
 k.className="sg-kart";
-t.renkler.forEach(function(r,i){ k.style.setProperty("--r"+(i+1),r); });
+KART_RENKLERI[Math.round(Date.parse(t.gun)/864e5)%8].forEach(function(r,i){ k.style.setProperty("--r"+(i+1),r); });
 if(bitti(t)){
 let i=document.createElement("img");
 i.loading="lazy";
@@ -1738,7 +1805,7 @@ function hucre(t,yazi,sinif){
 let h=document.createElement("button");
 h.className="sg-hucre"+(sinif||"");
 h.append(kart(t),Object.assign(document.createElement("span"),{textContent:yazi}));
-h.onclick=function(){ oyunAc(t,bitti(t)); };
+h.onclick=function(){ bitti(t) ? gorAc(t) : oyunAc(t); };
 return h;
 }
 
@@ -1759,7 +1826,7 @@ document.querySelector(".game").scrollTop=0;
 }
 document.getElementById("sgTakvimAc").onclick=function(){ ay=bugunGun().slice(0,7); takvimCiz(); sayfaAc(takvim); };
 document.getElementById("sgTumuAc").onclick=function(){ sayfaAc(tumu); };
-giris.querySelector(".sg-rastgele").onclick=function(){ oyunAc(rastgeleResim(),false); };
+giris.querySelector(".sg-rastgele").onclick=function(){ oyunAc(rastgeleResim()); };
 
 /* Giriş sayfası */
 // Bugünün kartının resmi: yenisi inince eskisinin üstünde yumuşakça belirir (kart zıplamaz)
@@ -1786,18 +1853,18 @@ kartResmi(b ? resimAdresi(b,g ? "" : "-p") : "images/sakin/bencildev-p.webp",!g)
 kutuB.querySelector(".sg-bugun-yazi span").textContent=kisaTarih(b ? liste.bugun : bugunGun());
 let o=kutuB.querySelector(".sg-oyna");
 o.textContent=g ? "Gör" : "Oyna";
-o.onclick=function(){ oyunAc(b,g); };
+o.onclick=function(){ g ? gorAc(b) : oyunAc(b); };
 // Bugünün resmi dışındaki bütün resimler yeniden eskiye; son günler ilk 5
-let l=resimler().filter(function(t){ return t!==b; }), son5=liste ? l.slice(0,5) : [];
+let l=resimler().filter(function(t){ return t!==b; }), son5=liste ? l.slice(0,5) : [], k=l.slice(son5.length);
 document.getElementById("sgSonBaslik").hidden=giris.querySelector(".sg-son").hidden=!son5.length;
 giris.querySelector(".sg-son").replaceChildren.apply(giris.querySelector(".sg-son"),son5.map(function(t){ return hucre(t,kisaTarih(t.gun)); }));
-// Koleksiyon: 4'lü satırlar; üstte en son bitirilen resmin satırı (yoksa son günlerin bittiği yer), altında sonraki; yer yoksa son iki satır
+// Koleksiyon: bugünün resmi ve son günlerden sonraki resimler, 4'lü satırlar; üstte bunlardan en son bitirilenin satırı (yoksa ilk
+// satır), altında sonraki; yer yoksa son iki satır
 let en=-1;
-l.forEach(function(t,i){ if(bitti(t) && (en<0 || bitenler[t.id]>bitenler[l[en].id]))en=i; });
-let satir=Math.floor(Math.min(en<0 ? son5.length : en,l.length-1)/4);
-satir=Math.max(0,Math.min(satir,Math.ceil(l.length/4)-2));
+k.forEach(function(t,i){ if(bitti(t) && (en<0 || bitenler[t.id]>bitenler[k[en].id]))en=i; });
+let satir=Math.max(0,Math.min(Math.floor(Math.max(en,0)/4),Math.ceil(k.length/4)-2));
 let kol=giris.querySelector(".sg-kol");
-kol.replaceChildren.apply(kol,l.slice(satir*4,satir*4+8).map(function(t){ return hucre(t,kisaTarih(t.gun)); }));
+kol.replaceChildren.apply(kol,k.slice(satir*4,satir*4+8).map(function(t){ return hucre(t,kisaTarih(t.gun)); }));
 }
 
 /* Takvim: ay görünümü, pazartesiden başlar; ilk resmin ayından bu aya kadar */
@@ -1888,8 +1955,8 @@ galeriStil.textContent=
 +".sg-izgara{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--b) * 9) calc(var(--b) * 7);}"
 +".sg-hucre{display:flex;flex-direction:column;align-items:center;gap:calc(var(--b) * 3);min-width:0;background:none;}"
 +".sg-hucre > span{font-size:calc(var(--b) * 8.5);color:#94a3b8;font-weight:700;}"
-// Kapalı kart (tek yer): zemin 3 soluk renk, ortada beyaz daire içinde "?"; resim inince üstünü kaplar
-+".sg-kart{position:relative;width:100%;aspect-ratio:5/4;border-radius:calc(var(--b) * 8);overflow:hidden;container-type:inline-size;background:linear-gradient(135deg,var(--r1) 0 34%,var(--r2) 34% 67%,var(--r3) 67%);}"
+// Kapalı kart (tek yer): zemin 2 renk, ortada beyaz daire içinde "?"; resim inince üstünü kaplar
++".sg-kart{position:relative;width:100%;aspect-ratio:5/4;border-radius:calc(var(--b) * 8);overflow:hidden;container-type:inline-size;background:linear-gradient(to bottom right,var(--r1) 50%,var(--r2) 50%);}"
 +".sg-kart img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}"
 +".sg-kart:not(:has(img))::after{content:'?';position:absolute;left:50%;top:50%;width:40cqw;height:40cqw;transform:translate(-50%,-50%);border-radius:50%;background:#fff;color:#6b7790;font:900 26cqw/40cqw Arial,sans-serif;text-align:center;}"
 +".sg-rastgele{display:block;width:100%;height:calc(var(--b) * 45);margin-top:calc(var(--b) * 20) !important;border-radius:calc(var(--b) * 15);background:#e08a1e;box-shadow:0 calc(var(--b) * 3) 0 #b86c12 !important;color:#fff;font-size:calc(var(--b) * 15);}"
