@@ -103,8 +103,8 @@ export default {
       return oyun.baglan(istek, env, kim.uid);
     }
 
-    // Gizli Tablo günlük resimlerinin dosyaları: girişsiz
-    if (istek.method === "GET" && yol.startsWith("resim/")) return gunluk.resimOku(env, yol.slice(6));
+    // Gizli Tablo günlük resimlerinin dosyaları: girişsiz; hem /resim/... hem /api/resim/...
+    if (istek.method === "GET" && /^\/?resim\//.test(yol)) return gunluk.resimOku(env, yol.replace(/^\/?resim\//, ""));
 
     const acik = istek.method === "GET" && ACIK_ISLEMLER[yol];
     const islem = acik || ISLEMLER[yol];
