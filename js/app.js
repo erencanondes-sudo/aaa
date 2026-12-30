@@ -1513,26 +1513,9 @@ break;
 
 }
 
-document.getElementById("homeScreen").style.display="none";
+// SCREEN_IDS'teki bütün sayfalar gizlenir (sonradan eklenen sayfa da)
+SCREEN_IDS.forEach(function(id){ document.getElementById(id).style.display="none"; });
 document.body.classList.remove("home-active");
-document.getElementById("seruvenScreen").style.display="none";
-document.getElementById("seruvenSeviyeScreen").style.display="none";
-document.getElementById("profileScreen").style.display="none";
-document.getElementById("otherProfileScreen").style.display="none";
-document.getElementById("friendsScreen").style.display="none";
-document.getElementById("settingsScreen").style.display="none";
-document.getElementById("infoScreen").style.display="none";
-document.getElementById("challengeDetailScreen").style.display="none";
-document.getElementById("challengeTypeScreen").style.display="none";
-document.getElementById("rastgeleTurScreen").style.display="none";
-document.getElementById("randomWaitScreen").style.display="none";
-document.getElementById("challengeFriendScreen").style.display="none";
-document.getElementById("challengeFormatScreen").style.display="none";
-document.getElementById("challengeDoneScreen").style.display="none";
-document.getElementById("historyScreen").style.display="none";
-document.getElementById("tournamentDetailScreen").style.display="none";
-document.getElementById("playArea").style.display="none";
-document.getElementById("authScreen").style.display="none";
 
 // Ekrandan çıkınca düello sohbeti kapanır
 if(ekKodYuklendi)sohbetKapat();
