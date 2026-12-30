@@ -388,10 +388,23 @@ yazi=Promise.race([yazi,new Promise(function(b){ setTimeout(b,5000,null); })]).t
 if(y)return {ad:y.ad||"",hikaye:y.hikaye||""};
 return yerel && oyunDili()==="tr" ? {ad:yerel.baslik||"",hikaye:yerel.hikaye||""} : {ad:"",hikaye:""};
 });
+return Promise.all([netResim(t),yazi]);
+}
+
+/* Net resim (CORS izniyle). Bugünün resmi galeri açılınca arkada iner; Oyna'da aynı indirme kullanılır (sürüyorsa beklenir,
+   olmadıysa yeniden indirilir). Öteki resimler basınca iner. */
+let indirilen=null;   // {id, p}: bugünün resminin indirmesi
+function netResim(t){
+if(indirilen && indirilen.id===t.id)return indirilen.p;
 let r=new Image();
 r.crossOrigin="anonymous";
 r.src=resimAdresi(t);
-return Promise.all([r.decode().then(function(){ return r; }),yazi]);
+let p=r.decode().then(function(){ return r; });
+if(liste && t.id===liste.bugunId){
+indirilen={id:t.id,p:p};
+p.catch(function(){ if(indirilen && indirilen.p===p)indirilen=null; });
+}
+return p;
 }
 
 /* İnen resim tabloya konur */
@@ -429,17 +442,21 @@ modAcik=true;
 tabloyaGec(t,gor);
 }
 
-/* Oyun ekranındayken t resmine geçilir (açılış, "Yeni tablo", "Yeniden oyna") */
+/* Oyun ekranındayken t resmine geçilir (açılış, "Yeni tablo", "Yeniden oyna"). t yoksa (galeri listesi gelmeden bugünün
+   resminin Oyna'sı) liste beklenir; liste gelmezse galeriye dönülür, "İnternet yok". */
 let acilisNo=0;
 function tabloyaGec(t,gor){
 gosteriTemizle();
 motorBirak();
 hazirlik();
 const no=++acilisNo;
-sonOynanan=t.id;
 gercek.fill(0);   // önceki tablo resim inene kadar görünmez
 ciz();
-(d && d.t===t ? Promise.resolve([resim,d.yazi]) : resimGetir(t)).then(function(a){
+(t ? Promise.resolve(t) : listeAl().then(function(){ return bugunku() || Promise.reject(); })).then(function(x){
+t=x;
+sonOynanan=t.id;
+return d && d.t===t ? [resim,d.yazi] : resimGetir(t);
+},function(){ throw "liste"; }).then(function(a){
 if(no!==acilisNo || !modAcik)return;
 yeniDurum(t,a[1]);
 tabloAc(a[0]);
@@ -453,9 +470,9 @@ document.body.classList.remove("sakin-yukleniyor");
 olcekOlc();
 son.classList.add("gor");
 sakinOnizle();
-},function(){
+},function(e){
 if(no!==acilisNo || !modAcik)return;
-showTopNotification("Resim açılamadı, tekrar dene");
+showTopNotification(e==="liste" ? "İnternet yok" : "Resim açılamadı, tekrar dene");
 history.back();
 });
 }
@@ -1667,14 +1684,15 @@ return eski.apply(this,arguments);
 /* ==========================================================================
    GALERİ: giriş sayfası (bugünün resmi, son günler, koleksiyon, rastgele oyna), takvim ve tümü. Liste sunucudan (GET galeri,
    girişsiz, misafir de); son alınan liste telefonda saklanır (konfetiSakinGaleri), sayfa önce onunla açılır, arkada yenilenir.
-   Hiç liste yoksa yalnız uygulamadaki 30 resim (TABLOLAR). Liste bugüne ait değilse bugünün resmi yerinde sunucu beklenirken
-   "Yükleniyor...", istek başarısız olursa "İnternet yok" ve "Tekrar dene". Bitirilen resimler telefonda:
+   Hiç liste yoksa yalnız uygulamadaki 30 resim (TABLOLAR). Bugünün resmi bilinmezken kartta yer tutucu puslu resim (bencildev).
+   Liste uygulama açıldıktan sonra arkada alınır (sakinGaleriHazirla); 5 dakikadan eskiyse ya da gün değiştiyse galeriye girince
+   yeniden, alınamadıysa her girişte ve internet gelince yeniden istenir. Bitirilen resimler telefonda:
    konfetiSakinBitenler {id: bitirme zamanı}. Ölçüler --b biriminde (360 genişlikli ekranda 1 birim ≈ 1 px).
    Kapalı kartın tasarımı tek yerde: .sg-kart (zemin resmin 3 soluk rengi --r1..--r3, ortada beyaz daire içinde "?").
    ========================================================================== */
 const AYLAR=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 function oku(a,v){ try{ return JSON.parse(localStorage.getItem(a))||v; }catch(e){ return v; } }
-let liste=oku("konfetiSakinGaleri",null), taze=false, istekHatali=false, bitenler=oku("konfetiSakinBitenler",{}), sonOynanan=null;
+let liste=oku("konfetiSakinGaleri",null), taze=false, listeZamani=0, listeHatali=false, listeIstegi=null, bitenler=oku("konfetiSakinBitenler",{}), sonOynanan=null;
 const yerel=TABLOLAR.map(function(t){ return {id:t.id,gun:t.gun,gomulu:t.ad,renkler:t.renkler}; }).sort(function(a,b){ return a.gun<b.gun ? 1 : -1; });
 // Türkiye günü (sunucuyla aynı kural); telefondaki liste bugüne ait değilse bugünün resmi bilinmez
 const bugunGun=function(){ return new Date(Date.now()+window.KonfetiOyun.paket("tr").gunFarki).toISOString().slice(0,10); };
@@ -1726,7 +1744,7 @@ return h;
 
 let giris=document.getElementById("sakinGaleriScreen"), takvim=document.getElementById("sakinTakvimScreen"), tumu=document.getElementById("sakinTumuScreen");
 [giris,takvim,tumu].forEach(function(e){ e.classList.add("sg-sayfa"); });
-giris.innerHTML="<div class=\"sg-bugun\"></div>"
+giris.innerHTML="<div class=\"sg-bugun\"><div class=\"sg-bugun-yazi\"><b>Bugünün resmi</b><span></span></div><button class=\"sg-oyna\"></button></div>"
 +"<div class=\"sg-baslik\" id=\"sgSonBaslik\"><b>Son günler</b><button id=\"sgTakvimAc\">Takvim ›</button></div><div class=\"sg-son\"></div>"
 +"<div class=\"sg-baslik\"><b>Koleksiyon</b><button id=\"sgTumuAc\">Tümü ›</button></div><div class=\"sg-izgara sg-kol\"></div>"
 +"<button class=\"sg-rastgele\">Rastgele oyna</button>";
@@ -1744,26 +1762,31 @@ document.getElementById("sgTumuAc").onclick=function(){ sayfaAc(tumu); };
 giris.querySelector(".sg-rastgele").onclick=function(){ oyunAc(rastgeleResim(),false); };
 
 /* Giriş sayfası */
-function girisCiz(){
-let b=bugunku(), kutuB=giris.querySelector(".sg-bugun");
-kutuB.innerHTML="";
-if(b){
-let i=document.createElement("img"), g=bitti(b);
+// Bugünün kartının resmi: yenisi inince eskisinin üstünde yumuşakça belirir (kart zıplamaz)
+function kartResmi(adres,pus){
+let kutuB=giris.querySelector(".sg-bugun"), eski=kutuB.querySelectorAll("img");
+if(eski.length && eski[eski.length-1].dataset.adres===adres)return;
+let i=document.createElement("img");
 i.alt="";
-i.className=g ? "" : "sg-pus";   // net resim yalnız Oyna'ya basınca iner
-i.src=resimAdresi(b,g ? "" : "-p");
-let o=document.createElement("button");
-o.className="sg-oyna";
+i.crossOrigin="anonymous";
+i.dataset.adres=adres;
+i.className=pus ? "sg-pus" : "";
+i.src=adres;
+kutuB.insertBefore(i,kutuB.querySelector(".sg-bugun-yazi"));
+i.decode().then(function(){
+i.classList.add("gorunur");
+setTimeout(function(){ eski.forEach(function(e){ e.remove(); }); },700);
+},function(){ i.remove(); });
+}
+
+/* Giriş sayfası. Bugünün resmi bilinmiyorsa (liste gelmedi) yer tutucu puslu resim, bugünün tarihi ve "Oyna" (liste beklenir). */
+function girisCiz(){
+let b=bugunku(), g=!!b && bitti(b), kutuB=giris.querySelector(".sg-bugun");
+kartResmi(b ? resimAdresi(b,g ? "" : "-p") : "images/sakin/bencildev-p.webp",!g);
+kutuB.querySelector(".sg-bugun-yazi span").textContent=kisaTarih(b ? liste.bugun : bugunGun());
+let o=kutuB.querySelector(".sg-oyna");
 o.textContent=g ? "Gör" : "Oyna";
 o.onclick=function(){ oyunAc(b,g); };
-kutuB.append(i);
-kutuB.insertAdjacentHTML("beforeend","<div class=\"sg-bugun-yazi\"><b>Bugünün resmi</b><span>"+kisaTarih(liste.bugun)+"</span></div>");
-kutuB.append(o);
-}
-else{
-kutuB.innerHTML="<div class=\"sg-bugun-bos\">"+(istekHatali ? "İnternet yok<button>Tekrar dene</button>" : "Yükleniyor...")+"</div>";
-if(istekHatali)kutuB.querySelector("button").onclick=listeAl;
-}
 // Bugünün resmi dışındaki bütün resimler yeniden eskiye; son günler ilk 5
 let l=resimler().filter(function(t){ return t!==b; }), son5=liste ? l.slice(0,5) : [];
 document.getElementById("sgSonBaslik").hidden=giris.querySelector(".sg-son").hidden=!son5.length;
@@ -1807,37 +1830,56 @@ let iz=tumu.querySelector(".sg-izgara");
 iz.replaceChildren.apply(iz,resimler().map(function(t){ return hucre(t,kisaTarih(t.gun)); }));
 }
 
-/* Ana sayfadaki karttan: önce telefondaki listeyle açılır, liste arkada yenilenir */
-window.sakinGaleriAc=function(){
-sayfaAc(giris);
-listeAl();
-};
+/* Galeri listesi (aynı anda tek istek). Gelince sayfalar ve ana sayfa kartı yeniden çizilir; giriş sayfası açıksa bugünün net resmi iner. */
 function listeAl(){
-istekHatali=false;
-galeriCiz();
-fetch(SUNUCU_ADRESI+"/api/galeri").then(function(y){ return y.ok ? y.json() : Promise.reject(); }).then(function(v){
+if(listeIstegi)return listeIstegi;
+let p=fetch(SUNUCU_ADRESI+"/api/galeri").then(function(y){ return y.ok ? y.json() : Promise.reject(); }).then(function(v){
 liste={bugun:v.bugun,bugunId:v.bugunId,resimler:v.resimler};
 taze=true;
+listeZamani=Date.now();
+listeHatali=false;
 try{ localStorage.setItem("konfetiSakinGaleri",JSON.stringify(liste)); }catch(e){}
 galeriCiz();
-},function(){
-istekHatali=true;
-girisCiz();
+if(window.sakinKartDurumu)sakinKartDurumu();
+if(giris.style.display==="block" && bugunku())netResim(bugunku());
+},function(e){
+listeHatali=true;
+throw e;
 });
+listeIstegi=p;
+p.then(function(){ listeIstegi=null; },function(){ listeIstegi=null; });
+return p;
 }
+// Son 5 dakikada alınan, bugüne ait liste varsa yeniden istenmez
+function gerekirseListeAl(){
+if(!(taze && Date.now()-listeZamani<300000 && liste.bugun===bugunGun()))listeAl().catch(function(){});
+}
+addEventListener("online",function(){ if(listeHatali)listeAl().catch(function(){}); });
+
+/* Uygulama açıldıktan sonra arkada (app.js sayfalariOncedenCiz): sayfalar görünmeden çizilir, liste alınır; net resim inmez */
+window.sakinGaleriHazirla=function(){
+galeriCiz();
+gerekirseListeAl();
+};
+
+/* Ana sayfadaki karttan: önce telefondaki listeyle açılır; bugünün net resmi arkada iner */
+window.sakinGaleriAc=function(){
+galeriCiz();
+sayfaAc(giris);
+gerekirseListeAl();
+if(bugunku())netResim(bugunku());
+};
 
 let galeriStil=document.createElement("style");
 galeriStil.textContent=
 ".sg-sayfa{--b:calc(min(100vw / var(--k) - 40px, 520px) / 340);text-align:left;font-family:'Nunito',Arial,sans-serif;font-weight:800;color:#1a2b52;padding-bottom:calc(var(--b) * 10);}"
 +".sg-sayfa button{margin:0;padding:0;border:0;box-shadow:none;font-family:inherit;font-weight:800;cursor:pointer;}"
 +".sg-bugun{position:relative;height:calc(var(--b) * 190);margin-top:calc(var(--b) * 10);border-radius:calc(var(--b) * 18);overflow:hidden;background:#cbd5e1;}"
-+".sg-bugun > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}"
++".sg-bugun > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s;}.sg-bugun > img.gorunur{opacity:1;}"
 +".sg-bugun > img.sg-pus{filter:blur(calc(var(--b) * 8));transform:scale(1.25);}"
 +".sg-bugun-yazi{position:absolute;left:calc(var(--b) * 14);top:calc(var(--b) * 12);display:flex;flex-direction:column;gap:calc(var(--b) * 2);text-shadow:0 0 calc(var(--b) * 6) #0007;}"
 +".sg-bugun-yazi b{color:#fff;font-size:calc(var(--b) * 15);}"
 +".sg-bugun-yazi span{color:#e2e8f0;font-size:calc(var(--b) * 10);}"
-+".sg-bugun-bos{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--b) * 10);color:#64748b;font-size:calc(var(--b) * 12);}"
-+".sg-bugun-bos button{padding:calc(var(--b) * 7) calc(var(--b) * 16);border-radius:calc(var(--b) * 10);background:#0088ff;box-shadow:0 calc(var(--b) * 2) 0 #0066c2 !important;color:#fff;font-size:calc(var(--b) * 11);}"
 +".sg-oyna{position:absolute;left:50%;bottom:calc(var(--b) * 14);transform:translateX(-50%);width:calc(var(--b) * 137);height:calc(var(--b) * 40);border-radius:calc(var(--b) * 14);background:#3d9c2e;box-shadow:0 calc(var(--b) * 3) 0 #2c7420 !important;color:#fff;font-size:calc(var(--b) * 15);}"
 +".sg-baslik{display:flex;justify-content:space-between;align-items:center;margin:calc(var(--b) * 16) calc(var(--b) * 2) calc(var(--b) * 8);}"
 +".sg-baslik b{font-size:calc(var(--b) * 13);}"

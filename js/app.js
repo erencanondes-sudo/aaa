@@ -279,21 +279,31 @@ if(img.getAttribute("src")!==adres)img.setAttribute("src",adres);
 });
 }
 
-/* Karta dokununca Gizli Tablo'nun kodu yüklenir (bir kez) ve galeri açılır; yükleme sürerken ikinci dokunuş bir şey yapmaz */
-let sakinYukleniyor=false;
+/* Gizli Tablo'nun kodu (js/sakinmod.js) bir kez yüklenir: uygulama açıldıktan sonra arkada (sayfalariOncedenCiz) ya da karta
+   dokununca. Karta dokununca galeri açılır; yükleme sürerken ikinci dokunuş bir şey yapmaz. */
+let sakinYukleniyor=null, sakinBekleniyor=false;
+function sakinKoduYukle(){
+if(!sakinYukleniyor){
+sakinYukleniyor=betikYukle("js/sakinmod.js");
+sakinYukleniyor.catch(function(){ sakinYukleniyor=null; });
+}
+return sakinYukleniyor;
+}
 function sakinKartAc(el){
 if(window.sakinGaleriAc){ animatedNav(el,sakinGaleriAc); return; }
-if(sakinYukleniyor)return;
-sakinYukleniyor=true;
-betikYukle("js/sakinmod.js").then(function(){
-sakinYukleniyor=false;
+if(sakinBekleniyor)return;
+sakinBekleniyor=true;
+sakinKoduYukle().then(function(){
+sakinBekleniyor=false;
 animatedNav(el,sakinGaleriAc);
 },function(){
-sakinYukleniyor=false;
+sakinBekleniyor=false;
 showTopNotification("Gizli Tablo açılamadı, tekrar dene.");
 });
 }
 window.sakinKartAc=sakinKartAc;   // kartın onclick'i için (bu bölüm kapalı bir işlevin içinde)
+window.sakinKoduYukle=sakinKoduYukle;
+window.sakinKartDurumu=sakinKartDurumu;   // galeri listesi gelince kart yenilenir (sakinmod.js)
 
 const ANA_ARA_EK_MIN=-2;
 const ANA_ARA_EK_MAX=24;
@@ -646,8 +656,9 @@ return seruvenYukleniyor;
 
 (window.requestIdleCallback || function(f){ setTimeout(f,1500); })(function(){ seruvenKoduYukle(); },{timeout:4000});
 
-/* İlk dokunuş hızlı olsun diye Oyunlarım, Kelime Serüveni ve Düello Arenası sayfaları uygulama açıldıktan sonra telefon boşta kalınca
-   bir kez görünmeden çizilip ölçülür (kod ısınır, yerleşim hesaplanır, resimler açılır). Açılışta yine güncel hâlleri çizilir. */
+/* İlk dokunuş hızlı olsun diye Gizli Tablo galerisi, Oyunlarım, Kelime Serüveni ve Düello Arenası sayfaları uygulama açıldıktan sonra
+   telefon boşta kalınca bir kez görünmeden çizilip ölçülür (kod ısınır, yerleşim hesaplanır, resimler açılır). Açılışta yine güncel hâlleri çizilir.
+   Gizli Tablo ilk sırada, girişi ve sunucu bilgisini beklemez (misafirde de); hazırlanamazsa öteki sayfalar yine hazırlanır. */
 function sayfayiOncedenCiz(id,ciz){
 let el=document.getElementById(id);
 if(!el || (el.style.display && el.style.display!=="none"))return;
@@ -676,7 +687,9 @@ bosta(function(){ sayfayiOncedenCiz("challengeTypeScreen",null); });
 });
 },{timeout:4000});
 }
-sayfalariOncedenCiz(0);
+(window.requestIdleCallback || function(f){ setTimeout(f,1500); })(function(){
+window.sakinKoduYukle().then(function(){ sayfayiOncedenCiz("sakinGaleriScreen",window.sakinGaleriHazirla); }).catch(function(){}).then(function(){ sayfalariOncedenCiz(0); });
+},{timeout:4000});
 
 function seruvenAc(){
 seruvenKoduYukle().then(function(){ seruvenSayfasi(); }).catch(function(e){
