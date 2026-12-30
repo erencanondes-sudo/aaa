@@ -284,11 +284,12 @@ if(img.getAttribute("src")!==adres)img.setAttribute("src",adres);
 let sakinYukleniyor=null, sakinBekleniyor=false;
 function sakinKoduYukle(){
 if(!sakinYukleniyor){
-sakinYukleniyor=betikYukle("js/sakinmod.js");
-sakinYukleniyor.catch(function(){ sakinYukleniyor=null; });
+sakinYukleniyor=konfetiOyunHazir().then(function(){ return betikYukle("js/sakinmod.js",false,"sakinGaleriAc"); });
+sakinYukleniyor.catch(function(){});
 }
 return sakinYukleniyor;
 }
+// Kod açılamadıysa sayfa bir kez yenilenip galeri kendiliğinden açılır; yine olmazsa bildirim
 function sakinKartAc(el){
 if(window.sakinGaleriAc){ animatedNav(el,sakinGaleriAc); return; }
 if(sakinBekleniyor)return;
@@ -298,7 +299,7 @@ sakinBekleniyor=false;
 animatedNav(el,sakinGaleriAc);
 },function(){
 sakinBekleniyor=false;
-showTopNotification("Gizli Tablo açılamadı, tekrar dene.");
+kodAcilmadi("galeri","Gizli Tablo açılamadı, tekrar dene.");
 });
 }
 window.sakinKartAc=sakinKartAc;   // kartın onclick'i için (bu bölüm kapalı bir işlevin içinde)
@@ -454,14 +455,43 @@ let firebaseHatali=false;
 
 /* Firebase kütüphaneleri uygulamanın içinden (lib/firebase), sayfa çizildikten sonra yüklenir; ilk çizimi bekletmez */
 // sirali: aynı anda iner ama eklendiği sırayla çalışır
-function betikYukle(src,sirali){
+/* Betik yüklenir. Çalışırken hata verirse ya da beklenen işlev (beklenen) tanımlanmadıysa başarısız sayılır (onload gelse de). */
+function betikYukle(src,sirali,beklenen){
 return new Promise(function(tamam,hata){
-let b=document.createElement("script");
+let b=document.createElement("script"), hatali=false;
+let dinle=function(e){ if(e.filename && e.filename.indexOf(src)!==-1)hatali=true; };
+addEventListener("error",dinle);
 b.src=src;
 if(sirali)b.async=false;
-b.onload=tamam;
-b.onerror=function(){ hata(new Error(src+" yüklenemedi")); };
+b.onload=function(){
+removeEventListener("error",dinle);
+if(hatali || (beklenen && typeof window[beklenen]!=="function"))hata(new Error(src+" çalışmadı"));
+else tamam();
+};
+b.onerror=function(){ removeEventListener("error",dinle); hata(new Error(src+" yüklenemedi")); };
 document.head.appendChild(b);
+});
+}
+
+/* Sonradan yüklenen kod açılamadı: sayfa bir kez yenilenir (is: yenilenince kendiliğinden açılacak iş); yine olmazsa bildirim.
+   Kod yeniden yüklenmez (yarım çalışmış kod ikinci kez çalışmasın). */
+var yenilenenIs=sessionStorage.getItem("konfetiYenile");
+function kodAcilmadi(is,mesaj){
+if(yenilenenIs!==is){ sessionStorage.setItem("konfetiYenile",is); location.reload(); return; }
+sessionStorage.removeItem("konfetiYenile");
+showTopNotification(mesaj);
+}
+// Yenilenme sonrası iş başarıyla açıldı
+function yenilemeBitti(is){
+if(yenilenenIs===is)sessionStorage.removeItem("konfetiYenile");
+}
+
+/* shared/oyun.js (window.KonfetiOyun) hazır olunca (index.html'deki modül "konfetioyun" olayını gönderir); 10 sn'de gelmezse başarısız */
+function konfetiOyunHazir(){
+if(window.KonfetiOyun)return Promise.resolve();
+return new Promise(function(tamam,hata){
+addEventListener("konfetioyun",tamam,{once:true});
+setTimeout(function(){ window.KonfetiOyun ? tamam() : hata(new Error("oyun.js yüklenemedi")); },10000);
 });
 }
 
@@ -543,7 +573,7 @@ console.warn("Analytics başlatılamadı:",e);
 }
 
 /* Düello ve turnuva kodu ana ekran çizildikten sonra yüklenir; ona ihtiyaç duyan işler yüklenince çalışır */
-let ekKodYuklendi=false;
+let ekKodYuklendi=false, ekKodHatali=false;
 let ekKodBekleyen=[];
 
 function ekKodla(f){
@@ -552,12 +582,14 @@ else ekKodBekleyen.push(f);
 }
 
 function ekKodYukle(){
-betikYukle("js/duello.js").then(function(){
-return betikYukle("js/turnuva.js");
+betikYukle("js/duello.js",false,"oyunlariYenile").then(function(){
+return betikYukle("js/turnuva.js",false,"showTournaments");
 }).then(function(){
 ekKodYuklendi=true;
+yenilemeBitti("ek");
 ekKodBekleyen.splice(0).forEach(function(f){ f(); });
 }).catch(function(e){
+ekKodHatali=true;   // sayfaya basılınca (animatedNav) sayfa bir kez yenilenir
 console.error("Kod yüklenemedi:",e);
 });
 }
@@ -648,13 +680,17 @@ let seruvenYukleniyor=null;
 
 function seruvenKoduYukle(){
 if(!seruvenYukleniyor){
-seruvenYukleniyor=betikYukle("js/seruven.js",true);
-seruvenYukleniyor.catch(function(){ seruvenYukleniyor=null; });
+seruvenYukleniyor=betikYukle("js/seruven.js",true,"seruvenSayfasi");
+seruvenYukleniyor.catch(function(){});
 }
 return seruvenYukleniyor;
 }
 
-(window.requestIdleCallback || function(f){ setTimeout(f,1500); })(function(){ seruvenKoduYukle(); },{timeout:4000});
+(window.requestIdleCallback || function(f){ setTimeout(f,1500); })(function(){
+// Kod açılamadığı için yenilendiyse Kelime Serüveni kendiliğinden açılır
+if(yenilenenIs==="seruven")seruvenAc();
+else seruvenKoduYukle();
+},{timeout:4000});
 
 /* İlk dokunuş hızlı olsun diye Gizli Tablo galerisi, Oyunlarım, Kelime Serüveni ve Düello Arenası sayfaları uygulama açıldıktan sonra
    telefon boşta kalınca bir kez görünmeden çizilip ölçülür (kod ısınır, yerleşim hesaplanır, resimler açılır). Açılışta yine güncel hâlleri çizilir.
@@ -688,14 +724,19 @@ bosta(function(){ sayfayiOncedenCiz("challengeTypeScreen",null); });
 },{timeout:4000});
 }
 (window.requestIdleCallback || function(f){ setTimeout(f,1500); })(function(){
-window.sakinKoduYukle().then(function(){ sayfayiOncedenCiz("sakinGaleriScreen",window.sakinGaleriHazirla); }).catch(function(){}).then(function(){ sayfalariOncedenCiz(0); });
+window.sakinKoduYukle().then(function(){
+// Kod açılamadığı için yenilendiyse galeri kendiliğinden açılır
+if(yenilenenIs==="galeri"){ yenilemeBitti("galeri"); return window.sakinGaleriAc(); }
+sayfayiOncedenCiz("sakinGaleriScreen",window.sakinGaleriHazirla);
+},function(){
+if(yenilenenIs==="galeri")kodAcilmadi("galeri","Gizli Tablo açılamadı, tekrar dene.");
+}).then(function(){ sayfalariOncedenCiz(0); });
 },{timeout:4000});
 
 function seruvenAc(){
-seruvenKoduYukle().then(function(){ seruvenSayfasi(); }).catch(function(e){
+seruvenKoduYukle().then(function(){ yenilemeBitti("seruven"); seruvenSayfasi(); }).catch(function(e){
 console.error(e);
-seruvenYukleniyor=null;
-showTopNotification("Kelime Serüveni yüklenemedi. İnternet bağlantını kontrol et.");
+kodAcilmadi("seruven","Kelime Serüveni yüklenemedi. İnternet bağlantını kontrol et.");
 });
 }
 
@@ -1658,6 +1699,8 @@ window.history.back();
 
 
 function animatedNav(el,callback){
+
+if(ekKodHatali)return kodAcilmadi("ek","Sayfa açılamadı, tekrar dene.");
 
 el.classList.add("menu-card-pressed");
 
@@ -3533,6 +3576,8 @@ challengesBtn.classList.add("active");
 
 function renderHomeStats(){
 
+surumDevral();
+
 let statsRowEl=document.getElementById("homeStatsRow");
 let guestRowEl=document.getElementById("homeGuestPromptRow");
 let foundWordsEl=document.getElementById("homeFoundWordsCount");
@@ -5297,6 +5342,16 @@ historyDragLocked=null;
 
 let bildirimleYenile=false;   // arka plandayken bildirim geldi: öne gelince liste yenilenir
 
+/* Bekleyen yeni sürüm (sw.js): ana sayfadayken ve açık pencere yokken devralır (sayfa yenilenir); başka yerdeyse ana sayfaya
+   dönünce (renderHomeStats). Oyun ortasında hiç yenilenmez. */
+var yeniSurum=null;   // var: renderHomeStats açılışta bu satırdan önce çağrılabilir
+function surumDevral(){
+if(!yeniSurum || document.getElementById("homeScreen").style.display!=="block")return;
+if(Array.from(document.querySelectorAll(".modal-overlay,#detailModalOverlay,.oy-lp-overlay")).some(function(e){ return e.getClientRects().length; }))return;
+yeniSurum.postMessage({t:"devral"});
+yeniSurum=null;
+}
+
 if("serviceWorker" in navigator){
 
 // Uygulama açıkken bildirime basılırsa Oyunlarım açılır; bildirim gelince liste sunucudan yenilenir
@@ -5319,12 +5374,26 @@ ekKodla(function(){ oyunlariYenile(true); });
 
 window.addEventListener("load",function(){
 
-navigator.serviceWorker.register("sw.js").catch(function(e){
+navigator.serviceWorker.register("sw.js").then(function(k){
+// Yeni sürüm kurulunca bekler (eskisi sürer); uygun anda devralır
+let bekle=function(w){ if(w)w.addEventListener("statechange",function(){ if(w.state==="installed" && k.waiting===w){ yeniSurum=w; surumDevral(); } }); };
+if(k.waiting){ yeniSurum=k.waiting; surumDevral(); }
+bekle(k.installing);
+k.addEventListener("updatefound",function(){ bekle(k.installing); });
+}).catch(function(e){
 
 console.error("Service worker kaydedilemedi:",e);
 
 });
 
+});
+
+// Yeni sürüm devreye girince sayfa bir kez yenilenir; ilk kurulumda (sayfa önceden bir sürüme bağlı değilken) yenilenmez
+let surumVardi=!!navigator.serviceWorker.controller, surumYenilendi=false;
+navigator.serviceWorker.addEventListener("controllerchange",function(){
+if(!surumVardi || surumYenilendi)return;
+surumYenilendi=true;
+location.reload();
 });
 
 }
