@@ -84,13 +84,21 @@ export async function mesajlariYukle(ctx) {
 /* ---------- Mesaj yazma ---------- */
 
 /* Küfür süzgeci: yazanın oyun dili ve İngilizce (diller/*.js kufurler). Metin küçük harfe çevrilip aksanlar sadeleşir, kelimelere
-   bölünür; kelime listedeki sözle başlıyorsa ("=" işaretlilerde tam eşitse) küfürlü. Kelime ortasında aranmaz. */
+   bölünür; kelime listedeki sözle başlıyorsa ("=" işaretlilerde tam eşitse) küfürlü. Kelime ortasında aranmaz.
+   MASUM: listedeki bir sözle başlayan masum kelimeler (yalnız sohbette; kullanıcı adı denetimi ortak.js'te, değişmedi).
+   Lehçe "pedał" küfür olarak kalır; pedal ve bisiklet anlamındaki yazımlar aksan sadeleşmeden önceki hâline bakılarak geçer. */
 const sade = (s) => String(s).replace(/İ/g, "i").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
   .replace(/ı/g, "i").replace(/ł/g, "l").replace(/ß/g, "ss");
 const SOZLER = Object.fromEntries(Object.entries(DILLER).map(([d, p]) => [d, p.kufurler.map((x) => (x[0] === "=" ? "=" + sade(x.slice(1)) : sade(x)))]));
+const MASUM = ["cunta", "=faggio", "=faggi", "shitake", "shiitake", "viador", "cunto"];
+const uyar = (k, s) => (s[0] === "=" ? k === s.slice(1) : k.startsWith(s));
+const masum = (h, k) => MASUM.some((s) => uyar(k, s)) || ["pedal", "pedału", "pedałow", "pedałuj"].some((s) => h.startsWith(s));
 export function kufurlu(metin, dil) {
   const sozler = (SOZLER[dil] || []).concat(SOZLER.en);
-  return sade(metin).split(/[^\p{L}\p{N}]+/u).some((k) => k && sozler.some((s) => (s[0] === "=" ? k === s.slice(1) : k.startsWith(s))));
+  return String(metin).normalize("NFC").replace(/İ/g, "i").toLowerCase().split(/[^\p{L}\p{N}]+/u).some((h) => {
+    const k = sade(h);
+    return k && sozler.some((s) => uyar(k, s)) && !masum(h, k);
+  });
 }
 
 /* Uzaklaştırma: settings "uzak:<uid>" = {b: bitiş zamanı, 0: süresiz}. Uzaklaştırılmışsa bitiş (0 süresiz), değilse null */
@@ -130,9 +138,14 @@ export function yayinla(oda, m) {
 export async function mesajYaz(oda, ws, kim, v, simdi) {
   const metin = metinDuzelt(v);
   if (!metin) return hata(ws, { hata: "mesaj-gecersiz" });
-  if (simdi - (oda.sonMesaj[kim.uid] || 0) < 1000) return hata(ws, { hata: "cok-hizli" });
-  if (!(await yazilabilir(oda.env, ws, kim, metin, simdi))) return false;
+  const once = oda.sonMesaj[kim.uid] || 0;
+  if (simdi - once < 1000) return hata(ws, { hata: "cok-hizli" });
+  // Zaman beklemeden önce yazılır (aynı anda gelen mesajlar sınırı aşmasın); küfür ya da uzaklaştırma yüzünden gitmezse geri alınır
   oda.sonMesaj[kim.uid] = simdi;
+  if (!(await yazilabilir(oda.env, ws, kim, metin, simdi))) {
+    if (oda.sonMesaj[kim.uid] === simdi) oda.sonMesaj[kim.uid] = once;
+    return false;
+  }
   // Her mesaj ayrı kayıt; anahtar zamana göre sıralanır
   const son = oda.mesajlar[oda.mesajlar.length - 1];
   const m = { id: son && son.id >= simdi ? son.id + 1 : simdi, uid: kim.uid, ad: kim.ad, metin, zaman: simdi, d: kim.dil };

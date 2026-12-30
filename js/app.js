@@ -2790,10 +2790,26 @@ document.getElementById("detailModalContent").innerHTML="<p>"+hataMetni(e)+"</p>
 });
 }
 
-/* Küçük seçim menüsü (sohbet mesajı, şikâyet nedeni, kurallar, profil): ortada; dışına dokununca kapanır, seçenek yoksa kapanır.
-   yazi: üstte açıklama (yoksa yalnız seçenekler); secenekler: [[yazı, işlev]] */
+/* Küçük seçim menüsü (sohbet mesajı, şikâyet nedeni, kurallar, profil): ortada; dışına dokununca ya da seçince kapanır.
+   yazi: üstte açıklama (yoksa yalnız seçenekler); secenekler: [[yazı, işlev]].
+   Aynı anda yalnız bir menü açık olur (Android'de basılı tutunca hem zamanlayıcı hem sağ tık gelebiliyor: ikincisi açılmaz).
+   Açılınca geçmişe bir kayıt eklenir: geri tuşu yalnız menüyü kapatır (kucukMenuGeri); başka yolla kapanınca o kayıt
+   uygulama kaydına çevrilir (geri alınmaz). */
+let acikKucukMenu=null;
+function kucukMenuGeri(){
+if(!acikKucukMenu)return false;
+acikKucukMenu.remove();
+acikKucukMenu=null;
+return true;
+}
 function kucukMenu(yazi,secenekler){
+if(acikKucukMenu)return;
 let perde=document.createElement("div");
+let kapat=function(){
+if(acikKucukMenu!==perde)return;
+kucukMenuGeri();
+if(window.history.state && window.history.state.kucukMenu)window.history.replaceState({app:true},"","");
+};
 perde.style.cssText="position:fixed;inset:0;z-index:100005;display:flex;align-items:center;justify-content:center;background:#0f172a73;";
 let kutu=document.createElement("div");
 kutu.style.cssText="width:min(80vw,calc(var(--k) * 300px));box-sizing:border-box;padding:calc(var(--k) * 8px);border-radius:calc(var(--k) * 14px);background:#fff;color:#1e293b;font-family:Arial,sans-serif;font-size:calc(var(--k) * 15px);display:flex;flex-direction:column;gap:calc(var(--k) * 2px);";
@@ -2807,12 +2823,14 @@ secenekler.forEach(function(s){
 let b=document.createElement("button");
 b.style.cssText="padding:calc(var(--k) * 12px);border-radius:calc(var(--k) * 10px);background:none;color:#1e293b;font-size:1em;font-weight:700;text-align:"+(yazi ? "center" : "left")+";";
 b.textContent=s[0];
-b.onclick=function(){ perde.remove(); s[1](); };
+b.onclick=function(){ kapat(); s[1](); };
 kutu.appendChild(b);
 });
-perde.onclick=function(e){ if(e.target===perde)perde.remove(); };
+perde.onclick=function(e){ if(e.target===perde)kapat(); };
 perde.appendChild(kutu);
 document.body.appendChild(perde);
+acikKucukMenu=perde;
+window.history.pushState({app:true,kucukMenu:true},"","");
 }
 
 const SIKAYET_NEDENLERI=[["kufur","Küfür ya da hakaret"],["cinsel","Cinsel içerik"],["tehdit","Tehdit ya da taciz"],["reklam","Reklam"],["ad","Uygunsuz ad ya da resim"]];
@@ -5519,6 +5537,7 @@ if(e && e.canGoBack){
 window.history.back();
 return;
 }
+if(kucukMenuGeri())return;
 let modalEl=document.getElementById("detailModalOverlay");
 if(modalEl && modalEl.style.display==="flex"){
 hideDetailModal();
@@ -5538,6 +5557,9 @@ if(ignoreNextModalPopstate){
 ignoreNextModalPopstate=false;
 return;
 }
+
+// Küçük menü açıksa geri tuşu yalnız menüyü kapatır
+if(kucukMenuGeri())return;
 
 // Gizli Tablo'nun ☰ menüsü açıksa geri tuşu yalnız menüyü kapatır
 if(window.sakinMenuGeri && window.sakinMenuGeri())return;

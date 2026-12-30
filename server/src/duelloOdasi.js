@@ -495,9 +495,15 @@ export class DuelloOdasi extends DurableObject {
     if (!metin) return ws.send(JSON.stringify({ t: "hata", hata: "mesaj-gecersiz" }));
     const zamanlar = (this.mesajZamanlari[kim.uid] || []).filter((z) => simdi - z < MESAJ_PENCERESI);
     if (zamanlar.length >= MESAJ_SINIRI) return ws.send(JSON.stringify({ t: "hata", hata: "cok-hizli" }));
-    if (!(await yazilabilir(this.env, ws, kim, metin, simdi))) return;
+    // Zaman beklemeden önce yazılır (aynı anda gelen mesajlar sınırı aşmasın); küfür ya da uzaklaştırma yüzünden gitmezse geri alınır
     zamanlar.push(simdi);
     this.mesajZamanlari[kim.uid] = zamanlar;
+    if (!(await yazilabilir(this.env, ws, kim, metin, simdi))) {
+      const l = this.mesajZamanlari[kim.uid] || [];
+      const i = l.indexOf(simdi);
+      if (i >= 0) l.splice(i, 1);
+      return;
+    }
 
     // Her mesaj ayrı satır (tek yazma); oyun satırına dokunulmaz
     const n = (await this.sonNumara()) + 1;
