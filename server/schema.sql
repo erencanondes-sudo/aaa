@@ -88,14 +88,16 @@ CREATE TABLE IF NOT EXISTS settings (
 -- Gizli Tablo günlük resimleri: her güne tek resim. id rastgele (tahmin edilemez); oyuncu resmi yalnız "yayinda" ve günü
 -- gelmişse görür (Türkiye günüyle). gomulu: uygulamanın içindeki resmin adı (images/sakin/<ad>.webp, R2'de dosyası yok);
 -- dosya: R2'deki dosyaların rastgele kimliği (<dosya>-b.webp büyük, -k küçük, -p puslu), resim değişince yenisi.
+-- dosya_adi: panelden yüklenen dosyanın uzantısız adı (gömülüde boş: gömülü ad kullanılır), yazılar dosyasında bu adla eşleşir.
 -- ad ve hikaye Türkçe, yazıldığı gibi; ceviriler: {"kaynak":{"ad","hikaye"},"diller":{"en":{"ad","hikaye"},...}}
--- (kaynak: çevrildiği andaki Türkçe yazı). renkler: kapalı kart için 3 soluk renk (JSON dizi).
+-- (kaynak: çevirilerin uyduğu Türkçe yazı; Türkçe sonra değişirse "Çeviriler eski kaldı"). renkler: kapalı kart için 3 soluk renk (JSON dizi).
 CREATE TABLE IF NOT EXISTS gunluk_resimler (
   id TEXT PRIMARY KEY,
   gun TEXT NOT NULL UNIQUE,
   durum TEXT NOT NULL DEFAULT 'taslak',   -- 'taslak' | 'yayinda'
   gomulu TEXT,
   dosya TEXT,
+  dosya_adi TEXT,
   ad TEXT NOT NULL DEFAULT '',
   hikaye TEXT NOT NULL DEFAULT '',
   ceviriler TEXT,

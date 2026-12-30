@@ -53,6 +53,7 @@ jobs:
             return 1
           }
           sutun_ekle "ALTER TABLE users ADD COLUMN game_lang TEXT NOT NULL DEFAULT 'tr'"
+          sutun_ekle "ALTER TABLE gunluk_resimler ADD COLUMN dosya_adi TEXT"
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

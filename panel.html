@@ -43,7 +43,12 @@ dialog::backdrop{background:#0f172a8c;}
 #onizleme{display:block;width:100%;aspect-ratio:5/4;object-fit:cover;border-radius:.6em;background:#dfe6f1;}
 #pTarih{margin:.7em 0 .2em;}
 #pDurum{font-size:.85em;color:#64748b;}
-#pCeviri{font-size:.85em;color:#e74c3c;margin-top:.6em;}
+#pUyari{font-size:.85em;color:#e74c3c;margin-top:.6em;}
+.gun .isaret{position:absolute;right:.4em;top:.4em;width:.65em;height:.65em;border-radius:50%;background:#e74c3c;border:.12em solid #fff;}
+#diller{margin-top:.9em;gap:.35em;}
+#diller button{padding:.35em .55em;font-size:.8em;background:#94a3b8;box-shadow:0 .12em 0 #64748b;}
+#diller button.eksik{background:#e74c3c;box-shadow:0 .12em 0 #b83325;}
+#diller button.secili{background:#0088ff;box-shadow:0 .12em 0 #0066c2;}
 .alt{justify-content:flex-end;margin-top:1em;}
 .alt .kapat{margin-right:auto;}
 </style>
@@ -65,11 +70,12 @@ dialog::backdrop{background:#0f172a8c;}
 
 <div id="yonetim" hidden>
 <div class="kutu">
-<div class="satir"><span id="sayac"></span><span id="taslakSayisi"></span><button id="hepsiniYayinla" class="yesil" hidden>Hepsini yayınla</button></div>
-<div class="satir" style="margin-top:.9em"><button id="sec">+ Resimleri seç</button><span id="ilerleme"></span></div>
+<div class="satir"><span id="sayac"></span><span id="taslakSayisi"></span></div>
+<div class="satir" style="margin-top:.9em"><button id="sec">+ Resimleri seç</button><button id="yaziSec" class="gri">Yazıları yükle</button><span id="ilerleme"></span></div>
 <div id="hatalar"></div>
 <input id="dosyalar" type="file" accept="image/*" multiple hidden>
 <input id="tekDosya" type="file" accept="image/*" hidden>
+<input id="yaziDosyasi" type="file" accept=".json,application/json" hidden>
 </div>
 <h2>Sıradaki günler</h2>
 <div id="siradaki" class="izgara"></div>
@@ -81,12 +87,13 @@ dialog::backdrop{background:#0f172a8c;}
 <img id="onizleme" alt="">
 <div id="pTarih"></div>
 <div id="pDurum"></div>
-<div id="pCeviri" class="satir" hidden>Çeviri eksik <button id="yenidenCevir" class="gri">Yeniden çevir</button></div>
+<div id="pUyari" class="satir"><span id="pEksik"></span><span id="pEski" class="satir">Çeviriler eski kaldı <button id="uygun" class="gri">Çeviriler uygun</button></span></div>
 <div class="satir" style="margin-top:.8em">
 <button id="gunDegistir" class="gri">Günü değiştir</button><input id="yeniGun" type="date" hidden style="width:auto">
 <button id="yeniResim" class="gri">Yeni resim</button>
 <button id="sil" class="kirmizi">Sil</button>
 </div>
+<div id="diller" class="satir"></div>
 <label for="ad">Adı</label><input id="ad">
 <label for="hikaye">Hikâyesi</label><textarea id="hikaye"></textarea>
 <div class="satir alt">
@@ -101,7 +108,7 @@ dialog::backdrop{background:#0f172a8c;}
 <script src="lib/firebase/firebase-auth-compat.js"></script>
 <script>
 const SUNUCU="https://konfeti.eren-can-ondes.workers.dev";
-const DIL_SAYISI=8;   // çeviri dilleri (Türkçe hariç)
+const DILLER=["tr","en","es","de","fr","it","pt","nl","pl"];   // ilki Türkçe, öteki 8'i çeviriler
 const AYLAR=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 const AY_EKI=["'ta","'ta","'ta","'da","'ta","'da","'da","'ta","'de","'de","'da","'ta"];   // "1 Ocak'ta açılacak"
 const $=function(id){ return document.getElementById(id); };
@@ -138,10 +145,20 @@ const gundeki=function(g){ return resimler.find(function(r){ return r.gun===g; }
 function adres(r,parca){
 return r.gomulu ? "images/sakin/"+r.gomulu+".webp" : SUNUCU+"/resim/"+r.dosya+"-"+parca+".webp";
 }
-function ceviriEksik(r){
-if(r.durum!=="yayinda" || !(r.ad.trim() || r.hikaye.trim()))return false;
-let c=r.ceviriler;
-return !c || c.kaynak.ad!==r.ad || c.kaynak.hikaye!==r.hikaye || Object.keys(c.diller).length<DIL_SAYISI;
+// Resmin 9 dildeki yazısı: {tr: {ad, hikaye}, en: {...}, ...}
+function yazilari(r){
+let y={tr:{ad:r.ad,hikaye:r.hikaye}}, c=(r.ceviriler && r.ceviriler.diller)||{};
+DILLER.slice(1).forEach(function(l){ y[l]={ad:(c[l] && c[l].ad)||"",hikaye:(c[l] && c[l].hikaye)||""}; });
+return y;
+}
+// Türkçesi yazılı olup o dilde boş kalan alanı olan diller
+function eksikDiller(y){
+return DILLER.slice(1).filter(function(l){ return (y.tr.ad && !y[l].ad) || (y.tr.hikaye && !y[l].hikaye); });
+}
+// Türkçe yazı, çevirilerin uyduğu Türkçeden sonra değişti
+function eskiMi(r){
+let k=r.ceviriler && r.ceviriler.kaynak;
+return !!k && (k.ad!==r.ad || k.hikaye!==r.hikaye);
 }
 
 /* ---------- Izgaralar ---------- */
@@ -152,7 +169,6 @@ $("sayac").textContent=hazir+" gün hazır";
 $("sayac").classList.toggle("az",hazir<7);
 let taslak=resimler.filter(function(r){ return r.durum==="taslak"; }).length;
 $("taslakSayisi").textContent=taslak ? taslak+" taslak" : "";
-$("hepsiniYayinla").hidden=!taslak;
 
 let son=resimler.length ? resimler[resimler.length-1].gun : bugun;
 let ileri=[];
@@ -167,7 +183,8 @@ function hucre(g){
 let r=gundeki(g), b=document.createElement("button");
 b.className="gun"+(r ? (r.durum==="taslak" ? " taslak" : "") : " bos");
 if(r){
-b.innerHTML="<img class=\"resim\" loading=\"lazy\" alt=\"\">"+(r.durum==="taslak" ? "<span class=\"etiket\">Taslak</span>" : "");
+b.innerHTML="<img class=\"resim\" loading=\"lazy\" alt=\"\">"+(r.durum==="taslak" ? "<span class=\"etiket\">Taslak</span>" : "")
++(eksikDiller(yazilari(r)).length || eskiMi(r) ? "<span class=\"isaret\"></span>" : "");
 b.firstChild.src=adres(r,"k");
 b.onclick=function(){ pencereAc(r.id); };
 }
@@ -228,8 +245,19 @@ f.append("renkler",JSON.stringify(renkleriBul(img)));
 return f;
 }
 
-/* ---------- Yükleme: dosya adı sırasıyla bugünden başlayarak ilk boş günlere, taslak ---------- */
-async function yukle(dosyalar,gunler){
+/* ---------- Yükleme: dosya adı sırasıyla bugünden başlayarak ilk boş günlere, taslak. Uzantısız dosya adı da kaydedilir;
+   aynı adlı resim varsa (ya da seçilenlerde iki kez geçiyorsa) eklenmez ---------- */
+const dosyaAdi=function(f){ return f.name.replace(/\.[^.]*$/,""); };
+function ayikla(dosyalar){
+let adlar=resimler.map(function(r){ return r.dosya_adi; }), zatenVar=[];
+let l=dosyalar.filter(function(f){
+if(adlar.includes(dosyaAdi(f))){ zatenVar.push(f.name); return false; }
+adlar.push(dosyaAdi(f));
+return true;
+});
+return {l:l,zatenVar:zatenVar};
+}
+async function yukle(dosyalar,gunler,zatenVar){
 $("sec").disabled=true;
 $("hatalar").textContent="";
 let olmayan=[];
@@ -238,45 +266,78 @@ $("ilerleme").textContent=(i+1)+" / "+dosyalar.length;
 try{
 let f=await hazirla(dosyalar[i]);
 f.append("gun",gunler[i]);
+f.append("dosya_adi",dosyaAdi(dosyalar[i]));
 await api("gunluk/ekle",f);
 }catch(e){ olmayan.push(dosyalar[i].name+" ("+e.message+")"); }
 }
 $("ilerleme").textContent=dosyalar.length-olmayan.length+" / "+dosyalar.length+" yüklendi";
-$("hatalar").textContent=olmayan.length ? "Yüklenmedi:\n"+olmayan.join("\n") : "";
+$("hatalar").textContent=(olmayan.length ? "Yüklenmedi:\n"+olmayan.join("\n")+"\n" : "")+(zatenVar.length ? "Zaten var:\n"+zatenVar.join("\n") : "");
 $("sec").disabled=false;
 await yenile();
 }
 $("sec").onclick=function(){ $("dosyalar").click(); };
 $("dosyalar").onchange=function(){
-let l=Array.from(this.files).sort(function(a,b){ return a.name.localeCompare(b.name,"tr",{numeric:true}); });
+let a=ayikla(Array.from(this.files).sort(function(a,b){ return a.name.localeCompare(b.name,"tr",{numeric:true}); }));
 this.value="";
 let gunler=[];
-for(let g=bugun;gunler.length<l.length;g=gunEkle(g,1))if(!gundeki(g))gunler.push(g);
-if(l.length)yukle(l,gunler);
+for(let g=bugun;gunler.length<a.l.length;g=gunEkle(g,1))if(!gundeki(g))gunler.push(g);
+yukle(a.l,gunler,a.zatenVar);
 };
 $("tekDosya").onchange=function(){
 let f=this.files[0];
 this.value="";
 if(!f)return;
-if(acik)resmiDegistir(f);
-else yukle([f],[hedefGun]);
+if(acik)return resmiDegistir(f);
+let a=ayikla([f]);
+yukle(a.l,[hedefGun],a.zatenVar);
 };
 
-$("hepsiniYayinla").onclick=async function(){
-let l=resimler.filter(function(r){ return r.durum==="taslak"; });
-if(!confirm(l.length+" taslak yayınlansın mı?"))return;
-this.disabled=true;
-for(let i=0;i<l.length;i++){
-$("ilerleme").textContent="Yayınlanıyor "+(i+1)+" / "+l.length;
-try{ await api("gunluk/yayinla",{id:l[i].id}); }catch(e){}
-}
-$("ilerleme").textContent="";
-this.disabled=false;
+/* ---------- Yazılar dosyası: {"<dosya adı>": {"tr": {ad, hikaye}, "en": {...}, ...}}, tek istekte. Türkçesi paneldekinden
+   farklı olanlar önce sorulur; hayır denirse yalnız onlar atlanır ---------- */
+$("yaziSec").onclick=function(){ $("yaziDosyasi").click(); };
+$("yaziDosyasi").onchange=async function(){
+let f=this.files[0], yazilar;
+this.value="";
+if(!f)return;
+$("hatalar").textContent="";
+try{ yazilar=JSON.parse(await f.text()); }catch(e){ $("ilerleme").textContent="Dosya okunamadı"; return; }
+let farkli=Object.keys(yazilar).filter(function(a){
+let r=resimler.find(function(x){ return x.dosya_adi===a; }), t=yazilar[a] && yazilar[a].tr;
+return r && t && (r.ad || r.hikaye) && (r.ad!==(t.ad||"") || r.hikaye!==(t.hikaye||""));
+});
+if(farkli.length && !confirm("Türkçesi paneldekinden farklı:\n"+farkli.join("\n")+"\n\nÜzerine yazılsın mı?"))farkli.forEach(function(a){ delete yazilar[a]; });
+try{
+let j=await api("gunluk/yazilar",{yazilar:yazilar});
+$("ilerleme").textContent=j.yuklenen+" resmin yazısı yüklendi";
+$("hatalar").textContent=j.bulunmayan.length ? "Panelde resmi olmayanlar:\n"+j.bulunmayan.join("\n") : "";
+}catch(e){ $("ilerleme").textContent="Olmadı: "+e.message; }
 await yenile();
 };
 
 /* ---------- Resim penceresi ---------- */
-const yaziDegisti=function(){ return acik && ($("ad").value!==acik.ad || $("hikaye").value!==acik.hikaye); };
+// calisma: penceredeki 9 dilin (kaydedilmemiş olabilir) yazısı; dil değişince kaybolmaz
+let calisma=null, dil="tr";
+const yaziDegisti=function(){ return acik && JSON.stringify(calisma)!==JSON.stringify(yazilari(acik)); };
+DILLER.forEach(function(l){
+let b=document.createElement("button");
+b.textContent=l.toUpperCase();
+b.onclick=function(){ dil=l; alanlar(); };
+$("diller").appendChild(b);
+});
+function dilDugmeleri(){
+let eksik=eksikDiller(calisma);
+$("diller").querySelectorAll("button").forEach(function(b,i){
+b.classList.toggle("secili",DILLER[i]===dil);
+b.classList.toggle("eksik",eksik.includes(DILLER[i]));
+});
+}
+function alanlar(){
+$("ad").value=calisma[dil].ad;
+$("hikaye").value=calisma[dil].hikaye;
+dilDugmeleri();
+}
+$("ad").oninput=function(){ calisma[dil].ad=this.value; dilDugmeleri(); };
+$("hikaye").oninput=function(){ calisma[dil].hikaye=this.value; dilDugmeleri(); };
 
 // yaziKalsin: gün ya da resim değişince yazılan (kaydedilmemiş) yazı yerinde kalır
 function pencereAc(id,yaziKalsin){
@@ -286,12 +347,15 @@ let r=acik, gelmedi=r.gun>bugun;
 $("onizleme").src=adres(r,"b");
 $("pTarih").textContent=uzunTarih(r.gun);
 $("pDurum").textContent=r.durum==="taslak" ? "Taslak" : gelmedi ? Number(r.gun.slice(8))+" "+AYLAR[r.gun.slice(5,7)-1]+AY_EKI[r.gun.slice(5,7)-1]+" açılacak" : "Yayında";
-$("pCeviri").hidden=!ceviriEksik(r);
+let eksik=eksikDiller(yazilari(r));
+$("pEksik").textContent=eksik.length ? "Çeviri eksik: "+eksik.join(", ").toUpperCase() : "";
+$("pEski").hidden=!eskiMi(r);
 $("yeniResim").hidden=$("sil").hidden=!!r.gomulu;
 $("yeniGun").hidden=true;
-if(!yaziKalsin){ $("ad").value=r.ad; $("hikaye").value=r.hikaye; }
+if(!yaziKalsin){ calisma=yazilari(r); dil="tr"; }
+alanlar();
 $("yayinla").hidden=r.durum!=="taslak";
-$("kaldir").hidden=r.durum==="taslak" || !gelmedi;
+$("kaldir").hidden=r.durum!=="yayinda";
 if(!$("pencere").open)$("pencere").showModal();
 }
 
@@ -305,12 +369,19 @@ let id=acik && acik.id;
 await yenile();
 if(id && $("pencere").open)pencereAc(id,yaziKalsin);
 }
-const yazi=function(){ return {id:acik.id,ad:$("ad").value,hikaye:$("hikaye").value}; };
+const yazi=function(){
+let d={};
+DILLER.slice(1).forEach(function(l){ d[l]=calisma[l]; });
+return {id:acik.id,ad:calisma.tr.ad,hikaye:calisma.tr.hikaye,diller:d};
+};
 
 $("kaydet").onclick=function(){ is(function(){ return api("gunluk/kaydet",yazi()); }); };
 $("yayinla").onclick=function(){ is(function(){ return api("gunluk/yayinla",yazi()); }); };
-$("kaldir").onclick=function(){ is(function(){ return api("gunluk/kaldir",{id:acik.id}); },true); };
-$("yenidenCevir").onclick=function(){ is(function(){ return api("gunluk/cevir",{id:acik.id}); },true); };
+$("kaldir").onclick=function(){
+if(acik.gun<=bugun && !confirm("Oyuncular artık göremeyecek. Yayından kaldırılsın mı?"))return;
+is(function(){ return api("gunluk/kaldir",{id:acik.id}); },true);
+};
+$("uygun").onclick=function(){ is(function(){ return api("gunluk/uygun",{id:acik.id}); },true); };
 $("gunDegistir").onclick=function(){ $("yeniGun").value=acik.gun; $("yeniGun").hidden=false; $("yeniGun").showPicker && $("yeniGun").showPicker(); };
 $("yeniGun").onchange=function(){
 let g=this.value;
