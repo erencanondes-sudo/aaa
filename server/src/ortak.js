@@ -50,6 +50,23 @@ export function dilDuzelt(dil) {
   return DILLER[dil] ? dil : "tr";
 }
 
+/* Engelleme (profilden ve sohbetten): arkadaşlık da kalkar */
+export async function engelKoy(env, uid, hedef, simdi) {
+  const [a, b] = cift(uid, hedef);
+  await env.DB.batch([
+    env.DB.prepare("INSERT OR IGNORE INTO blocks (uid, blocked_uid, created_at) VALUES (?, ?, ?)").bind(uid, hedef, simdi),
+    env.DB.prepare("DELETE FROM friends WHERE a = ? AND b = ? AND status = 'arkadas'").bind(a, b),
+  ]);
+}
+
+/* Yönetici işlemleri ("<önek><işlem>"): yalnız uid'si YONETICI gizli değişkenine eşit kullanıcıya (tanımlı değilse kimseye) */
+export function yoneticiIslemleri(onek, islemler) {
+  return Object.fromEntries(Object.entries(islemler).map(([ad, f]) => [onek + ad, (b) => {
+    if (!b.env.YONETICI || b.uid !== b.env.YONETICI) throw new Hata("yonetici-degil", 403);
+    return f(b);
+  }]));
+}
+
 export async function engelliMi(env, uid, karsi) {
   const satir = await env.DB.prepare("SELECT 1 FROM blocks WHERE uid = ? AND blocked_uid = ?").bind(uid, karsi).first();
   return !!satir;

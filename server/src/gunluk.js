@@ -2,7 +2,7 @@
    uid'si YONETICI gizli değişkenine eşit kullanıcıya açıktır (tanımlı değilse kimseye). Oyuncu bir resmi yalnız "yayinda"
    ve günü gelmişse görür (galeri, galeriYazi: girişsiz). Dosyalar girişsiz okunur (resimOku); taslakların ve günü gelmemiş
    resimlerin dosya kimliği yalnız yöneticiye döner. */
-import { Hata, kimlikUret } from "./ortak.js";
+import { Hata, kimlikUret, yoneticiIslemleri } from "./ortak.js";
 import { DILLER } from "../../shared/oyun.js";
 import { sohbetBasliklari } from "./sohbet.js";
 
@@ -140,11 +140,8 @@ const islemler = {
   },
 };
 
-/* "gunluk/<işlem>": önce yönetici kontrolü */
-export const ISLEMLER = Object.fromEntries(Object.entries(islemler).map(([ad, f]) => ["gunluk/" + ad, (b) => {
-  if (!b.env.YONETICI || b.uid !== b.env.YONETICI) throw new Hata("yonetici-degil", 403);
-  return f(b);
-}]));
+/* "gunluk/<işlem>": yalnız yönetici */
+export const ISLEMLER = yoneticiIslemleri("gunluk/", islemler);
 
 /* GET /resim/<dosya>-<b|k|p>.webp: girişsiz; ad değişmediği sürece dosya değişmez (uzun süreli ara bellek), canvas için CORS */
 export async function resimOku(env, ad) {
@@ -212,8 +209,9 @@ export async function begen({ env, uid, govde, simdi }) {
 
 /* Yorumlar: anlık bağlantı (resim=<id>); üye olan herkes okur ve yazar */
 export async function yorumBaglan(istek, env, uid) {
-  try { await acikResim(env, new URL(istek.url).searchParams.get("resim"), Date.now(), "id"); } catch (e) { return new Response("bulunamadi", { status: 404 }); }
-  const basliklar = await sohbetBasliklari(env, uid);
+  const id = new URL(istek.url).searchParams.get("resim");
+  try { await acikResim(env, id, Date.now(), "id"); } catch (e) { return new Response("bulunamadi", { status: 404 }); }
+  const basliklar = await sohbetBasliklari(env, uid, "resim:" + id);
   if (!basliklar) return new Response("profil-yok", { status: 404 });
-  return resimOdasi(env, new URL(istek.url).searchParams.get("resim")).fetch(new Request(istek.url, { headers: basliklar }));
+  return resimOdasi(env, id).fetch(new Request(istek.url, { headers: basliklar }));
 }

@@ -10,6 +10,7 @@ import { temizle } from "./temizlik.js";
 import { cevir } from "./ceviri.js";
 import { avatarDene } from "./avatar.js";
 import * as gunluk from "./gunluk.js";
+import * as yonetim from "./yonetim.js";
 
 export { OyunOdasi } from "./oyunOdasi.js";
 export { KullaniciOdasi } from "./kullaniciOdasi.js";
@@ -32,6 +33,7 @@ const ISLEMLER = {
   "arkadas/cevap": arkadas.cevapla,
   "arkadas/sil": arkadas.sil,
   "arkadas/engelle": arkadas.engelle,
+  "arkadas/engelliler": arkadas.engelliler,
   "acilis": oyun.acilis,
   "oyun/detay": oyun.detay,
   "oyun/gizle": oyun.gizle,
@@ -53,6 +55,7 @@ const ISLEMLER = {
   "cevir": cevir,
   "avatar/deneme": avatarDene,
   ...gunluk.ISLEMLER,
+  ...yonetim.ISLEMLER,
   "galeri/begen": gunluk.begen,
 };
 

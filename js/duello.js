@@ -1316,16 +1316,22 @@ document.getElementById("detailModalContent").innerHTML="<p>"+hataMetni(e)+"</p>
 }
 
 /* ---------- Anlık sohbet ----------
-   secenek: Gizli Tablo yorumları (sakinmod.js) aynı sohbettir, yalnız görünüşü ayrı (balonlar, başlıksız, adın yanında ":" yok, kendi
-   mesajında "ben" sınıfı): {adres: bağlantı adresi eki, bos: boşken yazı, yazi: yazma kutusundaki yazı, yeni: yeni mesaj gelince,
-   renkler: açık modda ad renkleri (turnuva renkleriyle aynı sırada)} */
+   Düello, kişisel/günlük/haftalık turnuva ve Gizli Tablo yorumları aynı sohbettir (kurallar sunucuda, server/src/sohbet.js).
+   secenek: Gizli Tablo yorumları (sakinmod.js), görünüşü ayrı (balonlar, başlıksız, adın yanında ":" yok, kendi mesajında "ben"
+   sınıfı): {adres: bağlantı adresi eki, bos: boşken yazı, yazi: yazma kutusundaki yazı, yeni: yeni mesaj gelince,
+   renkler: açık modda ad renkleri (turnuva renkleriyle aynı sırada)}.
+   Mesaja basılı tutunca küçük menü: kendi mesajında Kopyala, Sil; başkasınınkinde Kopyala, Şikâyet et, Engelle (numarasıyla gider).
+   Çevrilmiş mesajda okuyanın dilindeki metin ve altında "Aslını göster" / "Çeviriyi göster". */
 
 let sohbetSecenek=null;
+let sohbetMesajlari={};   // ekrandaki mesajlar, numarasıyla (menü için)
+let asliGoster={};        // "sohbet|numara": çevrilmiş mesajın aslı gösteriliyor (yalnız bu oturumda)
 
 function sohbetAc(id,panelId,secenek){
 
 sohbetKapat();
 sohbetSecenek=secenek||null;
+sohbetMesajlari={};
 
 let panel=document.getElementById(panelId||"challengeDetailSidePanel");
 // Öbür ekranda kalan sohbet kutusu temizlenir: sayfada hep tek sohbet kutusu olur (mesajlar başka ekrandaki kutuya yazılmaz)
@@ -1345,6 +1351,7 @@ gozcu.disconnect();
 });
 gozcu.observe(kutu);
 }
+basiliTut(kutu);
 
 sohbetOyunu=id;
 if(!panelId && duelloKaydi(id))duelloSohbetBaglan(id);
@@ -1353,14 +1360,13 @@ else sohbetBaglan(id);
 }
 
 /* ---------- Düello sohbeti ----------
-   Bağlantı yalnız sohbet ekranı açıkken kurulur. Telefon son 100 mesajı saklar; bağlanınca yalnız yenileri ister.
-   Bağlantının ilk mesajı düellonun güncel ayrıntısını da getirir. */
+   Bağlantı yalnız sohbet ekranı açıkken kurulur. Telefon son 100 mesajı saklar (açılınca hemen görünür); bağlanınca sunucu
+   görebildiği son 100 mesajın tamamını gönderir, telefondaki kayıt bununla değişir (arada silinen, çevrilen ya da engellenen
+   mesajlar da düzelir). */
 function duelloSohbetBaglan(id){
 
 let b=null;
-let kayitli=duelloOku("Mesaj")[id]||[];
-sohbetCiz(kayitli);
-let son=kayitli.length ? kayitli[kayitli.length-1].n : 0;
+sohbetCiz(duelloOku("Mesaj")[id]||[]);
 
 oyunaBaglan(id,function(v){
 
@@ -1371,20 +1377,18 @@ duelloAyrintisiKoy(v.oyun);
 let e=duelloKaydi(id);
 if(e && acikAyrinti===id)ayrintiCiz(duelloD(e));
 }
-duelloMesajlariEkle(id,v.mesajlar);
+duelloMesajlari(id,function(){ return v.mesajlar; });
 }
 else if(v.t==="mesaj"){
-duelloMesajlariEkle(id,[v.mesaj]);
+duelloMesajlari(id,function(l){ return l.length && v.mesaj.n<=l[l.length-1].n ? l : l.concat([v.mesaj]); });
 }
-else if(v.t==="hata"){
-showTopNotification(hataMetni({kod:v.hata}));
-}
+else sohbetOlayi(v,function(degistir){ duelloMesajlari(id,degistir); });
 
 },function(){
 if(!b || duelloSohbeti!==b)return;
 duelloSohbeti=null;
 if(document.visibilityState==="visible")sohbetYenidenDene=setTimeout(sohbetiYenile,3000);
-},"duello="+encodeURIComponent(id)+"&son="+son).then(function(x){
+},"duello="+encodeURIComponent(id)).then(function(x){
 if(sohbetOyunu!==id){ x.kapat(); return; }
 b=x;
 duelloSohbeti=x;
@@ -1395,12 +1399,11 @@ if(kutu)kutu.innerHTML="<p style=\"color:#7b8fae;font-size:0.85em;\">"+hataMetni
 
 }
 
-function duelloMesajlariEkle(id,yeni){
+/* Telefondaki düello mesajları değişir (son 100), ekran yeniden çizilir */
+function duelloMesajlari(id,degistir){
 
 let m=duelloOku("Mesaj");
-let l=m[id]||[];
-yeni.forEach(function(x){ if(!l.length || x.n>l[l.length-1].n)l.push(x); });
-if(l.length>100)l=l.slice(-100);
+let l=degistir(m[id]||[]).slice(-100);
 m[id]=l;
 duelloYaz("Mesaj",m);
 sohbetCiz(l);
@@ -1412,28 +1415,36 @@ oyunListeleriniCiz();
 
 }
 
+function sohbetBos(){
+return "<p class=\"sohbet-bos\" style=\"color:#7b8fae;font-size:0.85em;\">"+(sohbetSecenek ? sohbetSecenek.bos : sohbetRenkli ? "Henüz mesaj yok." : "Henüz mesaj yok, ilk mesajı sen yaz.")+"</p>";
+}
+
 function sohbetCiz(l){
 let kutu=document.getElementById("sohbetMesajlar");
 if(!kutu)return;
-kutu.innerHTML=l.length ? l.map(mesajHtml).join("") : "<p class=\"sohbet-bos\" style=\"color:#7b8fae;font-size:0.85em;\">Henüz mesaj yok, ilk mesajı sen yaz.</p>";
-kutu.scrollTop=kutu.scrollHeight;
+// En alttaysa en alta gider; yukarıdaki mesajları okurken (silme, çeviri) yeri değişmez
+let altta=kutu.scrollHeight-kutu.scrollTop-kutu.clientHeight<5;
+let yer=kutu.scrollTop;
+sohbetMesajlari={};
+kutu.innerHTML=l.length ? l.map(mesajHtml).join("") : sohbetBos();
+kutu.scrollTop=altta ? kutu.scrollHeight : yer;
 }
 
-/* Sunucu her bağlantıda mesaj geçmişinin tamamını gönderir; yeniden bağlanınca arada gelenler de görünür */
+/* Turnuva ve yorum sohbeti: sunucu her bağlantıda görebildiği son mesajları gönderir; yeniden bağlanınca arada gelenler de görünür */
 function sohbetBaglan(id){
 
 let b=null;
+let liste=[];
+let ciz=function(l){ liste=l; sohbetCiz(l); };
 
 oyunaBaglan(id,function(v){
 
 let kutu=document.getElementById("sohbetMesajlar");
 if(!kutu)return;
 
-if(v.t==="gecmis"){
-kutu.innerHTML=v.mesajlar.length ? v.mesajlar.map(mesajHtml).join("") : "<p class=\"sohbet-bos\" style=\"color:#7b8fae;font-size:0.85em;\">"+(sohbetSecenek ? sohbetSecenek.bos : sohbetRenkli ? "Henüz mesaj yok." : "Henüz mesaj yok, ilk mesajı sen yaz.")+"</p>";
-kutu.scrollTop=kutu.scrollHeight;
-}
+if(v.t==="gecmis")ciz(v.mesajlar);
 else if(v.t==="mesaj"){
+liste.push(v.mesaj);
 let bos=kutu.querySelector(".sohbet-bos");
 if(bos)bos.remove();
 kutu.insertAdjacentHTML("beforeend",mesajHtml(v.mesaj));
@@ -1443,9 +1454,7 @@ if(sohbetSecenek)sohbetSecenek.yeni();
 else if(v.t==="degisti" && acikKisiselTurnuva===id){
 oyunAyrintisi(id).then(function(d){ if(acikKisiselTurnuva===id)kisiselTurnuvaCiz(d); });
 }
-else if(v.t==="hata"){
-showTopNotification(hataMetni({kod:v.hata}));
-}
+else sohbetOlayi(v,function(degistir){ ciz(degistir(liste)); });
 
 },function(){
 // Bağlantı koptu: ekran açıksa 3 saniye sonra, arka plandaysa öne gelince yeniden kurulur
@@ -1461,6 +1470,35 @@ let kutu=document.getElementById("sohbetMesajlar");
 if(kutu)kutu.innerHTML="<p style=\"color:#7b8fae;font-size:0.85em;\">"+hataMetni(e)+"</p>";
 });
 
+}
+
+/* Bütün sohbetlerde: silinen, gizlenen (engel, şikâyet) ve çevrilen mesajlar; mesaj hataları.
+   degistir(f): sohbetin mesaj listesi f ile değişir ve yeniden çizilir */
+function sohbetOlayi(v,degistir){
+let cikar=function(nler){ degistir(function(l){ return l.filter(function(m){ return nler.indexOf(m.n)<0; }); }); };
+if(v.t==="sil")cikar([v.n]);
+else if(v.t==="gizle")cikar(v.nler);
+else if(v.t==="sikayet-tamam"){
+cikar([v.n]);
+showTopNotification("Şikâyetin iletildi");
+}
+else if(v.t==="ceviri")degistir(function(l){ return l.map(function(m){ return m.n===v.mesaj.n ? Object.assign({},v.mesaj,{ben:m.ben}) : m; }); });
+else if(v.t==="hata"){
+// Gönderilemeyen mesaj yazma kutusuna geri konur (düzeltip yeniden gönderilebilir)
+if(v.hata==="kufur" || v.hata==="uzaklastirildi"){
+let kutu=document.getElementById("sohbetYazi");
+if(kutu && !kutu.value)kutu.value=sonGonderilen;
+}
+if(v.hata==="kufur")showTopNotification(v.tanimadik ? "Bu mesaj uygunsuz bir söz içeriyor. Tanımadığın oyunculara gönderilemez." : "Bu mesaj uygunsuz bir söz içeriyor, gönderilemez.");
+else if(v.hata==="uzaklastirildi")showTopNotification(v.bitis ? "Sohbetten uzaklaştırıldın ("+tarihKadar(v.bitis)+")" : "Sohbetten uzaklaştırıldın");
+else showTopNotification(hataMetni({kod:v.hata}));
+}
+}
+
+/* "5 Ocak'a kadar" */
+function tarihKadar(t){
+let g=new Date(t);
+return g.getDate()+" "+["Ocak'a","Şubat'a","Mart'a","Nisan'a","Mayıs'a","Haziran'a","Temmuz'a","Ağustos'a","Eylül'e","Ekim'e","Kasım'a","Aralık'a"][g.getMonth()]+" kadar";
 }
 
 /* Bağlantı yenilenir; arada rakip oynadıysa ayrıntı da yenilenir */
@@ -1528,122 +1566,79 @@ let sohbetRenkli=false;   // turnuvada her oyuncunun adı ayrı renkte
 
 function mesajHtml(m){
 
+sohbetMesajlari[m.n]=m;
 let saat=new Date(m.zaman);
 let zaman=("0"+saat.getHours()).slice(-2)+":"+("0"+saat.getMinutes()).slice(-2);
 let ad=m.ben ? currentUser.username : m.ad;
 let renk=sohbetRenkli ? getTournamentChatUserColor(ad) : (m.ben ? "#0088ff" : "#7b8fae");
 // Yorumlarda açık modda adlar koyu tonlarla (aynı sıradaki renk; açık zeminde okunsun)
 if(sohbetSecenek && sohbetSecenek.renkler && !document.body.classList.contains("dark-mode"))renk=sohbetSecenek.renkler[TOURNAMENT_CHAT_COLORS.indexOf(renk)];
-// Mesaj metni sayfaya yazı olarak eklenir (HTML olarak değil)
-let yazi=yaziOlarak;
-let metin=yazi(m.metin);
-
-// Düello sohbetinde rakibin dili okuyanınkinden farklıysa "Çevir"
-let alt="";
-let kaynak=(!m.ben && !sohbetRenkli && duelloKaydi(sohbetOyunu)) ? ceviriKaynakDili(sohbetOyunu,m) : null;
-if(kaynak && kaynak!==oyunDili()){
-let durum=ceviriDurumu[sohbetOyunu+"|"+m.n];
-let ceviri=(duelloOku("Ceviri")[sohbetOyunu]||{})[m.n+"|"+oyunDili()];
-if(durum==="bekliyor")alt="<button disabled>Çevriliyor…</button>";
-else if(ceviri && durum==="goster"){
-metin=yazi(ceviri);
-alt="<button onclick=\"ceviriGoster("+m.n+",false)\">Aslını göster</button>";
-}
-else if(ceviri && durum==="asil")alt="<button onclick=\"ceviriGoster("+m.n+",true)\">Çeviriyi göster</button>";
-else alt="<button onclick=\"ceviriIste("+m.n+")\">Çevir</button>"+(durum==="hata" ? "<span>Şu an çevrilemedi</span>" : "");
-// Yanında: mesajın aslını kopyala
-alt="<div class=\"sohbet-ceviri\">"+alt+"<button class=\"sohbet-kopyala\" onclick=\"sohbetKopyala("+m.n+",this)\" aria-label=\"Kopyala\"><i class=\"fa-solid fa-copy\"></i></button></div>";
-}
+// Mesaj metni sayfaya yazı olarak eklenir (HTML olarak değil). Çevrilmişse okuyanın dilindeki metin; altında aslı / çevirisi
+let asli=m.asil && asliGoster[sohbetOyunu+"|"+m.n];
+let metin=yaziOlarak(asli ? m.asil : m.metin);
+let alt=m.asil ? "<div class=\"sohbet-ceviri\"><button onclick=\"sohbetAsli("+m.n+")\">"+(asli ? "Çeviriyi göster" : "Aslını göster")+"</button></div>" : "";
 
 return "<div class=\"td-chat-msg"+(sohbetSecenek && m.ben ? " ben" : "")+"\" data-n=\""+m.n+"\"><div><span class=\"td-chat-user\" style=\"color:"+renk+";\">"+ad+(sohbetSecenek ? "" : ":")+"</span><span class=\"td-chat-text\">"+metin+"</span>"+alt+"</div><span class=\"td-chat-time\">"+zaman+"</span></div>";
 
 }
 
-/* ---------- Düello sohbeti çevirisi ----------
-   Mesajın dili, gönderenin mesajı yazdığı andaki oyun dili (mesajla birlikte saklanır; bu bilgisi olmayan eski mesajlarda
-   rakibin şu anki oyun dili), hedef okuyanın oyun dili. Çeviri sunucuda (Workers AI, Gemma 4) yapılır ve
-   telefonda düello numarasıyla saklanır: aynı mesaj aynı dile ikinci kez istenmez, kayıttan gelir.
-   Hangi mesajda çevirinin ya da aslının gösterildiği, beklendiği, başarısız olduğu yalnız bu oturumda tutulur. */
-let ceviriDurumu={};   // "düello|mesaj no" → "goster" | "asil" | "bekliyor" | "hata"
-
-function ceviriKaynakDili(id,m){
-if(m.dil)return m.dil;
-let e=duelloKaydi(id), g=duelloAyrintisi(id);
-return (g && g.rakipDil) || (e && e.rakip && e.rakip.dil) || null;
+/* Çevrilmiş mesajda aslı / çevirisi: yalnız o mesaj yeniden çizilir (kaydırma değişmez) */
+function sohbetAsli(n){
+let anahtar=sohbetOyunu+"|"+n;
+asliGoster[anahtar]=!asliGoster[anahtar];
+let el=document.querySelector("#sohbetMesajlar [data-n=\""+n+"\"]");
+if(el && sohbetMesajlari[n])el.outerHTML=mesajHtml(sohbetMesajlari[n]);
 }
 
-function ceviriIste(n){
-let id=sohbetOyunu, hedef=oyunDili(), anahtar=id+"|"+n;
-if(ceviriDurumu[anahtar]==="bekliyor")return;
-if((duelloOku("Ceviri")[id]||{})[n+"|"+hedef]){
-ceviriDurumu[anahtar]="goster";
-ceviriMesajiCiz(id,n);
-return;
-}
-let m=(duelloOku("Mesaj")[id]||[]).find(function(x){ return x.n===n; });
-if(!m)return;
-ceviriDurumu[anahtar]="bekliyor";
-ceviriMesajiCiz(id,n);
-// 5 saniyede gelmezse istek bırakılıp bir kez yeniden denenir; o da gelmezse "Şu an çevrilemedi"
-let govde={metin:m.metin,kaynak:ceviriKaynakDili(id,m),hedef:hedef};
-sunucu("cevir",govde,false,5000).catch(function(e){
-if(e.kod!=="zaman-asimi")throw e;
-return sunucu("cevir",govde,false,5000);
-}).then(function(v){
-let ceviri=v.ceviri;
-let k=duelloOku("Ceviri");
-if(!k[id])k[id]={};
-k[id][n+"|"+hedef]=ceviri;
-duelloYaz("Ceviri",k);
-ceviriDurumu[anahtar]="goster";
-}).catch(function(){
-ceviriDurumu[anahtar]="hata";
-}).then(function(){
-ceviriMesajiCiz(id,n);
+/* ---------- Mesaj menüsü (basılı tutunca; bilgisayarda sağ tık) ---------- */
+function basiliTut(kutu){
+let zaman=null;
+let birak=function(){ clearTimeout(zaman); };
+kutu.addEventListener("pointerdown",function(e){
+let el=e.target.closest(".td-chat-msg");
+if(!el || e.target.closest("button"))return;
+zaman=setTimeout(function(){ mesajMenusu(Number(el.dataset.n)); },500);
+});
+["pointerup","pointercancel","pointerleave","scroll"].forEach(function(o){ kutu.addEventListener(o,birak); });
+kutu.addEventListener("contextmenu",function(e){
+let el=e.target.closest(".td-chat-msg");
+if(!el)return;
+e.preventDefault();
+birak();
+mesajMenusu(Number(el.dataset.n));
 });
 }
 
-/* Mesajın aslı panoya kopyalanır; simge kısa süre onay işaretine döner */
-function sohbetKopyala(n,dugme){
-let m=(duelloOku("Mesaj")[sohbetOyunu]||[]).find(function(x){ return x.n===n; });
-if(!m)return;
-let simge=dugme.querySelector("i");
-function tamam(){
-simge.className="fa-solid fa-check";
-setTimeout(function(){ simge.className="fa-solid fa-copy"; },1500);
-}
-function eskiYol(){
-let alan=document.createElement("textarea");
-alan.value=m.metin;
-document.body.appendChild(alan);
-alan.select();
-document.execCommand("copy");
-alan.remove();
-tamam();
-}
-if(navigator.clipboard && navigator.clipboard.writeText)navigator.clipboard.writeText(m.metin).then(tamam,eskiYol);
-else eskiYol();
+function mesajMenusu(n){
+let m=sohbetMesajlari[n];
+if(!m || !duelloSohbeti)return;
+let b=duelloSohbeti;
+let gonder=function(v){ if(duelloSohbeti===b)b.gonder(v); };
+let kopyala=["Kopyala",function(){ panoyaKopyala(asliGoster[sohbetOyunu+"|"+n] && m.asil ? m.asil : m.metin); }];
+if(m.ben)kucukMenu(null,[kopyala,["Sil",function(){ if(confirm("Mesajın silinsin mi?"))gonder({t:"sil",n:n}); }]]);
+else kucukMenu(null,[kopyala,
+["Şikâyet et",function(){ sikayetNedeni(function(neden){ gonder({t:"sikayet",n:n,neden:neden}); }); }],
+["Engelle",function(){ if(confirm(m.ad+" engellensin mi? Mesajlarını artık görmezsin."))gonder({t:"engelle",n:n}); }]]);
 }
 
-function ceviriGoster(n,goster){
-ceviriDurumu[sohbetOyunu+"|"+n]=goster ? "goster" : "asil";
-ceviriMesajiCiz(sohbetOyunu,n);
-}
-
-/* Yalnız o mesaj yeniden çizilir (sohbetin kaydırması değişmez) */
-function ceviriMesajiCiz(id,n){
-if(sohbetOyunu!==id)return;
-let el=document.querySelector("#sohbetMesajlar [data-n=\""+n+"\"]");
-let m=(duelloOku("Mesaj")[id]||[]).find(function(x){ return x.n===n; });
-if(el && m)el.outerHTML=mesajHtml(m);
-}
-
+/* Mesaj gönderilmeden önce sohbet kuralları bir kez onaylanır */
+let sonGonderilen="";
 function sohbetGonder(){
 
 let kutu=document.getElementById("sohbetYazi");
 let metin=kutu.value.trim();
 if(!metin || !duelloSohbeti)return;
+let gonder=function(){
+if(!duelloSohbeti)return;
+sonGonderilen=metin;
 duelloSohbeti.gonder({t:"mesaj",metin:metin});
-kutu.value="";
+if(kutu.value.trim()===metin)kutu.value="";
+};
+if(localStorage.getItem("konfetiSohbetKurallari"))return gonder();
+kucukMenu("Sohbet kuralları: Küfür, hakaret, tehdit, cinsel içerik ve reklam yasaktır. Kurallara uymayan mesajlar silinir, yazan sohbetten uzaklaştırılır.",
+[["Vazgeç",function(){}],["Kabul ediyorum",function(){
+try{ localStorage.setItem("konfetiSohbetKurallari","1"); }catch(e){}
+gonder();
+}]]);
 
 }

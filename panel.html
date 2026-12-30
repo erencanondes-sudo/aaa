@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Gizli Tablo resimleri</title>
-<!-- Gizli Tablo günlük resimlerinin yönetim sayfası. Oyundan bağlantı yok, APK'ya girmez, sw.js ara belleğe almaz.
-     Giriş oyunun Firebase hesabıyla (oyunda giriş yapılmışsa aynı tarayıcıda sormaz); işlemleri sunucu yalnız yöneticiye açar. -->
+<title>Yönetim paneli</title>
+<!-- Yönetim paneli: menü (KARTLAR), Gizli Tablo günlük resimleri, şikâyetler, uzaklaştırılanlar. Oyundan bağlantı yok, APK'ya girmez,
+     sw.js ara belleğe almaz. Giriş oyunun Firebase hesabıyla (oyunda giriş yapılmışsa aynı tarayıcıda sormaz); işlemleri sunucu yalnız
+     yöneticiye açar. Sayfa adreste (#tablo, #sikayetler, #uzaklar): geri tuşu menüye döner, yenileyince aynı sayfa açılır. -->
 <style>
 @font-face{font-family:'Nunito';font-weight:800;font-display:swap;src:url(fonts/nunito-800.woff2) format('woff2');}
 html{font-size:clamp(.8rem,3.4vw,1rem);}
@@ -49,13 +50,26 @@ dialog::backdrop{background:#0f172a8c;}
 #diller button{padding:.35em .55em;font-size:.8em;background:#94a3b8;box-shadow:0 .12em 0 #64748b;}
 #diller button.eksik{background:#e74c3c;box-shadow:0 .12em 0 #b83325;}
 #diller button.secili{background:#0088ff;box-shadow:0 .12em 0 #0066c2;}
+.menu{display:grid;grid-template-columns:repeat(2,1fr);gap:.8em;}
+@media (min-width:700px){.menu{grid-template-columns:repeat(3,1fr);}}
+.menu a{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:.4em;padding:1.2em 1em;border-radius:.9em;background:#fff;box-shadow:0 .1em .4em #203a661a;color:#203567;text-decoration:none;min-height:6.5em;}
+.menu a i{font-style:normal;font-size:1.8em;}
+.menu a span{font-size:.8em;color:#64748b;}
+.menu a span.az{color:#e74c3c;}
+.menu a .rozet{position:absolute;right:.8em;top:.8em;min-width:1.4em;padding:.15em .45em;box-sizing:border-box;border-radius:9em;background:#e74c3c;color:#fff;font-size:.8em;text-align:center;}
+.geri{display:inline-block;margin:0 0 .8em;color:#0088ff;text-decoration:none;font-size:.9em;}
+.liste{display:flex;flex-direction:column;gap:.7em;}
+.liste .gri{color:#64748b;font-size:.85em;font-weight:700;}
+.liste p{margin:.5em 0;font-weight:700;}
+.etiket2{padding:.1em .5em;border-radius:.4em;background:#e74c3c;color:#fff;font-size:.75em;}
 .alt{justify-content:flex-end;margin-top:1em;}
 .alt .kapat{margin-right:auto;}
 </style>
 </head>
 <body>
 <main>
-<h1>Gizli Tablo resimleri</h1>
+<a class="geri" href="#" hidden>‹ Menü</a>
+<h1 id="baslik">Yönetim paneli</h1>
 
 <form id="giris" class="kutu" hidden>
 <label for="eposta">E-posta</label><input id="eposta" type="email" autocomplete="username">
@@ -67,6 +81,10 @@ dialog::backdrop{background:#0f172a8c;}
 <p style="margin-top:0">Bu hesap yönetici değil</p>
 <div class="satir"><code id="uid"></code><button id="kopyala" class="gri">Kopyala</button></div>
 </div>
+
+<div id="menu" class="menu" hidden></div>
+<div id="sikayetSayfasi" class="liste" hidden></div>
+<div id="uzakSayfasi" class="liste" hidden></div>
 
 <div id="yonetim" hidden>
 <div class="kutu">
@@ -162,13 +180,17 @@ return !!k && (k.ad!==r.ad || k.hikaye!==r.hikaye);
 }
 
 /* ---------- Izgaralar ---------- */
-function ciz(){
+// Bugünden başlayarak aralıksız yayında olan gün sayısı ve taslak sayısı
+function hazirlik(){
 let hazir=0;
 while((gundeki(gunEkle(bugun,hazir))||{}).durum==="yayinda")hazir++;
-$("sayac").textContent=hazir+" gün hazır";
-$("sayac").classList.toggle("az",hazir<7);
-let taslak=resimler.filter(function(r){ return r.durum==="taslak"; }).length;
-$("taslakSayisi").textContent=taslak ? taslak+" taslak" : "";
+return {hazir:hazir,taslak:resimler.filter(function(r){ return r.durum==="taslak"; }).length};
+}
+function ciz(){
+let h=hazirlik();
+$("sayac").textContent=h.hazir+" gün hazır";
+$("sayac").classList.toggle("az",h.hazir<7);
+$("taslakSayisi").textContent=h.taslak ? h.taslak+" taslak" : "";
 
 let son=resimler.length ? resimler[resimler.length-1].gun : bugun;
 let ileri=[];
@@ -392,13 +414,104 @@ $("girisHata").textContent="";
 auth.signInWithEmailAndPassword($("eposta").value.trim(),$("sifre").value).catch(function(){ $("girisHata").textContent="Giriş olmadı"; });
 };
 $("kopyala").onclick=function(){ navigator.clipboard.writeText($("uid").textContent); };
+/* ---------- Menü ve sayfalar ----------
+   Yeni kart: KARTLAR'a {sayfa, ikon, ad, durum: [yazı, kırmızı mı] ya da rozet: sayı} ve SAYFALAR'a {baslik, kutu, ciz} eklenir. */
+let sikayetler=[], uzaklar=[], yonetici=false;
+const KARTLAR=[
+{sayfa:"tablo",ikon:"🖼️",ad:"Gizli Tablo",durum:function(){ let h=hazirlik(); return [h.hazir+" gün hazır"+(h.taslak ? ", "+h.taslak+" taslak" : ""),h.hazir<7]; }},
+{sayfa:"sikayetler",ikon:"🚩",ad:"Şikâyetler",durum:function(){ return [sikayetler.length ? sikayetler.length+" bekliyor" : "Bekleyen yok"]; },rozet:function(){ return sikayetler.length; }},
+{sayfa:"uzaklar",ikon:"⛔",ad:"Uzaklaştırılanlar",durum:function(){ return [uzaklar.length+" kişi"]; }}
+];
+const SAYFALAR={
+"":{baslik:"Yönetim paneli",kutu:"menu",ciz:menuCiz},
+tablo:{baslik:"Gizli Tablo resimleri",kutu:"yonetim",ciz:yenile},
+sikayetler:{baslik:"Şikâyetler",kutu:"sikayetSayfasi",ciz:sikayetleriCiz},
+uzaklar:{baslik:"Uzaklaştırılanlar",kutu:"uzakSayfasi",ciz:uzaklariCiz}
+};
+async function sayfaGoster(){
+if(!yonetici)return;
+let s=SAYFALAR[location.hash.slice(1)]||SAYFALAR[""];
+Object.values(SAYFALAR).forEach(function(x){ $(x.kutu).hidden=x!==s; });
+$("baslik").textContent=s.baslik;
+document.querySelector(".geri").hidden=s===SAYFALAR[""];
+try{ await s.ciz(); }catch(e){ alert("Olmadı: "+e.message); }
+}
+addEventListener("hashchange",sayfaGoster);
+
+async function menuCiz(){
+let l=await Promise.all([api("gunluk/liste"),api("yonetim/sikayetler"),api("yonetim/uzaklar")]);
+bugun=l[0].bugun;
+resimler=l[0].resimler;
+sikayetler=l[1].sikayetler;
+uzaklar=l[2].uzaklar;
+$("menu").replaceChildren.apply($("menu"),KARTLAR.map(function(k){
+let a=document.createElement("a"), d=k.durum();
+a.href="#"+k.sayfa;
+a.innerHTML="<i></i><b></b><span></span>";
+a.querySelector("i").textContent=k.ikon;
+a.querySelector("b").textContent=k.ad;
+a.querySelector("span").textContent=d[0];
+a.querySelector("span").classList.toggle("az",!!d[1]);
+if(k.rozet && k.rozet())a.insertAdjacentHTML("beforeend","<em class=\"rozet\">"+k.rozet()+"</em>");
+return a;
+}));
+}
+
+const NEDEN_ADLARI={kufur:"Küfür ya da hakaret",cinsel:"Cinsel içerik",tehdit:"Tehdit ya da taciz",reklam:"Reklam",ad:"Uygunsuz ad ya da resim"};
+const tarihYazi=function(t){ let g=new Date(t); return g.getDate()+" "+AYLAR[g.getMonth()]+" "+g.getFullYear(); };
+function satir(sinif,yazi){ let e=document.createElement("div"); if(sinif)e.className=sinif; if(yazi!=null)e.textContent=yazi; return e; }
+function dugme(yazi,sinif,f){ let b=document.createElement("button"); b.textContent=yazi; if(sinif)b.className=sinif; b.onclick=f; return b; }
+
+/* Şikâyetler: aynı mesajın şikâyetleri tek satırda, en çok şikâyet edilen üstte */
+async function sikayetleriCiz(){
+sikayetler=(await api("yonetim/sikayetler")).sikayetler;
+let kutu=$("sikayetSayfasi");
+if(!sikayetler.length)return kutu.replaceChildren(satir("kutu gri","Bekleyen şikâyet yok."));
+kutu.replaceChildren.apply(kutu,sikayetler.map(function(g){
+let k=satir("kutu"), ust=satir("satir");
+ust.append(Object.assign(document.createElement("b"),{textContent:g.ad}),satir("gri",g.nerede+" · "+tarihYazi(g.tarih)));
+if(g.gizli)ust.append(Object.assign(document.createElement("span"),{className:"etiket2",textContent:"Gizlendi"}));
+let metin=document.createElement("p");
+metin.textContent=g.n!=null ? "“"+g.metin+"”" : "Profil şikâyeti";
+let nedenler=satir("gri",Object.keys(g.nedenler).map(function(n){ return (NEDEN_ADLARI[n]||n)+(g.nedenler[n]>1 ? " ×"+g.nedenler[n] : ""); }).join(", ")+" — "+g.kisi+" kişi");
+let islem=function(i){ return async function(){ await api("yonetim/sikayet",{anahtar:g.anahtar,islem:i}); sikayetleriCiz(); }; };
+let alt=satir("satir"), sureler=satir("satir");
+sureler.hidden=true;
+[["1 gün",1],["7 gün",7],["30 gün",30],["Süresiz",0]].forEach(function(s){
+sureler.append(dugme(s[0],"gri",async function(){ await api("yonetim/uzaklastir",{uid:g.uid,gun:s[1]}); sureler.hidden=true; alert(g.ad+" uzaklaştırıldı"); }));
+});
+if(g.n!=null)alt.append(dugme("Mesajı sil","kirmizi",islem("sil")));
+alt.append(dugme("Sorun yok","yesil",islem("tamam")),dugme("Uzaklaştır","gri",function(){ sureler.hidden=!sureler.hidden; }));
+alt.style.marginTop=sureler.style.marginTop=".6em";
+k.append(ust,metin,nedenler,alt,sureler);
+return k;
+}));
+}
+
+/* Uzaklaştırılanlar: ad, ne zamana kadar, "Kaldır" */
+async function uzaklariCiz(){
+uzaklar=(await api("yonetim/uzaklar")).uzaklar;
+let kutu=$("uzakSayfasi");
+if(!uzaklar.length)return kutu.replaceChildren(satir("kutu gri","Uzaklaştırılan kimse yok."));
+kutu.replaceChildren.apply(kutu,uzaklar.map(function(u){
+let k=satir("kutu satir");
+k.append(Object.assign(document.createElement("b"),{textContent:u.ad}),satir("gri",u.bitis ? tarihYazi(u.bitis)+" tarihine kadar" : "Süresiz"),
+dugme("Kaldır","gri",async function(){ await api("yonetim/uzakKaldir",{uid:u.uid}); uzaklariCiz(); }));
+k.lastChild.style.marginLeft="auto";
+return k;
+}));
+}
+
 auth.onAuthStateChanged(async function(u){
 $("giris").hidden=!!u;
-$("degil").hidden=$("yonetim").hidden=true;
+$("degil").hidden=true;
+yonetici=false;
+Object.values(SAYFALAR).forEach(function(x){ $(x.kutu).hidden=true; });
 if(!u)return;
 try{
-await yenile();
-$("yonetim").hidden=false;
+await api("yonetim/uzaklar");
+yonetici=true;
+sayfaGoster();
 }catch(e){
 if(e.durum!==403){ alert("Olmadı: "+e.message); return; }
 $("uid").textContent=u.uid;

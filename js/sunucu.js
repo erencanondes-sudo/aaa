@@ -102,6 +102,8 @@ const HATA_METINLERI={
 "format-gecersiz":"Geçersiz oyun biçimi.",
 "zaten-bekliyor":"Zaten bekleyen bir rastgele eşleşme isteğin var.",
 "sikayet-siniri":"Bugün daha fazla şikâyet gönderemezsin.",
+"mesaj-yok":"Bu mesaj artık yok.",
+"neden-gecersiz":"Şikâyet nedeni geçersiz.",
 "profil-yok":"Profil bulunamadı.",
 "tur-durdu":"Bu oyun duraklatıldı, Oyunlarım'dan devam edebilirsin.",
 "oyun-bitmedi":"Süren bir düello silinemez.",
@@ -305,10 +307,6 @@ if(!ayrinti[id] || ayrinti[id].surum<=g.surum)ayrinti[id]=g;
 });
 Object.keys(ayrinti).forEach(function(id){ if(!listedeD[id])delete ayrinti[id]; });
 duelloYaz("Ayrinti",ayrinti);
-// Listede olmayan düelloların sohbet çevirileri de telefondan silinir
-let ceviri=duelloOku("Ceviri");
-Object.keys(ceviri).forEach(function(id){ if(!listedeD[id])delete ceviri[id]; });
-duelloYaz("Ceviri",ceviri);
 delete v.duelloAyrinti;
 
 v.oyunlar=h.oyunlar;

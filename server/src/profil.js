@@ -1,6 +1,7 @@
 /* Profil işlemleri */
 
 import { Hata, GUN, kullaniciAdiDuzelt, kullaniciAdiCevir, cift, kullaniciBul, dilDuzelt } from "./ortak.js";
+import { NEDENLER, sikayetSiniri } from "./sohbet.js";
 
 const AVATAR_SAYISI = 97;
 
@@ -110,13 +111,14 @@ export async function kullaniciGetir({ env, uid, govde }) {
 }
 
 /* Şikâyet: günde en fazla 20 */
+/* Profilden (mesajsız) şikâyet: nedeni sohbet şikâyetiyle aynı listeden, günlük sınır ortak */
 export async function sikayet({ env, uid, govde, simdi }) {
   const hedef = await kullaniciBul(env, govde.username);
   if (!hedef || hedef.uid === uid) throw new Hata("kullanici-yok", 404);
-  const s = await env.DB.prepare("SELECT COUNT(*) AS n FROM reports WHERE reporter = ? AND created_at > ?").bind(uid, simdi - GUN).first();
-  if (s.n >= 20) throw new Hata("sikayet-siniri", 429);
-  await env.DB.prepare("INSERT INTO reports (reporter, target, game_id, reason, created_at) VALUES (?, ?, ?, ?, ?)")
-    .bind(uid, hedef.uid, govde.oyunId || null, String(govde.sebep || "").slice(0, 200), simdi).run();
+  if (!NEDENLER.includes(govde.neden)) throw new Hata("neden-gecersiz");
+  if (await sikayetSiniri(env, uid, simdi)) throw new Hata("sikayet-siniri", 429);
+  await env.DB.prepare("INSERT INTO reports (reporter, target, game_id, reason, created_at) VALUES (?, ?, 'profil', ?, ?)")
+    .bind(uid, hedef.uid, JSON.stringify({ neden: govde.neden }), simdi).run();
 }
 
 /* Hesap silme: oyuncunun oyunlarına haber verilir (bekleyen davetler düşer), sonra profil, arkadaşlar,

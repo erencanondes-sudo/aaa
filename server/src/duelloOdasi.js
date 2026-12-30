@@ -8,9 +8,10 @@
    Düello bitince 3 ay sonrasına tek alarm kurulur, oda kendini siler. Başka alarm yoktur. */
 
 import { DurableObject } from "cloudflare:workers";
-import { GUN } from "./ortak.js";
+import { GUN, cift } from "./ortak.js";
 import { bildirimGonder } from "./bildirim.js";
 import { yeniTohum, TUR_SURESI, KALAN_SANIYE_PUANI } from "../../shared/oyun.js";
+import { GORUNEN_MESAJ, baglantiKur, gorebilir, disMesaj, metinDuzelt, yazilabilir, yayinla, ceviriBaslat, sohbetIslemi, sohbetYonet } from "./sohbet.js";
 
 export const BILGISAYAR = "bilgisayar";
 const BILGISAYAR_PUANI = 1000;   // bilgisayarın her oyundaki puanı (şimdilik sabit)
@@ -25,9 +26,7 @@ export const FORMATLAR = {
 export const DAVET_SURESI = 7 * GUN;
 export const TURKIYE = 3 * 3600000;
 const SAKLAMA = 90 * GUN;
-const GORUNEN_MESAJ = 100;
 const EN_FAZLA_MESAJ = 1000;     // düello başına mesaj sınırı (dolunca yeni mesaj kabul edilmez)
-export const EN_UZUN_MESAJ = 100;   // sohbet çevirisi de bu sınırı kullanır
 const MESAJ_PENCERESI = 10000;   // 10 saniyede en fazla 5 mesaj
 const MESAJ_SINIRI = 5;
 const PAY = 5000;                // ağ gecikmesi için süre payı
@@ -439,10 +438,10 @@ export class DuelloOdasi extends DurableObject {
     this.son = undefined;
   }
 
-  /* ---------- Sohbet (yalnız sohbet ekranı açıkken bağlantı kurulur) ---------- */
-
-  /* Başlıklar: x-uid, x-ad, x-id, x-engelli; oda henüz oyuncuları bilmiyorsa x-rakip (Worker kullanıcı odasından getirir).
-     Adresteki "son": telefonun elindeki son mesajın numarası; yalnız sonrakiler gönderilir. */
+  /* ---------- Sohbet (yalnız sohbet ekranı açıkken bağlantı kurulur; ortak kurallar sohbet.js) ----------
+     Başlıklar: sohbet.js sohbetBasliklari ve x-id; oda henüz oyuncuları bilmiyorsa x-rakip (Worker kullanıcı odasından getirir).
+     İki oyuncu arkadaşsa (bağlanırken bakılır) küfür süzgeci ve uzaklaştırma bu sohbette uygulanmaz. Bağlanınca görebildiği son 100 mesajın tamamı gider (telefon kendi kaydını bununla değiştirir: arada silinen,
+     çevrilen ya da engellenen mesajlar da düzelir). Şikâyetle gizlenmez; mesaj rakibin dili farklıysa onun diline çevrilir. */
   async fetch(istek) {
     await this.yukle();
     const uid = istek.headers.get("x-uid");
@@ -458,23 +457,30 @@ export class DuelloOdasi extends DurableObject {
     }
     if (!uyeler.includes(uid)) return new Response("oyun-yok", { status: 404 });
 
-    const son = Number(new URL(istek.url).searchParams.get("son")) || 0;
-    const engelli = JSON.parse(istek.headers.get("x-engelli") || "[]");
-    const [telefon, oda] = Object.values(new WebSocketPair());
-    this.ctx.acceptWebSocket(oda);
-    // dil: gönderenin oyun dili (bağlanırken); mesajla birlikte saklanır, sohbet çevirisinde mesajın dili olur
-    oda.serializeAttachment({ uid, ad: decodeURIComponent(istek.headers.get("x-ad") || ""), id: istek.headers.get("x-id"), uyeler, engelli, dil: istek.headers.get("x-dil") || null });
-    const mesajlar = (await this.sonMesajlar(GORUNEN_MESAJ)).filter((x) => x.n > son && !engelli.includes(x.u));
+    const rakip = uyeler.find((u) => u !== uid);
+    const [a, b] = cift(uid, rakip);
+    const arkadas = rakip !== BILGISAYAR && !!(await this.env.DB.prepare("SELECT 1 FROM friends WHERE a = ? AND b = ? AND status = 'arkadas'").bind(a, b).first());
+    const { telefon, oda, kim } = baglantiKur(this.ctx, istek, { id: istek.headers.get("x-id"), uyeler, arkadas });
     oda.send(JSON.stringify({
       t: "durum",
       oyun: this.o ? this.gorunum(uid, Date.now()) : null,
-      mesajlar: mesajlar.map((x) => this.disMesaj(x, uid)),
+      mesajlar: (await this.sonKayitlar()).filter((x) => gorebilir(kim, x)).map((x) => disMesaj(x, uid, kim.dil)),
     }));
     return new Response(null, { status: 101, webSocket: telefon });
   }
 
-  disMesaj(x, bakan) {
-    return { n: x.n, ben: x.u === bakan, ad: x.a, metin: x.t, zaman: x.z, dil: x.d };
+  sonKayitlar() {
+    return this.sonMesajlar(GORUNEN_MESAJ);
+  }
+  async mesajGetir(n) {
+    return (await this.ctx.storage.get(mesajAnahtari(n))) || null;
+  }
+  async mesajKaydet(x) {
+    await this.ctx.storage.put(mesajAnahtari(x.n), x);
+  }
+  async sohbetYonet(n, islem) {
+    await this.yukle();
+    await sohbetYonet(this, n, islem);
   }
 
   async webSocketMessage(ws, ham) {
@@ -483,12 +489,13 @@ export class DuelloOdasi extends DurableObject {
     const simdi = Date.now();
     let v;
     try { v = JSON.parse(ham); } catch (e) { return; }
-    if (v.t !== "mesaj") return;
+    if (v.t !== "mesaj") return sohbetIslemi(this, ws, kim, v, simdi);
 
-    const metin = String(v.metin || "").replace(/\s+/g, " ").trim();
-    if (!metin || [...metin].length > EN_UZUN_MESAJ) return ws.send(JSON.stringify({ t: "hata", hata: "mesaj-gecersiz" }));
+    const metin = metinDuzelt(v);
+    if (!metin) return ws.send(JSON.stringify({ t: "hata", hata: "mesaj-gecersiz" }));
     const zamanlar = (this.mesajZamanlari[kim.uid] || []).filter((z) => simdi - z < MESAJ_PENCERESI);
     if (zamanlar.length >= MESAJ_SINIRI) return ws.send(JSON.stringify({ t: "hata", hata: "cok-hizli" }));
+    if (!(await yazilabilir(this.env, ws, kim, metin, simdi))) return;
     zamanlar.push(simdi);
     this.mesajZamanlari[kim.uid] = zamanlar;
 
@@ -499,18 +506,15 @@ export class DuelloOdasi extends DurableObject {
     if (x.n === 1) x.uy = kim.uyeler;
     await this.ctx.storage.put(mesajAnahtari(x.n), x);
     this.son = x.n;
+    const baglilar = yayinla(this, x);
 
-    const baglilar = new Set();
-    for (const d of this.ctx.getWebSockets()) {
-      const a = d.deserializeAttachment();
-      baglilar.add(a.uid);
-      if (a.engelli.includes(kim.uid)) continue;
-      try { d.send(JSON.stringify({ t: "mesaj", mesaj: this.disMesaj(x, a.uid) })); } catch (e) {}
-    }
-
-    // Alıcı sohbetteyse mesajı zaten gördü: listesine yazılmaz, bildirim gitmez
     const alici = kim.uyeler.find((u) => u !== kim.uid);
-    if (!alici || alici === BILGISAYAR || baglilar.has(alici)) return;
+    if (!alici || alici === BILGISAYAR) return;
+    // Rakibin oyun dili farklıysa mesaj onun diline çevrilir
+    const r = await this.env.DB.prepare("SELECT game_lang FROM users WHERE uid = ?").bind(alici).first();
+    if (r && r.game_lang) ceviriBaslat(this, x, [r.game_lang]);
+    // Alıcı sohbetteyse mesajı zaten gördü: listesine yazılmaz, bildirim gitmez
+    if (baglilar.has(alici)) return;
     const engelledi = await this.env.DB.prepare("SELECT 1 FROM blocks WHERE uid = ? AND blocked_uid = ?").bind(alici, kim.uid).first();
     if (engelledi) return;
     try {

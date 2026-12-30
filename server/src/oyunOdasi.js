@@ -5,7 +5,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { GUN } from "./ortak.js";
 import { sozluk } from "./sozluk.js";
-import { mesajlariYukle, sohbeteBagla, mesajYaz } from "./sohbet.js";
+import { mesajlariYukle, sohbeteBagla, mesajYaz, sohbetIslemi, sohbetYonet } from "./sohbet.js";
 import {
   yeniTohum, acilisTahtasi, oyuncuTohumu, HarfSirasi, Tahta, ondenVeri, paket,
   TUR_SURESI, KALAN_SANIYE_PUANI,
@@ -558,7 +558,16 @@ export class OyunOdasi extends DurableObject {
     // Günlük ve haftalık turnuvanın sohbetini katılmayanlar da okuyabilir (yazamaz)
     if ((!o || o.status !== "katildi") && !(this.oyun && turnuvaMi(this.oyun.kind))) return new Response("oyun-yok", { status: 404 });
 
-    return sohbeteBagla(this.ctx, istek, this.mesajlar);
+    return sohbeteBagla(this, istek);
+  }
+
+  /* Sohbet (sohbet.js): şikâyetle gizlenir; kişisel turnuvada mesajlar 9 dile çevrilir (günlük ve haftalık turnuva tek dilli) */
+  get gizlenir() { return true; }
+  get cevrilir() { return !!this.oyun && this.oyun.kind === "turnuva"; }
+
+  async sohbetYonet(n, islem) {
+    await this.yukle();
+    await sohbetYonet(this, n, islem);
   }
 
   yayinla(veri) {
@@ -585,8 +594,9 @@ export class OyunOdasi extends DurableObject {
     if (v.t === "mesaj") {
       const yazan = this.oyuncular.get(kim.uid);
       if (!yazan || yazan.status !== "katildi") return ws.send(JSON.stringify({ t: "hata", hata: "katilmadin" }));
-      await mesajYaz(this.ctx, ws, kim, v, this.mesajlar, this.sonMesaj, simdi);
+      await mesajYaz(this, ws, kim, v, simdi);
     }
+    else await sohbetIslemi(this, ws, kim, v, simdi);
   }
 
 }

@@ -1,11 +1,14 @@
 /* Gizli Tablo resim odası: her günlük resim için bir oda (id: resmin id'si). Beğeniler (kişi başı bir: "b:<uid>", sayısı
-   "begeni") ve yorumlar (turnuva sohbetiyle aynı kurallar, sohbet.js; sayısı "yorum") burada durur. Resmin yayında ve
-   günü gelmiş olduğu worker'da (gunluk.js) denetlenir. */
+   "begeni") ve yorumlar (bütün sohbetlerle ortak kurallar, sohbet.js; sayısı "yorum") burada durur. Resmin yayında ve
+   günü gelmiş olduğu worker'da (gunluk.js) denetlenir. Yorumlar şikâyetle gizlenir ve 9 dile çevrilir. */
 
 import { DurableObject } from "cloudflare:workers";
-import { mesajlariYukle, sohbeteBagla, mesajYaz } from "./sohbet.js";
+import { mesajlariYukle, sohbeteBagla, mesajYaz, sohbetIslemi, sohbetYonet } from "./sohbet.js";
 
 export class ResimOdasi extends DurableObject {
+  gizlenir = true;
+  cevrilir = true;
+
   async yukle() {
     if (this.mesajlar) return;
     this.mesajlar = await mesajlariYukle(this.ctx);
@@ -31,16 +34,26 @@ export class ResimOdasi extends DurableObject {
   /* Yorumlar: anlık bağlantı (yalnız yorum sayfası açıkken) */
   async fetch(istek) {
     await this.yukle();
-    return sohbeteBagla(this.ctx, istek, this.mesajlar);
+    return sohbeteBagla(this, istek);
   }
 
   async webSocketMessage(ws, ham) {
     await this.yukle();
     let v;
     try { v = JSON.parse(ham); } catch (e) { return; }
-    if (v.t !== "mesaj") return;
-    if (await mesajYaz(this.ctx, ws, ws.deserializeAttachment(), v, this.mesajlar, this.sonMesaj, Date.now())) {
+    const kim = ws.deserializeAttachment(), simdi = Date.now();
+    if (v.t !== "mesaj") return sohbetIslemi(this, ws, kim, v, simdi);
+    if (await mesajYaz(this, ws, kim, v, simdi)) {
       await this.ctx.storage.put("yorum", ((await this.ctx.storage.get("yorum")) || 0) + 1);
     }
+  }
+
+  async silindi() {
+    await this.ctx.storage.put("yorum", Math.max(0, ((await this.ctx.storage.get("yorum")) || 0) - 1));
+  }
+
+  async sohbetYonet(n, islem) {
+    await this.yukle();
+    await sohbetYonet(this, n, islem);
   }
 }

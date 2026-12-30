@@ -243,7 +243,7 @@ export async function gecmis({ env, uid, govde, simdi }) {
 
 export async function baglan(istek, env, uid) {
   const id = new URL(istek.url).searchParams.get("oyun") || "";
-  const basliklar = await sohbetBasliklari(env, uid);
+  const basliklar = await sohbetBasliklari(env, uid, "turnuva:" + id);
   if (!basliklar) return new Response("profil-yok", { status: 404 });
   return oyunOdasi(env, id).fetch(new Request(istek.url, { headers: basliklar }));
 }

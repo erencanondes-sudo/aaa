@@ -4,6 +4,7 @@
 import { Hata, kimlikUret, kullaniciBul, engelliMi, adlar, dilDuzelt } from "./ortak.js";
 import { BILGISAYAR, FORMATLAR } from "./duelloOdasi.js";
 import { bildirimGonder } from "./bildirim.js";
+import { sohbetBasliklari } from "./sohbet.js";
 
 const BEKLEME = 12 * 3600000;  // rastgele eşleşme isteği en fazla 12 saat bekler
 const EN_FAZLA_AYRINTI = 40;   // açılışta en fazla kaç düellonun ayrıntısı gelir (yeni telefonda)
@@ -254,13 +255,9 @@ export async function gizle({ env, uid, govde, simdi }) {
 
 export async function baglan(istek, env, uid) {
   const id = new URL(istek.url).searchParams.get("duello") || "";
-  const u = await env.DB.prepare("SELECT username, game_lang FROM users WHERE uid = ?").bind(uid).first();
-  if (!u) return new Response("profil-yok", { status: 404 });
-  const { results } = await env.DB.prepare("SELECT blocked_uid FROM blocks WHERE uid = ?").bind(uid).all();
-  const basliklar = {
-    upgrade: "websocket", "x-uid": uid, "x-id": id, "x-ad": encodeURIComponent(u.username), "x-dil": u.game_lang || "tr",
-    "x-engelli": JSON.stringify(results.map((r) => r.blocked_uid)),
-  };
+  const basliklar = await sohbetBasliklari(env, uid, "duello:" + id);
+  if (!basliklar) return new Response("profil-yok", { status: 404 });
+  basliklar["x-id"] = id;
   const oda = duelloOdasi(env, id);
   let c = await oda.fetch(new Request(istek.url, { headers: basliklar }));
   // Oda henüz kimin oynadığını bilmiyor (ilk oyundan ve ilk mesajdan önce): kullanıcı odasından öğrenilir

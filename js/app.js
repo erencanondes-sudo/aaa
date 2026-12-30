@@ -2736,7 +2736,11 @@ countryHtml+
 "<div class=\"settings-info-section\" style=\"grid-template-columns:"+(hasSecondCard ? "1fr 1fr" : "1fr")+";margin-top:0;\" onclick=\"event.stopPropagation();\">"+
 (isMe ? "" : "<div class=\"friends-card\" style=\"background:#16a34a;margin-bottom:22px;width:160px;padding:1px 6px;min-height:42px;justify-self:center;justify-content:center;padding-right:14px;\" onclick=\"challengeFromProfile('"+profile.username+"','"+(from||"profile")+"')\"><div class=\"card-icon\" style=\"background:transparent;width:auto;margin-right:1px;\">⚔️</div><div class=\"card-content\" style=\"flex:none;\"><div class=\"card-title\" style=\"color:#fff;font-size:13px;\">Meydan Oku</div></div></div>")+
 friendCardHtml+
-"</div>";
+"</div>"+
+// Başka oyuncunun profilinde şikâyet ve engelleme
+(isMe || !currentUser || currentUser.isGuest ? "" : "<div style=\"display:flex;justify-content:center;gap:24px;margin-top:-8px;font-size:13px;\">"+
+"<button style=\"background:none;color:#e74c3c;font-weight:700;padding:6px;\" onclick=\"profilSikayet('"+profile.username+"')\">Şikâyet et</button>"+
+"<button style=\"background:none;color:#64748b;font-weight:700;padding:6px;\" onclick=\"profilEngelle('"+profile.username+"')\">Engelle</button></div>");
 
 }
 
@@ -2761,7 +2765,88 @@ updateThemeToggleUI(document.body.classList.contains("dark-mode") ? "dark" : "li
 oyunDiliAyariniCiz();
 duelloListesiAyariniCiz();
 bildirimAyarlariniCiz();
+document.getElementById("engelAyari").style.display=currentUser && !currentUser.isGuest ? "block" : "none";
 
+}
+
+/* Ayarlar: engellenen oyuncular, "Engeli kaldır" */
+function engellenenleriAc(){
+openDetailModal("<p>Yükleniyor...</p>");
+sunucu("arkadas/engelliler").then(function(v){
+let el=document.getElementById("detailModalContent");
+el.innerHTML="<h3 style=\"margin:0 0 12px;\">Engellenenler</h3>"+(v.adlar.length ? "" : "<p>Engellediğin kimse yok.</p>");
+v.adlar.forEach(function(ad){
+let satir=document.createElement("div");
+satir.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #e2e8f0;";
+satir.innerHTML="<b></b><button style=\"padding:6px 12px;border-radius:10px;background:#64748b;font-size:13px;\">Engeli kaldır</button>";
+satir.firstChild.textContent=ad;
+satir.lastChild.onclick=function(){
+sunucu("arkadas/engelle",{username:ad,kaldir:true}).then(function(){ satir.remove(); }).catch(function(e){ showTopNotification(hataMetni(e)); });
+};
+el.appendChild(satir);
+});
+}).catch(function(e){
+document.getElementById("detailModalContent").innerHTML="<p>"+hataMetni(e)+"</p>";
+});
+}
+
+/* Küçük seçim menüsü (sohbet mesajı, şikâyet nedeni, kurallar, profil): ortada; dışına dokununca kapanır, seçenek yoksa kapanır.
+   yazi: üstte açıklama (yoksa yalnız seçenekler); secenekler: [[yazı, işlev]] */
+function kucukMenu(yazi,secenekler){
+let perde=document.createElement("div");
+perde.style.cssText="position:fixed;inset:0;z-index:100005;display:flex;align-items:center;justify-content:center;background:#0f172a73;";
+let kutu=document.createElement("div");
+kutu.style.cssText="width:min(80vw,calc(var(--k) * 300px));box-sizing:border-box;padding:calc(var(--k) * 8px);border-radius:calc(var(--k) * 14px);background:#fff;color:#1e293b;font-family:Arial,sans-serif;font-size:calc(var(--k) * 15px);display:flex;flex-direction:column;gap:calc(var(--k) * 2px);";
+if(yazi){
+let p=document.createElement("p");
+p.style.cssText="margin:calc(var(--k) * 8px);line-height:1.4;";
+p.textContent=yazi;
+kutu.appendChild(p);
+}
+secenekler.forEach(function(s){
+let b=document.createElement("button");
+b.style.cssText="padding:calc(var(--k) * 12px);border-radius:calc(var(--k) * 10px);background:none;color:#1e293b;font-size:1em;font-weight:700;text-align:"+(yazi ? "center" : "left")+";";
+b.textContent=s[0];
+b.onclick=function(){ perde.remove(); s[1](); };
+kutu.appendChild(b);
+});
+perde.onclick=function(e){ if(e.target===perde)perde.remove(); };
+perde.appendChild(kutu);
+document.body.appendChild(perde);
+}
+
+const SIKAYET_NEDENLERI=[["kufur","Küfür ya da hakaret"],["cinsel","Cinsel içerik"],["tehdit","Tehdit ya da taciz"],["reklam","Reklam"],["ad","Uygunsuz ad ya da resim"]];
+function sikayetNedeni(devam){
+kucukMenu("Neden şikâyet ediyorsun?",SIKAYET_NEDENLERI.map(function(n){ return [n[1],function(){ devam(n[0]); }]; }));
+}
+
+function panoyaKopyala(metin){
+let tamam=function(){ showTopNotification("Kopyalandı"); };
+let eskiYol=function(){
+let alan=document.createElement("textarea");
+alan.value=metin;
+document.body.appendChild(alan);
+alan.select();
+document.execCommand("copy");
+alan.remove();
+tamam();
+};
+if(navigator.clipboard && navigator.clipboard.writeText)navigator.clipboard.writeText(metin).then(tamam,eskiYol);
+else eskiYol();
+}
+
+/* Profilden (mesajsız) şikâyet ve engelleme */
+function profilSikayet(ad){
+sikayetNedeni(function(neden){
+sunucu("profil/sikayet",{username:ad,neden:neden}).then(function(){ showTopNotification("Şikâyetin iletildi"); }).catch(function(e){ showTopNotification(hataMetni(e)); });
+});
+}
+function profilEngelle(ad){
+if(!confirm(ad+" engellensin mi? Mesajlarını artık görmezsin."))return;
+sunucu("arkadas/engelle",{username:ad}).then(function(){
+if(currentUserFriends)currentUserFriends=currentUserFriends.filter(function(f){ return f!==ad; });
+showTopNotification(ad+" engellendi");
+}).catch(function(e){ showTopNotification(hataMetni(e)); });
 }
 
 

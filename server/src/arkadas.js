@@ -1,6 +1,6 @@
 /* Arkadaşlık işlemleri: istek ve onayla çalışır */
 
-import { Hata, GUN, cift, kullaniciBul, engelliMi } from "./ortak.js";
+import { Hata, GUN, cift, kullaniciBul, engelliMi, engelKoy } from "./ortak.js";
 
 const EN_FAZLA_ARKADAS = 100;
 const EN_FAZLA_BEKLEYEN_ISTEK = 50;
@@ -113,9 +113,12 @@ export async function engelle({ env, uid, govde, simdi }) {
     await env.DB.prepare("DELETE FROM blocks WHERE uid = ? AND blocked_uid = ?").bind(uid, karsi.uid).run();
     return;
   }
-  const [a, b] = cift(uid, karsi.uid);
-  await env.DB.batch([
-    env.DB.prepare("INSERT OR IGNORE INTO blocks (uid, blocked_uid, created_at) VALUES (?, ?, ?)").bind(uid, karsi.uid, simdi),
-    env.DB.prepare("DELETE FROM friends WHERE a = ? AND b = ? AND status = 'arkadas'").bind(a, b),
-  ]);
+  await engelKoy(env, uid, karsi.uid, simdi);
+}
+
+/* Ayarlar'daki "Engellenenler": engellediği oyuncuların adları */
+export async function engelliler({ env, uid }) {
+  const { results } = await env.DB.prepare("SELECT u.username FROM blocks b JOIN users u ON u.uid = b.blocked_uid WHERE b.uid = ? ORDER BY u.username")
+    .bind(uid).all();
+  return { adlar: results.map((r) => r.username) };
 }
