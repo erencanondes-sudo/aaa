@@ -9,6 +9,7 @@ import * as duello from "./duello.js";
 import { temizle } from "./temizlik.js";
 import { cevir } from "./ceviri.js";
 import { avatarDene } from "./avatar.js";
+import * as gunluk from "./gunluk.js";
 
 export { OyunOdasi } from "./oyunOdasi.js";
 export { KullaniciOdasi } from "./kullaniciOdasi.js";
@@ -50,6 +51,7 @@ const ISLEMLER = {
   "turnuva/gecmis": oyun.gecmis,
   "cevir": cevir,
   "avatar/deneme": avatarDene,
+  ...gunluk.ISLEMLER,
 };
 
 function cors(env) {
@@ -95,6 +97,9 @@ export default {
       return oyun.baglan(istek, env, kim.uid);
     }
 
+    // Gizli Tablo günlük resimlerinin dosyaları: girişsiz
+    if (istek.method === "GET" && yol.startsWith("resim/")) return gunluk.resimOku(env, yol.slice(6));
+
     const islem = ISLEMLER[yol];
     if (!islem || istek.method !== "POST") return yanit(env, { hata: "bulunamadi" }, 404);
 
@@ -109,9 +114,10 @@ export default {
       }
     }
 
+    // Resim yükleme (panel) form olarak gelir: dosyalar ve alanlar; öteki istekler JSON
     let govde = {};
     try {
-      govde = await istek.json();
+      govde = (istek.headers.get("content-type") || "").startsWith("multipart/form-data") ? Object.fromEntries(await istek.formData()) : await istek.json();
     } catch (e) {}
 
     try {

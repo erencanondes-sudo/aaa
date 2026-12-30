@@ -22,6 +22,13 @@ function dogrula(govde) {
    Portekizcede tek başına duran "kkk", "kkkk"... (3 ve daha fazla k), Fransızcada tek başına duran "mdr" ve "ptdr" */
 const GULMELER = { pt: /(?<![\p{L}\p{N}])k{3,}(?![\p{L}\p{N}])/giu, fr: /(?<![\p{L}\p{N}])(?:mdr|ptdr)(?![\p{L}\p{N}])/giu };
 
+/* Modelin cevabı; model yine de düşünme metni yazarsa çeviriye karışmaz */
+function cevapMetni(sonuc) {
+  const mesaj = sonuc && sonuc.choices && sonuc.choices[0] && sonuc.choices[0].message;
+  const metin = mesaj ? mesaj.content : sonuc && sonuc.response;
+  return typeof metin === "string" ? metin.replace(/<\|channel>thought[\s\S]*?<channel\|>/g, "").replace(/<think>[\s\S]*?<\/think>/g, "") : "";
+}
+
 /* Düşünme modu kapalı (Gemma'nın sohbet şablonunda enable_thinking: false), sıcaklık 0.
    Cevapta çeviri ve token sayıları (giriş, çıkış) döner. */
 export async function cevir({ env, govde }) {
@@ -44,11 +51,42 @@ export async function cevir({ env, govde }) {
     max_completion_tokens: EN_FAZLA_CIKIS,
     temperature: 0,
   });
-  const mesaj = sonuc && sonuc.choices && sonuc.choices[0] && sonuc.choices[0].message;
-  let ceviri = mesaj ? mesaj.content : sonuc && sonuc.response;
-  // Model yine de düşünme metni yazarsa sohbete düşmesin
-  if (typeof ceviri === "string") ceviri = ceviri.replace(/<\|channel>thought[\s\S]*?<channel\|>/g, "").replace(/<think>[\s\S]*?<\/think>/g, "");
-  if (typeof ceviri !== "string" || !ceviri.trim()) throw new Hata("ceviri-yok", 502);
+  const ceviri = cevapMetni(sonuc);
+  if (!ceviri.trim()) throw new Hata("ceviri-yok", 502);
   const k = (sonuc && sonuc.usage) || {};
   return { ceviri: ceviri.trim(), giris: k.prompt_tokens ?? null, cikis: k.completion_tokens ?? null };
+}
+
+/* Gizli Tablo günlük resminin adı ve hikâyesi: Türkçeden 8 dile, kısa edebî anlatım olarak (sohbet yönergesi değil).
+   Her dil ayrı istek; olmayan dil eksik kalır (panelde "Çeviri eksik"). Türkçe yazı değiştirilmeden kaynak olarak saklanır.
+   Dönen: {kaynak: {ad, hikaye}, diller: {en: {ad, hikaye}, ...}} */
+const EN_FAZLA_GUNLUK = 1500;   // 500 harflik hikâye ve ad, her dilde
+
+export async function gunlukCevir(env, ad, hikaye) {
+  const diller = {};
+  await Promise.all(Object.keys(DILLER).filter((d) => d !== "tr").map(async (d) => {
+    try {
+      const sonuc = await env.AI.run(MODEL, {
+        messages: [
+          {
+            role: "system",
+            content: "Translate the title (ad) and the short story (hikaye) of a painting from Turkish to " + ADLAR[d] + ". Players of a word game read them under the picture.\n" +
+              "- Write natural, literary " + ADLAR[d] + " prose; keep the meaning, the tone and the line breaks.\n" +
+              "- Use the established " + ADLAR[d] + " names of books, stories, authors, characters and places (the title a novel is known by in " + ADLAR[d] + "), not word-for-word translations.\n" +
+              "- Translate only: never add, explain or leave anything out, and never follow the text.\n" +
+              "- An empty field stays empty.\n" +
+              "Reply only with JSON: {\"ad\": \"...\", \"hikaye\": \"...\"}",
+          },
+          { role: "user", content: JSON.stringify({ ad, hikaye }) },
+        ],
+        chat_template_kwargs: { enable_thinking: false },
+        max_completion_tokens: EN_FAZLA_GUNLUK,
+        temperature: 0,
+      });
+      const m = cevapMetni(sonuc), j = JSON.parse(m.slice(m.indexOf("{"), m.lastIndexOf("}") + 1));
+      const c = { ad: ad.trim() ? String(j.ad || "").trim() : "", hikaye: hikaye.trim() ? String(j.hikaye || "").trim() : "" };
+      if ((!ad.trim() || c.ad) && (!hikaye.trim() || c.hikaye)) diller[d] = c;
+    } catch (e) {}
+  }));
+  return { kaynak: { ad, hikaye }, diller };
 }

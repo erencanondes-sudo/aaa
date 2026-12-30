@@ -4,7 +4,7 @@
    Giriş ana sayfadaki Gizli Tablo kartı; bu dosya karta ilk dokunuşta yüklenir (app.js sakinKartAc).
    Açılan yerler hep net görünür. Her kelime, harf sayısına göre tablonun ALAN_ORANI × kat yüzdesini açar; tablo, seçilen
    aralıkta (varsayılan %70–75) tabloya özel rastgele bir yüzdeye ulaşınca o kelimeyle tamamlanır.
-   Bu modda jokerin canı yok: hiç bitmez; jokerli kelime 2 harften itibaren geçerli. Joker penceresinde "Harfleri değiştir".
+   Bu modda jokerin canı yok: hiç bitmez; jokerli kelime 2 harften itibaren geçerli.
 
    Oyun ekranı, harfler ve kurallar oyunun kendisinden: harfler düellonun motoruyla (tur.js motorKur, shared/oyun.js),
    tohum telefonda, zorluk 0–30. Oyun dili değişince yarım tablo yeni dilde yeni harflerle sürer (açılan yerler kalır). Taşlar, kutu, düğmeler, joker klavyesi ve mesajlar oyundaki gibi; taşların inmesi, renk damlaları, bitiş gösterisi ve sesler bu modun kendisinin (aşağıda "Gösteri ve sesler").
@@ -92,78 +92,6 @@ hikaye:"Çiti boyama cezası aslında Tom'un. Ama o gölgede elma yiyor, arkada�
 {ad:"sonyaprak",canli:{t:"yok"},
 baslik:"Son Yaprak",
 hikaye:"Yaşlı bir ressam, soğuk bir gecede duvara tek bir yaprak çiziyor. Çünkü karşı evde yatan hasta genç kız, sarmaşığın son yaprağı düşünce kendisinin de öleceğine inanmıştır. Sabah perde açılır. Bütün gece rüzgâr esmiştir, ama yaprak hâlâ yerindedir."},
-{ad:"pinokyo",canli:{t:"yok"}},
-{ad:"delidumrul",canli:{t:"yok"},
-baslik:"Deli Dumrul",
-hikaye:"Dede Korkut hikâyelerinden. Deli Dumrul kuru bir çayın üstüne köprü yaptırmış. Geçenden 33 akçe, geçmeyenden 40 akçe."},
-{ad:"kaplumbaga",canli:{t:"yok"},
-baslik:"Kaplumbağa ve İki Kaz",
-hikaye:"Kelile ve Dimne'den. Yaşadıkları göl kuruyor, göç etmek zorundalar ve kaplumbağa uçamıyor. Yalnız bir sorun var: bu üç yakın arkadaş göç boyunca konuşmamalı."},
-{ad:"ayakkabici",canli:{t:"yok"},
-baslik:"Ayakkabıcı ve Cinler",
-hikaye:"Grimm Masalları'ndan. Karı koca perdenin arkasına saklanmış, tezgâhta dans eden iki minik adamı izliyor. Çünkü her sabah hazır buldukları ayakkabıları kimin diktiğini merak etmişlerdi. Meğer onlarmış, üstelik soğukta giysisiz çalışıyorlarmış. Karı koca da bu gece tezgâha deri değil, minik giysiler ve ayakkabılar bıraktı."},
-{ad:"frankenstein",canli:{t:"yok"}},
-{ad:"gulliver",canli:{t:"yok"},
-baslik:"Gulliver",
-hikaye:"Jonathan Swift'in Gulliver'in Gezileri'nden. Gulliver diz çökmüş, minik terziler merdivenle boynuna çıkıp ceketinin boyunu ölçüyor. Kralın emriyle tam üç yüz terzi çalışıyor."},
-{ad:"midas",canli:{t:"yok"},
-baslik:"Midas'ın Berberi",
-hikaye:"Kral Midas'ın sarığının altında eşek kulakları var. Bunu bir tek berberi biliyor. Söylemeye korkuyor, içinde de tutamıyor. O da toprağa bir çukur kazıp fısıldıyor."},
-{ad:"satranc",canli:{t:"yok"},
-baslik:"Satranç",
-hikaye:"Stefan Zweig'ın Satranç kitabından. Dr. B.'ye kimse vurmuyor. Yalnızca boş bir odada, aylarca tek başına bırakıyorlar. Çünkü bildiği sırrı söylesin istiyorlar. Bir gün gizlice bir kitap aldı, içinden satranç oyunları çıktı. Kareli örtüyü tahta yaptı, ekmeği taş. Aklını böyle korudu."},
-{ad:"cakilpenguen",canli:{t:"yok"},
-baslik:"Penguen",
-hikaye:"Erkek penguen, beğendiği dişiye bir çakıl taşı getirir. Çünkü yuva taştan yapılır, iyi taş da zor bulunur. O, en güzelini ararken komşusu yuvasından taş çalıyor."},
-{ad:"samur",canli:{t:"yok"},
-baslik:"Deniz Samuru",
-hikaye:"Anne samur dalmadan önce yavrusunu yosuna sarar. Çünkü yavru henüz dalamaz, suyun üstünde mantar gibi yüzer. Yosun dipteki kayalara tutunur, akıntı onu götüremez."},
-{ad:"caretta",canli:{t:"yok"},
-baslik:"Caretta",
-hikaye:"Yavru caretta kumdan çıkar çıkmaz denize koşar. Çünkü gecenin en aydınlık yeri orasıdır, ay suda parlar. Dişiler yıllar sonra yumurtlamak için doğdukları kıyılara geri döner."},
-{ad:"bitkikonser",canli:{t:"yok"},
-baslik:"Bitkilere Konser",
-hikaye:"Barselona, 2020. Opera salonu salgın yüzünden aylarca kapalı kaldı. Açıldığı gün 2.292 koltuğun hepsi doluydu: her birinde bir bitki vardı. Dört müzisyen onlara çaldı, sonra eğilip selam verdi. Konserden sonra her bitki bir sağlık çalışanına armağan edildi."},
-{ad:"dikiskutuphane",canli:{t:"yok"},
-baslik:"Dikiş Makineli Kütüphane",
-hikaye:"Kütüphaneye dikiş makinesi kondu. Çünkü kadınlar kitap için gelmiyordu. Dikiş sırası beklerken okumaya başladılar."},
-{ad:"madalya",canli:{t:"yok"},
-baslik:"İkiye Kesilen Madalyalar",
-hikaye:"1936 Olimpiyatları, sırıkla atlama. İki Japon arkadaş, Nishida ve Oe, ikinciliği paylaştı. Aralarında bir yarış daha istemediler. Yine de birine gümüş, birine bronz madalya verildi. Ülkelerine dönünce bir kuyumcuya gittiler, madalyaları ortadan kestirip yarımlarını birleştirdiler. Artık ikisinde de aynı madalya vardı: yarısı gümüş, yarısı bronz."},
-{ad:"peynir",canli:{t:"yok"},
-baslik:"Peyniri Gömen Adam",
-hikaye:"Londra, 1666. Şehir üç gündür yanıyor, alevler Samuel Pepys'in evine yaklaşıyor. Pepys bahçeye bir çukur kazıyor. İçine şarabını koyuyor, bir de parmesan peynirini. Çünkü o yıllarda parmesan çok değerliydi. Akşam bunu günlüğüne de yazdı. Evi yangından kurtuldu."},
-{ad:"ruzgartelefonu",canli:{t:"yok"},
-baslik:"Rüzgâr Telefonu",
-hikaye:"Bu telefon hiçbir yere bağlı değil. Yine de insanlar uzaklardan gelip arıyor. Çünkü aradıkları kişi artık yok."},
-{ad:"weinsberg",canli:{t:"yok"},
-baslik:"Weinsberg Kadınları",
-hikaye:"Anlatılır ki 1140'ta Weinsberg Kalesi düşünce kral kadınlara izin verdi: \"Sırtınızda ne taşıyabilirseniz alıp gidin.\" Kapı açıldı. Kadınlar eşyalarını bırakmış, kocalarını sırtlamıştı. Kral gülümsedi ve sözünü tuttu."},
-{ad:"maraton",canli:{t:"yok"},
-baslik:"54 Yıllık Maraton",
-hikaye:"Stockholm, 1912. Japon koşucu Kanakuri maratonda bitkin düştü. Yol üstünde bir bahçede insanların meyve suyu içtiğini gördü, yanlarına oturdu. Sonra kimseye haber vermeden ülkesine döndü. İsveç onu yıllarca kayıp diye aradı. Sonunda bulup geri çağırdılar. Çünkü yarışı hâlâ bitmemişti. 1967'de, 75 yaşında, ipi göğüsledi. Derecesi: 54 yıl, 8 ay, 6 gün."},
-{ad:"zilcaldi",canli:{t:"yok"},
-baslik:"Zil Çaldı",
-hikaye:"Zil çaldı. Öğretmenler bağıra çağıra koridora fırladı. Öğrenciler donakaldı. Çünkü ilk kez kendilerini dışarıdan gördüler."},
-{ad:"zorluegitim",canli:{t:"yok"}},
-{ad:"gemiyakmak",canli:{t:"yok"},
-baslik:"Gemileri Yakmak",
-hikaye:"Anlatılır ki Tarık bin Ziyad, İspanya kıyısına çıkınca bütün gemilerini yaktırdı. Çünkü kimsenin aklında geri dönmek kalsın istemedi. Sonra askerlerine seslendi: \"Arkanızda düşman gibi deniz, önünüzde deniz gibi düşman!\" Çıktığı dağ bugün onun adını taşıyor: Cebelitarık."},
-{ad:"yengec",canli:{t:"yok"},
-baslik:"Keşiş Yengeci",
-hikaye:"Keşiş yengeçleri boş bir kabuk bulunca boy sırasına girer. Çünkü büyüdükçe kabukları dar gelir. En büyük yeni kabuğa geçer, arkasındaki onun eskisine, sonraki de onunkine. Birkaç saniyede herkes taşınır."},
-{ad:"toprak",canli:{t:"yok"},
-baslik:"İnsana Ne Kadar Toprak Lazım?",
-hikaye:"Güneş batmadan çevresini dolaştığı bütün toprak onun olacak. Her dönemeçte bir çukur kazdı: buraya kadar benim. Sabah yürüyordu, şimdi koşuyor. Çünkü biraz ötesi hep daha güzeldi. Paltosunu attı, çizmelerini attı, küreği atmadı.\nTolstoy, İnsana Ne Kadar Toprak Lazım?"},
-{ad:"sarimercedes",canli:{t:"yok"},
-baslik:"Sarı Mercedes",
-hikaye:"Köyüne bu arabayla dönmek için yıllarca çalıştı. Sonunda yola çıktı. Yolda araba çizildi, ezildi, Bayram yine vazgeçmedi. Çünkü köyde herkes ona bakacaktı. Vardığında köy boşalmıştı, arabayı gösterecek kimse kalmamıştı.\nAdalet Ağaoğlu'nun Fikrimin İnce Gülü romanından esinlenildi."},
-{ad:"victorhugo",canli:{t:"yok"},
-baslik:"Victor Hugo",
-hikaye:"Victor Hugo, Notre-Dame'ın Kamburu'nu yazıyor. Üstünde baştan ayağa inen kalın bir şal var, bütün giysileri dolapta kilitli. Çünkü roman çok gecikmiş, dışarı çıkmayı kendine yasaklamış. Yazmaya bir şişe mürekkeple başlıyor. Mürekkep, romanın son satırında bitiyor."},
-{ad:"yesilinkizi",canli:{t:"yok"},
-baslik:"Yeşilin Kızı Anne",
-hikaye:"L. M. Montgomery'nin Yeşilin Kızı Anne romanından. Utangaç Matthew, Noel sabahı Anne'e kabarık kollu bir elbise uzatıyor. Çünkü bir akşam, onun arkadaşlarından farklı giyindiğini fark etmiş. Elbiseyi almaya gidince söylemeye çekinmiş, eve bir tırmık ve torba torba şekerle dönmüş. Sonunda komşusundan yardım istemiş."}
 ];
 function tabloAdresi(i,ek){ return "images/sakin/"+TABLOLAR[i].ad+(ek||"")+".webp"+RESIM_SURUMU; }
 const ras=function(n){ return Math.floor(Math.random()*n); };
@@ -476,8 +404,10 @@ let yeniNo=function(i){ return TABLOLAR.findIndex(function(t){ return t.ad===ESK
 d.gorulen=(d.gorulen||[]).map(yeniNo).filter(function(i){ return i>=0; });
 d.tablo=yeniNo(d.tablo);
 d.liste=2;
-if(d.tablo<0)return false;
 }
+// Listeden çıkan tablolar (31.'den sonrakiler) görülenlerden düşer; kayıt silinen tablodaysa yeni tablo açılır, görülenler kalır
+d.gorulen=(d.gorulen||[]).filter(function(i){ return i<TABLOLAR.length; });
+if(!(d.tablo>=0 && d.tablo<TABLOLAR.length))return false;
 let s=atob(k.m);
 for(let i=0;i<N;i++)acik[i]=s.charCodeAt(i>>3)>>(i&7)&1;
 gercek.set(acik);

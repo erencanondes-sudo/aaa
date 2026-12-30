@@ -17,6 +17,11 @@ type = "Text"
 globs = ["**/*-kelimeler.js"]
 fallthrough = false
 
+# Gizli Tablo günlük resimleri (R2): yükleme yalnız yöneticiden, okuma girişsiz (/resim/<dosya>)
+[[r2_buckets]]
+binding = "RESIMLER"
+bucket_name = "konfeti-resimler"
+
 # Sohbet çevirisi (Workers AI)
 [ai]
 binding = "AI"

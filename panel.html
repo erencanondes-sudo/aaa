@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gizli Tablo resimleri</title>
+<!-- Gizli Tablo günlük resimlerinin yönetim sayfası. Oyundan bağlantı yok, APK'ya girmez, sw.js ara belleğe almaz.
+     Giriş oyunun Firebase hesabıyla (oyunda giriş yapılmışsa aynı tarayıcıda sormaz); işlemleri sunucu yalnız yöneticiye açar. -->
+<style>
+@font-face{font-family:'Nunito';font-weight:800;font-display:swap;src:url(fonts/nunito-800.woff2) format('woff2');}
+html{font-size:clamp(.8rem,3.4vw,1rem);}
+body{margin:0;background:#eef3fb;color:#1e293b;font-family:'Nunito',Arial,sans-serif;font-weight:800;}
+main{max-width:52em;margin:0 auto;padding:1em 1em 4em;}
+h1{font-size:1.05em;margin:0 0 .8em;color:#203567;}
+h2{font-size:.95em;margin:1.6em 0 .6em;color:#203567;}
+button{font:inherit;font-size:.9em;border:0;border-radius:.6em;padding:.55em 1em;color:#fff;background:#0088ff;box-shadow:0 .15em 0 #0066c2;cursor:pointer;}
+button:disabled{opacity:.5;cursor:default;}
+button.yesil{background:#44bd32;box-shadow:0 .15em 0 #2f8a22;}
+button.gri{background:#64748b;box-shadow:0 .15em 0 #475569;}
+button.kirmizi{background:#e74c3c;box-shadow:0 .15em 0 #b83325;}
+input,textarea{font:inherit;font-weight:700;font-size:.9em;box-sizing:border-box;width:100%;padding:.5em .6em;border:.1em solid #cbd5e1;border-radius:.5em;background:#fff;color:#1e293b;}
+textarea{min-height:8em;resize:vertical;line-height:1.4;}
+label{display:block;font-size:.85em;margin:.8em 0 .3em;color:#475569;}
+[hidden]{display:none !important;}
+.kutu{background:#fff;border-radius:.8em;padding:1em;box-shadow:0 .1em .4em #203a661a;}
+.satir{display:flex;flex-wrap:wrap;align-items:center;gap:.6em;}
+#sayac{font-size:1em;color:#203567;}
+#sayac.az{color:#e74c3c;}
+#taslakSayisi{color:#64748b;font-size:.9em;}
+#ilerleme{font-size:.85em;color:#475569;}
+#hatalar{font-size:.85em;color:#e74c3c;margin-top:.4em;white-space:pre-line;}
+.izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.5em,1fr));gap:.6em;}
+.gun{position:relative;padding:0;background:none;box-shadow:none;color:#1e293b;text-align:center;font-size:.8em;}
+.gun .resim{display:block;width:100%;aspect-ratio:5/4;object-fit:cover;border-radius:.5em;background:#dfe6f1;}
+.gun.taslak .resim{opacity:.45;}
+.gun .etiket{position:absolute;left:.4em;top:.4em;padding:.1em .45em;border-radius:.4em;background:#1e293bcc;color:#fff;font-size:.85em;}
+.gun.bos .resim{box-sizing:border-box;border:.15em dashed #e74c3c;background:#fff5f4;display:flex;align-items:center;justify-content:center;color:#e74c3c;}
+.gun .tarih{display:block;margin-top:.25em;}
+details summary{cursor:pointer;font-size:.95em;color:#203567;margin:1.6em 0 .6em;}
+dialog{width:min(92vw,34em);max-height:92vh;box-sizing:border-box;border:0;border-radius:.9em;padding:1em;color:#1e293b;}
+dialog::backdrop{background:#0f172a8c;}
+#onizleme{display:block;width:100%;aspect-ratio:5/4;object-fit:cover;border-radius:.6em;background:#dfe6f1;}
+#pTarih{margin:.7em 0 .2em;}
+#pDurum{font-size:.85em;color:#64748b;}
+#pCeviri{font-size:.85em;color:#e74c3c;margin-top:.6em;}
+.alt{justify-content:flex-end;margin-top:1em;}
+.alt .kapat{margin-right:auto;}
+</style>
+</head>
+<body>
+<main>
+<h1>Gizli Tablo resimleri</h1>
+
+<form id="giris" class="kutu" hidden>
+<label for="eposta">E-posta</label><input id="eposta" type="email" autocomplete="username">
+<label for="sifre">Şifre</label><input id="sifre" type="password" autocomplete="current-password">
+<div class="satir" style="margin-top:1em"><button type="submit">Giriş</button><span id="girisHata" style="color:#e74c3c;font-size:.85em"></span></div>
+</form>
+
+<div id="degil" class="kutu" hidden>
+<p style="margin-top:0">Bu hesap yönetici değil</p>
+<div class="satir"><code id="uid"></code><button id="kopyala" class="gri">Kopyala</button></div>
+</div>
+
+<div id="yonetim" hidden>
+<div class="kutu">
+<div class="satir"><span id="sayac"></span><span id="taslakSayisi"></span><button id="hepsiniYayinla" class="yesil" hidden>Hepsini yayınla</button></div>
+<div class="satir" style="margin-top:.9em"><button id="sec">+ Resimleri seç</button><span id="ilerleme"></span></div>
+<div id="hatalar"></div>
+<input id="dosyalar" type="file" accept="image/*" multiple hidden>
+<input id="tekDosya" type="file" accept="image/*" hidden>
+</div>
+<h2>Sıradaki günler</h2>
+<div id="siradaki" class="izgara"></div>
+<details><summary>Geçmiş günler</summary><div id="gecmis" class="izgara"></div></details>
+</div>
+</main>
+
+<dialog id="pencere">
+<img id="onizleme" alt="">
+<div id="pTarih"></div>
+<div id="pDurum"></div>
+<div id="pCeviri" class="satir" hidden>Çeviri eksik <button id="yenidenCevir" class="gri">Yeniden çevir</button></div>
+<div class="satir" style="margin-top:.8em">
+<button id="gunDegistir" class="gri">Günü değiştir</button><input id="yeniGun" type="date" hidden style="width:auto">
+<button id="yeniResim" class="gri">Yeni resim</button>
+<button id="sil" class="kirmizi">Sil</button>
+</div>
+<label for="ad">Adı</label><input id="ad">
+<label for="hikaye">Hikâyesi</label><textarea id="hikaye"></textarea>
+<div class="satir alt">
+<button id="kapat" class="gri kapat">Kapat</button>
+<button id="kaldir" class="gri">Yayından kaldır</button>
+<button id="kaydet">Kaydet</button>
+<button id="yayinla" class="yesil">Yayınla</button>
+</div>
+</dialog>
+
+<script src="lib/firebase/firebase-app-compat.js"></script>
+<script src="lib/firebase/firebase-auth-compat.js"></script>
+<script>
+const SUNUCU="https://konfeti.eren-can-ondes.workers.dev";
+const DIL_SAYISI=8;   // çeviri dilleri (Türkçe hariç)
+const AYLAR=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+const AY_EKI=["'ta","'ta","'ta","'da","'ta","'da","'da","'ta","'de","'de","'da","'ta"];   // "1 Ocak'ta açılacak"
+const $=function(id){ return document.getElementById(id); };
+
+firebase.initializeApp({apiKey:"AIzaSyD9IQO8387frW2ujk5QPAEiwicHaGongS8",authDomain:"eren-63abb.firebaseapp.com",projectId:"eren-63abb",appId:"1:750087041131:web:070444f7eacdfbd88f812e"});
+const auth=firebase.auth();
+
+let bugun="", resimler=[], acik=null, hedefGun=null;
+
+/* ---------- Sunucu ---------- */
+async function api(islem,govde){
+let form=govde instanceof FormData;
+let y=await fetch(SUNUCU+"/api/"+islem,{method:"POST",
+headers:Object.assign({authorization:"Bearer "+await auth.currentUser.getIdToken()},form ? {} : {"content-type":"application/json"}),
+body:form ? govde : JSON.stringify(govde||{})});
+let j=await y.json().catch(function(){ return {}; });
+if(!y.ok)throw Object.assign(new Error(j.hata||"baglanti"),{durum:y.status});
+return j;
+}
+
+async function yenile(){
+let j=await api("gunluk/liste");
+bugun=j.bugun;
+resimler=j.resimler;
+ciz();
+}
+
+/* ---------- Tarihler (YYYY-MM-DD, gün olarak) ---------- */
+function gunEkle(g,n){ return new Date(Date.parse(g)+n*86400000).toISOString().slice(0,10); }
+function kisaTarih(g){ return Number(g.slice(8))+" "+AYLAR[g.slice(5,7)-1].slice(0,3); }
+function uzunTarih(g){ return Number(g.slice(8))+" "+AYLAR[g.slice(5,7)-1]+" "+g.slice(0,4); }
+const gundeki=function(g){ return resimler.find(function(r){ return r.gun===g; }); };
+
+function adres(r,parca){
+return r.gomulu ? "images/sakin/"+r.gomulu+".webp" : SUNUCU+"/resim/"+r.dosya+"-"+parca+".webp";
+}
+function ceviriEksik(r){
+if(r.durum!=="yayinda" || !(r.ad.trim() || r.hikaye.trim()))return false;
+let c=r.ceviriler;
+return !c || c.kaynak.ad!==r.ad || c.kaynak.hikaye!==r.hikaye || Object.keys(c.diller).length<DIL_SAYISI;
+}
+
+/* ---------- Izgaralar ---------- */
+function ciz(){
+let hazir=0;
+while((gundeki(gunEkle(bugun,hazir))||{}).durum==="yayinda")hazir++;
+$("sayac").textContent=hazir+" gün hazır";
+$("sayac").classList.toggle("az",hazir<7);
+let taslak=resimler.filter(function(r){ return r.durum==="taslak"; }).length;
+$("taslakSayisi").textContent=taslak ? taslak+" taslak" : "";
+$("hepsiniYayinla").hidden=!taslak;
+
+let son=resimler.length ? resimler[resimler.length-1].gun : bugun;
+let ileri=[];
+for(let g=bugun;g<=son || ileri.length<30;g=gunEkle(g,1))ileri.push(g);
+$("siradaki").replaceChildren.apply($("siradaki"),ileri.map(hucre));
+let ilk=resimler.length ? resimler[0].gun : bugun, geri=[];
+for(let g=gunEkle(bugun,-1);g>=ilk;g=gunEkle(g,-1))geri.push(g);
+$("gecmis").replaceChildren.apply($("gecmis"),geri.map(hucre));
+}
+
+function hucre(g){
+let r=gundeki(g), b=document.createElement("button");
+b.className="gun"+(r ? (r.durum==="taslak" ? " taslak" : "") : " bos");
+if(r){
+b.innerHTML="<img class=\"resim\" loading=\"lazy\" alt=\"\">"+(r.durum==="taslak" ? "<span class=\"etiket\">Taslak</span>" : "");
+b.firstChild.src=adres(r,"k");
+b.onclick=function(){ pencereAc(r.id); };
+}
+else{
+b.innerHTML="<span class=\"resim\">Boş</span>";
+b.onclick=function(){ hedefGun=g; $("tekDosya").click(); };
+}
+b.insertAdjacentHTML("beforeend","<span class=\"tarih\">"+kisaTarih(g)+"</span>");
+return b;
+}
+
+/* ---------- Resmin hazırlanması (tarayıcıda): büyük 1050×840, küçük ~10 KB, puslu ~1 KB, 3 soluk renk ---------- */
+const BW=1050, BH=840;
+function tuval(img,w,h){
+let c=document.createElement("canvas");
+c.width=w;
+c.height=h;
+let s=Math.min(img.width/w,img.height/h);   // oran farklıysa ortadan kırpılır
+c.getContext("2d").drawImage(img,(img.width-w*s)/2,(img.height-h*s)/2,w*s,h*s,0,0,w,h);
+return c;
+}
+function webp(c,kalite){
+return new Promise(function(tamam,hata){
+c.toBlob(function(b){ b && b.type==="image/webp" ? tamam(b) : hata(new Error("Bu tarayıcı WebP yapamıyor")); },"image/webp",kalite);
+});
+}
+// Resmin en çok görülen ve birbirinden ayrı 3 rengi, beyaza doğru açılmış
+function renkleriBul(img){
+let p=tuval(img,48,38).getContext("2d").getImageData(0,0,48,38).data, kutu={};
+for(let i=0;i<p.length;i+=4){
+let k=(p[i]>>6)*16+(p[i+1]>>6)*4+(p[i+2]>>6), b=kutu[k]||(kutu[k]=[0,0,0,0]);
+b[0]+=p[i];b[1]+=p[i+1];b[2]+=p[i+2];b[3]++;
+}
+let sec=[];
+Object.values(kutu).sort(function(a,b){ return b[3]-a[3]; }).forEach(function(b){
+let r=[b[0]/b[3],b[1]/b[3],b[2]/b[3]];
+if(sec.length<3 && sec.every(function(s){ return Math.hypot(s[0]-r[0],s[1]-r[1],s[2]-r[2])>60; }))sec.push(r);
+});
+while(sec.length<3)sec.push(sec[sec.length-1]);
+return sec.map(function(r){ return "#"+r.map(function(v){ return Math.round(v+(255-v)*.6).toString(16).padStart(2,"0"); }).join(""); });
+}
+async function hazirla(dosya){
+let img=await createImageBitmap(dosya);
+let b=dosya.type==="image/webp" && img.width===BW && img.height===BH ? dosya : await webp(tuval(img,BW,BH),.85);
+let k;
+for(let q of [.7,.55,.4]){ k=await webp(tuval(img,300,240),q); if(k.size<=12000)break; }
+let p=document.createElement("canvas");   // 10×8'den 40×32'ye büyütülür: resim tanınmaz, renkler kalır
+p.width=40;
+p.height=32;
+let pc=p.getContext("2d");
+pc.imageSmoothingQuality="high";
+pc.drawImage(tuval(img,10,8),0,0,40,32);
+let f=new FormData();
+f.append("b",b);
+f.append("k",k);
+f.append("p",await webp(p,.6));
+f.append("renkler",JSON.stringify(renkleriBul(img)));
+return f;
+}
+
+/* ---------- Yükleme: dosya adı sırasıyla bugünden başlayarak ilk boş günlere, taslak ---------- */
+async function yukle(dosyalar,gunler){
+$("sec").disabled=true;
+$("hatalar").textContent="";
+let olmayan=[];
+for(let i=0;i<dosyalar.length;i++){
+$("ilerleme").textContent=(i+1)+" / "+dosyalar.length;
+try{
+let f=await hazirla(dosyalar[i]);
+f.append("gun",gunler[i]);
+await api("gunluk/ekle",f);
+}catch(e){ olmayan.push(dosyalar[i].name+" ("+e.message+")"); }
+}
+$("ilerleme").textContent=dosyalar.length-olmayan.length+" / "+dosyalar.length+" yüklendi";
+$("hatalar").textContent=olmayan.length ? "Yüklenmedi:\n"+olmayan.join("\n") : "";
+$("sec").disabled=false;
+await yenile();
+}
+$("sec").onclick=function(){ $("dosyalar").click(); };
+$("dosyalar").onchange=function(){
+let l=Array.from(this.files).sort(function(a,b){ return a.name.localeCompare(b.name,"tr",{numeric:true}); });
+this.value="";
+let gunler=[];
+for(let g=bugun;gunler.length<l.length;g=gunEkle(g,1))if(!gundeki(g))gunler.push(g);
+if(l.length)yukle(l,gunler);
+};
+$("tekDosya").onchange=function(){
+let f=this.files[0];
+this.value="";
+if(!f)return;
+if(acik)resmiDegistir(f);
+else yukle([f],[hedefGun]);
+};
+
+$("hepsiniYayinla").onclick=async function(){
+let l=resimler.filter(function(r){ return r.durum==="taslak"; });
+if(!confirm(l.length+" taslak yayınlansın mı?"))return;
+this.disabled=true;
+for(let i=0;i<l.length;i++){
+$("ilerleme").textContent="Yayınlanıyor "+(i+1)+" / "+l.length;
+try{ await api("gunluk/yayinla",{id:l[i].id}); }catch(e){}
+}
+$("ilerleme").textContent="";
+this.disabled=false;
+await yenile();
+};
+
+/* ---------- Resim penceresi ---------- */
+const yaziDegisti=function(){ return acik && ($("ad").value!==acik.ad || $("hikaye").value!==acik.hikaye); };
+
+// yaziKalsin: gün ya da resim değişince yazılan (kaydedilmemiş) yazı yerinde kalır
+function pencereAc(id,yaziKalsin){
+acik=resimler.find(function(r){ return r.id===id; });
+if(!acik){ $("pencere").close(); return; }
+let r=acik, gelmedi=r.gun>bugun;
+$("onizleme").src=adres(r,"b");
+$("pTarih").textContent=uzunTarih(r.gun);
+$("pDurum").textContent=r.durum==="taslak" ? "Taslak" : gelmedi ? Number(r.gun.slice(8))+" "+AYLAR[r.gun.slice(5,7)-1]+AY_EKI[r.gun.slice(5,7)-1]+" açılacak" : "Yayında";
+$("pCeviri").hidden=!ceviriEksik(r);
+$("yeniResim").hidden=$("sil").hidden=!!r.gomulu;
+$("yeniGun").hidden=true;
+if(!yaziKalsin){ $("ad").value=r.ad; $("hikaye").value=r.hikaye; }
+$("yayinla").hidden=r.durum!=="taslak";
+$("kaldir").hidden=r.durum==="taslak" || !gelmedi;
+if(!$("pencere").open)$("pencere").showModal();
+}
+
+// Düğmeler iş bitene kadar basılmaz; iş bitince liste yenilenir ve pencere güncellenir
+async function is(f,yaziKalsin){
+let d=$("pencere").querySelectorAll("button");
+d.forEach(function(b){ b.disabled=true; });
+try{ await f(); }catch(e){ alert("Olmadı: "+e.message); }
+d.forEach(function(b){ b.disabled=false; });
+let id=acik && acik.id;
+await yenile();
+if(id && $("pencere").open)pencereAc(id,yaziKalsin);
+}
+const yazi=function(){ return {id:acik.id,ad:$("ad").value,hikaye:$("hikaye").value}; };
+
+$("kaydet").onclick=function(){ is(function(){ return api("gunluk/kaydet",yazi()); }); };
+$("yayinla").onclick=function(){ is(function(){ return api("gunluk/yayinla",yazi()); }); };
+$("kaldir").onclick=function(){ is(function(){ return api("gunluk/kaldir",{id:acik.id}); },true); };
+$("yenidenCevir").onclick=function(){ is(function(){ return api("gunluk/cevir",{id:acik.id}); },true); };
+$("gunDegistir").onclick=function(){ $("yeniGun").value=acik.gun; $("yeniGun").hidden=false; $("yeniGun").showPicker && $("yeniGun").showPicker(); };
+$("yeniGun").onchange=function(){
+let g=this.value;
+if(g && g!==acik.gun)is(function(){ return api("gunluk/gun",{id:acik.id,gun:g}); },true);
+};
+$("yeniResim").onclick=function(){ $("tekDosya").click(); };
+function resmiDegistir(dosya){
+is(async function(){ let f=await hazirla(dosya); f.append("id",acik.id); await api("gunluk/resim",f); },true);
+}
+$("sil").onclick=function(){
+if(!confirm(uzunTarih(acik.gun)+" resmi silinsin mi?"))return;
+is(async function(){ await api("gunluk/sil",{id:acik.id}); acik=null; $("pencere").close(); });
+};
+// Kaydedilmemiş yazı varken kapanmadan (Esc dahil) sorulur
+$("pencere").addEventListener("cancel",function(e){ if(yaziDegisti() && !confirm("Kaydedilmemiş yazı var. Yine de çıkılsın mı?"))e.preventDefault(); });
+$("kapat").onclick=function(){ if(!yaziDegisti() || confirm("Kaydedilmemiş yazı var. Yine de çıkılsın mı?"))$("pencere").close(); };
+$("pencere").addEventListener("close",function(){ acik=null; });
+addEventListener("beforeunload",function(e){ if(yaziDegisti())e.preventDefault(); });
+
+/* ---------- Giriş ---------- */
+$("giris").onsubmit=function(e){
+e.preventDefault();
+$("girisHata").textContent="";
+auth.signInWithEmailAndPassword($("eposta").value.trim(),$("sifre").value).catch(function(){ $("girisHata").textContent="Giriş olmadı"; });
+};
+$("kopyala").onclick=function(){ navigator.clipboard.writeText($("uid").textContent); };
+auth.onAuthStateChanged(async function(u){
+$("giris").hidden=!!u;
+$("degil").hidden=$("yonetim").hidden=true;
+if(!u)return;
+try{
+await yenile();
+$("yonetim").hidden=false;
+}catch(e){
+if(e.durum!==403){ alert("Olmadı: "+e.message); return; }
+$("uid").textContent=u.uid;
+$("degil").hidden=false;
+}
+});
+</script>
+</body>
+</html>
