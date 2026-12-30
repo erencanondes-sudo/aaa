@@ -1959,17 +1959,17 @@ kutuB.querySelector(".sg-bugun-yazi span").textContent=kisaTarih(b ? liste.bugun
 let o=kutuB.querySelector(".sg-oyna");
 o.textContent=g ? "Gör" : "Oyna";
 o.onclick=function(){ g ? gorAc(b) : oyunAc(b); };
-// Bugünün resmi dışındaki bütün resimler yeniden eskiye; son günler ilk 5
-let l=resimler().filter(function(t){ return t!==b; }), son5=liste ? l.slice(0,5) : [], k=l.slice(son5.length);
-document.getElementById("sgSonBaslik").hidden=giris.querySelector(".sg-son").hidden=!son5.length;
-giris.querySelector(".sg-son").replaceChildren.apply(giris.querySelector(".sg-son"),son5.map(function(t){ return hucre(t,kisaTarih(t.gun)); }));
-// Koleksiyon: bugünün resmi ve son günlerden sonraki resimler, 4'lü satırlar; üstte bunlardan en son bitirilenin satırı (yoksa ilk
-// satır), altında sonraki; yer yoksa son iki satır
+// Bugünün resmi dışındaki bütün resimler yeniden eskiye; son günler ilk 4
+let l=resimler().filter(function(t){ return t!==b; }), sonGunler=liste ? l.slice(0,4) : [], k=l.slice(sonGunler.length);
+document.getElementById("sgSonBaslik").hidden=giris.querySelector(".sg-son").hidden=!sonGunler.length;
+giris.querySelector(".sg-son").replaceChildren.apply(giris.querySelector(".sg-son"),sonGunler.map(function(t){ return hucre(t,kisaTarih(t.gun)); }));
+// Koleksiyon: bugünün resmi ve son günlerden sonraki resimler, 5'li satırlar; üstte bunlardan en son bitirilenin satırı (yoksa ilk
+// satır), altında sonraki iki satır; yer yoksa son üç satır
 let en=-1;
 k.forEach(function(t,i){ if(bitti(t) && (en<0 || bitenler[t.id]>bitenler[k[en].id]))en=i; });
-let satir=Math.max(0,Math.min(Math.floor(Math.max(en,0)/4),Math.ceil(k.length/4)-2));
+let satir=Math.max(0,Math.min(Math.floor(Math.max(en,0)/5),Math.ceil(k.length/5)-3));
 let kol=giris.querySelector(".sg-kol");
-kol.replaceChildren.apply(kol,k.slice(satir*4,satir*4+8).map(function(t){ return hucre(t,kisaTarih(t.gun)); }));
+kol.replaceChildren.apply(kol,k.slice(satir*5,satir*5+15).map(function(t){ return hucre(t,kisaTarih(t.gun)); }));
 }
 
 /* Takvim: ay görünümü, pazartesiden başlar; ilk resmin ayından bu aya kadar */
@@ -2054,10 +2054,10 @@ galeriStil.textContent=
 +".sg-bugun-yazi span{color:#e2e8f0;font-size:calc(var(--b) * 10);}"
 +".sg-oyna{position:absolute;left:50%;bottom:calc(var(--b) * 14);transform:translateX(-50%);width:calc(var(--b) * 137);height:calc(var(--b) * 40);border-radius:calc(var(--b) * 14);background:#3d9c2e;box-shadow:0 calc(var(--b) * 3) 0 #2c7420 !important;color:#fff;font-size:calc(var(--b) * 15);}"
 +".sg-baslik{display:flex;justify-content:space-between;align-items:center;margin:calc(var(--b) * 16) calc(var(--b) * 2) calc(var(--b) * 8);}"
-+".sg-baslik b{font-size:calc(var(--b) * 13);}"
-+".sg-baslik button{background:none;color:#2b6fd0;font-size:calc(var(--b) * 11);}"
-+".sg-son{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--b) * 7);}"
-+".sg-izgara{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--b) * 9) calc(var(--b) * 7);}"
++".sg-baslik b{font-size:calc(var(--b) * 15);}"
++".sg-baslik button{background:none;color:#2b6fd0;font-size:calc(var(--b) * 13);}"
++".sg-son{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--b) * 7);}"
++".sg-izgara{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--b) * 9) calc(var(--b) * 7);}.sg-kol{grid-template-columns:repeat(5,1fr);}"
 +".sg-hucre{display:flex;flex-direction:column;align-items:center;gap:calc(var(--b) * 3);min-width:0;background:none;}"
 +".sg-hucre > span{font-size:calc(var(--b) * 8.5);color:#94a3b8;font-weight:700;}"
 // Kapalı kart (tek yer): zemin 2 renk, ortada beyaz daire içinde "?"; resim inince üstünü kaplar
