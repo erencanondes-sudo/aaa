@@ -25,62 +25,62 @@ try{ Object.assign(ayar,JSON.parse(localStorage.getItem("konfetiSakinAyar")||"{}
    (sunucuya ulaşılamazsa galeri bunlarla açılır), canli (bitince resimdeki hafif hareket; alan: [x1,y1,x2,y2] resme oranla;
    sunucudan gelen resimler hareketsiz), varsa baslik ve hikaye (Türkçe; yalnız sunucuya ulaşılamazsa ve oyun dili Türkçeyse). */
 const TABLOLAR=[
-{ad:"koy",id:"rxf08muzz7gkiic8",gun:"2026-11-30",renkler:["#d5c4bd","#c3b9a8","#f0dbd6"],canli:{t:"pirilti",renk:"255,226,150",alan:[[0.77,0.42,0.99,0.5],[0.93,0.55,0.99,0.74]]}},
-{ad:"balkon",id:"bduggrnaq5meupu0",gun:"2026-12-01",renkler:["#d7bda9","#dad6f7","#c3bdbd"],canli:{t:"yaprak",renkler:["#f06fb4","#e84a9c","#f79acb"],n:3,b:0.021}},
-{ad:"sonbahar",id:"z3iukx76ipic4cks",gun:"2026-12-02",renkler:["#d7c0aa","#dfd0c0","#f2d5a6"],canli:{t:"yaprak",renkler:["#e8501c","#f28a1c","#d9301a","#f7b52b"],n:4,b:0.034,akca:1}},
-{ad:"kar",id:"ii8k7scvb02ghlnq",gun:"2026-12-03",renkler:["#dad4f2","#d8c0c0","#c1c2d6"],canli:{t:"kar"}},
-{ad:"lavanta",id:"piiouku4gz7fslyz",gun:"2026-12-04",renkler:["#d7c4be","#dac1d9","#c4bca7"],canli:{t:"kelebek"}},
-{ad:"gol",id:"krdc7h91t72tf7ko",gun:"2026-12-05",renkler:["#d8d6c0","#bed6d9","#bec2aa"],canli:{t:"pirilti",renk:"255,255,255",alan:[[0.5,0.36,0.76,0.46],[0.5,0.46,0.72,0.62]]}},
-{ad:"tramvay",id:"m867e6jh9tli403v",gun:"2026-12-06",renkler:["#eeddd7","#d7c5bf","#c1dff8"],canli:{t:"yaprak",renkler:["#f06fb4","#e84a9c","#f79acb"],n:3,b:0.021}},
-{ad:"pazar",id:"tisi394z1xrd0djf",gun:"2026-12-07",renkler:["#d7c4bd","#c3bba9","#eeddd6"],canli:{t:"yaprak",renkler:["#f06fb4","#e84a9c","#f79acb"],n:3,b:0.021}},
-{ad:"meksika",id:"9dek42nczuh2fnxy",gun:"2026-12-08",renkler:["#d8bba9","#c2aba2","#efd5c1"],canli:{t:"yok"},
+{ad:"koy",id:"rxf08muzz7gkiic8",gun:"2026-11-30",renkler:["#efc3a9","#efa9c1","#a9c3ef"],canli:{t:"pirilti",renk:"255,226,150",alan:[[0.77,0.42,0.99,0.5],[0.93,0.55,0.99,0.74]]}},
+{ad:"balkon",id:"bduggrnaq5meupu0",gun:"2026-12-01",renkler:["#efc2a9","#efa9c3","#b2a9ef"],canli:{t:"yaprak",renkler:["#f06fb4","#e84a9c","#f79acb"],n:3,b:0.021}},
+{ad:"sonbahar",id:"z3iukx76ipic4cks",gun:"2026-12-02",renkler:["#efc5a9","#efa9c3","#b6a9ef"],canli:{t:"yaprak",renkler:["#e8501c","#f28a1c","#d9301a","#f7b52b"],n:4,b:0.034,akca:1}},
+{ad:"kar",id:"ii8k7scvb02ghlnq",gun:"2026-12-03",renkler:["#a9b3ef","#efb1a9","#d5a9ef"],canli:{t:"kar"}},
+{ad:"lavanta",id:"piiouku4gz7fslyz",gun:"2026-12-04",renkler:["#efc4a9","#efa9c5","#e6a9ef"],canli:{t:"kelebek"}},
+{ad:"gol",id:"krdc7h91t72tf7ko",gun:"2026-12-05",renkler:["#a9e4ef","#e5efa9","#efc6a9"],canli:{t:"pirilti",renk:"255,255,255",alan:[[0.5,0.36,0.76,0.46],[0.5,0.46,0.72,0.62]]}},
+{ad:"tramvay",id:"m867e6jh9tli403v",gun:"2026-12-06",renkler:["#efc3a9","#a9cfef","#efa9c3"],canli:{t:"yaprak",renkler:["#f06fb4","#e84a9c","#f79acb"],n:3,b:0.021}},
+{ad:"pazar",id:"tisi394z1xrd0djf",gun:"2026-12-07",renkler:["#efc2a9","#efa9c3","#a9d0ef"],canli:{t:"yaprak",renkler:["#f06fb4","#e84a9c","#f79acb"],n:3,b:0.021}},
+{ad:"meksika",id:"9dek42nczuh2fnxy",gun:"2026-12-08",renkler:["#efc1a9","#e6efa9","#a9d0ef"],canli:{t:"yok"},
 baslik:"Avluda Sabah",
 hikaye:"Yer: Oaxaca, Meksika\nEski Meksika evlerinde hayat avluda geçer. Kalın duvarlar ve gölgeli veranda."},
-{ad:"japonya",id:"rc11z6n6dgti8arh",gun:"2026-12-09",renkler:["#d6beaa","#c4ada1","#dcd4c1"],canli:{t:"pirilti",renk:"255,255,255",alan:[[0.34,0.52,0.54,0.59],[0.34,0.52,0.54,0.59]]},
+{ad:"japonya",id:"rc11z6n6dgti8arh",gun:"2026-12-09",renkler:["#efc4a9","#e7efa9","#a9b8ef"],canli:{t:"pirilti",renk:"255,255,255",alan:[[0.34,0.52,0.54,0.59],[0.34,0.52,0.54,0.59]]},
 baslik:"Bahçeye Açılan Oda",
 hikaye:"Yer: Japonya\nGeleneksel Japon evlerinde kâğıt kapılar kenara kayar, oda bahçeyle birleşir."},
-{ad:"hollanda",id:"m8169us4f2rsyvhv",gun:"2026-12-10",renkler:["#c2bfa8","#d5c6bb","#d9d5a7"],canli:{t:"pirilti",renk:"255,255,255",alan:[[0.08,0.82,0.4,0.95],[0.46,0.72,0.7,0.8]]},
+{ad:"hollanda",id:"m8169us4f2rsyvhv",gun:"2026-12-10",renkler:["#efe9a9","#a9c6ef","#efb8a9"],canli:{t:"pirilti",renk:"255,255,255",alan:[[0.08,0.82,0.4,0.95],[0.46,0.72,0.7,0.8]]},
 baslik:"Yolu Olmayan Köy",
 hikaye:"Yer: Giethoorn, Hollanda\nBu köyün eski kısmında araba yolu yoktur. Evler küçük adaların üstündedir. Köylüler yakacak turba çıkarmak ve taşımak için kanallar kazmış, sonra her işlerini tekneyle görmüş."},
-{ad:"isvicre",id:"aqxc2cv9iyfhl5y7",gun:"2026-12-11",renkler:["#d8d4a6","#eddfd7","#c1bea6"],canli:{t:"kelebek"}},
-{ad:"kore",id:"wmxkm4c3rzq7vwn0",gun:"2026-12-12",renkler:["#c5bca9","#f1dbc2","#d6c6b9"],canli:{t:"yok"}},
-{ad:"italya",id:"twhp7v8be8z3151b",gun:"2026-12-13",renkler:["#f0d6c0","#dabca9","#d7e1f2"],canli:{t:"yok"},
+{ad:"isvicre",id:"aqxc2cv9iyfhl5y7",gun:"2026-12-11",renkler:["#efe8a9","#a9c5ef","#efb6a9"],canli:{t:"kelebek"}},
+{ad:"kore",id:"wmxkm4c3rzq7vwn0",gun:"2026-12-12",renkler:["#efc8a9","#a9c4ef","#bfa9ef"],canli:{t:"yok"}},
+{ad:"italya",id:"twhp7v8be8z3151b",gun:"2026-12-13",renkler:["#efc7a9","#a9c6ef","#cea9ef"],canli:{t:"yok"},
 baslik:"Güneşlenen Kemanlar",
 hikaye:"Yer: Cremona, İtalya\nCremona yüzyıllardır keman ustalarının şehridir. Ünlü usta Stradivari'nin de kemanlarını evinin çatısındaki terasta, güneşte kuruttuğu anlatılır."},
-{ad:"penguen",id:"rol6zt4rbbpx37d4",gun:"2026-12-14",renkler:["#f2ddd8","#d6e2f9","#c4c1a5"],canli:{t:"yok"}},
-{ad:"vietnam",id:"xr3axqtcxzypx9jd",gun:"2026-12-15",renkler:["#f1dbc1","#dac0ac","#f8ebdc"],canli:{t:"yok"},
+{ad:"penguen",id:"rol6zt4rbbpx37d4",gun:"2026-12-14",renkler:["#efc3a9","#a9c4ef","#efa9c3"],canli:{t:"yok"}},
+{ad:"vietnam",id:"xr3axqtcxzypx9jd",gun:"2026-12-15",renkler:["#efcfa9","#a9c8ef","#efa9c6"],canli:{t:"yok"},
 baslik:"Güneşte Pirinç Yufkası",
 hikaye:"Yer: Vietnam\nVietnam böreklerinin incecik yufkası pirinçten yapılır. Yufkalar bambu tepsilere tek tek serilir ve güneşte kurutulur."},
-{ad:"kanada",id:"oypuz1pvaz78f6q4",gun:"2026-12-16",renkler:["#d8c0ab","#d9d5d8","#edd5bd"],canli:{t:"yok"},
+{ad:"kanada",id:"oypuz1pvaz78f6q4",gun:"2026-12-16",renkler:["#efc4a9","#a9c4ef","#bfa9ef"],canli:{t:"yok"},
 baslik:"Ağaçtan Gelen Şurup",
 hikaye:"Yer: Quebec, Kanada\nKış biterken gece ayaz, gündüz güneş olunca akçaağaçların özsuyu akmaya başlar. Kovalarda damla damla biriken özsu kulübede kaynatılır. Bir litre şurup için yaklaşık kırk litre özsu gerekir."},
-{ad:"misir",id:"7px5s70wrjr9bfoe",gun:"2026-12-17",renkler:["#c4cfd8","#dad2c3","#f0ddc5"],canli:{t:"pirilti",renk:"255,255,255",alan:[[0.05,0.51,0.3,0.58],[0.36,0.78,0.6,0.9]]},
+{ad:"misir",id:"7px5s70wrjr9bfoe",gun:"2026-12-17",renkler:["#a9c9ef","#efd3a9","#daefa9"],canli:{t:"pirilti",renk:"255,255,255",alan:[[0.05,0.51,0.3,0.58],[0.36,0.78,0.6,0.9]]},
 baslik:"Rüzgârla Git, Akıntıyla Dön",
 hikaye:"Yer: Asvan, Mısır\nNil kuzeye akar, rüzgâr ise çoğunlukla güneye eser. Bu yüzden yelkenliler binlerce yıldır güneye rüzgârla, kuzeye akıntıyla gider."},
-{ad:"izlanda",id:"27r7sz2a7c0smlx1",gun:"2026-12-18",renkler:["#d7d6a8","#bfc2c0","#dae9fc"],canli:{t:"yok"}},
-{ad:"kizak",id:"we1js54yeennbdec",gun:"2026-12-19",renkler:["#f2eef6","#d8c4be","#ddd6da"],canli:{t:"yok"}},
-{ad:"dut",id:"chpltdgjl41ojl8d",gun:"2026-12-20",renkler:["#c0bfaa","#d9d6bf","#d9ebf3"],canli:{t:"yok"}},
-{ad:"hali",id:"ftigav8vg03mriz0",gun:"2026-12-21",renkler:["#d9c4c0","#f1d8c0","#dbd4d4"],canli:{t:"yok"}},
-{ad:"yastik",id:"wvu40hy1b37wz0hr",gun:"2026-12-22",renkler:["#dbd6d8","#d7c3bd","#c2d2d2"],canli:{t:"yok"}},
-{ad:"bencildev",id:"gr0j83lop5e7bf6h",gun:"2026-12-23",renkler:["#d7d7d9","#c1baac","#dfe9f7"],canli:{t:"yok"},
+{ad:"izlanda",id:"27r7sz2a7c0smlx1",gun:"2026-12-18",renkler:["#a9c8ef","#e9efa9","#efb2a9"],canli:{t:"yok"}},
+{ad:"kizak",id:"we1js54yeennbdec",gun:"2026-12-19",renkler:["#efc2a9","#b1a9ef","#efa9d5"],canli:{t:"yok"}},
+{ad:"dut",id:"chpltdgjl41ojl8d",gun:"2026-12-20",renkler:["#e6efa9","#efc5a9","#a9d5ef"],canli:{t:"yok"}},
+{ad:"hali",id:"ftigav8vg03mriz0",gun:"2026-12-21",renkler:["#efc2a9","#a9c7ef","#e7efa9"],canli:{t:"yok"}},
+{ad:"yastik",id:"wvu40hy1b37wz0hr",gun:"2026-12-22",renkler:["#efb2a9","#a9ebef","#efe5a9"],canli:{t:"yok"}},
+{ad:"bencildev",id:"gr0j83lop5e7bf6h",gun:"2026-12-23",renkler:["#a9c2ef","#efe6a9","#efb2a9"],canli:{t:"yok"},
 baslik:"Bencil Dev",
 hikaye:"Oscar Wilde'ın Bencil Dev öyküsünden. Bir devin bahçesine yıllardır bahar gelmez. Çünkü orada oynayan çocukları kovmuş, etrafına da yüksek bir duvar örmüştür. Bir sabah çocuklar duvardaki delikten gizlice girer, ağaçlar çiçek açar. Yalnız bir taraf hâlâ kıştır."},
-{ad:"mutluprens",id:"64uji06sd4hymqk3",gun:"2026-12-24",renkler:["#d7d7f2","#f0dded","#c2bdbf"],canli:{t:"yok"},
+{ad:"mutluprens",id:"64uji06sd4hymqk3",gun:"2026-12-24",renkler:["#a9b4ef","#efd1a9","#d5a9ef"],canli:{t:"yok"},
 baslik:"Mutlu Prens",
 hikaye:"Altın kaplı heykelin üstü yavaş yavaş soyuluyor. Çünkü prens, yüksek sütunundan şehirdeki bütün yoksulları görüyor ama yerinden kıpırdayamıyor. Altınlarını tek tek küçük kırlangıca verip onlara yolluyor."},
-{ad:"heidi",id:"z3tent4apucnvazd",gun:"2026-12-25",renkler:["#c0aca3","#d5c4bc","#aba29e"],canli:{t:"yok"},
+{ad:"heidi",id:"z3tent4apucnvazd",gun:"2026-12-25",renkler:["#efc5a9","#a9b7ef","#efe8a9"],canli:{t:"yok"},
 baslik:"Heidi",
 hikaye:"Dağlardan büyük şehre getirilen Heidi, sofradaki yumuşak ekmekleri gizlice dolabında biriktiriyor. Çünkü dağda, sert ekmeği çiğneyemeyen bir büyükanne var. Heidi bir gün geri dönüp ekmekleri ona götürecek."},
-{ad:"martineden",id:"brbxrzovuhztb1yc",gun:"2026-12-26",renkler:["#baada8","#d6c1b9","#efd5c0"],canli:{t:"yok"},
+{ad:"martineden",id:"brbxrzovuhztb1yc",gun:"2026-12-26",renkler:["#efc4a9","#a9b7ef","#efe6a9"],canli:{t:"yok"},
 baslik:"Martin Eden",
 hikaye:"Jack London'ın Martin Eden romanından. Burası Martin'in küçücük pansiyon odası. Yatağın üstünde tavana asılı bir bisiklet, aynanın kenarlarında kelime listeleri var. Çünkü okula pek gidememiş bu genç denizci, yazar olmaya karar vermiştir. Tıraş olurken, yemek yaparken bile yeni kelimeler ezberler. Yazdıkları ise bir bir geri gelmektedir."},
-{ad:"sonada",id:"k7wkz03w360yjeh4",gun:"2026-12-27",renkler:["#d8d8ac","#bfdefa","#c2c1aa"],canli:{t:"yok"},
+{ad:"sonada",id:"k7wkz03w360yjeh4",gun:"2026-12-27",renkler:["#e9efa9","#a9d0ef","#efb4a9"],canli:{t:"yok"},
 baslik:"Son Ada",
 hikaye:"Bu resim, Zülfü Livaneli'nin Son Ada romanından esinlendi. Emekli bir general, adada martılara savaş açmış, yumurtalarını kırdırıyordu. Bakkalın sessiz oğlu ise yumurtaları gizlice kümese taşıdı, tavukların altına koydu. Yavrular büyüdü. Bir gün gökyüzüne karıştıklarında, dünyanın en mutlu çocuğu oydu."},
-{ad:"tomsawyer",id:"g4udfhlflabjxtsk",gun:"2026-12-28",renkler:["#c1bdaa","#dbd3c3","#f1edec"],canli:{t:"yok"},
+{ad:"tomsawyer",id:"g4udfhlflabjxtsk",gun:"2026-12-28",renkler:["#efc6a9","#e6efa9","#a9d1ef"],canli:{t:"yok"},
 baslik:"Tom Sawyer",
 hikaye:"Çiti boyama cezası aslında Tom'un. Ama o gölgede elma yiyor, arkadaşları ise boyamak için sıraya girmiş. Üstelik sıra gelsin diye ona elmalarını, uçurtmalarını, bilyelerini veriyorlar. Çünkü Tom bu işi öyle keyifle yapıyormuş gibi göstermiştir ki herkes onu bir ceza değil, kaçırılmayacak bir eğlence sanır."},
-{ad:"sonyaprak",id:"aawt7j0kvx7rooud",gun:"2026-12-29",renkler:["#c2b9be","#dad3dd","#bbadaa"],canli:{t:"yok"},
+{ad:"sonyaprak",id:"aawt7j0kvx7rooud",gun:"2026-12-29",renkler:["#efb0a9","#a9b1ef","#d5a9ef"],canli:{t:"yok"},
 baslik:"Son Yaprak",
 hikaye:"Yaşlı bir ressam, soğuk bir gecede duvara tek bir yaprak çiziyor. Çünkü karşı evde yatan hasta genç kız, sarmaşığın son yaprağı düşünce kendisinin de öleceğine inanmıştır. Sabah perde açılır. Bütün gece rüzgâr esmiştir, ama yaprak hâlâ yerindedir."},
 ];
@@ -1667,13 +1667,14 @@ return eski.apply(this,arguments);
 /* ==========================================================================
    GALERİ: giriş sayfası (bugünün resmi, son günler, koleksiyon, rastgele oyna), takvim ve tümü. Liste sunucudan (GET galeri,
    girişsiz, misafir de); son alınan liste telefonda saklanır (konfetiSakinGaleri), sayfa önce onunla açılır, arkada yenilenir.
-   Hiç liste yoksa yalnız uygulamadaki 30 resim (TABLOLAR), bugünün resmi yerinde "İnternet yok". Bitirilen resimler telefonda:
+   Hiç liste yoksa yalnız uygulamadaki 30 resim (TABLOLAR). Liste bugüne ait değilse bugünün resmi yerinde sunucu beklenirken
+   "Yükleniyor...", istek başarısız olursa "İnternet yok" ve "Tekrar dene". Bitirilen resimler telefonda:
    konfetiSakinBitenler {id: bitirme zamanı}. Ölçüler --b biriminde (360 genişlikli ekranda 1 birim ≈ 1 px).
    Kapalı kartın tasarımı tek yerde: .sg-kart (zemin resmin 3 soluk rengi --r1..--r3, ortada beyaz daire içinde "?").
    ========================================================================== */
 const AYLAR=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
 function oku(a,v){ try{ return JSON.parse(localStorage.getItem(a))||v; }catch(e){ return v; } }
-let liste=oku("konfetiSakinGaleri",null), taze=false, bitenler=oku("konfetiSakinBitenler",{}), sonOynanan=null;
+let liste=oku("konfetiSakinGaleri",null), taze=false, istekHatali=false, bitenler=oku("konfetiSakinBitenler",{}), sonOynanan=null;
 const yerel=TABLOLAR.map(function(t){ return {id:t.id,gun:t.gun,gomulu:t.ad,renkler:t.renkler}; }).sort(function(a,b){ return a.gun<b.gun ? 1 : -1; });
 // Türkiye günü (sunucuyla aynı kural); telefondaki liste bugüne ait değilse bugünün resmi bilinmez
 const bugunGun=function(){ return new Date(Date.now()+window.KonfetiOyun.paket("tr").gunFarki).toISOString().slice(0,10); };
@@ -1759,7 +1760,10 @@ kutuB.append(i);
 kutuB.insertAdjacentHTML("beforeend","<div class=\"sg-bugun-yazi\"><b>Bugünün resmi</b><span>"+kisaTarih(liste.bugun)+"</span></div>");
 kutuB.append(o);
 }
-else kutuB.innerHTML="<div class=\"sg-bugun-bos\">İnternet yok</div>";
+else{
+kutuB.innerHTML="<div class=\"sg-bugun-bos\">"+(istekHatali ? "İnternet yok<button>Tekrar dene</button>" : "Yükleniyor...")+"</div>";
+if(istekHatali)kutuB.querySelector("button").onclick=listeAl;
+}
 // Bugünün resmi dışındaki bütün resimler yeniden eskiye; son günler ilk 5
 let l=resimler().filter(function(t){ return t!==b; }), son5=liste ? l.slice(0,5) : [];
 document.getElementById("sgSonBaslik").hidden=giris.querySelector(".sg-son").hidden=!son5.length;
@@ -1805,15 +1809,22 @@ iz.replaceChildren.apply(iz,resimler().map(function(t){ return hucre(t,kisaTarih
 
 /* Ana sayfadaki karttan: önce telefondaki listeyle açılır, liste arkada yenilenir */
 window.sakinGaleriAc=function(){
-galeriCiz();
 sayfaAc(giris);
+listeAl();
+};
+function listeAl(){
+istekHatali=false;
+galeriCiz();
 fetch(SUNUCU_ADRESI+"/api/galeri").then(function(y){ return y.ok ? y.json() : Promise.reject(); }).then(function(v){
 liste={bugun:v.bugun,bugunId:v.bugunId,resimler:v.resimler};
 taze=true;
 try{ localStorage.setItem("konfetiSakinGaleri",JSON.stringify(liste)); }catch(e){}
 galeriCiz();
-},function(){});
-};
+},function(){
+istekHatali=true;
+girisCiz();
+});
+}
 
 let galeriStil=document.createElement("style");
 galeriStil.textContent=
@@ -1825,7 +1836,8 @@ galeriStil.textContent=
 +".sg-bugun-yazi{position:absolute;left:calc(var(--b) * 14);top:calc(var(--b) * 12);display:flex;flex-direction:column;gap:calc(var(--b) * 2);text-shadow:0 0 calc(var(--b) * 6) #0007;}"
 +".sg-bugun-yazi b{color:#fff;font-size:calc(var(--b) * 15);}"
 +".sg-bugun-yazi span{color:#e2e8f0;font-size:calc(var(--b) * 10);}"
-+".sg-bugun-bos{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:calc(var(--b) * 12);}"
++".sg-bugun-bos{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--b) * 10);color:#64748b;font-size:calc(var(--b) * 12);}"
++".sg-bugun-bos button{padding:calc(var(--b) * 7) calc(var(--b) * 16);border-radius:calc(var(--b) * 10);background:#0088ff;box-shadow:0 calc(var(--b) * 2) 0 #0066c2 !important;color:#fff;font-size:calc(var(--b) * 11);}"
 +".sg-oyna{position:absolute;left:50%;bottom:calc(var(--b) * 14);transform:translateX(-50%);width:calc(var(--b) * 137);height:calc(var(--b) * 40);border-radius:calc(var(--b) * 14);background:#3d9c2e;box-shadow:0 calc(var(--b) * 3) 0 #2c7420 !important;color:#fff;font-size:calc(var(--b) * 15);}"
 +".sg-baslik{display:flex;justify-content:space-between;align-items:center;margin:calc(var(--b) * 16) calc(var(--b) * 2) calc(var(--b) * 8);}"
 +".sg-baslik b{font-size:calc(var(--b) * 13);}"

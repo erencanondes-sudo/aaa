@@ -211,20 +211,31 @@ return new Promise(function(tamam,hata){
 c.toBlob(function(b){ b && b.type==="image/webp" ? tamam(b) : hata(new Error("Bu tarayıcı WebP yapamıyor")); },"image/webp",kalite);
 });
 }
-// Resmin en çok görülen ve birbirinden ayrı 3 rengi, beyaza doğru açılmış
-function renkleriBul(img){
-let p=tuval(img,48,38).getContext("2d").getImageData(0,0,48,38).data, kutu={};
-for(let i=0;i<p.length;i+=4){
-let k=(p[i]>>6)*16+(p[i+1]>>6)*4+(p[i+2]>>6), b=kutu[k]||(kutu[k]=[0,0,0,0]);
-b[0]+=p[i];b[1]+=p[i+1];b[2]+=p[i+2];b[3]++;
+// Kapalı kartın 3 rengi: gri, kahverengi, çok koyu ve çok açık noktalar atlanır; en baskın ve birbirinden en az 40° ayrı 3 ton
+// (15°'lik dilimler) seçilir, hepsi HSL doygunluk %68, açıklık %80 (canlı pastel). 3 ton çıkmazsa ilk tona yakın ton eklenir.
+function pastel(h){
+let c=.272, x=c*(1-Math.abs(h/60%2-1)), m=.8-c/2;
+let r=h<60 ? [c,x,0] : h<120 ? [x,c,0] : h<180 ? [0,c,x] : h<240 ? [0,x,c] : h<300 ? [x,0,c] : [c,0,x];
+return "#"+r.map(function(v){ return Math.round((v+m)*255).toString(16).padStart(2,"0"); }).join("");
 }
-let sec=[];
-Object.values(kutu).sort(function(a,b){ return b[3]-a[3]; }).forEach(function(b){
-let r=[b[0]/b[3],b[1]/b[3],b[2]/b[3]];
-if(sec.length<3 && sec.every(function(s){ return Math.hypot(s[0]-r[0],s[1]-r[1],s[2]-r[2])>60; }))sec.push(r);
+function renkleriBul(img){
+let p=tuval(img,48,38).getContext("2d").getImageData(0,0,48,38).data, kutu=[], tonlar=[];
+for(let i=0;i<p.length;i+=4){
+let r=p[i]/255, g=p[i+1]/255, b=p[i+2]/255, mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2, c=mx-mn;
+if(!c)continue;
+let s=c/(1-Math.abs(2*l-1)), h=(mx===r ? ((g-b)/c+6)%6 : mx===g ? (b-r)/c+2 : (r-g)/c+4)*60;
+if(s<.2 || l<.15 || l>.9 || (h>=10 && h<=50 && l<.45))continue;   // gri, çok koyu, çok açık, kahverengi
+let k=kutu[h/15|0]||(kutu[h/15|0]=[0,0]);
+k[0]+=h;
+k[1]++;
+}
+kutu.filter(Boolean).sort(function(a,b){ return b[1]-a[1]; }).forEach(function(k){
+let h=k[0]/k[1];
+if(tonlar.length<3 && tonlar.every(function(t){ return Math.min(Math.abs(t-h),360-Math.abs(t-h))>=40; }))tonlar.push(h);
 });
-while(sec.length<3)sec.push(sec[sec.length-1]);
-return sec.map(function(r){ return "#"+r.map(function(v){ return Math.round(v+(255-v)*.6).toString(16).padStart(2,"0"); }).join(""); });
+if(!tonlar.length)tonlar.push(30);
+[30,-30].forEach(function(e){ if(tonlar.length<3)tonlar.push((tonlar[0]+e+360)%360); });
+return tonlar.map(pastel);
 }
 async function hazirla(dosya){
 let img=await createImageBitmap(dosya);
