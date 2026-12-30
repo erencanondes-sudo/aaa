@@ -14,6 +14,7 @@ import * as gunluk from "./gunluk.js";
 export { OyunOdasi } from "./oyunOdasi.js";
 export { KullaniciOdasi } from "./kullaniciOdasi.js";
 export { DuelloOdasi } from "./duelloOdasi.js";
+export { ResimOdasi } from "./resimOdasi.js";
 
 const ISLEMLER = {
   "profil/getir": profil.getir,
@@ -52,6 +53,7 @@ const ISLEMLER = {
   "cevir": cevir,
   "avatar/deneme": avatarDene,
   ...gunluk.ISLEMLER,
+  "galeri/begen": gunluk.begen,
 };
 
 // Girişsiz GET işlemleri (misafir de kullanır): sorgudaki değerler govde olarak gelir
@@ -96,6 +98,7 @@ export default {
       const belge = new URL(istek.url).searchParams.get("belge") || "";
       const kim = await kimlikDogrula(new Request(istek.url, { headers: { authorization: "Bearer " + belge } }), env);
       if (!kim) return new Response("giris-gerekli", { status: 401 });
+      if (new URL(istek.url).searchParams.get("resim")) return gunluk.yorumBaglan(istek, env, kim.uid);
       if (new URL(istek.url).searchParams.get("duello")) {
         if (!(await sinirIcinde(env.GENEL_SINIR, kim.uid))) return new Response("cok-hizli", { status: 429 });
         return duello.baglan(istek, env, kim.uid);

@@ -5,6 +5,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { GUN } from "./ortak.js";
 import { sozluk } from "./sozluk.js";
+import { mesajlariYukle, sohbeteBagla, mesajYaz } from "./sohbet.js";
 import {
   yeniTohum, acilisTahtasi, oyuncuTohumu, HarfSirasi, Tahta, ondenVeri, paket,
   TUR_SURESI, KALAN_SANIYE_PUANI,
@@ -16,8 +17,6 @@ const TURKIYE = 3 * 3600000;
 // günlük turnuva 1 gün (dünün turnuvası), haftalık turnuva 1 hafta (geçen haftanın turnuvası)
 const SAKLAMA = { turnuva: 30 * GUN, gunluk: 1 * GUN, haftalik: 7 * GUN };
 const EN_FAZLA_OYUNCU = 100;
-const GORUNEN_MESAJ = 100;   // oyuncu son 100 mesajı görür; bütün mesajlar şikâyetler için oda silinene kadar saklanır
-const EN_UZUN_MESAJ = 100;
 const SIRALAMA_ADEDI = 100;
 const ONDEN = 3;          // turnuvada telefona önceden gönderilen taş sayısı (her sıradan)
 const PAY = 5000;         // ağ gecikmesi için süre payı
@@ -70,10 +69,6 @@ function kalanSaniye(t, simdi) {
   return Math.max(0, TUR_SURESI - Math.floor(gecen(t, simdi) / 1000));
 }
 
-function disMesaj(m, bakan) {
-  return { id: m.id, ben: m.uid === bakan, ad: m.ad, metin: m.metin, zaman: m.zaman };
-}
-
 /* ---------- Oda ---------- */
 
 export class OyunOdasi extends DurableObject {
@@ -91,7 +86,7 @@ export class OyunOdasi extends DurableObject {
     this.mesajlar = [];
     if (this.oyun) {
       for (const o of (await this.ctx.storage.list({ prefix: "o:" })).values()) this.oyuncular.set(o.uid, o);
-      this.mesajlar = [...(await this.ctx.storage.list({ prefix: "m:", reverse: true, limit: GORUNEN_MESAJ })).values()].reverse();
+      this.mesajlar = await mesajlariYukle(this.ctx);
     }
     return this.oyun;
   }
@@ -563,12 +558,7 @@ export class OyunOdasi extends DurableObject {
     // Günlük ve haftalık turnuvanın sohbetini katılmayanlar da okuyabilir (yazamaz)
     if ((!o || o.status !== "katildi") && !(this.oyun && turnuvaMi(this.oyun.kind))) return new Response("oyun-yok", { status: 404 });
 
-    const [telefon, oda] = Object.values(new WebSocketPair());
-    this.ctx.acceptWebSocket(oda, [uid]);
-    const engelli = JSON.parse(istek.headers.get("x-engelli") || "[]");
-    oda.serializeAttachment({ uid, ad: decodeURIComponent(istek.headers.get("x-ad") || ""), engelli });
-    oda.send(JSON.stringify({ t: "gecmis", mesajlar: this.mesajlar.filter((m) => !engelli.includes(m.uid)).map((m) => disMesaj(m, uid)) }));
-    return new Response(null, { status: 101, webSocket: telefon });
+    return sohbeteBagla(this.ctx, istek, this.mesajlar);
   }
 
   yayinla(veri) {
@@ -595,23 +585,7 @@ export class OyunOdasi extends DurableObject {
     if (v.t === "mesaj") {
       const yazan = this.oyuncular.get(kim.uid);
       if (!yazan || yazan.status !== "katildi") return ws.send(JSON.stringify({ t: "hata", hata: "katilmadin" }));
-      const metin = String(v.metin || "").replace(/\s+/g, " ").trim();
-      if (!metin || [...metin].length > EN_UZUN_MESAJ) return ws.send(JSON.stringify({ t: "hata", hata: "mesaj-gecersiz" }));
-      if (simdi - (this.sonMesaj[kim.uid] || 0) < 1000) return ws.send(JSON.stringify({ t: "hata", hata: "cok-hizli" }));
-      this.sonMesaj[kim.uid] = simdi;
-
-      // Her mesaj ayrı kayıt; anahtar zamana göre sıralanır
-      const son = this.mesajlar[this.mesajlar.length - 1];
-      const m = { id: son && son.id >= simdi ? son.id + 1 : simdi, uid: kim.uid, ad: kim.ad, metin, zaman: simdi };
-      this.mesajlar.push(m);
-      if (this.mesajlar.length > GORUNEN_MESAJ) this.mesajlar.splice(0, this.mesajlar.length - GORUNEN_MESAJ);
-      await this.ctx.storage.put("m:" + String(m.id).padStart(15, "0"), m);
-
-      for (const d of this.ctx.getWebSockets()) {
-        const a = d.deserializeAttachment();
-        if (a.engelli.includes(kim.uid)) continue;
-        try { d.send(JSON.stringify({ t: "mesaj", mesaj: disMesaj(m, a.uid) })); } catch (e) {}
-      }
+      await mesajYaz(this.ctx, ws, kim, v, this.mesajlar, this.sonMesaj, simdi);
     }
   }
 

@@ -2,6 +2,7 @@
    Düellolar duello.js'de. */
 
 import { oturumVer } from "./auth.js";
+import { sohbetBasliklari } from "./sohbet.js";
 import { Hata, GUN, kimlikUret, kullaniciBul, cift, engelliMi, adlar, dilDuzelt } from "./ortak.js";
 import { paket } from "../../shared/oyun.js";
 import { getir as profilGetir } from "./profil.js";
@@ -242,15 +243,7 @@ export async function gecmis({ env, uid, govde, simdi }) {
 
 export async function baglan(istek, env, uid) {
   const id = new URL(istek.url).searchParams.get("oyun") || "";
-  const u = await env.DB.prepare("SELECT username FROM users WHERE uid = ?").bind(uid).first();
-  if (!u) return new Response("profil-yok", { status: 404 });
-  const { results } = await env.DB.prepare("SELECT blocked_uid FROM blocks WHERE uid = ?").bind(uid).all();
-  return oyunOdasi(env, id).fetch(new Request(istek.url, {
-    headers: {
-      upgrade: "websocket",
-      "x-uid": uid,
-      "x-ad": encodeURIComponent(u.username),
-      "x-engelli": JSON.stringify(results.map((r) => r.blocked_uid)),
-    },
-  }));
+  const basliklar = await sohbetBasliklari(env, uid);
+  if (!basliklar) return new Response("profil-yok", { status: 404 });
+  return oyunOdasi(env, id).fetch(new Request(istek.url, { headers: basliklar }));
 }

@@ -121,6 +121,8 @@ let son=document.createElement("div");
 son.id="sakinSon";
 son.hidden=true;
 son.innerHTML="<div class=\"orta\"><img class=\"arka\" alt=\"\"></div><img class=\"on\" alt=\"Tamamlanan tablo\"><canvas id=\"sakinCanli\"></canvas><span>Konfeti</span>"
++"<div class=\"sakin-sosyal\"><button class=\"sakin-begen\" aria-label=\"Beğen\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 20.5s-7.6-4.6-9.5-9.3C1 7.6 3.3 4 6.9 4c2.1 0 3.6 1.2 5.1 3 1.5-1.8 3-3 5.1-3 3.6 0 5.9 3.6 4.4 7.2-1.9 4.7-9.5 9.3-9.5 9.3z\"/></svg><span></span></button>"
++"<button class=\"sakin-yorum\" aria-label=\"Yorumlar\"><svg viewBox=\"0 0 24 24\"><path d=\"M4.5 4.5h15a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H10l-5 4v-4h-.5A1.5 1.5 0 0 1 3 16V6a1.5 1.5 0 0 1 1.5-1.5z\"/></svg><span></span></button></div>"
 +"<div class=\"sakin-alt\"><div class=\"sakin-hikaye\"><b></b><p></p></div></div>"
 +"<div class=\"sakin-son-dugmeler\"><button class=\"sakin-kaydet\" onclick=\"sakinKaydet()\">Kaydet</button><button class=\"sakin-yeniden\" onclick=\"sakinYenidenOyna()\">Yeniden oyna</button>"
 +"<button class=\"sakin-kapat\" onclick=\"sakinKapat()\">Kapat</button></div>";
@@ -231,6 +233,21 @@ stil.textContent=
 +"#sakinSon .sakin-hikaye.kucuk p{font-size:calc(var(--k) * 0.8rem);line-height:1.38;}"
 +"#sakinSon.hikayeli .sakin-son-dugmeler{animation:sakinCik .5s 2.6s ease backwards;}"
 +"#sakinSon.tekrar .sakin-hikaye,#sakinSon.tekrar.hikayeli .sakin-son-dugmeler{animation:sakinCik .4s ease backwards;}"
+// Beğeni ve yorum: resmin hemen altında sağda (yeri ve boyu sonYeri'nde); beğenilmişse kalp kırmızı ve dolu
++"#sakinSon .sakin-sosyal{position:absolute;display:flex;justify-content:flex-end;align-items:center;gap:.4em;animation:sakinCik .5s 1.6s ease backwards;}"
++"#sakinSon.tekrar .sakin-sosyal{animation:sakinCik .4s ease backwards;}"
++"#sakinSon .sakin-sosyal button{display:flex;align-items:center;gap:.3em;height:100%;padding:0 .35em;border-radius:.6em;background:none;box-shadow:none;font-size:1em;color:#fff;text-shadow:0 0 .4em #0008;}"
++"#sakinSon .sakin-sosyal svg{width:1.55em;height:1.55em;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;filter:drop-shadow(0 0 .2em #0007);}"
++"#sakinSon .sakin-begen.begendi svg{fill:#ff4d5e;stroke:#ff4d5e;}"
+// Yorum sayfası: reklam ve isim şeridinin altında; içi oyun sayfaları gibi --k ile büyür (sohbetin görünüşü style.css'te)
++"#sakinYorum{position:fixed;left:0;top:0;width:100%;height:var(--sy-h,100dvh);z-index:10070;box-sizing:border-box;padding-top:var(--ust-alan);background:#eaecf0;animation:sakinGel .3s ease;}"
++"#sakinYorum[hidden]{display:none;}#sakinYorum.kapaniyor{animation:sakinGit .3s ease forwards;}"
++"body.dark-mode #sakinYorum{background:#1b273d;}"
++"#sakinYorum .sy-ic{zoom:var(--k);height:calc((var(--sy-h,100dvh) - var(--ust-alan)) / var(--k));max-width:520px;margin:0 auto;box-sizing:border-box;padding:10px 20px calc(16px + env(safe-area-inset-bottom, 0px) / var(--k));display:flex;flex-direction:column;gap:10px;text-align:left;font-family:Arial,sans-serif;}"
++"#sakinYorum .sy-ust{display:flex;align-items:center;gap:10px;flex:none;}"
++"#sakinYorum .sy-ust img{width:56px;height:45px;object-fit:cover;border-radius:8px;flex:none;}"
++"#sakinYorum .sy-ust b{font-size:13px;color:#1a2b52;}body.dark-mode #sakinYorum .sy-ust b{color:#e2e8f0;}"
++"#sakinYorum .td-chat-card{flex:1;min-height:0;height:auto;}"
 +"#sakinSon.tekrar .orta{animation:sakinBelir .4s ease backwards;}"
 +"@keyframes sakinCik{from{opacity:0;visibility:hidden;}}"
 +"body.sakin-mod #wordCards{position:relative;}"
@@ -246,7 +263,7 @@ stil.textContent=
 +"body.sakin-tamam #wordCards .card{animation:sakinParlaTas 1.2s var(--gecen,0s) ease-out;}"
 +"body.sakin-tamam #wordCards .card.joker{--alt:#c08a00;}"
 +"@keyframes sakinParlaTas{18%,35%{filter:brightness(1.4);box-shadow:0 .18em 0 var(--alt,#0565aa),0 0 0 .045em #ffc93c,0 0 .5em .14em #ffc93cdd}}"
-+"@media (prefers-reduced-motion:reduce){#sakinSon .orta,#sakinSon span,#sakinCanli,#sakinSon .sakin-son-dugmeler,#sakinSon .sakin-hikaye,#sakinSon.hikayeli .sakin-son-dugmeler,#sakinSon.tekrar .sakin-hikaye,#sakinSon.tekrar.hikayeli .sakin-son-dugmeler,#sakinSon.tekrar .orta,body.sakin-tamam #sakinTablo,body.sakin-tamam #wordCards .card{animation:none;}}";
++"@media (prefers-reduced-motion:reduce){#sakinSon .orta,#sakinSon span,#sakinCanli,#sakinSon .sakin-son-dugmeler,#sakinSon .sakin-sosyal,#sakinSon .sakin-hikaye,#sakinSon.hikayeli .sakin-son-dugmeler,#sakinSon.tekrar .sakin-hikaye,#sakinSon.tekrar.hikayeli .sakin-son-dugmeler,#sakinSon.tekrar .orta,body.sakin-tamam #sakinTablo,body.sakin-tamam #wordCards .card{animation:none;}}";
 document.head.appendChild(stil);
 
 /* ---------- Tablonun açılması: pürüzlü kenarlı suluboya yayılması ----------
@@ -389,7 +406,7 @@ function resimGetir(t){
 let yazi=fetch(SUNUCU_ADRESI+"/api/galeri/yazi?id="+t.id+"&dil="+oyunDili()).then(function(y){ return y.ok ? y.json() : null; }).catch(function(){ return null; });
 let yerel=gomuluTablo(t);
 yazi=Promise.race([yazi,new Promise(function(b){ setTimeout(b,5000,null); })]).then(function(y){
-if(y)return {ad:y.ad||"",hikaye:y.hikaye||""};
+if(y)return {ad:y.ad||"",hikaye:y.hikaye||"",begeni:y.begeni,yorum:y.yorum};
 return yerel && oyunDili()==="tr" ? {ad:yerel.baslik||"",hikaye:yerel.hikaye||""} : {ad:"",hikaye:""};
 });
 return Promise.all([netResim(t),yazi]);
@@ -1367,7 +1384,7 @@ if(geriden)perde.hidden=true;
 return true;
 }
 // geri tuşu: açık olan Kaydet penceresini ya da ☰ menüsünü kapatır
-window.sakinMenuGeri=function(){ return kaydetPencereKapat(true) || anaMenuKapat(true) || gorKapat(); };
+window.sakinMenuGeri=function(){ return kaydetPencereKapat(true) || anaMenuKapat(true) || yorumKapat() || gorKapat(); };
 anaMenu.onclick=function(e){
 let b=e.target.closest("button");
 if(!b)return;
@@ -1493,14 +1510,105 @@ canli.height=Math.round(k.width*MH/MW*y);   // resmin tam boyu; ikisi de aynı k
 // Kaydet ve Kapat oyundaki geri al / Onayla / karıştır sırasının hizasında (sıranın kendisi düşmez, yalnız düğmeleri)
 let a=dugmeYeri();
 son.querySelector(".sakin-son-dugmeler").style.cssText="top:"+a.top+"px;height:"+a.height+"px;";
+// Beğeni ve yorum resmin hemen altında, sağda; hikâye onların altında
+let ara=k.width*.04, sb=k.width*.11;
+son.querySelector(".sakin-sosyal").style.cssText="left:"+k.left+"px;top:"+(k.top+k.height+ara*.3)+"px;width:"+k.width+"px;height:"+sb+"px;font-size:"+(k.width*.045)+"px;";
+sosyalCiz();
 if(son.classList.contains("hikayeli")){
-// Kart resmin hemen altında, düğmelerin üstünde kalır
+// Kart düğmelerin üstünde kalır
 let alt=son.querySelector(".sakin-alt"),kart=son.querySelector(".sakin-hikaye");
-let ara=k.width*.04,ust=k.top+k.height+ara,sinir=a.top-ara*.5;
+let ust=k.top+k.height+ara*.3+sb+ara*.3,sinir=a.top-ara*.5;
 alt.style.cssText="left:"+k.left+"px;top:"+ust+"px;width:"+k.width+"px;max-height:"+Math.max(0,sinir-ust)+"px;";
 kart.classList.remove("kucuk");
 if(kart.scrollHeight>kart.clientHeight+1)kart.classList.add("kucuk");
 }
+}
+
+/* ---------- Beğeni ve yorum (tam ekran görünümde) ----------
+   Sayılar hikâyeyle birlikte gelir (galeri/yazi). Kendi beğenisi telefonda da saklanır (konfetiSakinBegeniler). Kalbe basınca
+   hemen dolar, istek arkada gider; olmazsa geri döner. Misafir sayıları görür, basınca giriş yapması istenir. */
+let begeniler={};
+try{ begeniler=JSON.parse(localStorage.getItem("konfetiSakinBegeniler")||"{}")||{}; }catch(e){}
+function begeniYaz(id,b){
+if(b)begeniler[id]=1;
+else delete begeniler[id];
+try{ localStorage.setItem("konfetiSakinBegeniler",JSON.stringify(begeniler)); }catch(e){}
+}
+// 0 ise yalnız ikon; 1000 ve üstü "1,2 B"
+const sayiYazi=function(n){ return !n ? "" : n<1000 ? String(n) : (Math.floor(n/100)/10).toLocaleString("tr")+" B"; };
+function sosyalCiz(){
+if(!d || !d.t)return;
+let b=son.querySelector(".sakin-begen");
+b.classList.toggle("begendi",!!begeniler[d.t.id]);
+b.lastChild.textContent=sayiYazi(d.yazi.begeni);
+son.querySelector(".sakin-yorum").lastChild.textContent=sayiYazi(d.yazi.yorum);
+}
+const uyeMi=function(){
+if(currentUser && !currentUser.isGuest)return true;
+showTopNotification("Bunun için giriş yapmalısın");
+return false;
+};
+son.querySelector(".sakin-begen").onclick=function(){
+if(!d || !uyeMi())return;
+let t=d.t, y=d.yazi, b=!begeniler[t.id], eski=y.begeni;
+begeniYaz(t.id,b);
+if(eski!==undefined)y.begeni=Math.max(0,eski+(b ? 1 : -1));
+sosyalCiz();
+sunucu("galeri/begen",{id:t.id,begendi:b}).then(function(v){
+y.begeni=v.begeni;
+y.yorum=v.yorum;
+begeniYaz(t.id,v.begendi);
+sosyalCiz();
+},function(){
+begeniYaz(t.id,!b);
+y.begeni=eski;
+sosyalCiz();
+});
+};
+
+/* Yorum sayfası: alttan kayarak açılır; üstte küçük resim ve adı (yoksa tarihi), altında turnuva sohbetinin aynısı (duello.js
+   sohbetAc). Bağlantı yalnız sayfa açıkken. Geri tuşu aşağı kaydırarak kapatır (sakinMenuGeri); dönünce yorum sayısı yenilenir.
+   Klavye açılınca sayfa görünen alana sığar, son mesajlar ve yazma kutusu görünür kalır. */
+let yorum=document.createElement("div");
+yorum.id="sakinYorum";
+yorum.hidden=true;
+yorum.innerHTML="<div class=\"sy-ic\"><div class=\"sy-ust\"><img alt=\"\"><b></b></div><div class=\"td-chat-card\" id=\"sakinYorumSohbet\"></div></div>";
+document.body.appendChild(yorum);
+son.querySelector(".sakin-yorum").onclick=function(){
+if(!d || !uyeMi() || !yorum.hidden)return;
+let t=d.t;
+yorum.querySelector("img").src=resimAdresi(t,"-k");
+yorum.querySelector("b").textContent=d.yazi.ad || Number(t.gun.slice(8))+" "+AYLAR[t.gun.slice(5,7)-1]+" "+t.gun.slice(0,4);
+yorum.classList.remove("kapaniyor");
+yorum.hidden=false;
+history.pushState({app:true,sakinYorum:true},"","");
+ekKodla(function(){
+if(!yorum.hidden)sohbetAc(t.id,"sakinYorumSohbet",{adres:"resim="+encodeURIComponent(t.id),baslik:"YORUMLAR",bos:"İlk yorumu sen yaz."});
+});
+};
+function yorumKapat(){
+if(yorum.hidden || yorum.classList.contains("kapaniyor"))return false;
+if(window.sohbetKapat)sohbetKapat();
+yorum.classList.add("kapaniyor");
+setTimeout(function(){ yorum.hidden=true; yorum.classList.remove("kapaniyor"); },300);
+// Yorum sayısı güncellenir
+let t=d && d.t;
+if(t)fetch(SUNUCU_ADRESI+"/api/galeri/yazi?id="+t.id+"&dil="+oyunDili()).then(function(y){ return y.json(); }).then(function(v){
+if(d && d.t===t && v.yorum!==undefined){ d.yazi.begeni=v.begeni; d.yazi.yorum=v.yorum; sosyalCiz(); }
+}).catch(function(){});
+return true;
+}
+// Klavye açılınca görünen alan küçülür: sayfa ona sığar, son mesajlar görünür kalır
+function gorunenAlan(){
+if(yorum.hidden)return;
+yorum.style.setProperty("--sy-h",visualViewport.height+"px");
+yorum.style.top=visualViewport.offsetTop+"px";
+let m=document.getElementById("sohbetMesajlar");
+if(m)m.scrollTop=m.scrollHeight;
+}
+if(window.visualViewport){
+visualViewport.addEventListener("resize",gorunenAlan);
+visualViewport.addEventListener("scroll",gorunenAlan);
 }
 
 /* Hikâye oyun dilinde (resimle birlikte gelir); o dilde yoksa hikâye bölümü ve düğmesi yok */

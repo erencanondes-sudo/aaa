@@ -2546,7 +2546,7 @@ body.dark-mode #historyScreen .oy-yeni-duello{background:#1e2f4d;border-color:#3
 #tournamentDetailScreen .td-day-label, #challengeDetailScreen .td-day-label{flex:1;min-width:0;font-size:11px;font-weight:800;}
 #tournamentDetailScreen .td-day-arrow, #challengeDetailScreen .td-day-arrow{font-size:20px;font-weight:300;margin-left:6px;flex:none;line-height:1;}
 
-#tournamentDetailScreen .td-chat-card, #challengeDetailScreen .td-chat-card{
+#tournamentDetailScreen .td-chat-card, #challengeDetailScreen .td-chat-card, #sakinYorum .td-chat-card{
     background:#101a38;
     border:1px solid #1c2b54;
     border-radius:16px;
@@ -2572,15 +2572,15 @@ body.dark-mode #historyScreen .oy-yeni-duello{background:#1e2f4d;border-color:#3
     vertical-align:middle;
     position:relative;top:2px;
 }
-#tournamentDetailScreen .td-chat-header, #challengeDetailScreen .td-chat-header{font-size:10px;color:#0088ff;font-weight:800;margin-bottom:6px;letter-spacing:.5px;}
-#tournamentDetailScreen .td-chat-messages, #challengeDetailScreen .td-chat-messages{flex:1;overflow-y:auto;font-size:11px;display:flex;flex-direction:column;gap:5px;}
-#tournamentDetailScreen .td-chat-msg, #challengeDetailScreen .td-chat-msg{display:flex;justify-content:space-between;gap:6px;}
+#tournamentDetailScreen .td-chat-header, #challengeDetailScreen .td-chat-header, #sakinYorum .td-chat-header{font-size:10px;color:#0088ff;font-weight:800;margin-bottom:6px;letter-spacing:.5px;}
+#tournamentDetailScreen .td-chat-messages, #challengeDetailScreen .td-chat-messages, #sakinYorum .td-chat-messages{flex:1;overflow-y:auto;font-size:11px;display:flex;flex-direction:column;gap:5px;}
+#tournamentDetailScreen .td-chat-msg, #challengeDetailScreen .td-chat-msg, #sakinYorum .td-chat-msg{display:flex;justify-content:space-between;gap:6px;}
 /* Mesajlar sola yaslı; yazı (ve altındaki Çevir satırı) kalan genişliği alır, saat sağda sabit: mesajlar kaymaz */
 #challengeDetailScreen .td-chat-messages{text-align:left;}
-#tournamentDetailScreen .td-chat-msg > div, #challengeDetailScreen .td-chat-msg > div{flex:1;min-width:0;overflow-wrap:anywhere;}
-#tournamentDetailScreen .td-chat-user, #challengeDetailScreen .td-chat-user{color:#0088ff;font-weight:800;margin-right:3px;}
-#tournamentDetailScreen .td-chat-text, #challengeDetailScreen .td-chat-text{color:#d1d5db;word-break:break-word;}
-#tournamentDetailScreen .td-chat-time, #challengeDetailScreen .td-chat-time{color:#4b5563;font-size:max(8.5px, calc(7px / var(--k)));flex:none;white-space:nowrap;padding-top:1px;}
+#tournamentDetailScreen .td-chat-msg > div, #challengeDetailScreen .td-chat-msg > div, #sakinYorum .td-chat-msg > div{flex:1;min-width:0;overflow-wrap:anywhere;}
+#tournamentDetailScreen .td-chat-user, #challengeDetailScreen .td-chat-user, #sakinYorum .td-chat-user{color:#0088ff;font-weight:800;margin-right:3px;}
+#tournamentDetailScreen .td-chat-text, #challengeDetailScreen .td-chat-text, #sakinYorum .td-chat-text{color:#d1d5db;word-break:break-word;}
+#tournamentDetailScreen .td-chat-time, #challengeDetailScreen .td-chat-time, #sakinYorum .td-chat-time{color:#4b5563;font-size:max(8.5px, calc(7px / var(--k)));flex:none;white-space:nowrap;padding-top:1px;}
 /* Düello sohbeti çevirisi: mesajın altında küçük "Çevir" / "Aslını göster" */
 .sohbet-ceviri{font-size:0.8em;margin-top:0.2em;}
 .sohbet-ceviri button{background:none;border:0;padding:0;color:#0088ff;font-weight:700;font-size:1em;cursor:pointer;}
@@ -2589,14 +2589,14 @@ body.dark-mode #historyScreen .oy-yeni-duello{background:#1e2f4d;border-color:#3
 /* Çevirinin yanında: mesajın aslını kopyala */
 .sohbet-ceviri .sohbet-kopyala{margin-left:0.7em;color:#7b8fae;}
 .fa-copy{width:0.875em;--fa:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M208 0H332.1c12.7 0 24.9 5.1 33.9 14.1l67.9 67.9c9 9 14.1 21.2 14.1 33.9V336c0 26.5-21.5 48-48 48H208c-26.5 0-48-21.5-48-48V48c0-26.5 21.5-48 48-48zM48 128h80v64H64V448H256V416h64v48c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V176c0-26.5 21.5-48 48-48z'/%3E%3C/svg%3E");}
-#tournamentDetailScreen .td-chat-input-container, #challengeDetailScreen .td-chat-input-container{display:flex;gap:5px;margin-top:7px;}
-#tournamentDetailScreen .td-chat-input, #challengeDetailScreen .td-chat-input{
+#tournamentDetailScreen .td-chat-input-container, #challengeDetailScreen .td-chat-input-container, #sakinYorum .td-chat-input-container{display:flex;gap:5px;margin-top:7px;}
+#tournamentDetailScreen .td-chat-input, #challengeDetailScreen .td-chat-input, #sakinYorum .td-chat-input{
     background:#0b1329;border:1px solid #1c2b54;border-radius:16px;
     padding:6px 11px;color:#fff;font-size:10px;flex:1;font-family:inherit;
     min-width:0;
 }
-#tournamentDetailScreen .td-chat-input::placeholder, #challengeDetailScreen .td-chat-input::placeholder{color:#5b6b8c;}
-#tournamentDetailScreen .td-chat-send, #challengeDetailScreen .td-chat-send{
+#tournamentDetailScreen .td-chat-input::placeholder, #challengeDetailScreen .td-chat-input::placeholder, #sakinYorum .td-chat-input::placeholder{color:#5b6b8c;}
+#tournamentDetailScreen .td-chat-send, #challengeDetailScreen .td-chat-send, #sakinYorum .td-chat-send{
     background:#0088ff;border:0;border-radius:50%;
     width:26px;height:26px;color:#fff;
     display:flex;align-items:center;justify-content:center;
@@ -2657,18 +2657,19 @@ body:not(.dark-mode) #tournamentDetailScreen, body:not(.dark-mode) #challengeDet
 body:not(.dark-mode) #tournamentDetailScreen .td-card,
 body:not(.dark-mode) #challengeDetailScreen .td-card,
 body:not(.dark-mode) #tournamentDetailScreen .td-chat-card,
+body:not(.dark-mode) #sakinYorum .td-chat-card,
 body:not(.dark-mode) #challengeDetailScreen .td-chat-card,
 body:not(.dark-mode) #tournamentDetailScreen .td-leaderboard-item, body:not(.dark-mode) #challengeDetailScreen .td-leaderboard-item{background:#fff;border:1px solid #e6eaf2;box-shadow:0 4px 12px rgba(25,40,80,.06);}
 body:not(.dark-mode) #tournamentDetailScreen .td-timer-clock, body:not(.dark-mode) #challengeDetailScreen .td-timer-clock{color:#5b3bd6;}
 body:not(.dark-mode) #tournamentDetailScreen .td-day-card.locked, body:not(.dark-mode) #challengeDetailScreen .td-day-card.locked{background:#e4e8f0;color:#94a3b8;}
 body:not(.dark-mode) #tournamentDetailScreen .td-day-card.locked .td-day-icon-circle, body:not(.dark-mode) #challengeDetailScreen .td-day-card.locked .td-day-icon-circle{background:#fff;}
-body:not(.dark-mode) #tournamentDetailScreen .td-chat-header, body:not(.dark-mode) #challengeDetailScreen .td-chat-header{color:#5b3bd6;}
-body:not(.dark-mode) #tournamentDetailScreen .td-chat-user, body:not(.dark-mode) #challengeDetailScreen .td-chat-user{color:#5b3bd6;}
-body:not(.dark-mode) #tournamentDetailScreen .td-chat-text, body:not(.dark-mode) #challengeDetailScreen .td-chat-text{color:#334155;}
-body:not(.dark-mode) #tournamentDetailScreen .td-chat-time, body:not(.dark-mode) #challengeDetailScreen .td-chat-time{color:#94a3b8;}
-body:not(.dark-mode) #tournamentDetailScreen .td-chat-input, body:not(.dark-mode) #challengeDetailScreen .td-chat-input{background:#f8fafc;border:1px solid #e2e8f0;color:#192a56;}
-body:not(.dark-mode) #tournamentDetailScreen .td-chat-input::placeholder, body:not(.dark-mode) #challengeDetailScreen .td-chat-input::placeholder{color:#94a3b8;}
-body:not(.dark-mode) #tournamentDetailScreen .td-chat-send, body:not(.dark-mode) #challengeDetailScreen .td-chat-send{background:#5b3bd6;}
+body:not(.dark-mode) #tournamentDetailScreen .td-chat-header, body:not(.dark-mode) #challengeDetailScreen .td-chat-header, body:not(.dark-mode) #sakinYorum .td-chat-header{color:#5b3bd6;}
+body:not(.dark-mode) #tournamentDetailScreen .td-chat-user, body:not(.dark-mode) #challengeDetailScreen .td-chat-user, body:not(.dark-mode) #sakinYorum .td-chat-user{color:#5b3bd6;}
+body:not(.dark-mode) #tournamentDetailScreen .td-chat-text, body:not(.dark-mode) #challengeDetailScreen .td-chat-text, body:not(.dark-mode) #sakinYorum .td-chat-text{color:#334155;}
+body:not(.dark-mode) #tournamentDetailScreen .td-chat-time, body:not(.dark-mode) #challengeDetailScreen .td-chat-time, body:not(.dark-mode) #sakinYorum .td-chat-time{color:#94a3b8;}
+body:not(.dark-mode) #tournamentDetailScreen .td-chat-input, body:not(.dark-mode) #challengeDetailScreen .td-chat-input, body:not(.dark-mode) #sakinYorum .td-chat-input{background:#f8fafc;border:1px solid #e2e8f0;color:#192a56;}
+body:not(.dark-mode) #tournamentDetailScreen .td-chat-input::placeholder, body:not(.dark-mode) #challengeDetailScreen .td-chat-input::placeholder, body:not(.dark-mode) #sakinYorum .td-chat-input::placeholder{color:#94a3b8;}
+body:not(.dark-mode) #tournamentDetailScreen .td-chat-send, body:not(.dark-mode) #challengeDetailScreen .td-chat-send, body:not(.dark-mode) #sakinYorum .td-chat-send{background:#5b3bd6;}
 body:not(.dark-mode) #tournamentDetailScreen .td-section-title, body:not(.dark-mode) #challengeDetailScreen .td-section-title{color:#64748b;}
 body:not(.dark-mode) #tournamentDetailScreen .td-rank-badge, body:not(.dark-mode) #challengeDetailScreen .td-rank-badge{background:#e2e8f0;color:#64748b;}
 body:not(.dark-mode) #tournamentDetailScreen .td-rank-1, body:not(.dark-mode) #challengeDetailScreen .td-rank-1{background:#ffb800;color:#000;}

@@ -39,6 +39,11 @@ class_name = "KullaniciOdasi"
 name = "DUELLO_ODASI"
 class_name = "DuelloOdasi"
 
+# Gizli Tablo resim odaları: her günlük resme bir oda (beğeniler ve yorumlar)
+[[durable_objects.bindings]]
+name = "RESIM_ODASI"
+class_name = "ResimOdasi"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["OyunOdasi", "KullaniciOdasi"]
@@ -47,6 +52,10 @@ new_sqlite_classes = ["OyunOdasi", "KullaniciOdasi"]
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["DuelloOdasi"]
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["ResimOdasi"]
 
 # Hız sınırları (kullanıcı kimliğine göre; süre yalnız 10 ya da 60 saniye olabilir)
 [[ratelimits]]

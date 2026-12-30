@@ -1315,17 +1315,21 @@ document.getElementById("detailModalContent").innerHTML="<p>"+hataMetni(e)+"</p>
 
 }
 
-/* ---------- Anlık sohbet ---------- */
+/* ---------- Anlık sohbet ----------
+   secenek: Gizli Tablo yorumları (sakinmod.js) turnuva sohbetinin aynısıdır: {adres: bağlantı adresi eki, baslik, bos: boşken yazı} */
 
-function sohbetAc(id,panelId){
+let sohbetSecenek=null;
+
+function sohbetAc(id,panelId,secenek){
 
 sohbetKapat();
+sohbetSecenek=secenek||null;
 
 let panel=document.getElementById(panelId||"challengeDetailSidePanel");
 // Öbür ekranda kalan sohbet kutusu temizlenir: sayfada hep tek sohbet kutusu olur (mesajlar başka ekrandaki kutuya yazılmaz)
 document.querySelectorAll(".td-chat-card").forEach(function(p){ if(p!==panel)p.innerHTML=""; });
-sohbetRenkli=(panelId==="tournamentSidePanel");
-panel.innerHTML="<div class=\"td-chat-header\">SOHBET</div>"
+sohbetRenkli=(panelId==="tournamentSidePanel" || !!secenek);
+panel.innerHTML="<div class=\"td-chat-header\">"+(secenek ? secenek.baslik : "SOHBET")+"</div>"
 +"<div id=\"sohbetMesajlar\" class=\"td-chat-messages\"><p style=\"color:#7b8fae;font-size:0.85em;\">Yükleniyor...</p></div>"
 +"<div class=\"td-chat-input-container\"><input type=\"text\" id=\"sohbetYazi\" maxlength=\"100\" placeholder=\"Mesajını yaz...\" class=\"td-chat-input\" onkeydown=\"if(event.key==='Enter')sohbetGonder()\"><button class=\"td-chat-send\" onclick=\"sohbetGonder()\">&#10148;</button></div>";
 
@@ -1424,7 +1428,7 @@ let kutu=document.getElementById("sohbetMesajlar");
 if(!kutu)return;
 
 if(v.t==="gecmis"){
-kutu.innerHTML=v.mesajlar.length ? v.mesajlar.map(mesajHtml).join("") : "<p class=\"sohbet-bos\" style=\"color:#7b8fae;font-size:0.85em;\">"+(sohbetRenkli ? "Henüz mesaj yok." : "Henüz mesaj yok, ilk mesajı sen yaz.")+"</p>";
+kutu.innerHTML=v.mesajlar.length ? v.mesajlar.map(mesajHtml).join("") : "<p class=\"sohbet-bos\" style=\"color:#7b8fae;font-size:0.85em;\">"+(sohbetSecenek ? sohbetSecenek.bos : sohbetRenkli ? "Henüz mesaj yok." : "Henüz mesaj yok, ilk mesajı sen yaz.")+"</p>";
 kutu.scrollTop=kutu.scrollHeight;
 }
 else if(v.t==="mesaj"){
@@ -1445,7 +1449,7 @@ showTopNotification(hataMetni({kod:v.hata}));
 if(!b || duelloSohbeti!==b)return;
 duelloSohbeti=null;
 if(document.visibilityState==="visible")sohbetYenidenDene=setTimeout(sohbetiYenile,3000);
-}).then(function(x){
+},sohbetSecenek && sohbetSecenek.adres).then(function(x){
 if(sohbetOyunu!==id){ x.kapat(); return; }
 b=x;
 duelloSohbeti=x;
@@ -1498,6 +1502,7 @@ function sohbetKapat(){
 
 clearTimeout(sohbetYenidenDene);
 sohbetOyunu=null;
+sohbetSecenek=null;
 if(duelloSohbeti){
 duelloSohbeti.kapat();
 duelloSohbeti=null;

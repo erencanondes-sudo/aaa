@@ -4,6 +4,7 @@
    resimlerin dosya kimliği yalnız yöneticiye döner. */
 import { Hata, kimlikUret } from "./ortak.js";
 import { DILLER } from "../../shared/oyun.js";
+import { sohbetBasliklari } from "./sohbet.js";
 
 const PARCALAR = ["b", "k", "p"];   // büyük (1050×840), küçük, puslu
 const DOSYA_ADI = /^[a-z0-9]{16}-[bkp]\.webp$/;
@@ -184,12 +185,35 @@ export async function galeri({ env, simdi }) {
   return veri;
 }
 
-/* GET galeri/yazi?id=&dil=: resmin o dildeki adı ve hikâyesi; o dilde yoksa boş (Türkçesi dönmez) */
-export async function galeriYazi({ env, govde, simdi }) {
-  const r = await env.DB.prepare("SELECT ad, hikaye, ceviriler FROM gunluk_resimler WHERE id = ? AND durum = 'yayinda' AND gun <= ?")
-    .bind(String(govde.id || ""), bugun(simdi)).first();
+/* Yalnız yayında ve günü gelmiş resim (yoksa "bulunamadi") */
+async function acikResim(env, id, simdi, sutunlar) {
+  const r = await env.DB.prepare("SELECT " + sutunlar + " FROM gunluk_resimler WHERE id = ? AND durum = 'yayinda' AND gun <= ?")
+    .bind(String(id || ""), bugun(simdi)).first();
   if (!r) throw new Hata("bulunamadi", 404);
-  if (govde.dil === "tr") return { ad: r.ad, hikaye: r.hikaye };
-  const c = (r.ceviriler && JSON.parse(r.ceviriler).diller[govde.dil]) || {};
-  return { ad: c.ad || "", hikaye: c.hikaye || "" };
+  return r;
+}
+const resimOdasi = (env, id) => env.RESIM_ODASI.get(env.RESIM_ODASI.idFromName(id));
+
+/* GET galeri/yazi?id=&dil=: resmin o dildeki adı ve hikâyesi (o dilde yoksa boş, Türkçesi dönmez), beğeni ve yorum sayısı
+   (alınamazsa yalnız yazı) */
+export async function galeriYazi({ env, govde, simdi }) {
+  const r = await acikResim(env, govde.id, simdi, "id, ad, hikaye, ceviriler");
+  const c = govde.dil === "tr" ? r : (r.ceviriler && JSON.parse(r.ceviriler).diller[govde.dil]) || {};
+  let sayilar = {};
+  try { sayilar = await resimOdasi(env, r.id).sayilar(); } catch (e) {}
+  return Object.assign({ ad: c.ad || "", hikaye: c.hikaye || "" }, sayilar);
+}
+
+/* POST galeri/begen {id, begendi}: beğeni durumu açıkça gelir; cevapta durum ve güncel sayılar */
+export async function begen({ env, uid, govde, simdi }) {
+  const r = await acikResim(env, govde.id, simdi, "id");
+  return resimOdasi(env, r.id).begen(uid, govde.begendi === true);
+}
+
+/* Yorumlar: anlık bağlantı (resim=<id>); üye olan herkes okur ve yazar */
+export async function yorumBaglan(istek, env, uid) {
+  try { await acikResim(env, new URL(istek.url).searchParams.get("resim"), Date.now(), "id"); } catch (e) { return new Response("bulunamadi", { status: 404 }); }
+  const basliklar = await sohbetBasliklari(env, uid);
+  if (!basliklar) return new Response("profil-yok", { status: 404 });
+  return resimOdasi(env, new URL(istek.url).searchParams.get("resim")).fetch(new Request(istek.url, { headers: basliklar }));
 }
