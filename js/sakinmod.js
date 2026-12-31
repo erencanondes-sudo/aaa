@@ -164,7 +164,7 @@ stil.textContent=
 +"#sakinSon > span{position:absolute;right:4vw;bottom:calc(env(safe-area-inset-bottom) + 1.5vh);color:#ffffffd9;font-weight:800;font-size:0.9rem;letter-spacing:.06em;animation:sakinBelir 1.1s ease;}"
 // Kaydet ve Kapat: eş genişlikte, birlikte ortalı (ölçüler --u: 360 genişlikte 1 birim; yeri sonYeri'nde)
 +"#sakinSon .sakin-son-dugmeler{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:calc(var(--u) * 16);animation:sakinCik .5s 2s ease backwards;}"
-+"#sakinSon .sakin-son-dugmeler button{width:calc(var(--u) * 125);height:calc(var(--u) * 38);padding:0;border-radius:calc(var(--u) * 12);font-weight:800;font-size:calc(var(--u) * 16);color:#fff;}"
++"#sakinSon .sakin-son-dugmeler button{width:calc(var(--u) * 100);height:calc(var(--u) * 38);padding:0;border-radius:calc(var(--u) * 12);font-weight:800;font-size:calc(var(--u) * 16);color:#fff;}"
 +"#sakinSon .sakin-kaydet{background:#44bd32;box-shadow:0 .2em 0 #2f8a22;}"
 +"#sakinSon .sakin-kapat{background:#ffffff2e;box-shadow:0 .2em 0 #00000040;}"
 // galeriden açılınca alttan kayarak gelir; kapanırken (ikisinde de) aşağı kayar
@@ -220,11 +220,11 @@ stil.textContent=
 +"#sakinSon .sakin-hikaye.kucuk b{font-size:calc(var(--k) * 0.95rem);}"
 +"#sakinSon .sakin-hikaye.kucuk p{font-size:calc(var(--k) * 0.8rem);line-height:1.38;}"
 +"#sakinSon.hikayeli .sakin-son-dugmeler{animation:sakinCik .5s 2.6s ease backwards;}"
-+"#sakinSon.tekrar .sakin-hikaye,#sakinSon.tekrar.hikayeli .sakin-son-dugmeler{animation:sakinCik .4s ease backwards;}"
++"#sakinSon.tekrar .sakin-hikaye,#sakinSon.tekrar .sakin-son-dugmeler{animation:sakinCik .4s ease backwards;}"
 // Beğeni ve yorum: alttaki düğme sırasının hemen üstünde ortada iki eş krem beyaz hap (yeri ve boyu sonYeri'nde).
 // Kalp kırmızı çizgili ve boş, beğenilmişse dolu; balon dolu mavi; sayı koyu (0 ise yalnız ikon ortada)
 +"#sakinSon .sakin-sosyal{position:absolute;display:flex;justify-content:center;align-items:center;gap:.7em;animation:sakinCik .5s 2s ease backwards;}"
-+"#sakinSon.tekrar .sakin-sosyal{animation:sakinCik .4s ease backwards;}"
++"#sakinSon.tekrar .sakin-sosyal{animation:sakinCik .4s ease backwards;}#sakinSon.tekrar.hikayeli .sakin-sosyal{animation-delay:.25s;}#sakinSon.bekliyor .sakin-sosyal{display:none;}"
 +"#sakinSon .sakin-sosyal button{display:flex;align-items:center;justify-content:center;gap:.4em;width:5.4em;height:100%;padding:0;border-radius:9em;background:#fffdf6;box-shadow:0 .15em .6em #0004;font-size:1em;font-weight:800;color:#2b2118;}"
 +"#sakinSon .sakin-sosyal span:empty{display:none;}"
 +"#sakinSon .sakin-sosyal svg{width:1.45em;height:1.45em;stroke-width:2;stroke-linejoin:round;}"
@@ -275,7 +275,7 @@ stil.textContent=
 +"body.sakin-tamam #wordCards .card{animation:sakinParlaTas 1.2s var(--gecen,0s) ease-out;}"
 +"body.sakin-tamam #wordCards .card.joker{--alt:#c08a00;}"
 +"@keyframes sakinParlaTas{18%,35%{filter:brightness(1.4);box-shadow:0 .18em 0 var(--alt,#0565aa),0 0 0 .045em #ffc93c,0 0 .5em .14em #ffc93cdd}}"
-+"@media (prefers-reduced-motion:reduce){#sakinSon .orta,#sakinSon > span,#sakinCanli,#sakinSon .sakin-son-dugmeler,#sakinSon .sakin-sosyal,#sakinSon .sakin-hikaye,#sakinSon.hikayeli .sakin-son-dugmeler,#sakinSon.tekrar .sakin-hikaye,#sakinSon.tekrar.hikayeli .sakin-son-dugmeler,#sakinSon.tekrar .orta,body.sakin-tamam #sakinTablo,body.sakin-tamam #wordCards .card{animation:none;}}";
++"@media (prefers-reduced-motion:reduce){#sakinSon .orta,#sakinSon > span,#sakinCanli,#sakinSon .sakin-son-dugmeler,#sakinSon .sakin-sosyal,#sakinSon .sakin-hikaye,#sakinSon.hikayeli .sakin-son-dugmeler,#sakinSon.tekrar .sakin-hikaye,#sakinSon.tekrar .sakin-son-dugmeler,#sakinSon.tekrar .sakin-sosyal,#sakinSon.tekrar .orta,body.sakin-tamam #sakinTablo,body.sakin-tamam #wordCards .card{animation:none;}}";
 document.head.appendChild(stil);
 
 /* ---------- Tablonun açılması: pürüzlü kenarlı suluboya yayılması ----------
@@ -415,13 +415,17 @@ try{ localStorage.setItem("konfetiSakinAyar",JSON.stringify(ayar)); }catch(e){}
 /* Tablonun resmi (sunucudan gelen resim canvas'a çizilip kaydedildiği için CORS izniyle) ve oyun dilindeki yazısı birlikte istenir.
    Yazı gelmezse uygulamadaki tablonun Türkçe yazısı yalnız oyun dili Türkçeyse kullanılır. Resim inmezse sonuç reddedilir. */
 function resimGetir(t){
+return Promise.all([netResim(t),yaziGetir(t)]);
+}
+// Yazı (gelmezse uygulamadaki Türkçesi ya da boş; hiç reddedilmez)
+function yaziGetir(t){
 let yazi=fetch(SUNUCU_ADRESI+"/api/galeri/yazi?id="+t.id+"&dil="+oyunDili()).then(function(y){ return y.ok ? y.json() : null; }).catch(function(){ return null; });
 let yerel=gomuluTablo(t);
 yazi=Promise.race([yazi,new Promise(function(b){ setTimeout(b,5000,null); })]).then(function(y){
 if(y)return {ad:y.ad||"",hikaye:y.hikaye||"",begeni:y.begeni,yorum:y.yorum};
 return yerel && oyunDili()==="tr" ? {ad:yerel.baslik||"",hikaye:yerel.hikaye||""} : {ad:"",hikaye:""};
 });
-return Promise.all([netResim(t),yazi]);
+return yazi;
 }
 
 /* Net resim (CORS izniyle). Bugünün resmi galeri açılınca arkada iner; Oyna'da aynı indirme kullanılır (sürüyorsa beklenir,
@@ -477,13 +481,16 @@ tabloyaGec(t);
 
 /* Galeriden bitirilen resim: oyun sayfası açılmaz; tam ekran görünüm bulunulan sayfanın üstüne alttan kayarak gelir. Net resim
    inene kadar küçük kopyası büyütülmüş durur, net resim gelince yumuşakça yerini alır; inmezse bildirim ve görünüm kapanır.
+   Kaydet ve Kapat hemen görünür; haplar yazı gelene kadar gizli (bekliyor). Yazı resmi beklemez: gelince önce hikâye kartı, hemen
+   ardından haplar son yerlerinde belirir (hikâye yoksa haplar resmin altında); net resim sonradan gelince yalnız resim değişir.
    Geçmişe bir kayıt eklenir: Kapat ve geri tuşu görünümü aşağı kaydırarak kapatır (sakinMenuGeri), alttaki sayfa kımıldamaz. */
 function gorAc(t){
 if(!son.hidden || modAcik)return;
-const istek=resimGetir(t);
+const resimP=netResim(t), yaziP=yaziGetir(t), istek=Promise.all([resimP,yaziP]);
+istek.catch(function(){});   // resim inmezse aşağıda (resimP) ele alınır
 d={t:t,yazi:{ad:"",hikaye:""},bitti:true,istek:istek};
 resim=new Image();   // Kaydet net resim inince çalışır
-son.classList.add("gor","tekrar");
+son.classList.add("gor","tekrar","bekliyor");
 son.querySelectorAll("img").forEach(function(e){ e.src=resimAdresi(t,"-k"); });
 hikayeHazirla();
 kaydetDugmeleri();
@@ -491,12 +498,16 @@ son.hidden=false;
 sonYeri();
 canlandir();
 history.pushState({app:true,sakinGor:true},"","");
-istek.then(function(a){
+yaziP.then(function(y){
 if(!d || d.istek!==istek || son.hidden)return;
-resim=a[0];
-d.yazi=a[1];
+d.yazi=y;
 hikayeHazirla();
+son.classList.remove("bekliyor");
 sonYeri();
+});
+resimP.then(function(r){
+if(!d || d.istek!==istek || son.hidden)return;
+resim=r;
 let o=son.querySelector(".on"), n=o.cloneNode();
 n.src=resim.src;
 n.style.opacity=0;
@@ -516,7 +527,7 @@ son.classList.add("kapaniyor");
 setTimeout(function(){
 if(!son.classList.contains("kapaniyor"))return;
 son.hidden=true;
-son.classList.remove("gor","tekrar","kapaniyor");
+son.classList.remove("gor","tekrar","bekliyor","kapaniyor");
 canliNo++;
 },300);
 return true;
@@ -1494,7 +1505,7 @@ sonra(function(){ patlat(w*a[0],h*a[1],a[2],h*a[3],true); },a[4]);
 }
 
 /* Tam ekran görünümün yerleşimi (oyunda bitince ve galeriden açılınca aynı), ekran genişliğine göre (u: 360 genişlikte 1 birim):
-   resim isim şeridinin hemen altında; hikâye kartı resmin 14 birim altında; haplar kartın 12 birim altında (hikâye yoksa resmin
+   resim isim şeridinin hemen altında; hikâye kartı resmin 14 birim altında; haplar kartın 15 birim altında (hikâye yoksa resmin
    14 birim altında); Kaydet ve Kapat ekranın altından 52 birim yukarıda sabit. Uzun hikâyede haplar düğmelerin en az 12 birim
    üstünde kalır: kart önce küçülür (kucuk), sonra içi kayar. */
 function tabloYeri(){
@@ -1514,10 +1525,10 @@ son.querySelector(".sakin-son-dugmeler").style.cssText="top:"+du+"px;height:"+38
 let hb=k.width*.1, ust=k.top+k.height+14*u, hu=ust;
 if(son.classList.contains("hikayeli")){
 let alt=son.querySelector(".sakin-alt"),kart=son.querySelector(".sakin-hikaye");
-alt.style.cssText="left:"+k.left+"px;top:"+ust+"px;width:"+k.width+"px;max-height:"+Math.max(0,du-12*u-hb-12*u-ust)+"px;";
+alt.style.cssText="left:"+k.left+"px;top:"+ust+"px;width:"+k.width+"px;max-height:"+Math.max(0,du-12*u-hb-15*u-ust)+"px;";
 kart.classList.remove("kucuk");
 if(kart.scrollHeight>kart.clientHeight+1)kart.classList.add("kucuk");
-hu=ust+alt.offsetHeight+12*u;
+hu=ust+alt.offsetHeight+15*u;
 }
 son.querySelector(".sakin-sosyal").style.cssText="left:0;right:0;top:"+hu+"px;height:"+hb+"px;font-size:"+(k.width*.042)+"px;";
 sosyalCiz();
