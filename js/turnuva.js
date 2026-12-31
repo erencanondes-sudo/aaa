@@ -36,7 +36,9 @@ document.getElementById("tournamentLeaderboardSection").innerHTML="";
 document.getElementById("tournamentSidePanel").innerHTML="";
 document.getElementById("tournamentTopRow").innerHTML="";
 
-sunucu("turnuva/sayfa",{tur:tur,siraDili:turnuvaDili()}).then(function(v){
+let dil=turnuvaDili();
+sunucu("turnuva/sayfa",{tur:tur,siraDili:dil}).then(function(v){
+if(turnuvaDili()!==dil)return;   // menü bu arada değiştiyse eski dilin cevabı çizilmez
 acikTurnuva=v.oyun.oyun.id;
 turnuvaSayfasiniCiz(v.oyun);
 sohbetAc(acikTurnuva,"tournamentSidePanel");
@@ -49,8 +51,9 @@ document.getElementById("tournamentDetailContent").innerHTML="<p>"+hataMetni(e)+
 /* Tur bittikten sonra puan ve sıralama yenilenir */
 function turnuvaSayfasiniYenile(id){
 
-return sunucu("oyun/detay",{id:id,siraDili:turnuvaDili()}).then(function(v){
-if(acikTurnuva===id)turnuvaSayfasiniCiz(v.oyun);
+let dil=turnuvaDili();
+return sunucu("oyun/detay",{id:id,siraDili:dil}).then(function(v){
+if(acikTurnuva===id && turnuvaDili()===dil)turnuvaSayfasiniCiz(v.oyun);
 });
 
 }
@@ -169,7 +172,9 @@ document.getElementById("tournamentDetailScreen").style.display="block";
 document.getElementById("tournamentSidePanel").innerHTML="";
 acikTurnuva=id;
 
-sunucu("oyun/detay",{id:id,siraDili:turnuvaDili()}).then(function(v){
+let dil=turnuvaDili();
+sunucu("oyun/detay",{id:id,siraDili:dil}).then(function(v){
+if(acikTurnuva!==id || turnuvaDili()!==dil)return;
 turnuvaSayfasiniCiz(v.oyun);
 // Silinmeyen turnuvalarda sohbet açık
 sohbetAc(id,"tournamentSidePanel");

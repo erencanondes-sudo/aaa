@@ -1405,6 +1405,8 @@ let e=duelloKaydi(id);
 if(e && acikAyrinti===id)ayrintiCiz(duelloD(e));
 }
 document.getElementById("otoCeviriSatiri").hidden=!v.ceviri;
+// Önceki bağlantıda kalan "Çevriliyor..." kayıtları silinir (çeviri başarısız olduysa yeniden istenir)
+Object.keys(ceviriDurumu).forEach(function(k){ if(k.indexOf(id+"|")===0 && ceviriDurumu[k]==="bekliyor")delete ceviriDurumu[k]; });
 duelloMesajlari(id,function(){ return v.mesajlar; });
 if(otoCeviri())duelloCevirileriniIste(v.mesajlar);
 }
