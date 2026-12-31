@@ -59,7 +59,7 @@ dialog::backdrop{background:#0f172a8c;}
 .menu a .rozet{position:absolute;right:.8em;top:.8em;min-width:1.4em;padding:.15em .45em;box-sizing:border-box;border-radius:9em;background:#e74c3c;color:#fff;font-size:.8em;text-align:center;}
 .geri{display:inline-block;margin:0 0 .8em;color:#0088ff;text-decoration:none;font-size:.9em;}
 .liste{display:flex;flex-direction:column;gap:.7em;}
-.liste .gri{color:#64748b;font-size:.85em;font-weight:700;}
+.liste div.gri{color:#64748b;font-size:.85em;font-weight:700;}
 .liste p{margin:.5em 0;font-weight:700;}
 .etiket2{padding:.1em .5em;border-radius:.4em;background:#e74c3c;color:#fff;font-size:.75em;}
 .alt{justify-content:flex-end;margin-top:1em;}
@@ -478,7 +478,9 @@ let islem=function(i){ return async function(){ await api("yonetim/sikayet",{ana
 let alt=satir("satir"), sureler=satir("satir");
 sureler.hidden=true;
 [["1 gün",1],["7 gün",7],["30 gün",30],["Süresiz",0]].forEach(function(s){
-sureler.append(dugme(s[0],"gri",async function(){ await api("yonetim/uzaklastir",{uid:g.uid,gun:s[1]}); sureler.hidden=true; alert(g.ad+" uzaklaştırıldı"); }));
+sureler.append(dugme(s[0],"gri",async function(){
+if(!confirm(g.ad+" "+(s[1] ? s[0] : "süresiz")+" uzaklaştırılsın mı?"))return;
+await api("yonetim/uzaklastir",{uid:g.uid,gun:s[1]}); sureler.hidden=true; alert(g.ad+" uzaklaştırıldı"); }));
 });
 if(g.n!=null)alt.append(dugme("Mesajı sil","kirmizi",islem("sil")));
 alt.append(dugme("Sorun yok","yesil",islem("tamam")),dugme("Uzaklaştır","gri",function(){ sureler.hidden=!sureler.hidden; }));

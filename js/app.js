@@ -259,24 +259,14 @@ h.textContent=kalan>=GUN_MS ? Math.ceil(kalan/GUN_MS)+" gün kaldı" : Math.max(
 
 }
 
-/* Gizli Tablo kartı: telefondaki son galeri listesinden (sakinmod.js; ana sayfa sunucuya sormaz) bugünün resmi: bitmemişse puslu
-   kopyası ve "Oyna", bitmişse küçük kopyası ve "Gör". Liste bugüne ait değilse ilk resim ve "Oyna". Kart her iki durumda galeriyi açar. */
+/* Gizli Tablo kartı: resmi hep aynı (images/sakin/ilk.webp). Telefondaki son galeri listesine göre (sakinmod.js; ana sayfa sunucuya
+   sormaz) bugünün resmi bitmişse "Gör", değilse "Oyna". Kart her iki durumda galeriyi açar. */
 function sakinKartDurumu(){
-let alt=document.getElementById("anaSakinAlt");
-if(!alt)return;
 let l=null, biten={};
 try{ l=JSON.parse(localStorage.getItem("konfetiSakinGaleri")||"null"); biten=JSON.parse(localStorage.getItem("konfetiSakinBitenler")||"{}")||{}; }catch(e){}
 let bugun=new Date(Date.now()+3*3600000).toISOString().slice(0,10);   // Türkiye günü (sunucuyla aynı)
 let t=l && l.bugun===bugun && l.resimler.find(function(r){ return r.id===l.bugunId; });
-let g=!!(t && biten[t.id]);
-alt.textContent="Bugünün resmi";
-document.getElementById("anaSakinHap").textContent=g ? "Gör" : "Oyna";
-requestAnimationFrame(function(){
-let img=document.getElementById("anaSakinResim");
-let ek=g ? "-k" : "-p";
-let adres=!t ? "images/sakin/ilk.webp" : t.gomulu ? "images/sakin/"+t.gomulu+ek+".webp" : SUNUCU_ADRESI+"/resim/"+t.dosya+ek+".webp";
-if(img.getAttribute("src")!==adres)img.setAttribute("src",adres);
-});
+document.getElementById("anaSakinHap").textContent=t && biten[t.id] ? "Gör" : "Oyna";
 }
 
 /* Gizli Tablo'nun kodu (js/sakinmod.js) bir kez yüklenir: uygulama açıldıktan sonra arkada (sayfalariOncedenCiz) ya da karta
@@ -2793,8 +2783,8 @@ document.getElementById("detailModalContent").innerHTML="<p>"+hataMetni(e)+"</p>
 /* Küçük seçim menüsü (sohbet mesajı, şikâyet nedeni, kurallar, profil): ortada; dışına dokununca ya da seçince kapanır.
    yazi: üstte açıklama (yoksa yalnız seçenekler); secenekler: [[yazı, işlev]].
    Aynı anda yalnız bir menü açık olur (Android'de basılı tutunca hem zamanlayıcı hem sağ tık gelebiliyor: ikincisi açılmaz).
-   Açılınca geçmişe bir kayıt eklenir: geri tuşu yalnız menüyü kapatır (kucukMenuGeri); başka yolla kapanınca o kayıt
-   uygulama kaydına çevrilir (geri alınmaz). */
+   Açılınca geçmişe bir kayıt eklenir: geri tuşu yalnız menüyü kapatır (kucukMenuGeri); başka yolla kapanınca o kayıt da
+   geri alınır (kaydiGeriAl). */
 let acikKucukMenu=null;
 function kucukMenuGeri(){
 if(!acikKucukMenu)return false;
@@ -2808,7 +2798,7 @@ let perde=document.createElement("div");
 let kapat=function(){
 if(acikKucukMenu!==perde)return;
 kucukMenuGeri();
-if(window.history.state && window.history.state.kucukMenu)window.history.replaceState({app:true},"","");
+kaydiGeriAl("kucukMenu");
 };
 perde.style.cssText="position:fixed;inset:0;z-index:100005;display:flex;align-items:center;justify-content:center;background:#0f172a73;";
 let kutu=document.createElement("div");
@@ -3531,6 +3521,14 @@ resumeHomeClcAfterModal();
 
 
 let ignoreNextModalPopstate=false;
+
+/* Menü ya da pencere geri tuşu dışında bir yolla kapanınca açarken eklenen geçmiş kaydı (anahtar: kaydın işareti) geri alınır;
+   bu geri alma alttaki sayfayı kapatmaz. Ardından yeni menü açılırsa (pushState) geri alma onun yerine eskisinin kaydını kaldırır. */
+function kaydiGeriAl(anahtar){
+if(!window.history.state || !window.history.state[anahtar])return;
+ignoreNextModalPopstate=true;
+window.history.back();
+}
 
 /* Pencereden başka ekrana geçerken: pencere kapanır, geçmişteki pencere kaydı geri alınmaz, uygulama kaydına çevrilir.
    (Geri alma ile yeni ekranın geçmiş kaydı aynı anda olunca telefonda geçmiş karışıp geri tuşu uygulamayı kapatabiliyor.) */

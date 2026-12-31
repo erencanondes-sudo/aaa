@@ -753,7 +753,7 @@ function kaydetPencereAcik(){ return !kaydetPencere.hidden && !kaydetPencere.cla
 function kaydetPencereKapat(geriden){
 if(!kaydetPencereAcik())return false;
 kaydetPencere.classList.add("kapandi");
-if(!geriden && history.state && history.state.sakinKaydet)history.replaceState({app:true},"","");
+if(!geriden)kaydiGeriAl("sakinKaydet");
 if(geriden)kaydetPencere.hidden=true;
 return true;
 }
@@ -1346,7 +1346,7 @@ sonra(function(){ inis=false; bitti(); },Math.max(0,1250-gecen));
 /* ---------- ☰ menüsü (mesaj satırının solunda) ----------
    Sağa ve aşağı, harflerin üstüne açılır. Dışına dokunmak yalnız menüyü kapatır: dokunuşun tamamı (basma, bırakma, tıklama)
    perdede kalır, alttaki harfe, düğmeye, tabloya ya da reklama geçmez. Açılınca geçmişe bir kayıt eklenir: geri tuşu önce
-   menüyü kapatır (sakinMenuGeri); başka yolla kapanınca o kayıt oyunun kaydına çevrilir (geri alınmaz). */
+   menüyü kapatır (sakinMenuGeri); başka yolla kapanınca o kayıt da geri alınır (kaydiGeriAl). */
 const MENU_SATIRLARI=[["kat3","Tabloyu hızlı aç"],["kat2","Tabloyu orta aç"],["kat1","Tabloyu düşük aç"],
 ["kapat","Menüyü kapat"]];
 let menuDugme=document.createElement("button");
@@ -1385,7 +1385,7 @@ history.pushState({app:true,sakinMenu:true},"","");
 function anaMenuKapat(geriden){
 if(anaMenu.hidden)return false;
 anaMenu.hidden=true;
-if(!geriden && history.state && history.state.sakinMenu)history.replaceState({app:true},"","");
+if(!geriden)kaydiGeriAl("sakinMenu");
 if(geriden)perde.hidden=true;
 return true;
 }
@@ -1951,6 +1951,13 @@ setTimeout(function(){ eski.forEach(function(e){ e.remove(); }); },700);
 },function(){ i.remove(); });
 }
 
+/* Liste yeniden eskiye; n'li satırlara bölünür, satırların sırası aynı kalır, satır içinde tarih soldan sağa artar */
+function satirSirasi(l,n){
+let s=[];
+for(let i=0;i<l.length;i+=n)s=s.concat(l.slice(i,i+n).reverse());
+return s;
+}
+
 /* Giriş sayfası. Bugünün resmi bilinmiyorsa (liste gelmedi) yer tutucu puslu resim, bugünün tarihi ve "Oyna" (liste beklenir). */
 function girisCiz(){
 let b=bugunku(), g=!!b && bitti(b), kutuB=giris.querySelector(".sg-bugun");
@@ -1962,14 +1969,14 @@ o.onclick=function(){ g ? gorAc(b) : oyunAc(b); };
 // Bugünün resmi dışındaki bütün resimler yeniden eskiye; son günler ilk 4
 let l=resimler().filter(function(t){ return t!==b; }), sonGunler=liste ? l.slice(0,4) : [], k=l.slice(sonGunler.length);
 document.getElementById("sgSonBaslik").hidden=giris.querySelector(".sg-son").hidden=!sonGunler.length;
-giris.querySelector(".sg-son").replaceChildren.apply(giris.querySelector(".sg-son"),sonGunler.map(function(t){ return hucre(t,kisaTarih(t.gun)); }));
+giris.querySelector(".sg-son").replaceChildren.apply(giris.querySelector(".sg-son"),satirSirasi(sonGunler,4).map(function(t){ return hucre(t,kisaTarih(t.gun)); }));
 // Koleksiyon: bugünün resmi ve son günlerden sonraki resimler, 5'li satırlar; üstte bunlardan en son bitirilenin satırı (yoksa ilk
 // satır), altında sonraki iki satır; yer yoksa son üç satır
 let en=-1;
 k.forEach(function(t,i){ if(bitti(t) && (en<0 || bitenler[t.id]>bitenler[k[en].id]))en=i; });
 let satir=Math.max(0,Math.min(Math.floor(Math.max(en,0)/5),Math.ceil(k.length/5)-3));
 let kol=giris.querySelector(".sg-kol");
-kol.replaceChildren.apply(kol,k.slice(satir*5,satir*5+15).map(function(t){ return hucre(t,kisaTarih(t.gun)); }));
+kol.replaceChildren.apply(kol,satirSirasi(k.slice(satir*5,satir*5+15),5).map(function(t){ return hucre(t,kisaTarih(t.gun)); }));
 }
 
 /* Takvim: ay görünümü, pazartesiden başlar; ilk resmin ayından bu aya kadar */
@@ -1999,7 +2006,7 @@ function galeriCiz(){
 girisCiz();
 takvimCiz();
 let iz=tumu.querySelector(".sg-izgara");
-iz.replaceChildren.apply(iz,resimler().map(function(t){ return hucre(t,kisaTarih(t.gun)); }));
+iz.replaceChildren.apply(iz,satirSirasi(resimler(),4).map(function(t){ return hucre(t,kisaTarih(t.gun)); }));
 }
 
 /* Galeri listesi (aynı anda tek istek). Gelince sayfalar ve ana sayfa kartı yeniden çizilir; giriş sayfası açıksa bugünün net resmi iner. */
