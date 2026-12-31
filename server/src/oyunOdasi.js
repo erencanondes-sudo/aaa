@@ -562,7 +562,8 @@ export class OyunOdasi extends DurableObject {
     await this.yukle();
     const uid = istek.headers.get("x-uid");
     const o = this.oyun && this.oyuncular.get(uid);
-    // Günlük ve haftalık turnuvanın sohbetini katılmayanlar da okuyabilir (yazamaz)
+    // Günlük ve haftalık turnuvanın sohbetine sayfayı açan her üye bağlanır, okur ve yazar (yazmak katılmak sayılmaz);
+    // kişisel turnuvanın sohbeti yalnız katılanlara açık
     if ((!o || o.status !== "katildi") && !(this.oyun && turnuvaMi(this.oyun.kind))) return new Response("oyun-yok", { status: 404 });
 
     return sohbeteBagla(this, istek);
@@ -598,11 +599,7 @@ export class OyunOdasi extends DurableObject {
       return;
     }
 
-    if (v.t === "mesaj") {
-      const yazan = this.oyuncular.get(kim.uid);
-      if (!yazan || yazan.status !== "katildi") return ws.send(JSON.stringify({ t: "hata", hata: "katilmadin" }));
-      await mesajYaz(this, ws, kim, v, simdi);
-    }
+    if (v.t === "mesaj") await mesajYaz(this, ws, kim, v, simdi);
     else await sohbetIslemi(this, ws, kim, v, simdi);
   }
 
