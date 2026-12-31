@@ -45,8 +45,6 @@ seruvenKelimeleri:{
    İLK TASLAK: yayından önce ana dili Fransızca olan biri tarafından gözden geçirilmeli. */
 kufurler:["putain","salope","connard","connasse","encule","nique","negre","bougnoule","tapette","batard","merde","enfoire","youpin","=pute","=pede","=con","=cul"],
 
-/* Turnuva günü UTC ile başlar */
-gunFarki:0,
 
 /* Serüven Av "denge": tahtada yazılabilen 5+ harfli kelime ilk sayıdan azsa avların canı 2, ikinciden azsa 1 azalır (Türkçedeki 70 ve 150, bu dilin ortalamasına oranlandı) */
 avEsik:[250,536]

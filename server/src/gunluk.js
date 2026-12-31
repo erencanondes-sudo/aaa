@@ -10,9 +10,11 @@ const PARCALAR = ["b", "k", "p"];   // büyük (1050×840), küçük, puslu
 const DOSYA_ADI = /^[a-z0-9]{16}-[bkp]\.webp$/;
 const CEVIRI_DILLERI = Object.keys(DILLER).filter((d) => d !== "tr");
 
-/* Türkiye günü (günlük turnuvanın Türkçesi gibi): YYYY-MM-DD */
+const TURKIYE = 3 * 3600000;
+
+/* Türkiye günü: YYYY-MM-DD */
 function bugun(simdi) {
-  return new Date(simdi + DILLER.tr.gunFarki).toISOString().slice(0, 10);
+  return new Date(simdi + TURKIYE).toISOString().slice(0, 10);
 }
 
 function gunDuzelt(gun) {

@@ -44,8 +44,6 @@ seruvenKelimeleri:{
    İLK TASLAK: yayından önce ana dili İtalyanca olan biri tarafından gözden geçirilmeli. */
 kufurler:["cazzo","stronzo","vaffanculo","puttana","troia","frocio","finocchio","bastardo","coglione","merda","minchia","=negro","=figa","=culo"],
 
-/* Turnuva günü UTC ile başlar */
-gunFarki:0,
 
 /* Serüven Av "denge": tahtada yazılabilen 5+ harfli kelime ilk sayıdan azsa avların canı 2, ikinciden azsa 1 azalır (Türkçedeki 70 ve 150, bu dilin ortalamasına oranlandı) */
 avEsik:[194,416]

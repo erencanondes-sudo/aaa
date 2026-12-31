@@ -104,6 +104,7 @@ const HATA_METINLERI={
 "sikayet-siniri":"Bugün daha fazla şikâyet gönderemezsin.",
 "mesaj-yok":"Bu mesaj artık yok.",
 "neden-gecersiz":"Şikâyet nedeni geçersiz.",
+"dil-gecersiz":"Dil geçersiz.",
 "profil-yok":"Profil bulunamadı.",
 "tur-durdu":"Bu oyun duraklatıldı, Oyunlarım'dan devam edebilirsin.",
 "oyun-bitmedi":"Süren bir düello silinemez.",

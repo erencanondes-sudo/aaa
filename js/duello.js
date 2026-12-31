@@ -876,12 +876,12 @@ renderChallengeListUsers();
 /* ---------- Düello oyuncu listesi (gece hazırlanan listeden 50 kişi) ---------- */
 
 function acikOyuncular(){
+return (sunucuDurumu ? sunucuDurumu.acikOyuncular : []).map(acikOyuncu);
+}
 
-return (sunucuDurumu ? sunucuDurumu.acikOyuncular : []).map(function(u){
 // Şimdilik: gelen listedeki profil resmi rastgele resimle değiştirilir; listenin göründüğü her yerde bu resim kullanılır
+function acikOyuncu(u){
 return {username:u.username,avatarEmoji:panel2Avatari(u.username),country:panel2Ulkesi(u.username),successPct:u.basari,avgScore:u.ortalama,foundWords:u.kelime,madalya:panel2Madalyasi(u.username),dil:u.dil||"tr"};
-});
-
 }
 
 function toggleChallengeList(){
@@ -899,7 +899,8 @@ showTopNotification(hataMetni(e));
 
 }
 
-/* Rastgele düello ekranındaki liste: 50 kişinin hepsi */
+/* Rastgele düello ekranındaki liste: 50 kişinin hepsi. Üstteki menüden dil seçilince o dilden 50 kişiye kadar (sunucu gece o dil
+   için hazırlanan satırlardan birini verir); seçim telefonda, turnuvadakinden ayrı */
 function renderChallengeListUsers(){
 
 let listEl=document.getElementById("challengeListUsersList");
@@ -907,8 +908,18 @@ let loadMoreEl=document.getElementById("challengeListLoadMore");
 if(!listEl)return;
 if(loadMoreEl)loadMoreEl.style.display="none";
 
-let kisiler=acikOyuncular();
-listEl.innerHTML=kisiler.length ? kisiler.map(buildChallengeListUserHtml).join("") : "<p style=\"color:#7b8fae;font-size:0.85em;\">Listede henüz kimse yok.</p>";
+let dil=dilSecimi("konfetiDuelloListesiDili");
+let menu="<div class=\"dil-menu-satiri\">"+dilMenusuHtml("konfetiDuelloListesiDili","renderChallengeListUsers")+"</div>";
+let ciz=function(kisiler,bos){
+listEl.innerHTML=menu+(kisiler.length ? kisiler.map(buildChallengeListUserHtml).join("") : "<p style=\"color:#7b8fae;font-size:0.85em;\">"+bos+"</p>");
+};
+if(!dil)return ciz(acikOyuncular(),"Listede henüz kimse yok.");
+listEl.innerHTML=menu+"<p style=\"color:#7b8fae;font-size:0.85em;\">Yükleniyor...</p>";
+sunucu("duello/acik-oyuncular",{dil:dil}).then(function(v){
+if(dilSecimi("konfetiDuelloListesiDili")===dil)ciz(v.oyuncular.map(acikOyuncu),"Bu dilde henüz kimse yok.");
+}).catch(function(e){
+if(dilSecimi("konfetiDuelloListesiDili")===dil)ciz([],hataMetni(e));
+});
 
 }
 
@@ -1321,11 +1332,24 @@ document.getElementById("detailModalContent").innerHTML="<p>"+hataMetni(e)+"</p>
    sınıfı): {adres: bağlantı adresi eki, bos: boşken yazı, yazi: yazma kutusundaki yazı, yeni: yeni mesaj gelince,
    renkler: açık modda ad renkleri (turnuva renkleriyle aynı sırada)}.
    Mesaja basılı tutunca küçük menü: kendi mesajında Kopyala, Sil; başkasınınkinde Kopyala, Şikâyet et, Engelle (numarasıyla gider).
-   Çevrilmiş mesajda okuyanın dilindeki metin ve altında "Aslını göster" / "Çeviriyi göster". */
+   "Otomatik çevir" (tek ayar, telefonda, bütün sohbetlerde): işaretliyken çevrilmiş mesaj okuyanın dilinde, altında "Orijinali göster";
+   işaretsizken aslıyla, altında "Çeviriyi göster". Turnuva ve yorumda çeviriyi sunucu yazılınca yapar; düelloda telefon ister
+   (işaretliyse kendiliğinden, değilse mesajın altındaki "Çevir" ile). Satır, iki oyuncunun dili aynı olan düelloda görünmez. */
 
 let sohbetSecenek=null;
 let sohbetMesajlari={};   // ekrandaki mesajlar, numarasıyla (menü için)
-let asliGoster={};        // "sohbet|numara": çevrilmiş mesajın aslı gösteriliyor (yalnız bu oturumda)
+let sohbetListesi=[];     // ekrandaki mesaj listesi ("Otomatik çevir" değişince yeniden çizilir)
+let ceviriTersi={};       // "sohbet|numara": mesaj ayarın tersiyle gösteriliyor (aslı ya da çevirisi; yalnız bu oturumda)
+let ceviriDurumu={};      // düelloda "sohbet|numara": "bekliyor" (Çevriliyor...) ya da "yok" (Çevrilemedi)
+
+function otoCeviri(){
+try{ return localStorage.getItem("konfetiOtoCeviri")!=="0"; }catch(e){ return true; }
+}
+function otoCeviriDegisti(acik){
+try{ localStorage.setItem("konfetiOtoCeviri",acik ? "1" : "0"); }catch(e){}
+sohbetCiz(sohbetListesi);
+if(acik)duelloCevirileriniIste(sohbetListesi);
+}
 
 function sohbetAc(id,panelId,secenek){
 
@@ -1337,7 +1361,10 @@ let panel=document.getElementById(panelId||"challengeDetailSidePanel");
 // Öbür ekranda kalan sohbet kutusu temizlenir: sayfada hep tek sohbet kutusu olur (mesajlar başka ekrandaki kutuya yazılmaz)
 document.querySelectorAll(".td-chat-card").forEach(function(p){ if(p!==panel)p.innerHTML=""; });
 sohbetRenkli=(panelId==="tournamentSidePanel" || !!secenek);
-panel.innerHTML=(secenek ? "" : "<div class=\"td-chat-header\">SOHBET</div>")
+let duello=!panelId && !!duelloKaydi(id);
+// Düelloda "Otomatik çevir" rakibin dili farklıysa görünür (bağlanınca sunucu söyler)
+let satir="<label class=\"oto-ceviri\" id=\"otoCeviriSatiri\""+(duello ? " hidden" : "")+"><input type=\"checkbox\" onchange=\"otoCeviriDegisti(this.checked)\""+(otoCeviri() ? " checked" : "")+">Otomatik çevir</label>";
+panel.innerHTML=(secenek ? satir : "<div class=\"td-chat-header\" style=\"display:flex;justify-content:space-between;align-items:center;\">SOHBET"+satir+"</div>")
 +"<div id=\"sohbetMesajlar\" class=\"td-chat-messages\"><p style=\"color:#7b8fae;font-size:0.85em;\">Yükleniyor...</p></div>"
 +"<div class=\"td-chat-input-container\"><input type=\"text\" id=\"sohbetYazi\" maxlength=\"100\" placeholder=\""+(secenek ? secenek.yazi : "Mesajını yaz...")+"\" class=\"td-chat-input\" onkeydown=\"if(event.key==='Enter')sohbetGonder()\"><button class=\"td-chat-send\" onclick=\"sohbetGonder()\">&#10148;</button></div>";
 
@@ -1354,7 +1381,7 @@ gozcu.observe(kutu);
 basiliTut(kutu);
 
 sohbetOyunu=id;
-if(!panelId && duelloKaydi(id))duelloSohbetBaglan(id);
+if(duello)duelloSohbetBaglan(id);
 else sohbetBaglan(id);
 
 }
@@ -1362,7 +1389,7 @@ else sohbetBaglan(id);
 /* ---------- Düello sohbeti ----------
    Bağlantı yalnız sohbet ekranı açıkken kurulur. Telefon son 100 mesajı saklar (açılınca hemen görünür); bağlanınca sunucu
    görebildiği son 100 mesajın tamamını gönderir, telefondaki kayıt bununla değişir (arada silinen, çevrilen ya da engellenen
-   mesajlar da düzelir). */
+   mesajlar da düzelir). "Otomatik çevir" işaretliyse rakibin çevrilmemiş mesajları tek istekle istenir (yeni gelen de). */
 function duelloSohbetBaglan(id){
 
 let b=null;
@@ -1377,10 +1404,17 @@ duelloAyrintisiKoy(v.oyun);
 let e=duelloKaydi(id);
 if(e && acikAyrinti===id)ayrintiCiz(duelloD(e));
 }
+document.getElementById("otoCeviriSatiri").hidden=!v.ceviri;
 duelloMesajlari(id,function(){ return v.mesajlar; });
+if(otoCeviri())duelloCevirileriniIste(v.mesajlar);
 }
 else if(v.t==="mesaj"){
 duelloMesajlari(id,function(l){ return l.length && v.mesaj.n<=l[l.length-1].n ? l : l.concat([v.mesaj]); });
+if(otoCeviri())duelloCevirileriniIste([v.mesaj]);
+}
+else if(v.t==="ceviri-yok"){
+v.nler.forEach(function(n){ ceviriDurumu[id+"|"+n]="yok"; });
+sohbetCiz(sohbetListesi);
 }
 else sohbetOlayi(v,function(degistir){ duelloMesajlari(id,degistir); });
 
@@ -1426,11 +1460,32 @@ if(!kutu)return;
 let altta=kutu.scrollHeight-kutu.scrollTop-kutu.clientHeight<5;
 let yer=kutu.scrollTop;
 sohbetMesajlari={};
+sohbetListesi=l;
 kutu.innerHTML=l.length ? l.map(mesajHtml).join("") : sohbetBos();
 kutu.scrollTop=altta ? kutu.scrollHeight : yer;
 }
 
-/* Turnuva ve yorum sohbeti: sunucu her bağlantıda görebildiği son mesajları gönderir; yeniden bağlanınca arada gelenler de görünür */
+/* Düello: rakibin bu listedeki çevrilmemiş mesajları tek istekle istenir (beklerken "Çevriliyor...") */
+function duelloCevirileriniIste(l){
+let id=sohbetOyunu;
+if(!duelloSohbeti || !duelloKaydi(id))return;
+let nler=l.filter(function(m){ return m.cevrilmedi && ceviriDurumu[id+"|"+m.n]!=="bekliyor"; }).map(function(m){ return m.n; });
+if(!nler.length)return;
+nler.forEach(function(n){ ceviriDurumu[id+"|"+n]="bekliyor"; });
+duelloSohbeti.gonder({t:"cevir",nler:nler});
+sohbetCiz(sohbetListesi);
+}
+
+/* "Çevir" ya da "Çevrilemedi, tekrar dene": yalnız o mesaj; gelince çevirisi görünür */
+function mesajiCevir(n){
+let m=sohbetMesajlari[n];
+if(!m)return;
+if(!otoCeviri())ceviriTersi[sohbetOyunu+"|"+n]=true;
+duelloCevirileriniIste([m]);
+}
+
+/* Turnuva ve yorum sohbeti: sunucu her bağlantıda görebildiği son mesajları gönderir; yeniden bağlanınca arada gelenler de görünür.
+   Günlük ve haftalık turnuvada dil seçildiyse (turnuva.js) yalnız o dilde yazılmış mesajlar ve kendi mesajlarım. */
 function sohbetBaglan(id){
 
 let b=null;
@@ -1461,7 +1516,8 @@ else sohbetOlayi(v,function(degistir){ ciz(degistir(liste)); });
 if(!b || duelloSohbeti!==b)return;
 duelloSohbeti=null;
 if(document.visibilityState==="visible")sohbetYenidenDene=setTimeout(sohbetiYenile,3000);
-},sohbetSecenek && sohbetSecenek.adres).then(function(x){
+// Günlük ve haftalık turnuvada dil seçildiyse yalnız o dilde yazılmış mesajlar (sunucu süzer)
+},sohbetSecenek ? sohbetSecenek.adres : typeof acikTurnuva!=="undefined" && acikTurnuva===id && turnuvaDili() ? "oyun="+encodeURIComponent(id)+"&sohbetDili="+turnuvaDili() : undefined).then(function(x){
 if(sohbetOyunu!==id){ x.kapat(); return; }
 b=x;
 duelloSohbeti=x;
@@ -1482,7 +1538,10 @@ else if(v.t==="sikayet-tamam"){
 cikar([v.n]);
 showTopNotification("Şikâyetin iletildi");
 }
-else if(v.t==="ceviri")degistir(function(l){ return l.map(function(m){ return m.n===v.mesaj.n ? Object.assign({},v.mesaj,{ben:m.ben}) : m; }); });
+else if(v.t==="ceviri"){
+delete ceviriDurumu[sohbetOyunu+"|"+v.mesaj.n];
+degistir(function(l){ return l.map(function(m){ return m.n===v.mesaj.n ? Object.assign({},v.mesaj,{ben:m.ben}) : m; }); });
+}
 else if(v.t==="hata"){
 // Gönderilemeyen mesaj yazma kutusuna geri konur (düzeltip yeniden gönderilebilir)
 if(v.hata==="kufur" || v.hata==="uzaklastirildi"){
@@ -1573,19 +1632,28 @@ let ad=m.ben ? currentUser.username : m.ad;
 let renk=sohbetRenkli ? getTournamentChatUserColor(ad) : (m.ben ? "#0088ff" : "#7b8fae");
 // Yorumlarda açık modda adlar koyu tonlarla (aynı sıradaki renk; açık zeminde okunsun)
 if(sohbetSecenek && sohbetSecenek.renkler && !document.body.classList.contains("dark-mode"))renk=sohbetSecenek.renkler[TOURNAMENT_CHAT_COLORS.indexOf(renk)];
-// Mesaj metni sayfaya yazı olarak eklenir (HTML olarak değil). Çevrilmişse okuyanın dilindeki metin; altında aslı / çevirisi
-let asli=m.asil && asliGoster[sohbetOyunu+"|"+m.n];
+// Mesaj metni sayfaya yazı olarak eklenir (HTML olarak değil). Çevrilmişse "Otomatik çevir"e göre (mesajda tersine çevrilebilir)
+// okuyanın dilindeki metin ya da aslı; düelloda çevrilmemiş mesajın altında "Çevir" / "Çevriliyor..." / "Çevrilemedi, tekrar dene"
+let asli=asliMi(m);
 let metin=yaziOlarak(asli ? m.asil : m.metin);
-let alt=m.asil ? "<div class=\"sohbet-ceviri\"><button onclick=\"sohbetAsli("+m.n+")\">"+(asli ? "Çeviriyi göster" : "Aslını göster")+"</button></div>" : "";
+let durum=ceviriDurumu[sohbetOyunu+"|"+m.n];
+let alt=m.asil ? "<button onclick=\"sohbetAsli("+m.n+")\">"+(asli ? "Çeviriyi göster" : "Orijinali göster")+"</button>"
+: m.cevrilmedi && duelloKaydi(sohbetOyunu) ? (durum==="bekliyor" ? "<span>Çevriliyor...</span>" : "<button onclick=\"mesajiCevir("+m.n+")\">"+(durum==="yok" ? "Çevrilemedi, tekrar dene" : "Çevir")+"</button>") : "";
+if(alt)alt="<div class=\"sohbet-ceviri\">"+alt+"</div>";
 
 return "<div class=\"td-chat-msg"+(sohbetSecenek && m.ben ? " ben" : "")+"\" data-n=\""+m.n+"\"><div><span class=\"td-chat-user\" style=\"color:"+renk+";\">"+ad+(sohbetSecenek ? "" : ":")+"</span><span class=\"td-chat-text\">"+metin+"</span>"+alt+"</div><span class=\"td-chat-time\">"+zaman+"</span></div>";
 
 }
 
+/* Çevrilmiş mesaj aslıyla mı görünüyor: "Otomatik çevir" işaretsizse aslı; mesajda tersine çevrildiyse tersi */
+function asliMi(m){
+return !!m.asil && otoCeviri()===!!ceviriTersi[sohbetOyunu+"|"+m.n];
+}
+
 /* Çevrilmiş mesajda aslı / çevirisi: yalnız o mesaj yeniden çizilir (kaydırma değişmez) */
 function sohbetAsli(n){
 let anahtar=sohbetOyunu+"|"+n;
-asliGoster[anahtar]=!asliGoster[anahtar];
+ceviriTersi[anahtar]=!ceviriTersi[anahtar];
 let el=document.querySelector("#sohbetMesajlar [data-n=\""+n+"\"]");
 if(el && sohbetMesajlari[n])el.outerHTML=mesajHtml(sohbetMesajlari[n]);
 }
@@ -1614,7 +1682,7 @@ let m=sohbetMesajlari[n];
 if(!m || !duelloSohbeti)return;
 let b=duelloSohbeti;
 let gonder=function(v){ if(duelloSohbeti===b)b.gonder(v); };
-let kopyala=["Kopyala",function(){ panoyaKopyala(asliGoster[sohbetOyunu+"|"+n] && m.asil ? m.asil : m.metin); }];
+let kopyala=["Kopyala",function(){ panoyaKopyala(asliMi(m) ? m.asil : m.metin); }];
 if(m.ben)kucukMenu(null,[kopyala,["Sil",function(){ if(confirm("Mesajın silinsin mi?"))gonder({t:"sil",n:n}); }]]);
 else kucukMenu(null,[kopyala,
 ["Şikâyet et",function(){ sikayetNedeni(function(neden){ gonder({t:"sikayet",n:n,neden:neden}); }); }],

@@ -52,6 +52,7 @@ const ISLEMLER = {
   "turnuva/davet": oyun.davetEt,
   "turnuva/sayfa": oyun.sayfa,
   "turnuva/gecmis": oyun.gecmis,
+  "duello/acik-oyuncular": oyun.acikOyuncular,
   "cevir": cevir,
   "avatar/deneme": avatarDene,
   ...gunluk.ISLEMLER,

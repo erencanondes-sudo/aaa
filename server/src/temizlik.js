@@ -2,12 +2,15 @@
    Oyunlar kendi odalarında kendiliğinden kapanıp silinir. */
 
 import { GUN } from "./ortak.js";
+import { DILLER } from "../../shared/oyun.js";
 
-const SATIR = 1000;
+export const SATIR = 1000;       // bütün diller: 0–999
+export const DIL_SATIRI = 100;   // her dil ayrıca: 1000 + dil sırası × 100 (DILLER sırası)
 const SATIRDA = 50;
 
-/* Düelloya açık oyuncular 1000 satıra dağıtılır. Her satırın yarısı son 1 ayda görülmüş, yarısı son 1 yılda
-   (1 aydan eski) görülmüş oyunculardan rastgele seçilir; bir grup yetmezse eksik öteki gruptan tamamlanır. */
+/* Düelloya açık oyuncular 1000 satıra, ayrıca her dilin oyuncuları kendi 100 satırına dağıtılır. Her satırın yarısı son 1 ayda
+   görülmüş, yarısı son 1 yılda (1 aydan eski) görülmüş oyunculardan rastgele seçilir; bir grup yetmezse eksik öteki gruptan
+   tamamlanır. Oyuncusu olmayan dilin satırı yoktur. */
 async function havuzHazirla(env, simdi) {
   const { results } = await env.DB.prepare(
     "SELECT u.username, u.avatar, u.country, u.challenge_count, u.challenge_wins, u.word_score_sum, u.word_score_count, u.found_words_count, u.last_seen, u.game_lang, m.madalya " +
@@ -27,16 +30,18 @@ async function havuzHazirla(env, simdi) {
   }
 
   const komutlar = [env.DB.prepare("DELETE FROM duel_pool")];
-  if (yeni.length || eski.length) {
-    const yari = SATIRDA / 2;
-    for (let i = 0; i < SATIR; i++) {
-      let nYeni = Math.min(yari, yeni.length);
+  const satirlar = (yeni, eski, ilk, adet) => {
+    if (!yeni.length && !eski.length) return;
+    for (let i = 0; i < adet; i++) {
+      let nYeni = Math.min(SATIRDA / 2, yeni.length);
       const nEski = Math.min(SATIRDA - nYeni, eski.length);
       nYeni = Math.min(SATIRDA - nEski, yeni.length);
       const satir = karistir(ornek(yeni, nYeni).concat(ornek(eski, nEski)));
-      komutlar.push(env.DB.prepare("INSERT INTO duel_pool (id, data) VALUES (?, ?)").bind(i, JSON.stringify(satir)));
+      komutlar.push(env.DB.prepare("INSERT INTO duel_pool (id, data) VALUES (?, ?)").bind(ilk + i, JSON.stringify(satir)));
     }
-  }
+  };
+  satirlar(yeni, eski, 0, SATIR);
+  Object.keys(DILLER).forEach((d, i) => satirlar(yeni.filter((o) => o.dil === d), eski.filter((o) => o.dil === d), SATIR + i * DIL_SATIRI, DIL_SATIRI));
   for (let i = 0; i < komutlar.length; i += 100) await env.DB.batch(komutlar.slice(i, i + 100));
 }
 

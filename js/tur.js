@@ -196,7 +196,8 @@ startWordTimerTick();
 
 async function sunucuTuruHazirla(oyunId,idx){
 
-let v=await sunucu("tur/basla",{id:oyunId,idx:idx});
+// dil: ilk oyunda oyuncunun turnuva dili olarak kaydedilir; sonra sunucu kayıtlı dili döner (oyun dili değişse de)
+let v=await sunucu("tur/basla",{id:oyunId,idx:idx,dil:oyunDili()});
 let O=window.KonfetiOyun;
 let dil=v.dil || "tr";
 let sozluk=await sozlukYukle(dil);

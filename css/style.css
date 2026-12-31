@@ -2581,7 +2581,7 @@ body.dark-mode #historyScreen .oy-yeni-duello{background:#1e2f4d;border-color:#3
 #tournamentDetailScreen .td-chat-user, #challengeDetailScreen .td-chat-user{color:#0088ff;font-weight:800;margin-right:3px;}
 #tournamentDetailScreen .td-chat-text, #challengeDetailScreen .td-chat-text{color:#d1d5db;word-break:break-word;}
 #tournamentDetailScreen .td-chat-time, #challengeDetailScreen .td-chat-time{color:#4b5563;font-size:max(8.5px, calc(7px / var(--k)));flex:none;white-space:nowrap;padding-top:1px;}
-/* Sohbet çevirisi: çevrilmiş mesajın altında küçük "Aslını göster" / "Çeviriyi göster" */
+/* Sohbet çevirisi: mesajın altında küçük "Orijinali göster" / "Çeviriyi göster" / "Çevir" / "Çevriliyor..." */
 .sohbet-ceviri{font-size:0.8em;margin-top:0.2em;}
 .sohbet-ceviri button{background:none;border:0;padding:0;color:#0088ff;font-weight:700;font-size:1em;cursor:pointer;}
 #tournamentDetailScreen .td-chat-input-container, #challengeDetailScreen .td-chat-input-container{display:flex;gap:5px;margin-top:7px;}
@@ -2963,3 +2963,12 @@ body:not(.sakin-mod) #showWordsBtn{flex:none !important;width:auto;pointer-event
 body:not(.sakin-mod) #harfLogBtn{position:absolute;left:0;margin:0 !important;bottom:calc(var(--oyun-g) * 0.03 - 35px);}
 /* Test oyunlarının "Oyunu bitir"i harfleri itmez: ekranın altının hemen altında (sayfa kaydırılınca görünür) */
 body:not(.sakin-mod) #wordGameContent > [id$="BitirKutu"]{position:absolute;left:0;right:0;top:calc(100% + 35px);margin:0 !important;}
+
+/* Sohbet: "Otomatik çevir" satırı (turnuva ve düelloda SOHBET başlığının sağında, yorumlarda mesajların üstünde) */
+.oto-ceviri{display:flex;align-items:center;gap:0.35em;font-size:0.72rem;font-weight:700;color:#7b8fae;cursor:pointer;letter-spacing:0;text-transform:none;}
+.oto-ceviri[hidden]{display:none;}
+.oto-ceviri input{margin:0;width:1.1em;height:1.1em;accent-color:#0088ff;}
+/* Dil menüsü (turnuva sayfaları, Düelloya açık olanlar) */
+.dil-menu-satiri{margin:0 0 0.7em;}
+.dil-menu{font:inherit;font-size:0.8rem;font-weight:700;padding:0.35em 0.6em;border:1px solid #cbd5e1;border-radius:0.6em;background:#fff;color:#1e293b;}
+body.dark-mode .dil-menu{background:#1e293b;color:#e2e8f0;border-color:#334155;}

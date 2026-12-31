@@ -4,7 +4,8 @@
 import { oturumVer } from "./auth.js";
 import { sohbetBasliklari } from "./sohbet.js";
 import { Hata, GUN, kimlikUret, kullaniciBul, cift, engelliMi, adlar, dilDuzelt } from "./ortak.js";
-import { paket } from "../../shared/oyun.js";
+import { DILLER } from "../../shared/oyun.js";
+import { SATIR, DIL_SATIRI } from "./temizlik.js";
 import { getir as profilGetir } from "./profil.js";
 import { liste as arkadasListesi } from "./arkadas.js";
 import { liste as duelloListesi } from "./duello.js";
@@ -80,7 +81,7 @@ export async function acilis({ env, uid, govde, simdi, firebaseIle }) {
   const harita = await adlar(env, giden.map((d) => d.hedef));
   // Düelloya açık oyuncular: gece hazırlanan 1000 satırdan rastgele biri (tek satır okunur).
   // Telefon önce 15'ini, "devamını gör" deyince 50'sini gösterir.
-  const satir = await env.DB.prepare("SELECT data FROM duel_pool WHERE id = ?").bind(Math.floor(Math.random() * 1000)).first();
+  const satir = await env.DB.prepare("SELECT data FROM duel_pool WHERE id = ?").bind(Math.floor(Math.random() * SATIR)).first();
   const benimAdim = p.profil ? p.profil.username : null;
 
   return {
@@ -103,8 +104,9 @@ export async function acilis({ env, uid, govde, simdi, firebaseIle }) {
   };
 }
 
+/* siraDili: günlük ve haftalık turnuvada sıralama yalnız o dilde oynayanlar */
 export async function detay({ env, uid, govde, simdi }) {
-  const d = await oyunOdasi(env, String(govde.id)).detay({ uid, simdi });
+  const d = await oyunOdasi(env, String(govde.id)).detay({ uid, simdi, siraDili: govde.siraDili });
   if (d.hata === "oyun-yok") await kullaniciOdasi(env, uid).cikar(String(govde.id));
   sonuc(d);
   const [oyun] = await telefonaHazirla(env, [d], uid);
@@ -197,30 +199,31 @@ export async function davetEt({ env, uid, govde, simdi }) {
   }
 }
 
-/* Gün ve hafta, oyun dilinin saatine göre (Türkçe: Türkiye saati, İngilizce: UTC) */
-function gunBasi(simdi, fark) {
-  return Math.floor((simdi + fark) / GUN) * GUN - fark;
-}
-
-function haftaBasi(simdi, fark) {
-  const gun = gunBasi(simdi, fark);
-  return gun - ((new Date(gun + fark).getUTCDay() + 6) % 7) * GUN; // pazartesi
-}
-
 /* Günlük ya da haftalık turnuvanın sayfası: oyuncu sayfaya bakınca katılmış sayılmaz, ilk oyununu başlatınca katılır.
-   Turnuvalar oyun diline göre ayrıdır (Türkçe: gunluk-2026-12-19, İngilizce: gunluk-en-2026-12-19). */
+   Turnuva bütün dünyada tektir (dunya-gunluk-2026-12-19); gün UTC 00:00'da, hafta pazartesi UTC 00:00'da başlar. */
 export async function sayfa({ env, uid, govde, simdi }) {
   const tur = govde.tur;
   if (tur !== "gunluk" && tur !== "haftalik") throw new Hata("tur-gecersiz");
-  const dil = dilDuzelt(govde.dil);
-  const fark = paket(dil).gunFarki;
-  const bas = tur === "gunluk" ? gunBasi(simdi, fark) : haftaBasi(simdi, fark);
+  const gun = Math.floor(simdi / GUN) * GUN;
+  const bas = tur === "gunluk" ? gun : gun - ((new Date(gun).getUTCDay() + 6) % 7) * GUN;
   const bitis = bas + (tur === "gunluk" ? GUN : 7 * GUN);
-  const period = new Date(bas + fark).toISOString().slice(0, 10);
-  const id = tur + (dil === "tr" ? "" : "-" + dil) + "-" + period;
+  const period = new Date(bas).toISOString().slice(0, 10);
+  const id = "dunya-" + tur + "-" + period;
 
-  sonuc(await oyunOdasi(env, id).genelAc({ id, kind: tur, dil, format: tur === "gunluk" ? GUNLUK_HAK : 7, startsAt: bas, endsAt: bitis, period, simdi }));
-  return detay({ env, uid, govde: { id }, simdi });
+  sonuc(await oyunOdasi(env, id).genelAc({ id, kind: tur, format: tur === "gunluk" ? GUNLUK_HAK : 7, startsAt: bas, endsAt: bitis, period, simdi }));
+  return detay({ env, uid, govde: { id, siraDili: govde.siraDili }, simdi });
+}
+
+/* Düelloya açık oyuncular, bir dilden (Devamını gör sayfasındaki menü): gece o dil için hazırlanan 100 satırdan rastgele biri */
+export async function acikOyuncular({ env, uid, govde }) {
+  const i = Object.keys(DILLER).indexOf(govde.dil);
+  if (i < 0) throw new Hata("dil-gecersiz");
+  const [satir, ben] = await env.DB.batch([
+    env.DB.prepare("SELECT data FROM duel_pool WHERE id = ?").bind(SATIR + i * DIL_SATIRI + Math.floor(Math.random() * DIL_SATIRI)),
+    env.DB.prepare("SELECT username FROM users WHERE uid = ?").bind(uid),
+  ]);
+  const ad = ben.results[0] ? ben.results[0].username : null;
+  return { oyuncular: satir.results[0] ? JSON.parse(satir.results[0].data).filter((o) => o.username !== ad) : [] };
 }
 
 /* Dünün günlük ve geçen haftanın haftalık turnuvası */
@@ -241,6 +244,7 @@ export async function gecmis({ env, uid, govde, simdi }) {
 
 /* ---------- Anlık bağlantı (sohbet ve turnuvada kelimeler) ---------- */
 
+/* Turnuva sohbetinde sohbetDili adresle odaya gider (sohbet.js sohbeteBagla) */
 export async function baglan(istek, env, uid) {
   const id = new URL(istek.url).searchParams.get("oyun") || "";
   const basliklar = await sohbetBasliklari(env, uid, "turnuva:" + id);

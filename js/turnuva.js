@@ -1,7 +1,18 @@
 /* Turnuvalar: günlük ve haftalık turnuva sayfası (oyunlar, ilk 100, sohbet, dünün ve geçen haftanın turnuvası),
-   kişisel turnuvaya arkadaş daveti. Kişisel turnuvanın kendisi düello gibi Oyunlarım'da görünür. */
+   kişisel turnuvaya arkadaş daveti. Kişisel turnuvanın kendisi düello gibi Oyunlarım'da görünür.
+   Günlük ve haftalık turnuva bütün dünyada tek; başlığın altındaki dil menüsü (bütün turnuva sayfalarında ortak) sıralamayı ve
+   sohbeti o dilde oynayanlara / yazılanlara süzer (sunucuda). */
 
 let acikTurnuva=null;   // sayfası açık olan günlük ya da haftalık turnuva
+const turnuvaDili=function(){ return dilSecimi("konfetiTurnuvaDili"); };
+
+/* Dil menüsü değişince sıralama ve sohbet yeniden gelir */
+function turnuvaDiliDegisti(){
+let id=acikTurnuva;
+if(!id)return;
+turnuvaSayfasiniYenile(id);
+sohbetAc(id,"tournamentSidePanel");
+}
 
 function showTournaments(){
 joinWeeklyTournament();
@@ -25,7 +36,7 @@ document.getElementById("tournamentLeaderboardSection").innerHTML="";
 document.getElementById("tournamentSidePanel").innerHTML="";
 document.getElementById("tournamentTopRow").innerHTML="";
 
-sunucu("turnuva/sayfa",{tur:tur,dil:oyunDili()}).then(function(v){
+sunucu("turnuva/sayfa",{tur:tur,siraDili:turnuvaDili()}).then(function(v){
 acikTurnuva=v.oyun.oyun.id;
 turnuvaSayfasiniCiz(v.oyun);
 sohbetAc(acikTurnuva,"tournamentSidePanel");
@@ -38,7 +49,7 @@ document.getElementById("tournamentDetailContent").innerHTML="<p>"+hataMetni(e)+
 /* Tur bittikten sonra puan ve sıralama yenilenir */
 function turnuvaSayfasiniYenile(id){
 
-return sunucu("oyun/detay",{id:id}).then(function(v){
+return sunucu("oyun/detay",{id:id,siraDili:turnuvaDili()}).then(function(v){
 if(acikTurnuva===id)turnuvaSayfasiniCiz(v.oyun);
 });
 
@@ -56,7 +67,8 @@ let title=document.getElementById("tournamentDetailTitle");
 title.innerHTML=haftalik ? "📅 Haftalık Turnuva" : "☀️ Günlük Turnuva";
 title.style.display="block";
 
-let h="<div class=\"td-card td-timer-card\">";
+let h="<div class=\"dil-menu-satiri\">"+dilMenusuHtml("konfetiTurnuvaDili","turnuvaDiliDegisti")+"</div>";
+h+="<div class=\"td-card td-timer-card\">";
 h+="<span class=\"td-trophy-icon\">🏆</span>";
 h+="<span class=\"td-timer-subtitle\">"+(haftalik ? "7 günlük" : "Bugünün turnuvası")+"</span>";
 if(bitti)h+="<span class=\"td-timer-title\">Sona erdi</span>";
@@ -88,7 +100,8 @@ h+="</div>";
 
 document.getElementById("tournamentDetailContent").innerHTML=h;
 
-// İlk 100
+// İlk 100 (dil seçildiyse o dilin; "Hepsi"nde adın yanında oyuncunun turnuvada oynadığı dil)
+let secili=turnuvaDili();
 let b="<div class=\"td-section-title\">İLK 100 · "+d.oyuncuSayisi+" oyuncu</div>";
 b+="<div class=\"td-leaderboard-list\">";
 if(!d.siralama.length)b+="<p style=\"color:#7b8fae;font-size:0.85em;\">Henüz kimse oynamadı.</p>";
@@ -98,12 +111,12 @@ if(o.ben)benListede=true;
 let derece=i===0 ? "td-rank-1" : (i===1 ? "td-rank-2" : (i===2 ? "td-rank-3" : ""));
 b+="<div class=\"td-leaderboard-item"+(o.ben ? " td-me" : "")+"\">";
 b+="<div class=\"td-user-info-group\"><div class=\"td-rank-badge "+derece+"\">"+(i+1)+"</div><div class=\"td-avatar\">"+avatarHtml(o.avatar)+"</div>";
-b+="<div class=\"td-user-details\"><span class=\"td-user-name\" onclick=\"viewUserProfile('"+o.username+"','oyunlarim')\">"+o.username+"</span></div></div>";
+b+="<div class=\"td-user-details\"><span class=\"td-user-name\" onclick=\"viewUserProfile('"+o.username+"','oyunlarim')\">"+o.username+"</span>"+(secili ? "" : dilEtiketi(o.dil))+"</div></div>";
 b+="<div class=\"td-score-info\">Puan <span class=\"td-score-number\">"+o.total+"</span></div>";
 b+="</div>";
 });
 b+="</div>";
-if(d.ben && !benListede)b+="<p class=\"td-not-in-list\">İlk 100'de değilsin · Puanın: "+d.ben.total+"</p>";
+if(d.ben && !benListede && (!secili || d.ben.dil===secili))b+="<p class=\"td-not-in-list\">İlk 100'de değilsin · Puanın: "+d.ben.total+"</p>";
 
 document.getElementById("tournamentLeaderboardSection").innerHTML=b;
 
@@ -156,7 +169,7 @@ document.getElementById("tournamentDetailScreen").style.display="block";
 document.getElementById("tournamentSidePanel").innerHTML="";
 acikTurnuva=id;
 
-sunucu("oyun/detay",{id:id}).then(function(v){
+sunucu("oyun/detay",{id:id,siraDili:turnuvaDili()}).then(function(v){
 turnuvaSayfasiniCiz(v.oyun);
 // Silinmeyen turnuvalarda sohbet açık
 sohbetAc(id,"tournamentSidePanel");

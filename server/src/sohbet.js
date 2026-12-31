@@ -5,10 +5,11 @@
    g (3 kişi şikâyet etti, yönetici bakana kadar gizli). Bütün mesajlar şikâyetler için oda silinene kadar saklanır.
    Oda (Durable Object) şunları verir: ctx, env, gizlenir (şikâyetle gizlenir mi), cevrilir (yazılan mesaj 9 dile çevrilir mi);
    düello ayrıca mesajGetir, mesajKaydet, sonKayitlar (yoksa turnuva biçimi: bellekteki mesajlar ve "m:<zaman>");
-   isteğe bağlı silindi (mesaj silinince: yorum sayısı). */
+   isteğe bağlı bellek (bellekte tutulan mesaj sayısı, yoksa 100) ve silindi (mesaj silinince: yorum sayısı).
+   Turnuva ve yorumda bağlanırken sohbetDili verilirse yalnız o dilde yazılmış mesajlar (ve kendi mesajları) görünür. */
 
 import { DILLER } from "../../shared/oyun.js";
-import { sohbetCevirisi } from "./ceviri.js";
+import { sohbetCevirisi, topluCeviri } from "./ceviri.js";
 import { engelKoy, GUN } from "./ortak.js";
 
 export const GORUNEN_MESAJ = 100;
@@ -27,17 +28,21 @@ function hata(ws, v) {
   return false;
 }
 
-/* Okuyana giden mesaj: çevirisi varsa kendi oyun dilindeki metin ve aslı */
+/* Okuyana giden mesaj: çevirisi varsa kendi oyun dilindeki metin ve aslı (çeviri aslıyla aynıysa yalnız aslı);
+   başkasının başka dilde yazılmış, okuyanın diline henüz çevrilmemiş mesajında cevrilmedi (düelloda telefon ister) */
 export function disMesaj(m, bakan, dil) {
-  const c = m.c && dil !== m.d && m.c[dil] && m.c[dil] !== asil(m) ? m.c[dil] : null;
-  const x = { n: no(m), ben: yazan(m) === bakan, ad: m.a ?? m.ad, metin: c || asil(m), zaman: m.z ?? m.zaman };
+  const ben = yazan(m) === bakan;
+  const c = !ben && m.c && dil !== m.d && m.c[dil] && m.c[dil] !== asil(m) ? m.c[dil] : null;
+  const x = { n: no(m), ben, ad: m.a ?? m.ad, metin: c || asil(m), zaman: m.z ?? m.zaman };
   if (c) x.asil = asil(m);
+  else if (!ben && m.d && m.d !== dil && !(m.c && m.c[dil])) x.cevrilmedi = 1;
   return x;
 }
 
-/* Bağlantıdaki kişi görebilir mi: silinmemiş, gizlenmemiş, yazanı engellenmemiş, kendisi şikâyet etmemiş */
+/* Bağlantıdaki kişi görebilir mi: silinmemiş, gizlenmemiş, yazanı engellenmemiş, kendisi şikâyet etmemiş; sohbet dili
+   seçtiyse o dilde yazılmış ya da kendi mesajı */
 export function gorebilir(kim, m) {
-  return !m.s && !m.g && !kim.engelli.includes(yazan(m)) && !kim.sikayet.includes(no(m));
+  return !m.s && !m.g && !kim.engelli.includes(yazan(m)) && !kim.sikayet.includes(no(m)) && (!kim.filtre || m.d === kim.filtre || yazan(m) === kim.uid);
 }
 
 /* ---------- Bağlantı ---------- */
@@ -70,15 +75,16 @@ export function baglantiKur(ctx, istek, ek) {
   return { telefon, oda, kim };
 }
 
-/* Turnuva ve yorum odası: bağlanınca görebildiği son mesajlar gider */
+/* Turnuva ve yorum odası: bağlanınca görebildiği son 100 mesaj gider (sohbet dili seçtiyse bellekteki mesajlardan o dildekiler) */
 export function sohbeteBagla(oda, istek) {
-  const b = baglantiKur(oda.ctx, istek);
-  gonder(b.oda, { t: "gecmis", mesajlar: oda.mesajlar.filter((m) => gorebilir(b.kim, m)).map((m) => disMesaj(m, b.kim.uid, b.kim.dil)) });
+  const filtre = new URL(istek.url).searchParams.get("sohbetDili");
+  const b = baglantiKur(oda.ctx, istek, { filtre: DILLER[filtre] ? filtre : null });
+  gonder(b.oda, { t: "gecmis", mesajlar: oda.mesajlar.filter((m) => gorebilir(b.kim, m)).slice(-GORUNEN_MESAJ).map((m) => disMesaj(m, b.kim.uid, b.kim.dil)) });
   return new Response(null, { status: 101, webSocket: b.telefon });
 }
 
-export async function mesajlariYukle(ctx) {
-  return [...(await ctx.storage.list({ prefix: "m:", reverse: true, limit: GORUNEN_MESAJ })).values()].reverse();
+export async function mesajlariYukle(ctx, adet) {
+  return [...(await ctx.storage.list({ prefix: "m:", reverse: true, limit: adet || GORUNEN_MESAJ })).values()].reverse();
 }
 
 /* ---------- Mesaj yazma ---------- */
@@ -150,7 +156,8 @@ export async function mesajYaz(oda, ws, kim, v, simdi) {
   const son = oda.mesajlar[oda.mesajlar.length - 1];
   const m = { id: son && son.id >= simdi ? son.id + 1 : simdi, uid: kim.uid, ad: kim.ad, metin, zaman: simdi, d: kim.dil };
   oda.mesajlar.push(m);
-  if (oda.mesajlar.length > GORUNEN_MESAJ) oda.mesajlar.splice(0, oda.mesajlar.length - GORUNEN_MESAJ);
+  const bellek = oda.bellek || GORUNEN_MESAJ;
+  if (oda.mesajlar.length > bellek) oda.mesajlar.splice(0, oda.mesajlar.length - bellek);
   await oda.ctx.storage.put(anahtar(m.id), m);
   yayinla(oda, m);
   if (oda.cevrilir) ceviriBaslat(oda, m, Object.keys(DILLER));
@@ -158,8 +165,8 @@ export async function mesajYaz(oda, ws, kim, v, simdi) {
 }
 
 /* ---------- Çeviri ----------
-   Mesaj aslıyla gider; çeviri arkada bir kez istenir (hedef dillerin hepsi tek istekte), mesajın kaydına yazılır, bağlı
-   okuyanlara kendi dilindeki metin gider. Olmazsa aslı kalır. Çeviri beklerken silinen mesaj geri gelmez. */
+   Turnuva ve yorum: mesaj aslıyla gider; çeviri arkada bir kez istenir (hedef dillerin hepsi tek istekte), mesajın kaydına
+   yazılır, bağlı okuyanlara kendi dilindeki metin gider. Olmazsa aslı kalır. Çeviri beklerken silinen mesaj geri gelmez. */
 export function ceviriBaslat(oda, m, hedefler) {
   hedefler = hedefler.filter((d) => d !== m.d);
   if (!hedefler.length) return;
@@ -176,6 +183,37 @@ export function ceviriBaslat(oda, m, hedefler) {
       if (x.asil && gorebilir(a, g)) gonder(ws, { t: "ceviri", mesaj: x });
     }
   })());
+}
+
+/* Düello: çeviriyi okuyan ister (yalnız mesaj numaraları gelir; metinler odanın kaydından). Son 100 içinden başkasının, okuyanın
+   görebildiği ve onun diline çevrilmemiş mesajları 20'şer tek istekte çevrilir, kaydına yazılır. Aynı mesaj aynı dile ikinci kez
+   çevrilmez; beklerken gelen istek yeni çeviri başlatmaz (sonuç o dildeki bütün bağlantılara gider). Çevrilemeyenler bildirilir. */
+export async function ceviriIstegi(oda, kim, v) {
+  const dil = kim.dil;
+  const istenen = new Set((Array.isArray(v.nler) ? v.nler : []).slice(0, GORUNEN_MESAJ).map(Number));
+  oda.cevriliyor = oda.cevriliyor || new Set();
+  const l = (await sonKayitlar(oda)).filter((m) => istenen.has(no(m)) && yazan(m) !== kim.uid && gorebilir(kim, m) && m.d && m.d !== dil &&
+    !(m.c && m.c[dil]) && !oda.cevriliyor.has(no(m) + "|" + dil));
+  l.forEach((m) => oda.cevriliyor.add(no(m) + "|" + dil));
+  const ayni = (f) => { for (const ws of oda.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a.dil === dil) f(ws, a); } };
+  const olmayan = [];
+  try {
+    for (let i = 0; i < l.length; i += 20) {
+      const parca = l.slice(i, i + 20);
+      const c = await topluCeviri(oda.env, parca.map((m) => ({ n: no(m), metin: asil(m), d: m.d })), dil);
+      for (const m of parca) {
+        if (!(no(m) in c)) { olmayan.push(no(m)); continue; }
+        const g = await getir(oda, no(m));
+        if (!g || g.s) continue;
+        g.c = Object.assign({}, g.c, { [dil]: c[no(m)] });
+        await kaydet(oda, g);
+        ayni((ws, a) => { if (gorebilir(a, g)) gonder(ws, { t: "ceviri", mesaj: disMesaj(g, a.uid, dil) }); });
+      }
+    }
+  } finally {
+    l.forEach((m) => oda.cevriliyor.delete(no(m) + "|" + dil));
+  }
+  if (olmayan.length) ayni((ws) => gonder(ws, { t: "ceviri-yok", nler: olmayan }));
 }
 
 /* ---------- Mesaj işlemleri: sil (yalnız kendi mesajı), şikâyet, engelle ----------

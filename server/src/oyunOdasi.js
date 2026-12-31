@@ -1,4 +1,6 @@
-/* Oyun odası: her kişisel, günlük ve haftalık turnuva için bir oda (düellolar duelloOdasi.js'de).
+/* Oyun odası: her kişisel, günlük ve haftalık turnuva için bir oda (düellolar duelloOdasi.js'de). Günlük ve haftalık turnuva bütün
+   dünyada tektir: herkes kendi oyun dilinin harfleri ve sözlüğüyle oynar (dil ilk oyununda oyuncu kaydına yazılır, turnuva
+   bitene kadar değişmez); zorluk herkeste, açılış tahtası aynı dildekilerde aynıdır.
    Oyunun bütün bilgisi (oyuncular, davetler, turlar, puanlar, sohbet) yalnızca burada durur.
    Süresi dolunca kendini kapatır; biten oyun herkesin son 20 listesinden düşünce ya da en geç 3 ay sonra silinir. */
 
@@ -7,7 +9,7 @@ import { GUN } from "./ortak.js";
 import { sozluk } from "./sozluk.js";
 import { mesajlariYukle, sohbeteBagla, mesajYaz, sohbetIslemi, sohbetYonet } from "./sohbet.js";
 import {
-  yeniTohum, acilisTahtasi, oyuncuTohumu, HarfSirasi, Tahta, ondenVeri, paket,
+  yeniTohum, acilisTahtasi, oyuncuTohumu, HarfSirasi, Tahta, ondenVeri, DILLER,
   TUR_SURESI, KALAN_SANIYE_PUANI,
 } from "../../shared/oyun.js";
 
@@ -18,6 +20,7 @@ const TURKIYE = 3 * 3600000;
 const SAKLAMA = { turnuva: 30 * GUN, gunluk: 1 * GUN, haftalik: 7 * GUN };
 const EN_FAZLA_OYUNCU = 100;
 const SIRALAMA_ADEDI = 100;
+const BELLEK = 500;       // günlük ve haftalık turnuvada bellekteki mesajlar (sohbet dili seçilince bunların içinden son 100)
 const ONDEN = 3;          // turnuvada telefona önceden gönderilen taş sayısı (her sıradan)
 const PAY = 5000;         // ağ gecikmesi için süre payı
 
@@ -33,11 +36,11 @@ async function turTohumu(tohum, idx) {
   return Array.from(new Uint8Array(ozet).slice(0, 16), (x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-/* 7 oyunlukta oyunlar her gece 00:00'da açılır (haftalık turnuvada oyun dilinin saatiyle, kişisel turnuvada Türkiye saatiyle);
+/* 7 oyunlukta oyunlar her gece açılır (haftalık turnuvada UTC 00:00'da, kişisel turnuvada Türkiye saatiyle 00:00'da);
    6. gün son iki oyun birlikte açılır */
 export function acikOyunSayisi(o, simdi) {
   if (o.format !== 7 || !o.startsAt) return o.format;
-  const fark = o.dil ? paket(o.dil).gunFarki : TURKIYE;
+  const fark = turnuvaMi(o.kind) ? 0 : TURKIYE;
   const gun = Math.floor((simdi + fark) / GUN) - Math.floor((o.startsAt + fark) / GUN) + 1;
   return gun >= 6 ? 7 : Math.max(1, gun);
 }
@@ -86,7 +89,7 @@ export class OyunOdasi extends DurableObject {
     this.mesajlar = [];
     if (this.oyun) {
       for (const o of (await this.ctx.storage.list({ prefix: "o:" })).values()) this.oyuncular.set(o.uid, o);
-      this.mesajlar = await mesajlariYukle(this.ctx);
+      this.mesajlar = await mesajlariYukle(this.ctx, this.bellek);
     }
     return this.oyun;
   }
@@ -103,6 +106,8 @@ export class OyunOdasi extends DurableObject {
     return { uid, status, davetEden: davetEden || null, total: 0, joinedAt: status === "katildi" ? simdi : null, turlar: {} };
   }
 
+  get bellek() { return this.oyun && turnuvaMi(this.oyun.kind) ? BELLEK : 0; }
+
   acik(simdi) {
     return this.oyun.status === "suruyor" && simdi <= this.oyun.endsAt;
   }
@@ -113,14 +118,13 @@ export class OyunOdasi extends DurableObject {
 
   /* ---------- Kurulum ---------- */
 
-  /* v: { id, kind, dil, creator, name, format, status, createdAt, startsAt, endsAt, period, sourceGame, oyuncular:[{uid,status,davetEden}] }
-     dil: günlük ve haftalık turnuvanın oyun dili; kişisel turnuvada yok (herkes kendi dilinde oynar) */
+  /* v: { id, kind, creator, name, format, status, createdAt, startsAt, endsAt, period, sourceGame, oyuncular:[{uid,status,davetEden}] } */
   async kur(v) {
     await this.yukle();
     if (this.oyun) return { hata: "zaten-var" };
     const simdi = v.createdAt;
     this.oyun = {
-      id: v.id, kind: v.kind, dil: v.dil || null, creator: v.creator || null, name: v.name || null,
+      id: v.id, kind: v.kind, creator: v.creator || null, name: v.name || null,
       format: v.format, seed: yeniTohum(), difficulty: zorlukCek(), status: v.status,
       createdAt: simdi, startsAt: v.startsAt || null, endsAt: v.endsAt, period: v.period || null,
       sourceGame: v.sourceGame || null, surum: 1, bekleyenHaber: [],
@@ -139,7 +143,7 @@ export class OyunOdasi extends DurableObject {
   async genelAc(v) {
     await this.yukle();
     if (!this.oyun) {
-      await this.kur({ id: v.id, kind: v.kind, dil: v.dil, format: v.format, status: "suruyor", createdAt: v.simdi, startsAt: v.startsAt, endsAt: v.endsAt, period: v.period, oyuncular: [] });
+      await this.kur({ id: v.id, kind: v.kind, format: v.format, status: "suruyor", createdAt: v.simdi, startsAt: v.startsAt, endsAt: v.endsAt, period: v.period, oyuncular: [] });
     }
     return { tamam: true };
   }
@@ -202,7 +206,8 @@ export class OyunOdasi extends DurableObject {
     });
   }
 
-  async detay({ uid, simdi }) {
+  /* siraDili: günlük ve haftalık turnuvada sıralama yalnız o dilde oynayanlar (ilk 100 ve oyuncu sayısı o dilin) */
+  async detay({ uid, simdi, siraDili }) {
     await this.yukle();
     const g = this.oyun;
     const ben = g && this.oyuncular.get(uid);
@@ -217,15 +222,16 @@ export class OyunOdasi extends DurableObject {
       acikOyun: acikOyunSayisi(g, simdi),
     };
 
-    // Günlük ve haftalık turnuvada yalnızca ilk 100 ve benim bilgilerim
-    if (g.kind === "gunluk" || g.kind === "haftalik") {
-      const siralama = [...this.oyuncular.values()]
+    // Günlük ve haftalık turnuvada yalnızca ilk 100 ve benim bilgilerim; dil: oyuncunun turnuvada oynadığı dil
+    if (turnuvaMi(g.kind)) {
+      const hepsi = [...this.oyuncular.values()].filter((o) => !DILLER[siraDili] || o.dil === siraDili);
+      const siralama = hepsi
         .sort((x, y) => y.total - x.total || x.joinedAt - y.joinedAt)
         .slice(0, SIRALAMA_ADEDI)
-        .map((o) => ({ uid: o.uid, total: o.total }));
+        .map((o) => ({ uid: o.uid, total: o.total, dil: o.dil }));
       return {
-        oyun, siralama, oyuncuSayisi: this.oyuncular.size,
-        ben: ben ? { total: ben.total, turlar: this.turGorunumu(ben, ben) } : null,
+        oyun, siralama, oyuncuSayisi: hepsi.length,
+        ben: ben ? { total: ben.total, dil: ben.dil, turlar: this.turGorunumu(ben, ben) } : null,
       };
     }
 
@@ -247,11 +253,11 @@ export class OyunOdasi extends DurableObject {
     return { o };
   }
 
-  async sira(uid, idx, t) {
-    const anahtar = uid + ":" + idx;
+  async sira(o, idx, t) {
+    const anahtar = o.uid + ":" + idx;
     let s = this.siralar[anahtar];
     if (!s || ["serbest", "sesli", "sessiz"].some((ad) => s.konum[ad] !== t.konum[ad])) {
-      s = new HarfSirasi(t.oyuncuTohumu, this.oyun.difficulty, this.oyun.dil);
+      s = new HarfSirasi(t.oyuncuTohumu, this.oyun.difficulty, o.dil);
       s.konum = Object.assign({}, t.konum);
       this.siralar[anahtar] = s;
     }
@@ -259,14 +265,15 @@ export class OyunOdasi extends DurableObject {
     return s;
   }
 
-  /* dil: oyuncunun oyun dili (kişisel turnuvada oyun ilk başladığında kaydedilir; turnuvada odanın dili geçerli) */
+  /* dil: oyuncunun oyun dili (kişisel turnuvada her oyun ilk başladığında oyuna, günlük ve haftalık turnuvada ilk oyununda
+     oyuncuya kaydedilir) */
   async turBasla({ uid, idx, simdi, dil }) {
     await this.yukle();
     // Günlük ve haftalık turnuvaya ilk oyununu başlatan katılır (oyuncu kaydı turla birlikte tek yazmada)
     let yeniKatilan = false;
     if (this.oyun && turnuvaMi(this.oyun.kind) && !this.oyuncular.has(uid)) {
       if (!this.acik(simdi)) return { hata: "oyun-bitti" };
-      this.oyuncular.set(uid, this.yeniOyuncu(uid, "katildi", null, simdi));
+      this.oyuncular.set(uid, Object.assign(this.yeniOyuncu(uid, "katildi", null, simdi), { dil }));
       yeniKatilan = true;
     }
     const r = await this.turOyuncusu(uid, idx, simdi);
@@ -287,7 +294,7 @@ export class OyunOdasi extends DurableObject {
       if (turnuvaMi(this.oyun.kind)) {
         // Açılış tahtası turnuvadaki herkes için aynı; devamı oyuncuya özel
         Object.assign(t, {
-          taslar: await acilisTahtasi(tohum, this.oyun.difficulty, true, this.oyun.dil),
+          taslar: await acilisTahtasi(tohum, this.oyun.difficulty, true, o.dil),
           konum: { serbest: 0, sesli: 0, sessiz: 0 },
           oyuncuTohumu: await oyuncuTohumu(tohum, uid),
           kelimeler: [], puan: 0,
@@ -302,11 +309,11 @@ export class OyunOdasi extends DurableObject {
     await this.oyuncuKaydet(o);
     await this.planla();
 
-    const ortak = { kalanSaniye: kalanSaniye(t, simdi), cikisHakki: !t.cikis, dil: this.oyun.dil || t.dil || "tr" };
+    const ortak = { kalanSaniye: kalanSaniye(t, simdi), cikisHakki: !t.cikis, dil: (turnuvaMi(this.oyun.kind) ? o.dil : t.dil) || "tr" };
     // Yeni katılan: Worker oyuncunun listesine ekler (dünün / geçen haftanın turnuvası için)
     if (yeniKatilan) ortak.katildi = { kind: this.oyun.kind, bitis: this.oyun.endsAt };
     if (turnuvaMi(this.oyun.kind)) {
-      const s = await this.sira(uid, idx, t);
+      const s = await this.sira(o, idx, t);
       return Object.assign(ortak, { taslar: t.taslar, onden: ondenVeri(s, ONDEN), kelimeler: t.kelimeler, puan: t.puan });
     }
     // Kişisel turnuvada açılış herkes için aynı, devamı oyuncuya özel
@@ -351,11 +358,11 @@ export class OyunOdasi extends DurableObject {
       await this.turKapat(o, idx, t.puan, t.kelimeler, simdi);
       return { hata: "sure-doldu" };
     }
-    const s = await this.sira(uid, idx, t);
-    const tahta = new Tahta(t.taslar, s, this.oyun.dil);
+    const s = await this.sira(o, idx, t);
+    const tahta = new Tahta(t.taslar, s, o.dil);
     tahta.bulunanlar = new Set(t.kelimeler);
     tahta.puan = t.puan;
-    const sonuc = tahta.kelimeYaz(Array.isArray(yerler) ? yerler.slice(0, 8) : [], joker || null, sozluk(this.oyun.dil));
+    const sonuc = tahta.kelimeYaz(Array.isArray(yerler) ? yerler.slice(0, 8) : [], joker || null, sozluk(o.dil));
     if (!sonuc.tamam) return { tamam: false, sebep: sonuc.sebep, taslar: t.taslar };
 
     t.taslar = tahta.taslar;
@@ -561,9 +568,9 @@ export class OyunOdasi extends DurableObject {
     return sohbeteBagla(this, istek);
   }
 
-  /* Sohbet (sohbet.js): şikâyetle gizlenir; kişisel turnuvada mesajlar 9 dile çevrilir (günlük ve haftalık turnuva tek dilli) */
+  /* Sohbet (sohbet.js): şikâyetle gizlenir; yazılan mesaj 9 dile çevrilir */
   get gizlenir() { return true; }
-  get cevrilir() { return !!this.oyun && this.oyun.kind === "turnuva"; }
+  get cevrilir() { return !!this.oyun; }
 
   async sohbetYonet(n, islem) {
     await this.yukle();

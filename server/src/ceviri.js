@@ -1,5 +1,6 @@
 /* Sohbet çevirisi (Cloudflare Workers AI, Gemma 4). Düşünme modu kapalı (Gemma'nın sohbet şablonunda enable_thinking: false), sıcaklık 0.
-   - sohbetCevirisi: sohbet odaları yazılan mesajı arkada çevirir (sohbet.js ceviriBaslat).
+   - sohbetCevirisi: turnuva ve yorum odaları yazılan mesajı arkada bütün dillere çevirir (sohbet.js ceviriBaslat).
+   - topluCeviri: düelloda okuyanın istediği mesajlar onun diline, 20'şer tek istekte (sohbet.js ceviriIstegi).
    - cevir: Ayarlar'daki geçici "Çeviri testi" (js/ceviritesti.js) için; veritabanına yazmaz, oda çağırmaz. */
 import { Hata } from "./ortak.js";
 import { DILLER } from "../../shared/oyun.js";
@@ -8,7 +9,7 @@ import { EN_UZUN_MESAJ } from "./sohbet.js";
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const ADLAR = { tr: "Turkish", en: "English", es: "Spanish", de: "German", fr: "French", it: "Italian", pt: "Portuguese", nl: "Dutch", pl: "Polish" };
 // Çıkış tokeni üst sınırı: 100 karakterlik mesajın tek dile (test) ve 9 dile birden (sohbet) çevirisine yeter
-const EN_FAZLA_CIKIS = 256, EN_FAZLA_CIKIS_HEPSI = 1200;
+const EN_FAZLA_CIKIS = 256, EN_FAZLA_CIKIS_HEPSI = 1200, EN_FAZLA_CIKIS_TOPLU = 2400;
 
 // Sohbet çevirisinin kuralları (ikisinde de)
 const KURALLAR =
@@ -51,6 +52,24 @@ export async function sohbetCevirisi(env, metin, kaynak, hedefler) {
     } catch (e) {}
   }
   return null;
+}
+
+/* Mesajlar ([{n, metin, d}], en çok 20) tek istekte hedef dile çevrilir; cevapta her çeviri mesajın numarasıyla eşleşir.
+   Gelmeyen ya da bozuk gelen mesajlar bir kez daha (yalnız onlar) istenir. Dönen: {numara: çeviri} (çevrilemeyen yok) */
+export async function topluCeviri(env, mesajlar, hedef) {
+  const sistem = "Translate each chat message into " + ADLAR[hedef] + ". The messages are from players of an online word game; detect each message's language yourself.\n" + KURALLAR +
+    "The input is JSON whose keys are message numbers. Reply only with JSON using the same numbers as keys: {\"<number>\": \"<translation>\"}";
+  const c = {};
+  for (let deneme = 0; deneme < 2; deneme++) {
+    const kalan = mesajlar.filter((m) => !(m.n in c));
+    if (!kalan.length) break;
+    try {
+      const { yazi } = await sor(env, sistem, JSON.stringify(Object.fromEntries(kalan.map((m) => [m.n, gulme(m.metin, m.d)]))), EN_FAZLA_CIKIS_TOPLU);
+      const j = JSON.parse(yazi.slice(yazi.indexOf("{"), yazi.lastIndexOf("}") + 1));
+      for (const m of kalan) if (typeof j[m.n] === "string" && j[m.n].trim()) c[m.n] = j[m.n].trim().slice(0, 4 * EN_UZUN_MESAJ);
+    } catch (e) {}
+  }
+  return c;
 }
 
 /* Çeviri testi: diller oyunun dillerinden ve farklı olmalı; metin boş olmamalı ve sohbet mesajı sınırını aşmamalı.

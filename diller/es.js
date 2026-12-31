@@ -45,8 +45,6 @@ seruvenKelimeleri:{
    İLK TASLAK: yayından önce ana dili İspanyolca olan biri tarafından gözden geçirilmeli. */
 kufurler:["mierda","joder","pendej","culero","marica","maricon","chingad","cabron","sudaca","negrata","verga","hijodeputa","putamadre","gilipollas"],
 
-/* Turnuva günü UTC ile başlar (İngilizceyle aynı) */
-gunFarki:0,
 
 /* Serüven Av "denge": tahtada yazılabilen 5+ harfli kelime ilk sayıdan azsa avların canı 2, ikinciden azsa 1 azalır (Türkçedeki 70 ve 150, bu dilin ortalamasına oranlandı) */
 avEsik:[383,820]

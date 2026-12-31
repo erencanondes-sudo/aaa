@@ -250,9 +250,9 @@ sakinKartDurumu();
 let h=document.getElementById("anaHaftalikDurum");
 if(h){
 let simdi=Date.now();
-let fark=window.KonfetiOyun ? window.KonfetiOyun.paket(oyunDili()).gunFarki : 3*3600000;
-let gun=Math.floor((simdi+fark)/GUN_MS)*GUN_MS-fark;
-let bitis=gun-((new Date(gun+fark).getUTCDay()+6)%7)*GUN_MS+7*GUN_MS;
+// Haftalık turnuva pazartesi UTC 00:00'da başlar (bütün dünyada tek)
+let gun=Math.floor(simdi/GUN_MS)*GUN_MS;
+let bitis=gun-((new Date(gun).getUTCDay()+6)%7)*GUN_MS+7*GUN_MS;
 let kalan=bitis-simdi;
 h.textContent=kalan>=GUN_MS ? Math.ceil(kalan/GUN_MS)+" gün kaldı" : Math.max(1,Math.ceil(kalan/3600000))+" saat kaldı";
 }
@@ -3741,6 +3741,24 @@ return window.KonfetiOyun.paket(aktifDil);
 function dilEtiketi(dil){
 let p=dil && window.KonfetiOyun && window.KonfetiOyun.DILLER[dil];
 return p ? "<span class=\"dil-etiketi\">"+p.kisaAd+"</span>" : "";
+}
+
+/* Dil menüsü (turnuva sayfaları, Düelloya açık olanlar): "Hepsi", oyuncunun oyun dili, öteki diller. Seçim telefonda (anahtar);
+   değişince islev (adı) çağrılır. dilSecimi: seçili dil ya da "" (Hepsi) */
+function dilSecimi(anahtar){
+let d=null;
+try{ d=localStorage.getItem(anahtar); }catch(e){}
+return window.KonfetiOyun.DILLER[d] ? d : "";
+}
+function dilMenusuHtml(anahtar,islev){
+let D=window.KonfetiOyun.DILLER, ben=oyunDili(), secili=dilSecimi(anahtar);
+let diller=[ben].concat(Object.keys(D).filter(function(d){ return d!==ben; }));
+return "<select class=\"dil-menu\" onchange=\"dilMenusuDegisti('"+anahtar+"',this.value,"+islev+")\"><option value=\"\">Hepsi</option>"
++diller.map(function(d){ return "<option value=\""+d+"\""+(d===secili ? " selected" : "")+">"+D[d].ad+"</option>"; }).join("")+"</select>";
+}
+function dilMenusuDegisti(anahtar,deger,islev){
+try{ localStorage.setItem(anahtar,deger); }catch(e){}
+islev();
 }
 
 /* Kelime Serüveni ilerlemesi oyun dili başına (Türkçe kayıt eski adıyla kalır) */

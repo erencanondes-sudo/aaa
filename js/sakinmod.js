@@ -1867,7 +1867,7 @@ function oku(a,v){ try{ return JSON.parse(localStorage.getItem(a))||v; }catch(e)
 let liste=oku("konfetiSakinGaleri",null), taze=false, listeZamani=0, listeHatali=false, listeIstegi=null, bitenler=oku("konfetiSakinBitenler",{}), sonOynanan=null;
 const yerel=TABLOLAR.map(function(t){ return {id:t.id,gun:t.gun,gomulu:t.ad}; }).sort(function(a,b){ return a.gun<b.gun ? 1 : -1; });
 // Türkiye günü (sunucuyla aynı kural); telefondaki liste bugüne ait değilse bugünün resmi bilinmez
-const bugunGun=function(){ return new Date(Date.now()+window.KonfetiOyun.paket("tr").gunFarki).toISOString().slice(0,10); };
+const bugunGun=function(){ return new Date(Date.now()+3*3600000).toISOString().slice(0,10); };
 const resimler=function(){ return liste ? liste.resimler : yerel; };
 const bitti=function(t){ return !!bitenler[t.id]; };
 const kisaTarih=function(g){ return Number(g.slice(8))+" "+AYLAR[g.slice(5,7)-1].slice(0,3); };
