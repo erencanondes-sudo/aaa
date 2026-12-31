@@ -260,7 +260,7 @@ stil.textContent=
 +"body.dark-mode #sakinYorum .td-chat-card{background:#24344f;}body.dark-mode #sakinYorum .td-chat-msg{background:#33466a;}"
 +"body.dark-mode #sakinYorum .td-chat-msg.ben{background:#1e4f8c;}body.dark-mode #sakinYorum .td-chat-text{color:#e8edf5;}"
 +"body.dark-mode #sakinYorum .td-chat-input{background:#33466a;color:#e8edf5;}"
-+"#sakinSon.tekrar .orta{animation:sakinBelir .4s ease backwards;}"
++"#sakinSon.tekrar .orta,#sakinSon.tekrar > span{animation:none;}"
 +"@keyframes sakinCik{from{opacity:0;visibility:hidden;}}"
 +"body.sakin-mod #wordCards{position:relative;}"
 +"body.sakin-mod #wordCards .new-letter-pop{animation:none;}"
@@ -431,12 +431,13 @@ return yazi;
 /* Net resim (CORS izniyle). Bugünün resmi galeri açılınca arkada iner; Oyna'da aynı indirme kullanılır (sürüyorsa beklenir,
    olmadıysa yeniden indirilir). Öteki resimler basınca iner. */
 let indirilen=null;   // {id, p}: bugünün resminin indirmesi
+const inenler=new Set();   // bu açılışta net resmi inmiş resimler (görünüm doğrudan net resimle açılır)
 function netResim(t){
 if(indirilen && indirilen.id===t.id)return indirilen.p;
 let r=new Image();
 r.crossOrigin="anonymous";
 r.src=resimAdresi(t);
-let p=r.decode().then(function(){ return r; });
+let p=r.decode().then(function(){ inenler.add(t.id); return r; });
 if(liste && t.id===liste.bugunId){
 indirilen={id:t.id,p:p};
 p.catch(function(){ if(indirilen && indirilen.p===p)indirilen=null; });
@@ -481,6 +482,8 @@ tabloyaGec(t);
 
 /* Galeriden bitirilen resim: oyun sayfası açılmaz; tam ekran görünüm bulunulan sayfanın üstüne alttan kayarak gelir. Net resim
    inene kadar küçük kopyası büyütülmüş durur, net resim gelince yumuşakça yerini alır; inmezse bildirim ve görünüm kapanır.
+   Net resim daha önce indiyse geçiş olmaz, görünüm doğrudan net resimle açılır. Bulanık arka plan ve "Konfeti" ekranla birlikte
+   tam görünür gelir; geçişte üstteki kopyanın gölgesi yoktur, alttaki net resim çizilmeye hazır olunca kopya kalkar.
    Kaydet ve Kapat hemen görünür; haplar yazı gelene kadar gizli (bekliyor). Yazı resmi beklemez: gelince önce hikâye kartı, hemen
    ardından haplar son yerlerinde belirir (hikâye yoksa haplar resmin altında); net resim sonradan gelince yalnız resim değişir.
    Geçmişe bir kayıt eklenir: Kapat ve geri tuşu görünümü aşağı kaydırarak kapatır (sakinMenuGeri), alttaki sayfa kımıldamaz. */
@@ -491,7 +494,9 @@ istek.catch(function(){});   // resim inmezse aşağıda (resimP) ele alınır
 d={t:t,yazi:{ad:"",hikaye:""},bitti:true,istek:istek};
 resim=new Image();   // Kaydet net resim inince çalışır
 son.classList.add("gor","tekrar","bekliyor");
+const hazir=inenler.has(t.id);
 son.querySelectorAll("img").forEach(function(e){ e.src=resimAdresi(t,"-k"); });
+if(hazir)son.querySelector(".on").src=resimAdresi(t);
 hikayeHazirla();
 kaydetDugmeleri();
 son.hidden=false;
@@ -508,13 +513,18 @@ sonYeri();
 resimP.then(function(r){
 if(!d || d.istek!==istek || son.hidden)return;
 resim=r;
+if(hazir)return;
 let o=son.querySelector(".on"), n=o.cloneNode();
 n.src=resim.src;
 n.style.opacity=0;
+n.style.boxShadow="none";
 n.style.transition="opacity .5s";
 o.after(n);
 requestAnimationFrame(function(){ requestAnimationFrame(function(){ n.style.opacity=1; }); });
-setTimeout(function(){ o.src=resim.src; n.remove(); },550);
+setTimeout(function(){
+o.src=resim.src;
+o.decode().catch(function(){}).then(function(){ n.remove(); });
+},550);
 },function(){
 if(!d || d.istek!==istek || son.hidden)return;
 showTopNotification("Resim açılamadı, tekrar dene");
