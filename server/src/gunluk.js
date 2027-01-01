@@ -161,24 +161,17 @@ export async function resimOku(env, ad) {
 
 /* ---------- Oyuncu (girişsiz) ---------- */
 
-/* Basit karma: bugüne resim yoksa seçilecek geçmiş resim günün tarihine göre (gün boyunca herkese aynı) */
-function karma(metin) {
-  let h = 2166136261;
-  for (let i = 0; i < metin.length; i++) h = Math.imul(h ^ metin.charCodeAt(i), 16777619);
-  return h >>> 0;
-}
-
 let galeriBellek = null;   // {gun, bitis, veri}: liste 1 dakika bellekte
 
-/* GET galeri: yayındaki ve günü gelmiş resimler, yeniden eskiye (yazılar yok; kart renkleri oyunda günden); bugünün tarihi ve bugünün resminin id'si */
+/* GET galeri: yayındaki ve günü gelmiş resimler, yeniden eskiye (yazılar yok; kart renkleri oyunda günden); bugünün tarihi ve bugünün resminin id'si
+   (bugünün tarihinde yayında resim yoksa boş) */
 export async function galeri({ env, simdi }) {
   const gun = bugun(simdi);
   if (galeriBellek && galeriBellek.gun === gun && simdi < galeriBellek.bitis) return galeriBellek.veri;
   const { results } = await env.DB.prepare("SELECT id, gun, gomulu, dosya FROM gunluk_resimler WHERE durum = 'yayinda' AND gun <= ? ORDER BY gun DESC")
     .bind(gun).all();
   const resimler = results.map((r) => Object.assign({ id: r.id, gun: r.gun }, r.gomulu ? { gomulu: r.gomulu } : { dosya: r.dosya }));
-  let b = resimler.find((r) => r.gun === gun);
-  if (!b && resimler.length) b = resimler.reduce((a, r) => (karma(gun + r.id) < karma(gun + a.id) ? r : a));
+  const b = resimler.find((r) => r.gun === gun);
   const veri = { bugun: gun, bugunId: b ? b.id : null, resimler };
   galeriBellek = { gun, bitis: simdi + 60000, veri };
   return veri;

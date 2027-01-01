@@ -2005,14 +2005,26 @@ for(let i=0;i<l.length;i+=n)s=s.concat(l.slice(i,i+n).reverse());
 return s;
 }
 
-/* Giriş sayfası. Bugünün resmi bilinmiyorsa (liste gelmedi) yer tutucu puslu resim, bugünün tarihi ve "Oyna" (liste beklenir). */
+/* Giriş sayfası. Bugünün resmi bilinmiyorsa (liste gelmedi ya da bugüne resim yayınlanmadı) yer tutucu puslu resim, bugünün tarihi ve
+   "Oyna": basınca oyun açılmaz, liste bir kez yeniden sorulur (aynı anda tek istek); resim geldiyse oyun açılır, yoksa "Bugün için
+   resim yüklenmedi", liste alınamazsa "İnternet yok". */
 function girisCiz(){
 let b=bugunku(), g=!!b && bitti(b), kutuB=giris.querySelector(".sg-bugun");
 kartResmi(b ? resimAdresi(b,g ? "" : "-p") : "images/sakin/bencildev-p.webp",!g);
 kutuB.querySelector(".sg-bugun-yazi span").textContent=kisaTarih(b ? liste.bugun : bugunGun());
 let o=kutuB.querySelector(".sg-oyna");
 o.textContent=g ? "Gör" : "Oyna";
-o.onclick=function(){ g ? gorAc(b) : oyunAc(b); };
+o.onclick=function(){
+if(b)return g ? gorAc(b) : oyunAc(b);
+listeAl().then(function(){
+let y=bugunku();
+if(giris.style.display!=="block")return;
+if(!y)return showTopNotification("Bugün için resim yüklenmedi");
+bitti(y) ? gorAc(y) : oyunAc(y);
+},function(){
+if(giris.style.display==="block")showTopNotification("İnternet yok");
+});
+};
 // Bugünün resmi dışındaki bütün resimler yeniden eskiye; son günler ilk 4
 let l=resimler().filter(function(t){ return t!==b; }), sonGunler=liste ? l.slice(0,4) : [], k=l.slice(sonGunler.length);
 document.getElementById("sgSonBaslik").hidden=giris.querySelector(".sg-son").hidden=!sonGunler.length;
