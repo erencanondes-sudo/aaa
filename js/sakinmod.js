@@ -1945,6 +1945,26 @@ takvim.innerHTML="<div class=\"sg-ay\"><button aria-label=\"Önceki ay\">‹</bu
 +"<div class=\"sg-takvim\"></div>";
 tumu.innerHTML="<div class=\"sg-baslik\"><b>Koleksiyon</b></div><div class=\"sg-izgara\"></div>";
 
+/* Rastgele oyna: Koleksiyon'un son satırının altı ile alt menünün üstü (menü yoksa ekranın görünen altı) arasında dikey ortada, üstünde
+   ve altında en az 10 birim (360 genişlikte 1 birim). Sığıyorsa sayfa kaymaz: giriş sayfasının alt boşluğu tam kalan yer kadardır;
+   sığmıyorsa düğme 10 birimle Koleksiyon'un altında, sayfa kayar ve en altta düğme ile menü arasında 10 birim kalır. Ölçüler ekranda
+   (zoom'lu), yazılırken sayfanın ölçüsüne çevrilir (r). Sayfa görününce, liste gelince ve ölçü değişince yeniden hesaplanır. */
+function rastgeleYeri(){
+if(giris.style.display!=="block" || giris.classList.contains("sayfa-alt") || !giris.offsetWidth)return;
+let oyun=document.querySelector(".game"), g=oyun.getBoundingClientRect(), nav=document.getElementById("bottomNav"), b=giris.querySelector(".sg-rastgele");
+let r=giris.getBoundingClientRect().width/giris.offsetWidth, u=document.documentElement.clientWidth/360;
+let alt=Math.min(g.bottom,innerHeight), sinir=nav.classList.contains("bn-visible") ? nav.getBoundingClientRect().top : alt;
+let ust=b.previousElementSibling.getBoundingClientRect().bottom+oyun.scrollTop*r;   // sayfa en üstteyken
+let bosluk=Math.max(10*u,(sinir-ust-b.getBoundingClientRect().height)/2);
+b.style.setProperty("margin-top",bosluk/r+"px","important");
+giris.style.paddingBottom=Math.max(0,Math.floor((bosluk+alt-sinir)/r))+"px";
+}
+if(window.ResizeObserver){
+let gozcu=new ResizeObserver(function(){ requestAnimationFrame(rastgeleYeri); });
+gozcu.observe(giris);
+gozcu.observe(document.querySelector(".game"));
+}
+
 function sayfaAc(e){
 hideAllScreens();
 e.style.display="block";
@@ -2074,10 +2094,9 @@ let galeriStil=document.createElement("style");
 galeriStil.textContent=
 ".sg-sayfa{--b:calc(min(100vw / var(--k) - 40px, 520px) / 340);text-align:left;font-family:'Nunito',Arial,sans-serif;font-weight:800;color:#1a2b52;padding-bottom:calc(var(--b) * 10);}"
 +".sg-sayfa button{margin:0;padding:0;border:0;box-shadow:none;font-family:inherit;font-weight:800;cursor:pointer;}"
-/* Alt menü görünürken giriş sayfasının alt boşluğu yalnız menü ve Rastgele oyna ile arasındaki küçük boşluk (uzun ekranda kaymadan
-   sığar, kısa ekranda kayar); Takvim ve Tümü'de sayfanın sonu öteki sayfalardaki gibi menünün üstünde kalır */
-+"body:has(#bottomNav.bn-visible) .game:has(#sakinGaleriScreen:not(.sayfa-alt)[style*=\"display: block\"]){padding-bottom:calc(var(--bn-nav-height) + var(--alt-guvenli) / var(--k));}"
-+"body:has(#bottomNav.bn-visible) #sakinGaleriScreen.sg-sayfa{padding-bottom:calc(var(--b) * 8);}"
+/* Giriş sayfasının alt boşluğunu rastgeleYeri verir (sayfanın altındaki ek boşluk yok); Takvim ve Tümü'de sayfanın sonu öteki
+   sayfalardaki gibi menünün üstünde kalır */
++"body .game:has(#sakinGaleriScreen:not(.sayfa-alt)[style*=\"display: block\"]){padding-bottom:0;}"
 +".sg-bugun{position:relative;height:calc(var(--b) * 190);margin-top:calc(var(--b) * 10);border-radius:calc(var(--b) * 18);overflow:hidden;background:#cbd5e1;}"
 +".sg-bugun > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s;}.sg-bugun > img.gorunur{opacity:1;}"
 +".sg-bugun > img.sg-pus{filter:blur(calc(var(--b) * 8));transform:scale(1.25);}"
