@@ -59,7 +59,7 @@ syncPlayingClass();
 
 new MutationObserver(syncPlayingClass).observe(playAreaEl,{attributes:true,attributeFilter:["style"]});
 
-let adMenuScreenIds=["homeScreen","seruvenScreen","seruvenSeviyeScreen","historyScreen","profileScreen","friendsScreen","settingsScreen","infoScreen","tournamentDetailScreen","challengeTypeScreen","rastgeleTurScreen","randomWaitScreen","challengeFriendScreen","challengeFormatScreen","challengeDoneScreen","challengeDetailScreen"];
+let adMenuScreenIds=["homeScreen","seruvenScreen","seruvenSeviyeScreen","historyScreen","profileScreen","friendsScreen","settingsScreen","infoScreen","tournamentDetailScreen","challengeTypeScreen","rastgeleTurScreen","randomWaitScreen","challengeFriendScreen","challengeFormatScreen","challengeDoneScreen","challengeDetailScreen","sakinGaleriScreen","sakinTakvimScreen","sakinTumuScreen"];
 
 // iPhone/iPad: sistem gezinme çubuğu yok; alt menü ana ekran çizgisinin alanının yalnız dörtte birini kullanır (--alt-guvenli).
 const IOS_CIHAZ=/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);

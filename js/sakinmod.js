@@ -2074,6 +2074,10 @@ let galeriStil=document.createElement("style");
 galeriStil.textContent=
 ".sg-sayfa{--b:calc(min(100vw / var(--k) - 40px, 520px) / 340);text-align:left;font-family:'Nunito',Arial,sans-serif;font-weight:800;color:#1a2b52;padding-bottom:calc(var(--b) * 10);}"
 +".sg-sayfa button{margin:0;padding:0;border:0;box-shadow:none;font-family:inherit;font-weight:800;cursor:pointer;}"
+/* Alt menü görünürken giriş sayfasının alt boşluğu yalnız menü ve Rastgele oyna ile arasındaki küçük boşluk (uzun ekranda kaymadan
+   sığar, kısa ekranda kayar); Takvim ve Tümü'de sayfanın sonu öteki sayfalardaki gibi menünün üstünde kalır */
++"body:has(#bottomNav.bn-visible) .game:has(#sakinGaleriScreen:not(.sayfa-alt)[style*=\"display: block\"]){padding-bottom:calc(var(--bn-nav-height) + var(--alt-guvenli) / var(--k));}"
++"body:has(#bottomNav.bn-visible) #sakinGaleriScreen.sg-sayfa{padding-bottom:calc(var(--b) * 8);}"
 +".sg-bugun{position:relative;height:calc(var(--b) * 190);margin-top:calc(var(--b) * 10);border-radius:calc(var(--b) * 18);overflow:hidden;background:#cbd5e1;}"
 +".sg-bugun > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s;}.sg-bugun > img.gorunur{opacity:1;}"
 +".sg-bugun > img.sg-pus{filter:blur(calc(var(--b) * 8));transform:scale(1.25);}"
