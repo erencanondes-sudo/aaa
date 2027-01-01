@@ -1946,21 +1946,27 @@ takvim.innerHTML="<div class=\"sg-ay\"><button aria-label=\"Önceki ay\">‹</bu
 tumu.innerHTML="<div class=\"sg-baslik\"><b>Koleksiyon</b></div><div class=\"sg-izgara\"></div>";
 
 /* Rastgele oyna: Koleksiyon'un son satırının altı ile alt menünün üstü (menü yoksa ekranın görünen altı) arasında dikey ortada, üstünde
-   ve altında en az 10 birim (360 genişlikte 1 birim). Sığıyorsa sayfa kaymaz: giriş sayfasının alt boşluğu tam kalan yer kadardır;
-   sığmıyorsa düğme 10 birimle Koleksiyon'un altında, sayfa kayar ve en altta düğme ile menü arasında 10 birim kalır. Ölçüler ekranda
-   (zoom'lu), yazılırken sayfanın ölçüsüne çevrilir (r). Sayfa görününce, liste gelince ve ölçü değişince yeniden hesaplanır. */
+   ve altında en az 6 birim (360 genişlikte 1 birim); düğmenin altındaki koyu kenar da boyuna sayılır (görünen boşluklar eşit).
+   Sığıyorsa sayfa kaymaz: giriş sayfasının alt boşluğu tam kalan yer kadardır; sığmıyorsa düğme 6 birimle Koleksiyon'un altında, sayfa
+   kayar ve en altta düğme ile menü arasında 6 birim kalır. Ölçüler ekranda (zoom'lu), yazılırken sayfanın ölçüsüne çevrilir (r).
+   Sayfa alttan kayarak açılırken de doğru: Koleksiyon sayfanın üstüne uzaklığıyla, sayfanın üstü kayma (transform) çıkarılarak, yerleşmiş
+   yerinden ölçülür. Sayfa görününce (çizilmeden önce), liste gelince ve ölçü değişince yeniden hesaplanır. */
 function rastgeleYeri(){
 if(giris.style.display!=="block" || giris.classList.contains("sayfa-alt") || !giris.offsetWidth)return;
 let oyun=document.querySelector(".game"), g=oyun.getBoundingClientRect(), nav=document.getElementById("bottomNav"), b=giris.querySelector(".sg-rastgele");
 let r=giris.getBoundingClientRect().width/giris.offsetWidth, u=document.documentElement.clientWidth/360;
 let alt=Math.min(g.bottom,innerHeight), sinir=nav.classList.contains("bn-visible") ? nav.getBoundingClientRect().top : alt;
-let ust=b.previousElementSibling.getBoundingClientRect().bottom+oyun.scrollTop*r;   // sayfa en üstteyken
-let bosluk=Math.max(10*u,(sinir-ust-b.getBoundingClientRect().height)/2);
+let sr=giris.getBoundingClientRect(), kayma=0;
+try{ kayma=new DOMMatrix(getComputedStyle(giris).transform).m42; }catch(e){}
+let icinde=b.previousElementSibling.getBoundingClientRect().bottom-sr.top;   // Koleksiyon'un altının sayfanın üstüne uzaklığı
+let ust=sr.top-kayma*r+oyun.scrollTop*r+icinde;   // sayfa yerleşmiş ve en üstteyken
+let golge=getComputedStyle(b).boxShadow.match(/(-?[\d.]+)px\s+(-?[\d.]+)px/), kenar=golge ? Math.max(0,Number(golge[2]))*r : 0;
+let bosluk=Math.max(6*u,(sinir-ust-b.getBoundingClientRect().height-kenar)/2);
 b.style.setProperty("margin-top",bosluk/r+"px","important");
-giris.style.paddingBottom=Math.max(0,Math.floor((bosluk+alt-sinir)/r))+"px";
+giris.style.paddingBottom=Math.max(0,Math.floor((bosluk+kenar+alt-sinir)/r))+"px";
 }
 if(window.ResizeObserver){
-let gozcu=new ResizeObserver(function(){ requestAnimationFrame(rastgeleYeri); });
+let gozcu=new ResizeObserver(rastgeleYeri);
 gozcu.observe(giris);
 gozcu.observe(document.querySelector(".game"));
 }
